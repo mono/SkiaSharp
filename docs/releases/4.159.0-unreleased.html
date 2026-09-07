@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Version 4.159.0 (Unreleased) | SkiaSharp </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Version 4.159.0 (Unreleased) | SkiaSharp ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../TOC.html">
+      <meta name="docfx:tocrel" content="TOC.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/mono/SkiaSharp/blob/main/documentation/docfx/releases/4.159.0-unreleased.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="SkiaSharp">
+            SkiaSharp
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled="" placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="version-41590-unreleased">Version 4.159.0 (Unreleased)</h1>
+<!-- RELEASE-NOTES DATA (generated, do not edit) format:6 version:4.159.0 -->
+
+<blockquote>
+<p><strong>Modern UWP and NET support</strong></p>
+</blockquote>
+<h2 id="highlights">Highlights</h2>
+<p>Upcoming changes add modern .NET UWP views and move the supported framework window to .NET 10 and 11. These changes are not part of the published 4.159.0 release. A Ganesh path-mask fix also prevents stale texture samples under large translations.</p>
+<h2 id="breaking-changes">Breaking Changes</h2>
+<ul>
+<li><strong>Move .NET 9 platform consumers to .NET 10 or 11</strong> — The supported platform target window moves to .NET 10 and 11; .NET 9 targets are dropped. .NET 11 workload floors are Android 24, Mac Catalyst 17 and macOS 14. Upgrade affected applications and their workloads together. Tizen remains on net10.0-tizen10.0; net6.0, netstandard2.x, net462 and net48 are unchanged. (<a href="https://github.com/mono/SkiaSharp/pull/5875">#5875</a>)</li>
+</ul>
+<h2 id="platform">Platform</h2>
+<ul>
+<li><strong>Modern .NET UWP controls</strong> — SkiaSharp.Views.UWP adds CPU SKXamlCanvas and ANGLE-backed SKSwapChainPanel controls for the in-box Windows.UI.Xaml stack. It targets net10.0-windows10.0.26100.0 with a declared Windows 10 build 17763 minimum, not legacy uap10.0. NativeAssets.UWP supplies x86, x64 and ARM64 integration; use Visual Studio 2026 MSBuild for the documented build/deployment workflow. — ❤️ <a href="https://github.com/FoggyFinder">@FoggyFinder</a> (<a href="https://github.com/mono/SkiaSharp/pull/4540">#4540</a>)</li>
+<li><strong>Current SDK integration</strong> — Updates Uno integration to stable Uno 7 and keeps Blazor static-web-asset packaging readable by .NET 10 SDKs while building with .NET 11. (<a href="https://github.com/mono/SkiaSharp/pull/5875">#5875</a>)</li>
+</ul>
+<h2 id="bug-fixes">Bug Fixes</h2>
+<ul>
+<li><strong>Translated path-mask clamping</strong> — Ganesh keeps software path masks within their initialized texture subset when large translations cancel path coordinates, preventing stale texels from affecting coverage. (<a href="https://github.com/mono/SkiaSharp/pull/5879">#5879</a>)</li>
+</ul>
+<h2 id="community-contributors-">Community Contributors ❤️</h2>
+<p>Thank you to everyone who contributed to this release!</p>
+<table>
+<thead>
+<tr>
+<th>Contributor</th>
+<th>Contributions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/FoggyFinder">@FoggyFinder</a></td>
+<td>Modern .NET UWP views, ANGLE/native integration and packaged drawing samples. (<a href="https://github.com/mono/SkiaSharp/pull/4540">#4540</a>)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><small class="text-body-secondary">Release notes generated on 2026-12-02 at 20:46 UTC.</small></p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/mono/SkiaSharp/blob/main/documentation/docfx/releases/4.159.0-unreleased.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          main · main · 67965f7
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,205 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Version 4.156.0 | SkiaSharp </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Version 4.156.0 | SkiaSharp ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../TOC.html">
+      <meta name="docfx:tocrel" content="TOC.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/mono/SkiaSharp/blob/main/documentation/docfx/releases/4.156.0.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="SkiaSharp">
+            SkiaSharp
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled="" placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="version-41560">Version 4.156.0</h1>
+<!-- RELEASE-NOTES DATA (generated, do not edit) format:6 version:4.156.0 -->
+
+<blockquote>
+<p><strong>GTK rendering and platform renewal</strong> · Released November 9, 2026 · <a href="https://www.nuget.org/packages/SkiaSharp/4.156.0">NuGet</a> · <a href="https://github.com/mono/SkiaSharp/releases/tag/v4.156.0">GitHub Release</a></p>
+</blockquote>
+<blockquote>
+<p><strong>API changes</strong> · <a href="4.156.0/index.html">SkiaSharp API diff</a> · <a href="harfbuzzsharp/14.4.0.100/index.html">HarfBuzzSharp API diff</a></p>
+</blockquote>
+<h2 id="highlights">Highlights</h2>
+<p>SkiaSharp 4.156.0 adds GTK4 GPU drawing and restores Linux NoDependencies system-font discovery on the Skia m156 engine. Uno 7 integration, display-paced Android rendering and native lifetime fixes improve application hosting. Review the GTK coordinate change, Uno fallback behavior and raised Apple and Tizen requirements before upgrading.</p>
+<h2 id="breaking-changes">Breaking Changes</h2>
+<ul>
+<li><strong>Choose GTK4 paint coordinates explicitly</strong> — SKDrawingArea now defaults to physical backing pixels on high-density displays, as does the new SKGLArea. Set IgnorePixelScaling=true for logical paint coordinates while retaining full backing resolution. GTK input coordinates remain logical; RawInfo always describes the physical backing. (<a href="https://github.com/mono/SkiaSharp/pull/5249">#5249</a>)</li>
+<li><strong>Migrate Uno views to Uno 7</strong> — Non-Windows Uno views now require Uno 7 and .NET 10. SKSwapChainPanel derives from Grid, removes RaiseOnUnsupported and uses a CPU canvas with null GRContext; use SKCanvasElement for GPU drawing. DrawInBackground remains unsupported. Replace pre-Uno 7 WasmShell pipelines with the .NET SDK WebAssembly path and let Uno.Sdk supply platform native assets. (<a href="https://github.com/mono/SkiaSharp/pull/5377">#5377</a>)</li>
+<li><strong>Raise Apple application deployment targets</strong> — Both native libraries now require macOS 12 and iOS, tvOS and Mac Catalyst 15. Raise application deployment targets accordingly, retaining any higher managed or framework minimum. The later Xcode 27 alignment supersedes the earlier macOS 11 and iOS-family 14 native floors. (<a href="https://github.com/mono/SkiaSharp/pull/5383">#5383</a>, <a href="https://github.com/mono/SkiaSharp/pull/5514">#5514</a>)</li>
+<li><strong>Upgrade Tizen applications to Tizen 10</strong> — New native assets require Tizen 10 and support x64 and ARM64, not Tizen 8/9 or 32-bit targets. Move applications to net10.0-tizen10.0 and declare API 10. Source builds require GCC 14.2. (<a href="https://github.com/mono/SkiaSharp/pull/5235">#5235</a>)</li>
+<li><strong>Pass valid encoded text and copy lengths</strong> — Negative encoded-text byte lengths now throw ArgumentOutOfRangeException; odd GlyphID byte counts throw ArgumentException. Supply complete 16-bit glyph IDs. SKData.CreateCopy(byte[], ulong) now rejects lengths exceeding the source array with ArgumentOutOfRangeException; keep the requested length within the array. (<a href="https://github.com/mono/SkiaSharp/pull/5382">#5382</a>, <a href="https://github.com/mono/SkiaSharp/pull/5429">#5429</a>)</li>
+</ul>
+<h2 id="engine">Engine</h2>
+<ul>
+<li><strong>Skia m156</strong> — Updates the native renderer to milestone 156 without adding C bridge exports. Later updates correct clipped convex-path rasterization, Graphite alpha-to-RGBx readback and native glyph replay validation. (<a href="https://github.com/mono/SkiaSharp/pull/5247">#5247</a>, <a href="https://github.com/mono/SkiaSharp/pull/5617">#5617</a>, <a href="https://github.com/mono/SkiaSharp/pull/5624">#5624</a>, <a href="https://github.com/mono/SkiaSharp/pull/5631">#5631</a>)</li>
+</ul>
+<h2 id="api-surface">API Surface</h2>
+<ul>
+<li><strong>GTK4 GPU canvas</strong> — SKGLArea adds PaintSurface, CanvasSize, GRContext and an optional render loop backed by GTK's context. Use QueueRender to invalidate; manually bundled GTK runtimes must include libepoxy. The raster view also corrects Cairo-backed surface disposal order. (<a href="https://github.com/mono/SkiaSharp/pull/5249">#5249</a>)</li>
+</ul>
+<h2 id="bug-fixes">Bug Fixes</h2>
+<ul>
+<li><strong>Linux font discovery restored</strong> — Linux.NoDependencies discovers installed fonts through the directory-backed manager, using /usr/share/fonts/ by default without requiring fontconfig. This restores family lookup and avoids empty-typeface failures during SKShaper construction when fonts are installed. — ❤️ <a href="https://github.com/ramezgerges">@ramezgerges</a> (<a href="https://github.com/mono/SkiaSharp/pull/5086">#5086</a>)</li>
+<li><strong>Display-paced Android rendering</strong> — Automatic continuous texture rendering follows Choreographer display callbacks while drawing stays on the GL worker. Explicit render requests and lifecycle work remain independent; this does not limit every RequestRender call or guarantee presentation timing. (<a href="https://github.com/mono/SkiaSharp/pull/5345">#5345</a>)</li>
+<li><strong>Rendering and shader correctness</strong> — Corrects reflected zero-length hairline caps, text-atlas selection, GLES BGRA uploads and Graphite stroke/clip bounds and paint-key comparison. SkSL rejects overflowing slot counts and invalid runtime-effect types; region allocation and failed runtime-shader pipelines receive additional guards. (<a href="https://github.com/mono/SkiaSharp/pull/5671">#5671</a>, <a href="https://github.com/mono/SkiaSharp/pull/5500">#5500</a>, <a href="https://github.com/mono/SkiaSharp/pull/5489">#5489</a>, <a href="https://github.com/mono/SkiaSharp/pull/5517">#5517</a>, <a href="https://github.com/mono/SkiaSharp/pull/5575">#5575</a>)</li>
+<li><strong>Character-code decoding</strong> — StringUtilities.GetUnicodeCharacterCode validates the encoded unit width and decodes 1-, 2- or 4-byte values correctly; use UTF-32 for supplementary code points. GetString(byte[], encoding) now reports ArgumentNullException for null input. (<a href="https://github.com/mono/SkiaSharp/pull/5506">#5506</a>)</li>
+</ul>
+<h2 id="lifecycle--internals">Lifecycle &amp; Internals</h2>
+<ul>
+<li><strong>Custom fonts and borrowed streams</strong> — DWriteCore custom-font data is released after the final dependent typeface clone is disposed. Disposing SKFrontBufferedManagedStream releases its reference to a borrowed stream without disposing that stream; the caller retains disposal responsibility. (<a href="https://github.com/mono/SkiaSharp/pull/5577">#5577</a>, <a href="https://github.com/mono/SkiaSharp/pull/5327">#5327</a>)</li>
+<li><strong>Native interop and view teardown</strong> — Corrects Skia and HarfBuzz callback boolean widths while preserving public bool signatures. EGL teardown releases the retained native window; native cleanup also retains cached WGL entry points' module and corrects optional stream callbacks and XPS COM ownership. (<a href="https://github.com/mono/SkiaSharp/pull/5479">#5479</a>, <a href="https://github.com/mono/SkiaSharp/pull/5551">#5551</a>, <a href="https://github.com/mono/SkiaSharp/pull/5382">#5382</a>)</li>
+<li><strong>Fewer pixel-copy allocations</strong> — Valid managed pixel buffers can be copied directly without an intermediate SKData allocation, preserving existing validation behavior for invalid inputs. (<a href="https://github.com/mono/SkiaSharp/pull/5052">#5052</a>)</li>
+</ul>
+<h2 id="platform">Platform</h2>
+<ul>
+<li><strong>Runtime-matched WebAssembly assets</strong> — Aligns SkiaSharp and HarfBuzzSharp archive selection: .NET 8 uses Emscripten 3.1.34, .NET 9/10 uses 3.1.56 and .NET 11+ uses 6.0.2. WebGPU C++ support is precompiled into libSkiaSharp.a, avoiding C++ flags on application C sources; its JavaScript glue remains a link input. — ❤️ <a href="https://github.com/ramezgerges">@ramezgerges</a> (<a href="https://github.com/mono/SkiaSharp/pull/5306">#5306</a>, <a href="https://github.com/mono/SkiaSharp/pull/5316">#5316</a>)</li>
+<li><strong>Refreshed Windows integration</strong> — Updates WinUI ANGLE to chromium/8118 and library dependencies to Windows App SDK 1.7.250909003. The declared Windows 10 build 17763 minimum is unchanged. (<a href="https://github.com/mono/SkiaSharp/pull/5321">#5321</a>, <a href="https://github.com/mono/SkiaSharp/pull/5390">#5390</a>)</li>
+</ul>
+<h2 id="harfbuzzsharp-1440100">HarfBuzzSharp 14.4.0.100</h2>
+<p>Keeps native HarfBuzz at 14.4.0 while reducing AddUtf32 string and feature-string allocations. Linux calls stay within the bundled HarfBuzz implementation to avoid GTK load-order conflicts, callback boolean widths match hb_bool_t, and the shared Apple and Tizen platform requirements rise with SkiaSharp.</p>
+<h2 id="community-contributors-">Community Contributors ❤️</h2>
+<p>Thank you to everyone who contributed to this release!</p>
+<table>
+<thead>
+<tr>
+<th>Contributor</th>
+<th>Contributions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/ramezgerges">@ramezgerges</a></td>
+<td>Linux NoDependencies font discovery, precompiled WebGPU support and Uno 7 integration. (<a href="https://github.com/mono/SkiaSharp/pull/5086">#5086</a>, <a href="https://github.com/mono/SkiaSharp/pull/5316">#5316</a>, <a href="https://github.com/mono/SkiaSharp/pull/5377">#5377</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/akoeplinger">@akoeplinger</a></td>
+<td>Dependency-automation cleanup and corrected issue-author handling. (<a href="https://github.com/mono/SkiaSharp/pull/5481">#5481</a>, <a href="https://github.com/mono/SkiaSharp/pull/5484">#5484</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/VirgilMing">@VirgilMing</a></td>
+<td>Linux HarfBuzz symbol isolation and browser canvas test synchronization. (<a href="https://github.com/mono/SkiaSharp/pull/5352">#5352</a>, <a href="https://github.com/mono/SkiaSharp/pull/5353">#5353</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dalexsoto">@dalexsoto</a></td>
+<td>Contextual terminology corrections for compliance checks. (<a href="https://github.com/mono/SkiaSharp/pull/5412">#5412</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rolfbjarne">@rolfbjarne</a></td>
+<td>Removed unused sample files. (<a href="https://github.com/mono/SkiaSharp/pull/5441">#5441</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Saad-elnagar">@Saad-elnagar</a></td>
+<td>Removed the obsolete libmicrohttpd notice. (<a href="https://github.com/mono/SkiaSharp/pull/5403">#5403</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="release-candidate-1-november-4-2026">Release Candidate 1 (November 4, 2026)</h2>
+<p>Added Uno 7 integration, display-paced Android texture rendering and font/stream lifetime fixes. It also corrected callback widths and Linux HarfBuzz symbol conflicts, tightened input validation and raised Apple native minimums to macOS 12 and iOS-family 15.</p>
+<p><a href="https://github.com/mono/SkiaSharp/compare/v4.156.0-preview.1.26512.10...v4.156.0-rc.1.26553.11">Full changelog</a></p>
+<h2 id="preview-1-october-12-2026">Preview 1 (October 12, 2026)</h2>
+<p>Introduced Skia m156, GTK4 GPU drawing and Linux NoDependencies font discovery. GTK raster painting defaults to physical pixels; Tizen packages require Tizen 10, and WebAssembly archives align with .NET 11.</p>
+<p><a href="https://github.com/mono/SkiaSharp/compare/v4.155.4...v4.156.0-preview.1.26512.10">Full changelog</a></p>
+<hr>
+<p><small class="text-body-secondary">Release notes generated on 2026-12-02 at 20:46 UTC.</small></p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/mono/SkiaSharp/blob/main/documentation/docfx/releases/4.156.0.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          main · main · 67965f7
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
