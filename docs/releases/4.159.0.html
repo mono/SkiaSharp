@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Version 4.159.0 | SkiaSharp </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Version 4.159.0 | SkiaSharp ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../TOC.html">
+      <meta name="docfx:tocrel" content="TOC.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/mono/SkiaSharp/blob/main/documentation/docfx/releases/4.159.0.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="SkiaSharp">
+            SkiaSharp
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled="" placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="version-41590">Version 4.159.0</h1>
+<!-- RELEASE-NOTES DATA (generated, do not edit) format:6 version:4.159.0 -->
+
+<blockquote>
+<p><strong>Programmable meshes and image comparisons</strong> · Released December 2, 2026 · <a href="https://www.nuget.org/packages/SkiaSharp/4.159.0">NuGet</a> · <a href="https://github.com/mono/SkiaSharp/releases/tag/v4.159.0">GitHub Release</a></p>
+</blockquote>
+<blockquote>
+<p><strong>API changes</strong> · <a href="4.159.0/index.html">SkiaSharp API diff</a> · <a href="harfbuzzsharp/15.0.0.100/index.html">HarfBuzzSharp API diff</a></p>
+</blockquote>
+<h2 id="highlights">Highlights</h2>
+<p>SkiaSharp 4.159.0 introduces programmable GPU meshes and experimental image-comparison APIs on the Skia m159 engine. The release adds WebAssembly SIMD CPU rasterization and Windows font-loading improvements, fixes Windows x64 image-decoding crashes and zero-initializes runtime-effect uniforms. Review the WebAssembly and Linux architecture support changes before upgrading.</p>
+<h2 id="breaking-changes">Breaking Changes</h2>
+<ul>
+<li><strong>Upgrade WebAssembly consumers to .NET 9 or later</strong> — SkiaSharp and HarfBuzzSharp no longer provide .NET 8 WebAssembly native assets. Upgrade WASM applications to .NET 9 or later: .NET 9/10 selects Emscripten 3.1.56, and .NET 11+ selects 6.0.2. Archives are not interchangeable across toolchains. Non-WebAssembly .NET 8 support is unchanged. (<a href="https://github.com/mono/SkiaSharp/pull/5700">#5700</a>)</li>
+<li><strong>Move Linux x86 applications to a supported architecture</strong> — Linux x86 native builds and NuGet asset entries have been removed. Retarget 32-bit Linux applications to a supported architecture such as x64 or ARM64 before taking these native packages; Windows x86 support is unaffected. (<a href="https://github.com/mono/SkiaSharp/pull/5784">#5784</a>)</li>
+</ul>
+<h2 id="engine">Engine</h2>
+<ul>
+<li><strong>Skia m159</strong> — Adds WebAssembly SIMD CPU rasterization, Windows font-loading improvements and native rendering corrections. HarfBuzzSharp's 15.0.0.100 package revision retains native HarfBuzz 15.0.0. (<a href="https://github.com/mono/SkiaSharp/pull/5685">#5685</a>)</li>
+</ul>
+<h2 id="security">Security</h2>
+<ul>
+<li><strong>Updated native dependencies</strong> — Skia bundles Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib copy is unchanged. (<a href="https://github.com/mono/SkiaSharp/pull/5916">#5916</a>)</li>
+</ul>
+<h2 id="api-surface">API Surface</h2>
+<ul>
+<li><strong>Custom GPU meshes</strong> — SKMesh specifications compile SkSL vertex and fragment programs for indexed or non-indexed geometry drawn with SKCanvas.DrawMesh. Builders support uniforms and child effects, with CPU-backed and Ganesh GPU-backed buffers. Drawing is GPU-only: raster surfaces perform no mesh drawing. (<a href="https://github.com/mono/SkiaSharp/pull/5760">#5760</a>)</li>
+<li><strong>Experimental image comparisons</strong> — The new SkiaSharp.Testing package compares SKImage, SKBitmap and SKPixmap inputs with channel tolerances, masks, mismatch budgets and error metrics, and creates caller-owned difference images. Opt in to the experimental API through diagnostic SKIA4001; comparison results retain no native handles. (<a href="https://github.com/mono/SkiaSharp/pull/5293">#5293</a>)</li>
+</ul>
+<h2 id="bug-fixes">Bug Fixes</h2>
+<ul>
+<li><strong>Windows x64 image recovery</strong> — Prevents Windows x64 Clang image-error recovery crashes, including malformed JPEG decoding and lazy non-JPEG PDF images, while retaining indirect-call Control Flow Guard. — ❤️ <a href="https://github.com/SimonCropp">@SimonCropp</a> (<a href="https://github.com/mono/SkiaSharp/pull/5827">#5827</a>)</li>
+<li><strong>Correct Apple device frameworks</strong> — iOS/tvOS device frameworks now contain only device archives and metadata, avoiding simulator slices and platform declarations that could fail App Store validation. Simulator frameworks retain their own slices. — ❤️ <a href="https://github.com/kdpkke">@kdpkke</a> (<a href="https://github.com/mono/SkiaSharp/pull/5649">#5649</a>)</li>
+<li><strong>Predictable runtime-effect uniforms</strong> — New SKRuntimeEffectUniforms blocks start zeroed, and Reset clears the same buffer in place instead of allocating. — ❤️ <a href="https://github.com/taublast">@taublast</a> (<a href="https://github.com/mono/SkiaSharp/pull/5843">#5843</a>)</li>
+<li><strong>Trim-safe MAUI views</strong> — MAUI SKGLView uses a statically expressed Window binding to remove its string-path trimming warning without changing behavior. — ❤️ <a href="https://github.com/bhall-ctre">@bhall-ctre</a> (<a href="https://github.com/mono/SkiaSharp/pull/5320">#5320</a>)</li>
+<li><strong>Texture and glyph correctness</strong> — Ganesh insets linear subset sampling to avoid exterior texels and retains software-mask clamping under large translations. Graphite guards translated subset sampling and glyph-atlas lifetimes during picture-shader recording. Mask-filtered glyph reloads and image-filter cache equality are also corrected. (<a href="https://github.com/mono/SkiaSharp/pull/5679">#5679</a>, <a href="https://github.com/mono/SkiaSharp/pull/5910">#5910</a>, <a href="https://github.com/mono/SkiaSharp/pull/5741">#5741</a>, <a href="https://github.com/mono/SkiaSharp/pull/5769">#5769</a>)</li>
+<li><strong>Native GPU and shader reliability</strong> — Adds an Imagination Vulkan descriptor-allocation workaround restricted to affected OOM paths. Ganesh completes pending submitted callbacks with false on disconnect, and SkSL preserves inlined declaration scope. (<a href="https://github.com/mono/SkiaSharp/pull/5741">#5741</a>, <a href="https://github.com/mono/SkiaSharp/pull/5910">#5910</a>)</li>
+<li><strong>Tizen CPU blur selection</strong> — Tizen's CPU blur configuration now reaches Skia itself, selecting the existing ThreeBoxApprox/Tent paths instead of the shader-based Gaussian candidate. Blur pixels and performance may differ. (<a href="https://github.com/mono/SkiaSharp/pull/5679">#5679</a>)</li>
+</ul>
+<h2 id="harfbuzzsharp-1500100">HarfBuzzSharp 15.0.0.100</h2>
+<p>HarfBuzzSharp 15.0.0.100 retains native HarfBuzz 15.0.0. Its iOS/tvOS device frameworks now exclude simulator binaries and metadata; WebAssembly requires .NET 9 or later, and Linux x86 native assets are no longer packaged.</p>
+<h2 id="community-contributors-">Community Contributors ❤️</h2>
+<p>Thank you to everyone who contributed to this release!</p>
+<table>
+<thead>
+<tr>
+<th>Contributor</th>
+<th>Contributions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/taublast">@taublast</a></td>
+<td>Zero-initialized runtime-effect uniforms, allocation-free buffer reset and test snapshot disposal. (<a href="https://github.com/mono/SkiaSharp/pull/5843">#5843</a>, <a href="https://github.com/mono/SkiaSharp/pull/5846">#5846</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/bhall-ctre">@bhall-ctre</a></td>
+<td>Trim-safe Window binding for MAUI SKGLView. (<a href="https://github.com/mono/SkiaSharp/pull/5320">#5320</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kdpkke">@kdpkke</a></td>
+<td>Correct device-only iOS/tvOS frameworks while retaining simulator outputs. (<a href="https://github.com/mono/SkiaSharp/pull/5649">#5649</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ramezgerges">@ramezgerges</a></td>
+<td>Restored the Uno Gallery in the Windows solution. (<a href="https://github.com/mono/SkiaSharp/pull/5145">#5145</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/SimonCropp">@SimonCropp</a></td>
+<td>Windows x64 image-decoding longjmp crash workaround. (<a href="https://github.com/mono/SkiaSharp/pull/5827">#5827</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="release-candidate-2-november-26-2026">Release Candidate 2 (November 26, 2026)</h2>
+<p>Added experimental image comparisons, zeroed runtime-effect uniforms and the Windows x64 decoding fix. It also removed Linux x86 assets, corrected the MAUI SKGLView trimming warning and adjusted Ganesh edge sampling and Tizen CPU blur selection.</p>
+<p><a href="https://github.com/mono/SkiaSharp/compare/v4.159.0-rc.1.26567.13...v4.159.0-rc.2.26576.7">Full changelog</a></p>
+<h2 id="release-candidate-1-november-17-2026">Release Candidate 1 (November 17, 2026)</h2>
+<p>Added programmable GPU mesh drawing and corrected iOS/tvOS device frameworks. Native fixes addressed mask-filtered glyphs, image-filter cache equality and Imagination Vulkan descriptor-allocation failures.</p>
+<p><a href="https://github.com/mono/SkiaSharp/compare/v4.159.0-preview.1.26563.22...v4.159.0-rc.1.26567.13">Full changelog</a></p>
+<h2 id="preview-1-november-14-2026">Preview 1 (November 14, 2026)</h2>
+<p>Introduced Skia m159 with WebAssembly SIMD CPU rasterization and Windows font-loading improvements. WebAssembly consumers now require .NET 9 or later; non-WASM .NET 8 support is unchanged.</p>
+<p><a href="https://github.com/mono/SkiaSharp/compare/v4.158.1...v4.159.0-preview.1.26563.22">Full changelog</a></p>
+<hr>
+<p><small class="text-body-secondary">Release notes generated on 2026-12-02 at 20:47 UTC.</small></p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/mono/SkiaSharp/blob/main/documentation/docfx/releases/4.159.0.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          main · main · 7e77b3a
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
