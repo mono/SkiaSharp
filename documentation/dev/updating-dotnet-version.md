@@ -76,6 +76,7 @@ All use `$(TFMPrevious)-platform$(TPVPrevious);$(TFMCurrent)-platform$(TPVCurren
 - [ ] `scripts/infra/managed/utils-managed.cake` — Framework check list (add new `netX.0`)
 - [ ] `source/SkiaSharp.NuGet.targets` — verify compiler XML remains packaged beside the matching `lib/<tfm>` and `ref/<tfm>` assemblies, including platform TFMs
 - [ ] `native/winui/build.cake` — WinUI Projection output path uses `$(WindowsTargetFrameworksPrevious)` 
+- [ ] `scripts/infra/docs/api-diff-tools.cake` + `scripts/VERSIONS.txt` — Move the API-diff MAUI and Apple reference packs (`Microsoft.Maui.*`, `Microsoft.<platform>.Ref.<tfm>_<tpv>`) to `TFMCurrent` and its Apple TPV, so the newest assemblies resolve against the SDK they were built with. Keep packs that have no current-TFM release (e.g. Tizen, `Microsoft.Maui.Controls.Compatibility`) on their last version.
 
 ### 7. Utility Projects
 
@@ -93,7 +94,7 @@ All use `$(TFMPrevious)-platform$(TPVPrevious);$(TFMCurrent)-platform$(TPVCurren
 - [ ] `scripts/azure-templates-stages-native-wasm.yml` — Add new .NET emscripten entry
 - [ ] `scripts/azure-templates-jobs-bootstrapper.yml` — Review workload install step
 
-> **WASM emsdk mapping (do this whenever the new SDK bundles a new Emscripten version).** The .NET WASM SDK links apps with a specific Emscripten toolchain, and static libraries must match that toolchain. Check the new SDK's bundled version (e.g. `dotnet workload list` / the `Microsoft.NET.Runtime.Emscripten.*` pack). Supported mapping: **.NET 9/10 → 3.1.56, .NET 11 → 6.0.2**. WebAssembly native assets require .NET 9 or later. The preview CI SDK and workload set are defined by `DOTNET_VERSION_PREVIEW` and `DOTNET_WORKLOAD_VERSION_PREVIEW` in `scripts/azure-templates-variables.yml`. When the toolchain changes for the new SDK, you must:
+> **WASM emsdk mapping (do this whenever the new SDK bundles a new Emscripten version).** The .NET WASM SDK links apps with a specific Emscripten toolchain, and static libraries must match that toolchain. Check the new SDK's bundled version (e.g. `dotnet workload list` / the `Microsoft.NET.Runtime.Emscripten.*` pack). Supported mapping: **.NET 9/10 → 3.1.56, .NET 11 → 6.0.2**. WebAssembly native assets require .NET 9 or later. The CI SDK and workload set are defined by `DOTNET_VERSION` and `DOTNET_WORKLOAD_VERSION` in `scripts/azure-templates-variables.yml`, and `EMSCRIPTEN_VERSION` there must match the toolchain the current SDK bundles. When the toolchain changes for the new SDK, you must:
 > 1. Add a build matrix block (all 4 `st`/`mt`/`simd`/`simd+mt` variants) for the new Emscripten version in `scripts/azure-templates-stages-native-wasm.yml`, and register its `native_wasm_<version>_*` artifacts in both merger lists in `scripts/azure-templates-stages-native-merge.yml`, so the packages ship a static library for it.
 > 2. Add a `NativeFileReference` entry for the new TFM in **all four** WASM targets files, keeping each `netX.0` on the Emscripten version its SDK actually uses:
 >    - `binding/SkiaSharp.NativeAssets.WebAssembly/buildTransitive/SkiaSharp.targets`
@@ -103,7 +104,7 @@ All use `$(TFMPrevious)-platform$(TPVPrevious);$(TFMCurrent)-platform$(TPVCurren
 >
 > Convention for the conditions: the **newest** entry stays open-ended (`VersionGreaterThanOrEquals(TFV, 'A')`) so a future SDK that keeps the same Emscripten version keeps working with no code change (e.g. .NET 9 and .NET 10 both use 3.1.56). Only when a new SDK actually *diverges* do you close the previous entry with an upper bound (`… and VersionLessThan(TFV, 'B')`) and add a new open-ended entry for the new version — `net9.0`–`net10.x` is capped at `< 11.0`, and `net11.0+` selects 6.0.2. The packaging globs (`**`/`*` over the version folder) pick up new version directories automatically — no nuspec/csproj change needed.
 
-The existing `tests/SkiaSharp.Tests.MSBuild` suite evaluates all four source/package targets for net9.0 through net12.0 with threading and SIMD on/off (64 evaluations), and verifies that unsupported frameworks fail with an actionable error. Its dummy archives verify item selection only, not native linking or execution. Validate new toolchains with source-built archives in producing CI, packaging, and the .NET preview WASM test job; do not substitute older downloaded natives.
+The existing `tests/SkiaSharp.Tests.MSBuild` suite evaluates all four source/package targets for net9.0 through net12.0 with threading and SIMD on/off (64 evaluations), and verifies that unsupported frameworks fail with an actionable error. Its dummy archives verify item selection only, not native linking or execution. Validate new toolchains with source-built archives in producing CI, packaging, and the WASM test job; do not substitute older downloaded natives.
 
 ### 10. Docker Images
 
@@ -195,9 +196,10 @@ Since platform workloads only support 2 versions at a time, testing a preview me
 3. Build and test on the branch
 4. Merge when the new .NET version goes GA
 
-To validate a preview without upgrading the repository, provision it side-by-side
-using the descriptors below. The existing preview WASM and MSBuild package-test
-jobs explicitly select their preview SDK; other jobs keep repository `global.json`.
+To validate a preview without upgrading the repository, add a side-by-side SDK
+descriptor (below) to the jobs that need it and select it for that job with
+`jobSdkVersion`; all other jobs keep repository `global.json`. No job does this
+by default.
 
 ## Declarative CI SDK and Workload Provisioning
 
@@ -252,7 +254,7 @@ dotnet new console -f net10.0-ios
 ## Workload Pinning
 
 Workload pins are declared by each SDK descriptor's `workloadSetVersion`, using
-`DOTNET_WORKLOAD_VERSION` or `DOTNET_WORKLOAD_VERSION_PREVIEW` as appropriate.
+`DOTNET_WORKLOAD_VERSION`.
 The helper receives `-SdkVersion`, `-WorkloadSetVersion` and explicit workload IDs.
 It uses workload sets (`dotnet workload install --version <version>`) for
 reproducible builds.
