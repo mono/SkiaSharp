@@ -262,6 +262,7 @@ safe-outputs:
     fallback-as-issue: false
     preserve-branch-name: true
     recreate-ref: true
+    max-patch-files: 150 # default 100; release-line refreshes reached 116 and 131 files
 ---
 
 # Write release notes and open the docs PR
