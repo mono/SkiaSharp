@@ -22,6 +22,8 @@ jobs:
     env:
       GIT_SYNC_DEPS_SKIP_EMSDK: "1"
       SKIASHARP_TEST_CET_MODE: strict
+      GALLIUM_DRIVER: softpipe
+      LIBGL_ALWAYS_SOFTWARE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -32,6 +34,12 @@ jobs:
           python-version: "3.12"
       - name: Initialize native sources
         run: git submodule update --init --recursive externals/skia
+      - name: Provision software OpenGL and Vulkan
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./scripts/infra/tests/windows/install-mesa-gl.ps1
+          ./scripts/infra/tests/windows/install-vulkan-icd.ps1
       - name: Build Windows x64 natives from source
         shell: pwsh
         run: |
