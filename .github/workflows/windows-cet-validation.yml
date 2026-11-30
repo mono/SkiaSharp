@@ -1,0 +1,81 @@
+name: Validate - Windows CET
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/windows-cet-validation.yml
+      - native/windows/build.cake
+      - native/windows/libHarfBuzzSharp/libHarfBuzzSharp.vcxproj
+      - tests/CetPolicyFixture.cs
+      - tests/CetRuntimeTests.cs
+      - tests/Directory.Build.targets
+      - tests/SkiaSharp.Tests.Native/Cases/WindowsCetCompatibility.ps1
+
+permissions:
+  contents: read
+
+jobs:
+  windows-cet:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 150
+    env:
+      GIT_SYNC_DEPS_SKIP_EMSDK: "1"
+      SKIASHARP_TEST_CET_MODE: strict
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Initialize native sources
+        run: git submodule update --init --recursive externals/skia
+      - name: Build Windows x64 natives from source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet tool restore
+          ./scripts/infra/native/windows/select-vs.ps1
+          ./scripts/infra/native/windows/install-components.ps1
+          ./scripts/infra/native/windows/select-llvm.ps1
+          ./scripts/infra/native/shared/install-ninja.ps1
+          $env:PYTHON_EXE = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+          dotnet cake native/windows/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+      - name: Verify native DLL CET markers and hashes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $readobj = Join-Path $env:LLVM_HOME 'bin/llvm-readobj.exe'
+          if (!(Test-Path -LiteralPath $readobj -PathType Leaf)) { throw "Missing $readobj" }
+          $nativeDir = (Resolve-Path output/native/windows/x64).Path
+          foreach ($name in 'libSkiaSharp.dll', 'libHarfBuzzSharp.dll') {
+            $path = Join-Path $nativeDir $name
+            $headers = (& $readobj --file-headers --coff-debug-directory $path) -join "`n"
+            if ($headers -notmatch '(?m)^Format: COFF-x86-64$' -or
+                $headers -notmatch '(?m)^\s*IMAGE_DLL_CHARACTERISTICS_EX_CET_COMPAT\s+\(0x1\)') {
+              throw "Missing x64 CET compatibility marker: $path"
+            }
+            Get-FileHash -Algorithm SHA256 $path | Format-List Path, Hash
+          }
+          "SKIASHARP_TEST_CET_NATIVE_DIR=$nativeDir" | Add-Content $env:GITHUB_ENV
+      - name: Run unit tests under strict CET
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 `
+            -p:TestingPlatformCaptureOutput=false -- --show-live-output on --report-trx
+      - name: Upload CET evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-cet-evidence
+          path: |
+            output/native/windows/x64/libSkiaSharp.dll
+            output/native/windows/x64/libHarfBuzzSharp.dll
+            tests/**/TestResults/*.trx
+          if-no-files-found: warn
