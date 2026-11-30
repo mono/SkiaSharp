@@ -2,6 +2,11 @@ name: Validate - Windows CET
 
 on:
   workflow_dispatch:
+    inputs:
+      device_tests:
+        description: Run Windows MAUI device tests under strict CET
+        type: boolean
+        default: false
   pull_request:
     paths:
       - .github/workflows/windows-cet-validation.yml
@@ -10,6 +15,7 @@ on:
       - tests/CetPolicyFixture.cs
       - tests/CetRuntimeTests.cs
       - tests/Directory.Build.targets
+      - tests/SkiaSharp.Tests.Devices/MauiProgram.cs
       - tests/SkiaSharp.Tests.Native/Cases/WindowsCetCompatibility.ps1
 
 permissions:
@@ -77,6 +83,55 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 `
             -p:TestingPlatformCaptureOutput=false -- --show-live-output on --report-trx
+      - name: Prepare Windows MAUI device tests
+        if: ${{ github.event_name == 'pull_request' || inputs.device_tests }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet workload install maui-windows --version 10.0.401
+          dotnet cake native/winui/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+          dotnet cake native/winui-angle/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+          $readobj = Join-Path $env:LLVM_HOME 'bin/llvm-readobj.exe'
+          foreach ($name in 'SkiaSharp.Views.WinUI.Native.dll', 'libEGL.dll', 'libGLESv2.dll') {
+            $path = Join-Path 'output/native/winui/x64' $name
+            $headers = (& $readobj --file-headers --coff-debug-directory $path) -join "`n"
+            if ($headers -notmatch '(?m)^Format: COFF-x86-64$' -or
+                $headers -notmatch '(?m)^\s*IMAGE_DLL_CHARACTERISTICS_EX_CET_COMPAT\s+\(0x1\)') {
+              throw "Missing x64 CET compatibility marker: $path"
+            }
+            Get-FileHash -Algorithm SHA256 $path | Format-List Path, Hash
+          }
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name AllowDevelopmentWithoutDevLicense -PropertyType DWord -Value 1 -Force | Out-Null
+      - name: Run Windows MAUI device tests under strict CET
+        if: ${{ github.event_name == 'pull_request' || inputs.device_tests }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet cake --target=tests-windows --skipExternals=all --arch=x64 --cetMode=strict
+          $results = @(Get-ChildItem output/logs/testlogs/SkiaSharp.Tests.Devices.windows -Filter '*.trx' -Recurse)
+          if ($results.Count -eq 0) { throw 'No Windows MAUI test results were produced.' }
+          $evidence = @(foreach ($result in $results) {
+            [xml] $trx = Get-Content -LiteralPath $result.FullName -Raw
+            $trx.SelectNodes("//*[local-name()='UnitTestResult' and contains(@testName, 'RecordsPolicyAndLoadedNativeLibraries')]")
+          })
+          if ($evidence.Count -ne 1 -or $evidence[0].outcome -ne 'Passed') {
+            throw 'The CET runtime evidence test did not pass exactly once in the Windows MAUI process.'
+          }
+          $output = $evidence[0].InnerText
+          if ($output -notmatch 'enabled=True, strict=True, audit=False') {
+            throw 'The Windows MAUI process did not report strict CET enforcement.'
+          }
+          foreach ($name in 'libSkiaSharp.dll', 'libHarfBuzzSharp.dll') {
+            $hash = (Get-FileHash -Algorithm SHA256 (Join-Path $env:SKIASHARP_TEST_CET_NATIVE_DIR $name)).Hash
+            if ($output -notmatch ("(?m)^" + [regex]::Escape("$name`: path=") + "[^\r\n]*SHA256=$hash")) {
+              throw "The loaded $name did not report the source-built DLL hash $hash."
+            }
+          }
+          Write-Host $output
       - name: Upload CET evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -85,5 +140,7 @@ jobs:
           path: |
             output/native/windows/x64/libSkiaSharp.dll
             output/native/windows/x64/libHarfBuzzSharp.dll
+            output/native/winui/x64/*.dll
             tests/**/TestResults/*.trx
+            output/logs/testlogs/SkiaSharp.Tests.Devices.windows/**/*.trx
           if-no-files-found: warn
