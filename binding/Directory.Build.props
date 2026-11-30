@@ -9,4 +9,14 @@
     <NoWarn>$(NoWarn);NU5100;NU5131</NoWarn>
   </PropertyGroup>
 
+  <!-- NativeAssets projects compile no code worth debugging. Disable symbols here, not in
+       NativeAssets.Build.targets: the SDK decides whether CoreCompile outputs a .pdb before
+       Directory.Build.targets is imported, so disabling symbols that late leaves a .pdb output
+       that is never written. Every build then recompiles the project and everything that
+       references it, including the Android device test app's linker step. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.Contains('.NativeAssets.'))">
+    <DebugType>None</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
 </Project>

@@ -6,9 +6,8 @@ $ErrorActionPreference = 'Stop'
 # On Linux hosted agents the image ships with many toolchains (Swift,
 # Haskell, Julia, Miniconda, AWS CLI, etc.) that SkiaSharp never uses.
 # On macOS the pre-installed .NET and Homebrew caches can also be large.
-# On Windows this script is currently a no-op but is wired in so that
-# platform-specific cleanup can be added later without touching the
-# pipeline YAML.
+# On Windows the unused toolchains on C: are removed, since C: holds the
+# SDK, workloads and Docker images.
 
 # -----------------------------------------------------------------------
 # Helper: silently remove a path (works cross-platform, no error on miss)
@@ -16,12 +15,14 @@ $ErrorActionPreference = 'Stop'
 function Remove-IfExists {
     param([string[]]$Paths)
     foreach ($p in $Paths) {
+        if ([string]::IsNullOrWhiteSpace($p)) { continue }
         if (Test-Path $p) {
             Write-Host "  Removing $p"
             if ($IsLinux -or $IsMacOS) {
                 & sudo rm -rf $p
             } else {
-                Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue
+                # rd is much faster than Remove-Item for large trees with many small files.
+                & cmd /c "rd /s /q `"$p`"" 2>$null
             }
         }
     }
@@ -84,6 +85,28 @@ if ($IsLinux) {
     Write-Host "Cleaning up Docker and apt caches..."
     & sudo docker system prune -af 2>$null
     & sudo apt-get clean -qq 2>$null
+}
+
+# -----------------------------------------------------------------------
+# Windows-only: large toolchains on C: that SkiaSharp never uses
+# -----------------------------------------------------------------------
+# The workspace is on D:, but the SDK, workloads and Docker's image store
+# all live on C:, which starts with only ~28 GB free. The Windows Docker
+# sample job pulls the .NET 11 nanoserver-ltsc2025 SDK and ASP.NET images
+# and ran out of space on C: without this. CodeQL is kept because the
+# package pipeline runs CodeQL analysis.
+if ($IsWindows) {
+    Write-Host "Removing unused Windows toolchains..."
+    Remove-IfExists 'C:\msys64'
+    Remove-IfExists 'C:\ghcup', 'C:\tools\ghc'
+    Remove-IfExists $env:CONDA, 'C:\Miniconda'
+    Remove-IfExists $env:RUSTUP_HOME, $env:CARGO_HOME
+
+    if ($agentTools) {
+        Remove-IfExists (Join-Path $agentTools 'go')
+        Remove-IfExists (Join-Path $agentTools 'Ruby')
+        Remove-IfExists (Join-Path $agentTools 'PyPy')
+    }
 }
 
 # -----------------------------------------------------------------------
