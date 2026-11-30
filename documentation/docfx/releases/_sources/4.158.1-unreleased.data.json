@@ -1,0 +1,44 @@
+{
+  "format": 6,
+  "version": "4.158.1",
+  "family": "skiasharp",
+  "status": "unreleased",
+  "banner": {
+    "kind": "unreleased",
+    "date": null,
+    "nuget_url": null,
+    "preview_nuget_url": null,
+    "github_release_url": null
+  },
+  "harfbuzz": null,
+  "supersedes": [],
+  "superseded_by": null,
+  "api_links": [],
+  "tallies": {
+    "product": 1,
+    "mixed": 0,
+    "internal": 1
+  },
+  "breaking_candidates": [],
+  "contributors": [],
+  "previews": [],
+  "shipments": [],
+  "prs": {
+    "5877": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5877",
+      "title": "[M158] Sync software path mask-clamping fix",
+      "body": "[M158] Sync software path mask-clamping fix (#5877)\n\nRequires: https://github.com/mono/skia/pull/475\nChanges: https://github.com/mono/skia/compare/b4574ecb9b4292951c64ddce5619628fdaf0451d...356d0ce8e7327df7269f9b6a40666ec443b8c9cd\n\nAdvance the release/4.158.x Skia engine to the landed chrome/m158\nrendering fix without changing managed APIs or dependency versions.\n\n~~ Keep software path masks within their subsets ~~\n\nGanesh SoftwarePathRenderer passed a CPU-mapped mask domain to\nGrTextureEffect::MakeSubset. Float rounding under large cancelled\ntranslations and non-unit scales could pull the domain inward, skip the\nsubset clamp, and sample stale texels from reused approximate-fit mask\ntextures. Omit the domain so masks that do not fill their backing texture\nretain subset clamping.\n\nThe upstream regression compares output after different stale mask fills\nacross scales 1, 1.25 and 1.5 and translations 0, 1e7 and 3e7. Upstream\nreported 30 failing assertions on OpenGL and Vulkan without the fix.\n\n~~ Preserve reviewed sources at the landed native merge ~~\n\nPoint the submodule and Component Governance commitHash to native merge\n356d0ce8e7327df7269f9b6a40666ec443b8c9cd and record upstream chrome/m158\ncommit 5fab46f9aae6b48b396321b8ea98128ce4bfb51f. The native merge has two\nparents, contains reviewed head e126416a7328952f473b79405c9fc9fe59004990,\nand has the same tree as that head.\n\nIndependent regeneration matched all five binding sets; the review found\nno fork-patch, interop or DEPS changes. Tree equality preserves the\nreviewed native sources through repinning; it is not a new runtime test.\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "5870": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5870",
+      "title": "Bump to the next version (4.158.1) after release",
+      "body": "Co-authored-by: SkiaSharp Release Bot <noreply@github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    }
+  }
+}

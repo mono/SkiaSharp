@@ -15,9 +15,9 @@
   "superseded_by": null,
   "api_links": [],
   "tallies": {
-    "product": 1,
+    "product": 2,
     "mixed": 0,
-    "internal": 5
+    "internal": 9
   },
   "breaking_candidates": [],
   "contributors": [
@@ -32,6 +32,46 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "5897": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5897",
+      "title": "Raise release-notes PR file limit to 150",
+      "body": "The automatic release-notes PR has been blocked since 2026-11-27 by the\nsafe-outputs create-pull-request limit of 100 files (recent runs produced\n116 and 131 files).\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5882": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5882",
+      "title": "Compute ANGLE resource locations as unsigned",
+      "body": "Update the ANGLE warning patch to match the upstream review on the\nnarrowing-conversion CL: GetResourceLocation now accumulates the array\nindex into a GLuint result instead of narrowing it back to GLint.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5879": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5879",
+      "title": "[M159] Sync the software path mask clamping fix",
+      "body": "[M159] Sync the software path mask clamping fix (#5879)\n\nRequires: https://github.com/mono/skia/pull/476\nChanges: https://github.com/mono/skia/compare/436352e4a9d8146ce18d2dedfc84bd8c91da18c3...ea813f0e2f9468406babdc1ee589d41eddd48167\nChanges: https://github.com/google/skia/compare/b809e72312b060cfa2d865369b434840cf6c7538...220d4fc2d73c6361ac43263d2864bd19762117c0\n\nUpdate the SkiaSharp m159 native pin and Component Governance provenance\nfor an upstream Ganesh software path rendering fix. Large translations\ncancelled by path coordinates can round a CPU-computed mask domain\ninward. GrTextureEffect may then omit shader clamping and sample stale\ntexels outside the initialized portion of a reused approximate-fit mask.\nUpstream removes that domain so the mask subset retains clamping when it\ndoes not fill the backing texture.\n\nThe upstream regression seeds the reused mask with different coverage and\ncompares the rendered pixels under large translations and non-unit scales.\nUpstream reports 30 assertion failures before the fix and 44 passing Linux\nOpenGL and Vulkan tests afterward. SkiaSharp native builds disable Skia\ntools, so their native-artifact tests do not run that regression.\n\nThe parent PR's reported Linux source build and managed test suite passed\nagainst reviewed native commit a1abe30f24220c05c68a95d922e3348e29f4803e.\nThe landed two-parent merge ea813f0e2f9468406babdc1ee589d41eddd48167\ncontains that commit and has the same tree; repinning to it preserves the\nreviewed sources but is not another runtime test. Record that merge in the\nsubmodule and cgmanifest, and record upstream chrome/m159 commit\n220d4fc2d73c6361ac43263d2864bd19762117c0. The fork C API and DEPS are\nunchanged, regenerated bindings match, and package and ABI versions remain\nunchanged for this same-milestone sync.\n\nCo-authored-by: Julia Lavrova <jlavrova@google.com>\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "5887": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5887",
+      "title": "Update issue template version dropdowns",
+      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
+      "author": "github-actions[bot]",
+      "community": false,
+      "tag": "internal"
+    },
+    "5888": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5888",
+      "title": "docs: regenerate API diffs and release notes",
+      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+      "author": "github-actions[bot]",
+      "community": false,
+      "tag": "internal"
+    },
     "5885": {
       "url": "https://github.com/mono/SkiaSharp/pull/5885",
       "title": "docs: regenerate API diffs and release notes",
