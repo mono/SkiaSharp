@@ -1,0 +1,20 @@
+{
+  "theme": "Software path mask correction",
+  "highlights_headline": "Ganesh software path masks no longer sample stale pixels under large translations.",
+  "highlights_body": null,
+  "breaking": [],
+  "categories": [
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "Keep path sampling inside mask bounds",
+          "detail": "Large cancelled translations and non-unit scales can round a computed mask domain inward. Retaining subset clamping prevents unrelated pixels from reused backing textures from entering software-rendered path masks, without changing managed APIs.",
+          "prs": [5877]
+        }
+      ]
+    }
+  ],
+  "contributor_summaries": {},
+  "preview_summaries": {}
+}
