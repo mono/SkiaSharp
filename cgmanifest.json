@@ -20,7 +20,7 @@
       }
     },
     {
-      "comment": "Used by both Skia (via DEPS -> chromium fork) and ANGLE (via submodule -> same chromium fork). CVEs are filed against upstream madler/zlib. The component version is the canonical upstream release reported by the fork header, for CVE matching.",
+      "comment": "Used by Skia (via DEPS -> chromium fork). ANGLE pins its own zlib revision; see the ANGLE-only zlib registration. CVEs are filed against upstream madler/zlib. The component version is the canonical upstream release reported by the fork header, for CVE matching.",
       "component": {
         "type": "other",
         "other": {
@@ -233,6 +233,23 @@
           "version": "chromium/8118",
           "downloadUrl": "https://github.com/google/angle"
         }
+      }
+    },
+    {
+      "comment": "ANGLE-only: zlib pinned by ANGLE's DEPS (separate from Skia's zlib). The fork header reports 1.3.2.1-motley; the component version remains canonical upstream 1.3.2 for CVE matching.",
+      "component": {
+        "type": "other",
+        "other": {
+          "name": "zlib",
+          "version": "1.3.2",
+          "downloadUrl": "https://github.com/madler/zlib"
+        }
+      },
+      "angle_dependency": {
+        "name": "zlib",
+        "revision": "456ae730017b9b4bd3371927abc82627fd51feef",
+        "version_reviewed_identity": "https://chromium.googlesource.com/chromium/src/third_party/zlib@456ae730017b9b4bd3371927abc82627fd51feef",
+        "version_source": "zlib.h: ZLIB_VERSION \"1.3.2.1-motley\" (Chromium fork of canonical upstream 1.3.2), pinned by ANGLE chromium/8118 DEPS"
       }
     },
     {
