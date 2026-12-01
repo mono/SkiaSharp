@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inventory every hard-coded .NET version reference in the repository.
 
-Used by the update-dotnet skill (and documentation/dev/updating-dotnet-version.md)
+Used by the update-dotnet skill (see references/guide.md)
 instead of hand-maintained file lists, which go stale every release.
 
 It scans tracked files for references to the given .NET majors and groups the

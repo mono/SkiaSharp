@@ -26,9 +26,9 @@ the repository on `net11.0`/`net10.0`:
 | `TFMPrevious` | `net10.0` | `net11.0` |
 | Dropped | — | `net10.0` |
 
-The human guide, [`documentation/dev/updating-dotnet-version.md`](../../../documentation/dev/updating-dotnet-version.md),
-is the source of truth for **what** changes and why, with snippets and the known
-failure modes. Read it fully before editing. This skill adds the **how**: ordering,
+[`references/guide.md`](references/guide.md) is the source of truth for **what**
+changes and why, with snippets and the known failure modes. Read it fully before
+editing; "the guide" below means that file. This skill adds the **how**: ordering,
 the inventory script, decision checkpoints and the CI orchestration.
 
 Read `source/SkiaSharp.Build.props` first to learn the current window. If the
@@ -151,7 +151,7 @@ curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json
 2. Get an independent read-only review of `.github/workflows`, `.agents/skills`,
    scripts and Dockerfiles for stale versions. Last time, a skill script that
    forced the old TFM was only caught this way.
-3. Update `documentation/dev/updating-dotnet-version.md` with anything new: new
+3. Update `references/guide.md` with anything new: new
    inputs, new toolchain files (also add them to `TOOLCHAIN_REVIEW` in the script)
    and new failure modes. The next update depends on this.
 4. Open the PR with the repository template. Use the `pr-commit-message` skill
