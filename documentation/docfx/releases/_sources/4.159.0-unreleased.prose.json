@@ -1,16 +1,26 @@
 {
-  "theme": "Modern UWP drawing",
-  "highlights_headline": "Modern .NET UWP applications gain CPU and ANGLE-backed GPU drawing controls.",
-  "highlights_body": "The upcoming line adds a dedicated UWP views package and corrects software path-mask sampling under large translations.",
+  "theme": "GPU rendering servicing fixes",
+  "highlights_headline": "SkiaSharp 4.159.0 brings Skia servicing fixes for GPU rendering, shader inlining, and submission callbacks.",
+  "highlights_body": null,
   "breaking": [],
   "categories": [
     {
-      "heading": "Platform",
+      "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Modern .NET UWP views",
-          "detail": "SkiaSharp.Views.UWP adds SKXamlCanvas and ANGLE-backed SKSwapChainPanel for net10.0-windows10.0.26100.0, declaring Windows 10 build 17763 as its minimum. SkiaSharp.NativeAssets.UWP supplies x86, x64 and ARM64 integration assets. This does not restore legacy uap10.0 support.",
-          "prs": [4540]
+          "lead": "GPU subset sampling stays in bounds",
+          "detail": "Ganesh software path masks retain subset clamping to avoid exposing stale mask texels. Graphite guards subset-sampling optimizations against precision loss from large translations, even when those translations cancel on the CPU.",
+          "prs": [5910]
+        },
+        {
+          "lead": "Graphite glyph-atlas lifetimes corrected",
+          "detail": "Prevents atlas plots from becoming eligible for eviction between picture-shader key creation and recording the draw that consumes them. Scratch reads remain retained until the draw is recorded.",
+          "prs": [5910]
+        },
+        {
+          "lead": "Shader inlining preserves scope",
+          "detail": "Corrects SkSL inlining so child declarations and for-loop initializers remain valid and resolve in their intended scope.",
+          "prs": [5910]
         }
       ]
     },
@@ -18,25 +28,13 @@
       "heading": "Lifecycle & Internals",
       "bullets": [
         {
-          "lead": "Control-owned UWP drawing surfaces",
-          "detail": "PaintSurface callbacks receive control-managed resources. CPU surfaces are disposed after the callback, while GPU resources are released when the context is destroyed.",
-          "prs": [4540]
-        }
-      ]
-    },
-    {
-      "heading": "Bug Fixes",
-      "bullets": [
-        {
-          "lead": "Clamp software path masks",
-          "detail": "Ganesh keeps mask sampling inside the initialized texture subset when large translations cancel path coordinates, preventing stale mask pixels from entering the output at non-unit scales.",
-          "prs": [5879]
+          "lead": "Pending GPU submission callbacks complete at disconnect",
+          "detail": "Ganesh delivers pending submitted callbacks with false when its GPU disconnects during abandonment or clean teardown, instead of delaying them until object destruction.",
+          "prs": [5910]
         }
       ]
     }
   ],
-  "contributor_summaries": {
-    "FoggyFinder": "Modern .NET UWP views, native integration and packaged drawing samples."
-  },
+  "contributor_summaries": {},
   "preview_summaries": {}
 }

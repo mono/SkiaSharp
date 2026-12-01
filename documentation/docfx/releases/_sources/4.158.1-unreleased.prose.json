@@ -1,16 +1,41 @@
 {
-  "theme": "Software path mask correction",
-  "highlights_headline": "Ganesh software path masks no longer sample stale pixels under large translations.",
-  "highlights_body": null,
+  "theme": "Rendering and image reliability",
+  "highlights_headline": "SkiaSharp 4.158.1 fixes Windows x64 image-processing crashes and improves rendering and GPU teardown behavior.",
+  "highlights_body": "Skia servicing fixes protect surface snapshots, correct GPU subset sampling and shader inlining, and resolve pending submission callbacks during teardown.",
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Keep path sampling inside mask bounds",
-          "detail": "Large cancelled translations and non-unit scales can round a computed mask domain inward. Retaining subset clamping prevents unrelated pixels from reused backing textures from entering software-rendered path masks, without changing managed APIs.",
-          "prs": [5877]
+          "lead": "Windows x64 decoding and PDF crashes",
+          "detail": "Fixes process termination during JPEG or PNG error recovery in clang-built Windows x64 native libraries. This includes malformed JPEGs passed to SKCodec.Create and lazy non-JPEG images drawn to PDF. Windows ARM64, x86, and MSVC builds are unchanged.",
+          "prs": [5893]
+        },
+        {
+          "lead": "Surface snapshots remain isolated",
+          "detail": "Restores copy-on-write protection for image snapshots when source-free saveLayer filters, saveBehind restoration, or writable root-layer access modify the source surface.",
+          "prs": [5907]
+        },
+        {
+          "lead": "GPU subset sampling stays in bounds",
+          "detail": "Ganesh software path masks retain subset clamping to avoid stale texels under large cancelling translations and non-unit scales. Graphite guards subset-sampling optimizations against precision loss from large translations.",
+          "prs": [5877, 5907]
+        },
+        {
+          "lead": "Shader inlining preserves scope",
+          "detail": "Corrects SkSL inlining so child declarations and for-loop initializers remain valid and resolve in their intended scope.",
+          "prs": [5907]
+        }
+      ]
+    },
+    {
+      "heading": "Lifecycle & Internals",
+      "bullets": [
+        {
+          "lead": "Pending GPU submission callbacks complete at disconnect",
+          "detail": "Ganesh delivers pending submitted callbacks with false when its GPU disconnects during abandonment or clean teardown, instead of delaying them until object destruction.",
+          "prs": [5907]
         }
       ]
     }

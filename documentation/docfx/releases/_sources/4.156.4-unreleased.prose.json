@@ -1,16 +1,31 @@
 {
-  "theme": "Software path mask correction",
-  "highlights_headline": "Ganesh software path masks retain correct sampling bounds under large translations.",
-  "highlights_body": null,
+  "theme": "Rendering and decoding fixes",
+  "highlights_headline": "SkiaSharp 4.156.4 fixes Windows x64 image-processing crashes and improves rendering correctness.",
+  "highlights_body": "Skia servicing fixes protect surface snapshots, keep GPU sampling within image and mask subsets, and correct shader inlining.",
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Prevent stale mask pixels",
-          "detail": "Mask sampling remains clamped to its initialized subset when floating-point rounding under large cancelled translations and non-unit scales would otherwise expose stale pixels in reused textures. Managed APIs are unchanged.",
-          "prs": [5868]
+          "lead": "Windows x64 image error recovery",
+          "detail": "Fixes process termination during JPEG or PNG error recovery in clang-built Windows x64 native libraries, including malformed JPEG decoding and lazy PNG rendering to PDF. Other architectures and toolchains are unchanged.",
+          "prs": [5902]
+        },
+        {
+          "lead": "Surface snapshots remain isolated",
+          "detail": "Restores copy-on-write protection for image snapshots when source-free saveLayer filters, saveBehind restoration, or writable root-layer access modify the source surface.",
+          "prs": [5900]
+        },
+        {
+          "lead": "GPU subset sampling stays in bounds",
+          "detail": "Ganesh software path masks retain subset clamping to avoid stale texels under large cancelling translations. Graphite guards subset-sampling optimizations against precision loss from large translations.",
+          "prs": [5868, 5900]
+        },
+        {
+          "lead": "Shader inlining preserves scope",
+          "detail": "Corrects SkSL inlining so child declarations and for-loop initializers remain valid and resolve in their intended scope.",
+          "prs": [5900]
         }
       ]
     }
