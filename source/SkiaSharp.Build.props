@@ -70,8 +70,8 @@
   <!--
     Opt-in (off by default): shift the .NET version window forward one release, so projects target
     the preview .NET and its predecessor instead of the current/previous shipping versions. Dropping
-    the now-EOL oldest version lets everything build cleanly under a preview .NET SDK. Enabled by the
-    preview WASM test job.
+    the now-EOL oldest version lets everything build cleanly under a preview .NET SDK. Enabled by
+    passing previewtfm=true to the WASM tests (scripts/infra/tests/tests-wasm.cake).
   -->
   <PropertyGroup Condition="'$(UsePreviewTFM)' == 'true'">
     <TFMPrevious>net11.0</TFMPrevious>

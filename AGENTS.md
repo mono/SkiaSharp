@@ -429,6 +429,7 @@ and optional pre-publication BAR/CI package testing. See
 | Release notes | `/release-notes` | "generate release notes", "regenerate 3.119.x", "write release notes for" |
 | Skia analyst | `/skia-analyst` | "what changed", "what are we missing", "feature gap", "api diff", "scout features", "diff tags" |
 | Update Skia | `/update-skia` | "update to milestone NNN", "bump Skia" |
+| Update .NET | `/update-dotnet` | "update to .NET 12", "/update-dotnet 12", "bump the SDK", "drop net10" |
 | Review Skia update | `/review-skia-update` | "review the Skia merge PR" |
 | Merge Skia update | `/merge-skia-update` | "merge the Skia bump", "land the Skia sync PRs" |
 | PR commit message | `/pr-commit-message` | "write commit message for PR" |

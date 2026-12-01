@@ -1,210 +1,321 @@
-# Updating .NET Version in SkiaSharp
+# Updating the .NET Version
 
-This checklist documents every file that needs updating when bumping the .NET SDK version (e.g., .NET 10 → .NET 11).
+SkiaSharp ships full platform support for two .NET majors at a time. A .NET
+update moves that window forward one release: the new major becomes current,
+the current major becomes previous, and the old previous major is dropped.
+The .NET 10 → 11 update ([#5875](https://github.com/mono/SkiaSharp/pull/5875))
+is the reference example for everything below.
 
-## Terminology
+> **Agents:** run `/update-dotnet <major>` (for example `/update-dotnet 12`).
+> The [`update-dotnet`](../../.agents/skills/update-dotnet/SKILL.md) skill
+> follows this guide and adds the CI orchestration steps.
 
-| Property | Purpose | Example |
-|----------|---------|---------|
-| **TFMBase** | Lowest .NET for class libraries only (no platform TFMs) | `net6.0` |
-| **TFMPrevious** | Previous .NET with full platform support | `net10.0` |
-| **TFMCurrent** | Current .NET with full platform support | `net11.0` |
-| **TPV\*Previous** | Target Platform Versions for TFMPrevious | `TPViOSPrevious=26.0` |
-| **TPV\*Current** | Target Platform Versions for TFMCurrent | `TPViOSCurrent=27.2` |
+## The version window
 
-> **Important:** Starting with .NET 10, Apple TPVs use Xcode 26 unified SDK versioning. iOS, MacCatalyst, tvOS, and macOS all use `26.0` (not the OS version like `18.0` or `15.0`). Check for valid TPVs with `dotnet new console -f net10.0-ios` and observe the error message listing valid versions.
+All TFMs come from `source/SkiaSharp.Build.props`. Almost every project
+derives its frameworks from these properties, so the bump is mostly a
+single-file change plus everything that hard-codes a version.
 
-## Upgrade Checklist
+| Property | Meaning | .NET 11 value |
+|---|---|---|
+| `TFMBase` | Lowest .NET for plain class libraries | `net6.0` |
+| `TFMPrevious` | Previous major, all platform TFMs | `net10.0` |
+| `TFMCurrent` | Current major, all platform TFMs | `net11.0` |
+| `TPV<Platform>Previous` | Platform versions for `TFMPrevious` | Android `36.0`, Apple `26.0`, Tizen `10.0` |
+| `TPV<Platform>Current` | Platform versions for `TFMCurrent` | Android `37.0`, Apple `27.2` |
+| `MauiVersion` | MAUI package version per major | `11.0.10` / `10.0.110` |
+| `SupportedOSPlatformVersion` | Minimum OS per platform | Android `24.0`, Mac Catalyst `17.0`, macOS `14.0` |
 
-### 1. SDK & Workloads
+`netstandard2.0`, `netstandard2.1`, `net462` and `net48` are unaffected by a
+.NET bump.
 
-- [ ] **`global.json`** — Update `sdk.version` to the new SDK feature band (e.g., `10.0.100`). Use `"rollForward": "latestPatch"` to accept any patch version available on CI agents.
-- [ ] **`global.json` `tools.dotnet`** — Keep this equal to `sdk.version` and verify the selected SDK satisfies Arcade's CLI requirements for `dotnet package download`.
-- [ ] **Native WinUI projection** — Verify the root SDK works with VS 2026 MSBuild. The projection uses the repository `global.json`; it has no separate older SDK pin.
-- [ ] **`scripts/azure-templates-variables.yml`** — Update `DOTNET_VERSION` to the SDK patch and pin `DOTNET_WORKLOAD_VERSION` to a compatible workload set. The workload set may intentionally lag the SDK by whole feature bands when a newer set requires an unavailable Apple toolchain.
-- [ ] **Managed Apple pool and `XCODE_VERSION`** — Use an agent image containing the exact Xcode recommended by the workload set. Document any intentional cross-feature-band workload pin beside `DOTNET_WORKLOAD_VERSION`, including the unavailable toolchain that requires it. Keep native Apple builds on their separately pinned Xcode.
-- [ ] **`scripts/azure-templates-steps-dotnet.yml`** — Review host workload defaults and explicit job descriptors.
-- [ ] **`scripts/infra/managed/install-dotnet-workloads.ps1`** — Review the exact-SDK workload install and Samsung's pinned manifest handling.
-- [ ] **Developer documentation** — Refer to the authoritative version files instead of duplicating current SDK, workload, or package pins in prose or commands. Use clearly marked placeholders where a version must be supplied.
+## 1. Gather the inputs
 
-> **Note:** Do NOT set `workloadVersion` in `global.json`. Native builds skip SDK install but still read global.json, causing failures if the pinned workload version isn't pre-installed.
+Collect every version before editing anything. Most failures in past bumps came
+from a toolchain value that nobody looked up.
 
-### 2. Central Build Props
+| Input | Where to find it | .NET 11 value |
+|---|---|---|
+| SDK (GA patch) | [.NET release notes](https://github.com/dotnet/core/tree/main/release-notes) | `11.0.100` |
+| Workload set | `dotnet workload search version` with the new SDK | `11.0.100.1` |
+| Xcode | `RecommendedXcodeVersion` in `packs/Microsoft.iOS.Sdk.<tfm>_<tpv>/*/targets/Microsoft.iOS.Sdk.Versions.props` | `27.2` |
+| Apple TPVs | Same pack name (`Microsoft.iOS.Sdk.net11.0_27.2` → `27.2`) | `27.2` |
+| Android API and sdkmanager ID | Android workload manifest; the sdkmanager package may be `platforms;android-<api>.0` | `37.0` |
+| Minimum OS versions | Workload validation errors, or the workload manifests | Android `24`, Mac Catalyst `17`, macOS `14` |
+| Emscripten | `Microsoft.NET.Runtime.Emscripten.<version>.*` packs in the SDK | `6.0.2` |
+| MAUI | [MAUI releases](https://github.com/dotnet/maui/releases) | `11.0.10` |
+| ASP.NET Core | Same band as the runtime | `11.0.0` |
+| Uno.Sdk / Uno.WinUI | A **stable** Uno release built against the new GA workloads | `7.0.22` / `7.0.65` |
+| Tizen | [Samsung/Tizen.NET](https://github.com/Samsung/Tizen.NET) — is there a workload for the new band? | none; Tizen stays on `net10.0` |
+| Docker SDK tags | `docker manifest inspect mcr.microsoft.com/dotnet/sdk:<tag>` | `11.0.100-resolute`, `-nanoserver-ltsc2025` |
+| Cross-build images | `mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net<major>.0-cross-*` | `net11.0` |
 
-- [ ] **`source/SkiaSharp.Build.props`** — This is the most critical file:
-  - Shift TFMBase ← TFMPrevious (if dropping oldest base)
-  - Shift TFMPrevious ← TFMCurrent
-  - Set TFMCurrent to the new .NET version
-  - Update all TPV\*Previous values (copy from old TPV\*Current)
-  - Set new TPV\*Current values (check workload manifests: `dotnet workload list`)
-  - Update **SupportedOSPlatformVersion** minimums (check workload manifests for new minimums)
-  - Sections to update: BasicTargetFrameworks, PlatformTargetFrameworks, Windows, MAUI, MAUI App, Uno, DefineConstants
+Every NuGet package must restore from the approved feeds
+(`dotnet-public`, `dotnet-eng`). Check the new SDK's workload packs and any new
+package versions there first, and request mirroring for anything missing.
+`nuget.org` must not be added to `nuget.config`.
 
-> **SupportedOSPlatformVersion:** Each .NET version may raise the minimum supported OS versions. Read the installed workload manifests and update the values in `source/SkiaSharp.Build.props`; workload validation fails when these values are too low.
+## 2. Find every reference
 
-### 3. NativeAssets Platform Projects (14 files)
+Do not trust a file list in this document. Inventory the repository instead:
 
-All use `$(TFMPrevious)-platform$(TPVPrevious);$(TFMCurrent)-platform$(TPVCurrent)` pattern.
+```bash
+# Every hard-coded reference to the current and previous majors, grouped by area
+python3 .agents/skills/update-dotnet/scripts/find-dotnet-references.py 11 10
+```
 
-- [ ] `binding/SkiaSharp.NativeAssets.Android/SkiaSharp.NativeAssets.Android.csproj`
-- [ ] `binding/SkiaSharp.NativeAssets.iOS/SkiaSharp.NativeAssets.iOS.csproj`
-- [ ] `binding/SkiaSharp.NativeAssets.MacCatalyst/SkiaSharp.NativeAssets.MacCatalyst.csproj`
-- [ ] `binding/SkiaSharp.NativeAssets.tvOS/SkiaSharp.NativeAssets.tvOS.csproj`
-- [ ] `binding/SkiaSharp.NativeAssets.Tizen/SkiaSharp.NativeAssets.Tizen.csproj`
-- [ ] `binding/SkiaSharp.NativeAssets.macOS/SkiaSharp.NativeAssets.macOS.csproj` *(also has BasicTargetFrameworks)*
-- [ ] `binding/HarfBuzzSharp.NativeAssets.Android/HarfBuzzSharp.NativeAssets.Android.csproj`
-- [ ] `binding/HarfBuzzSharp.NativeAssets.iOS/HarfBuzzSharp.NativeAssets.iOS.csproj`
-- [ ] `binding/HarfBuzzSharp.NativeAssets.MacCatalyst/HarfBuzzSharp.NativeAssets.MacCatalyst.csproj`
-- [ ] `binding/HarfBuzzSharp.NativeAssets.tvOS/HarfBuzzSharp.NativeAssets.tvOS.csproj`
-- [ ] `binding/HarfBuzzSharp.NativeAssets.Tizen/HarfBuzzSharp.NativeAssets.Tizen.csproj`
-- [ ] `binding/HarfBuzzSharp.NativeAssets.macOS/HarfBuzzSharp.NativeAssets.macOS.csproj`
+It reports TFMs (`net11.0`, `net11.0-android`, cross-image tags), SDK bands
+(`11.0.100`), Docker tags (`sdk:11.0`), setup channels (`11.0.x`) and package
+pins (`Version="11.0.0"`). The output ends with a list of **toolchain files**
+that carry no version string but had to change in past bumps. Review all of
+them.
 
-### 4. Source Projects
+Each hit needs a decision:
 
-- [ ] `source/SkiaSharp.Views/SkiaSharp.Views.Blazor/SkiaSharp.Views.Blazor.csproj` — Update TFM list and add PackageReference for new `Microsoft.AspNetCore.Components.Web` version
+- **Current major → new major:** most hits. Example: `tests-netcore.cake` runs
+  `net11.0`, so for .NET 12 it runs `net12.0`.
+- **Current major → becomes previous:** keep it. Examples: consumer test
+  matrices and the Blazor `TFMPrevious` package reference.
+- **Previous major → drop:** remove it unless it is deliberately pinned
+  (Tizen, the Emscripten mapping, API-diff packs with no newer release).
+- **Coincidence or history:** leave it. Examples: `coverlet.msbuild` `10.0.0`,
+  benchmark result comments, release notes.
 
-### 5. Test Projects
+Re-run the script at the end. Every remaining hit should be deliberate.
 
-- [ ] `tests/SkiaSharp.Tests.Devices/SkiaSharp.Tests.Devices.csproj` — Uses `$(MauiTargetFrameworksAppCurrent)`
-- [ ] `tests/SkiaSharp.Tests.Integration/SkiaSharp.Tests.Integration.csproj` — Hardcoded TFM
-- [ ] `tests/SkiaSharp.Tests.Integration/Tests/LinuxConsoleTests.cs` — Hardcoded TFM in string template
-- [ ] `tests/SkiaSharp.Tests.Integration/Tests/Maui*Tests.cs` — Hardcoded TFMs in `TargetFramework` property
+## 3. SDK and the TFM window
 
-### 6. Cake Build Scripts
+`global.json` — the SDK and the Arcade CLI stay in lockstep:
 
-- [ ] `build.cake` — 4 hardcoded TFMs in test tasks (~lines 285, 333, 365, 397)
-- [ ] `scripts/infra/managed/utils-managed.cake` — Framework check list (add new `netX.0`)
-- [ ] `source/SkiaSharp.NuGet.targets` — verify compiler XML remains packaged beside the matching `lib/<tfm>` and `ref/<tfm>` assemblies, including platform TFMs
-- [ ] `native/winui/build.cake` — WinUI Projection output path uses `$(WindowsTargetFrameworksPrevious)` 
-- [ ] `scripts/infra/docs/api-diff-tools.cake` + `scripts/VERSIONS.txt` — Move the API-diff MAUI and Apple reference packs (`Microsoft.Maui.*`, `Microsoft.<platform>.Ref.<tfm>_<tpv>`) to `TFMCurrent` and its Apple TPV, so the newest assemblies resolve against the SDK they were built with. Keep packs that have no current-TFM release (e.g. Tizen, `Microsoft.Maui.Controls.Compatibility`) on their last version.
+```json
+"sdk": { "version": "11.0.100", "allowPrerelease": false, "rollForward": "latestPatch" },
+"tools": { "dotnet": "11.0.100" }
+```
 
-### 7. Utility Projects
+Do not add `workloadVersion` to `global.json`. Native jobs skip workload
+installation but still read `global.json`, so they would fail.
 
-- [ ] `utils/SkiaSharpGenerator/SkiaSharpGenerator.csproj`
-- [ ] `utils/NativeLibraryMiniTest/docker/NativeLibraryMiniTest.csproj`
+`scripts/azure-templates-variables.yml` — the CI pins:
 
-### 8. Sample Projects
+```yaml
+XCODE_VERSION: '27.2'
+XCODE_VERSION_NATIVE: '27.2'
+DOTNET_VERSION: '11.0.100'
+DOTNET_WORKLOAD_VERSION: '11.0.100.1'
+EMSCRIPTEN_VERSION: 6.0.2
+ANDROID_PLATFORM_VERSIONS: 24,36,37.0
+```
 
-- [ ] All `samples/Basic/*/SkiaSharpSample.csproj` — 16 files with hardcoded TFMs
-- [ ] `samples/Basic/UnoPlatform/SkiaSharpSample/Properties/launchSettings.json`
+`source/SkiaSharp.Build.props` — shift the window, copy the old current TPVs
+into the previous slots, set the new ones, add the new `MauiVersion` and drop
+the old one, then raise `SupportedOSPlatformVersion` to the new workload
+minimums:
 
-### 9. Pipeline YAML
+```xml
+<TFMPrevious>net10.0</TFMPrevious>
+<TFMCurrent>net11.0</TFMCurrent>
+...
+<MauiVersion Condition="$(TargetFramework.StartsWith('net11'))">11.0.10</MauiVersion>
+<MauiVersion Condition="$(TargetFramework.StartsWith('net10'))">10.0.110</MauiVersion>
+```
 
-- [ ] `scripts/azure-templates-variables.yml` — DOTNET_VERSION, DOTNET_WORKLOAD_VERSION, XCODE_VERSION, EMSCRIPTEN_VERSION, test device versions
-- [ ] `scripts/azure-templates-stages-native-wasm.yml` — Add new .NET emscripten entry
-- [ ] `scripts/azure-templates-jobs-bootstrapper.yml` — Review workload install step
+Also move the `UsePreviewTFM` block forward one release (it maps to the next
+preview, for example `net11.0` / `net12.0`).
 
-> **WASM emsdk mapping (do this whenever the new SDK bundles a new Emscripten version).** The .NET WASM SDK links apps with a specific Emscripten toolchain, and static libraries must match that toolchain. Check the new SDK's bundled version (e.g. `dotnet workload list` / the `Microsoft.NET.Runtime.Emscripten.*` pack). Supported mapping: **.NET 9/10 → 3.1.56, .NET 11 → 6.0.2**. WebAssembly native assets require .NET 9 or later. The CI SDK and workload set are defined by `DOTNET_VERSION` and `DOTNET_WORKLOAD_VERSION` in `scripts/azure-templates-variables.yml`, and `EMSCRIPTEN_VERSION` there must match the toolchain the current SDK bundles. When the toolchain changes for the new SDK, you must:
-> 1. Add a build matrix block (all 4 `st`/`mt`/`simd`/`simd+mt` variants) for the new Emscripten version in `scripts/azure-templates-stages-native-wasm.yml`, and register its `native_wasm_<version>_*` artifacts in both merger lists in `scripts/azure-templates-stages-native-merge.yml`, so the packages ship a static library for it.
-> 2. Add a `NativeFileReference` entry for the new TFM in **all four** WASM targets files, keeping each `netX.0` on the Emscripten version its SDK actually uses:
->    - `binding/SkiaSharp.NativeAssets.WebAssembly/buildTransitive/SkiaSharp.targets`
->    - `binding/HarfBuzzSharp.NativeAssets.WebAssembly/buildTransitive/HarfBuzzSharp.targets`
->    - `binding/IncludeNativeAssets.SkiaSharp.targets`
->    - `binding/IncludeNativeAssets.HarfBuzzSharp.targets`
->
-> Convention for the conditions: the **newest** entry stays open-ended (`VersionGreaterThanOrEquals(TFV, 'A')`) so a future SDK that keeps the same Emscripten version keeps working with no code change (e.g. .NET 9 and .NET 10 both use 3.1.56). Only when a new SDK actually *diverges* do you close the previous entry with an upper bound (`… and VersionLessThan(TFV, 'B')`) and add a new open-ended entry for the new version — `net9.0`–`net10.x` is capped at `< 11.0`, and `net11.0+` selects 6.0.2. The packaging globs (`**`/`*` over the version folder) pick up new version directories automatically — no nuspec/csproj change needed.
+## 4. Platforms
 
-The existing `tests/SkiaSharp.Tests.MSBuild` suite evaluates all four source/package targets for net9.0 through net12.0 with threading and SIMD on/off (64 evaluations), and verifies that unsupported frameworks fail with an actionable error. Its dummy archives verify item selection only, not native linking or execution. Validate new toolchains with source-built archives in producing CI, packaging, and the WASM test job; do not substitute older downloaded natives.
+### Apple: Xcode decides the agent image
 
-### 10. Docker Images
+The workload set's `RecommendedXcodeVersion` is enforced by
+`_ValidateXcodeVersion` whenever an Apple app is built, so every test and
+sample job needs that exact Xcode. Check that the macOS pools in
+`scripts/azure-pipelines-complete.yml`, `-package.yml` and `-tests.yml`
+provide it. Hosted Azure DevOps macOS images lag behind; SkiaSharp follows
+dotnet/maui and uses `AcesShared` with an `ImageOverride` demand. A new image
+may also need a one-time pool authorization for the internal pipelines.
 
-- [ ] Pin every `mcr.microsoft.com/dotnet/sdk` build image to the exact repository SDK patch while preserving its distro/OS suffix:
-  - `scripts/infra/docs/docker/Dockerfile`
-  - `scripts/infra/tests/docker/{alpine,alpine-nodeps,azurelinux,azurelinux-nodeps,nanoserver}/Dockerfile`
+Things that changed with a new image or Xcode last time:
+
+- The oldest iOS simulator leg in `scripts/azure-templates-stages-tests.yml`
+  must be a runtime the new Xcode ships.
+- An arm64 image needs the arm64 JDK (`scripts/infra/managed/install-openjdk.ps1`).
+- The tvOS simulator platform must be installed explicitly when the image
+  lacks it (samples and native macOS templates).
+- New SDK enforcement can break apps: Xcode 27 requires a
+  `UIApplicationSceneManifest` (MT7199), so the Uno iOS heads declare one and
+  register a `SceneDelegate` derived from `UnoUISceneDelegate`.
+- A new macOS version changes text rendering, so the macOS sample goldens in
+  `tests/Goldens/Samples/mac/` need re-baselining.
+
+### Android
+
+- Raise the oldest emulator leg to the new minimum API
+  (`scripts/azure-templates-stages-tests.yml`).
+- Add the new platform to `ANDROID_PLATFORM_VERSIONS` using the exact
+  sdkmanager ID (`37.0`, not `37`), and update the build-tools versions in
+  `scripts/azure-templates-jobs-bootstrapper.yml`.
+- Remove hard-coded `uses-sdk` values from sample manifests; the SDK derives
+  them from `SupportedOSPlatformVersion` (XA1036/XA4216).
+- Check runtime-pack architectures. .NET 11 Android Release builds use CoreCLR,
+  which has no 32-bit packs, so the sample is `android-arm64;android-x64`
+  (NETSDK1181).
+
+### Tizen
+
+Tizen is Samsung's workload and may not exist for the new band. Then keep Tizen
+on the last supported band: the NativeAssets Tizen projects target
+`$(TFMPrevious)-tizen$(TPVTizenPrevious)` and `TPVTizenCurrent` is removed.
+`DOTNET_TIZEN_MANIFEST_BAND` / `_VERSION` stay on Samsung's published band.
+
+### WebAssembly: Emscripten mapping
+
+Static libraries must match the Emscripten version that each SDK links with.
+When a new SDK changes it:
+
+1. Add a build matrix block (st, mt, simd, simd+mt) to
+   `scripts/azure-templates-stages-native-wasm.yml` and register its
+   `native_wasm_<version>_*` artifacts in both merger lists in
+   `scripts/azure-templates-stages-native-merge.yml`.
+2. Cap the previous entry and add an open-ended entry for the new one in all
+   four targets files: the two `buildTransitive/*.targets` under
+   `binding/*.NativeAssets.WebAssembly/` and
+   `binding/IncludeNativeAssets.{SkiaSharp,HarfBuzzSharp}.targets`.
+
+   ```xml
+   <NativeFileReference Include="$(SkiaSharpStaticLibraryPath)/3.1.56/$(_SkiaSharpNativeBinaryType)/*.a"
+     Condition="$([MSBuild]::VersionGreaterThanOrEquals($(TargetFrameworkVersion), '9.0')) and $([MSBuild]::VersionLessThan($(TargetFrameworkVersion), '11.0'))" />
+   <NativeFileReference Include="$(SkiaSharpStaticLibraryPath)/6.0.2/$(_SkiaSharpNativeBinaryType)/*.a"
+     Condition="$([MSBuild]::VersionGreaterThanOrEquals($(TargetFrameworkVersion), '11.0'))" />
+   ```
+
+   Keep the newest entry open-ended so a later SDK with the same toolchain
+   needs no change. Packaging globs pick up the new folder automatically.
+3. Update `EMSCRIPTEN_VERSION` and the emsdk build in
+   `.github/workflows/build-site.yml`.
+4. Extend the framework matrix in `tests/SkiaSharp.Tests.MSBuild` if needed.
+   It evaluates the targets for every supported framework.
+
+### Blazor
+
+`SkiaSharp.Views.Blazor` lists `$(TFMPrevious)` first. The SDK packs static
+web assets from the first listed TFM, and a .NET 11+ representative switches to
+a JSON manifest layout that older SDKs cannot read. Keep the oldest supported
+major first, and add the matching `Microsoft.AspNetCore.Components.Web` pin for
+the new major. New Blazor analyzers may need suppressing in samples (BL0016 in
+.NET 11).
+
+## 5. Hard-coded frameworks
+
+The inventory script finds these. Last time they were:
+
+- **Test cake scripts:** `scripts/infra/tests/tests-{netcore,container,android,ios,maccatalyst,windows}.cake`.
+- **Fuzzing:** `scripts/infra/security/fuzzing/fuzzing.cake`.
+- **Native WinUI projection output path:** `native/winui/build.cake`. It follows `TFMPrevious`.
+- **Integration tests:** `tests/SkiaSharp.Tests.Integration`. Update `BaseFramework`, `SdkVersion`, the MAUI test TFMs and `LinuxConsoleTests`.
+- **Test projects that pin a framework:**
+  - `tests/SkiaSharp.Tests.Samples`
+  - `tests/SkiaSharp.Tests.MSBuild`
+  - `tests/SkiaSharp.Tests.Wasm`
+  - `tests/SkiaSharp.Gallery.Tests.Console`
+  - `tests/SkiaSharp.Vulkan.Tests`
+- **Samples:** every `samples/Basic/*` project, the Gallery, SkiaFiddle, and their `launchSettings.json` and READMEs.
+- **Utilities and benchmarks:**
+  - `utils/SkiaSharpGenerator`
+  - `utils/NativeLibraryMiniTest`
+  - `benchmarks/SkiaSharp.Benchmarks.Tracking*`
+  - `.github/workflows/track-benchmarks.yml`
+
+### Docker
+
+- Pin every repository-context SDK image to the exact SDK patch, and keep its
+  OS suffix unless the release moved base OS:
+  - `scripts/infra/docs/docker`
+  - `scripts/infra/tests/docker/*`
   - `tests/Dockerfile.linux`
-- [ ] Update every native `DOTNET_SDK_VERSION` argument to the exact repository SDK patch:
-  - `scripts/infra/native/android/docker/Dockerfile`
-  - `scripts/infra/native/linux/docker/{alpine,bionic,glibc}/Dockerfile`
-  - `scripts/infra/native/tizen/docker/Dockerfile`
-  - `scripts/infra/native/wasm/docker/Dockerfile`
-- [ ] In the WASM Dockerfile, use `dotnet-install.sh --version ${DOTNET_SDK_VERSION}`. Do not use `--channel` with an exact SDK version.
-- [ ] Keep isolated consumer/sample contexts on the floating .NET major tag so they exercise the latest servicing release:
-  - `samples/Basic/DockerConsole/{linux,windows}.Dockerfile`
-  - `samples/Basic/DockerWebApi/{linux,windows}.Dockerfile`
-  - The generated Dockerfile string in `tests/SkiaSharp.Tests.Integration/Tests/LinuxConsoleTests.cs`
-- [ ] Verify every complete MCR tag exists with `docker manifest inspect mcr.microsoft.com/dotnet/sdk:<tag>`. Verify SDKs installed by `dotnet-install.sh` have published artifacts for every host architecture used by the image.
+  - fuzzing
 
-Images that run `dotnet` against the checked-out repository must provide an SDK compatible with the root `global.json`; this includes the local docs image, CI container-test images, and `tests/Dockerfile.linux`. The sample Dockerfiles and generated Linux integration-test project build isolated contexts without the repository `global.json`, so their floating current-major SDK tags intentionally validate the latest servicing release for `TFMCurrent`.
+  .NET 11 moved `-noble` → `-resolute` and `-nanoserver-ltsc2022` → `-ltsc2025`.
+- Update `DOTNET_SDK_VERSION` in the native Dockerfiles under
+  `scripts/infra/native/*/docker` and the `net<major>.0` cross-image tags. New
+  cross images can lack tools that the old ones had gained (.NET 11 images
+  had no `binutils`).
+- Keep the isolated sample Dockerfiles (`samples/Basic/Docker*`) on the
+  floating major tag, so they test the latest servicing release.
 
-Keep each distro/OS suffix unchanged when updating either kind of image unless the upstream SDK release transitions to a newer base OS (for example, .NET 11 moved from `-noble` to `-resolute` and from `-nanoserver-ltsc2022` to `-nanoserver-ltsc2025`, while retaining `-alpine3.24` and `-azurelinux3.0`). Runtime and ASP.NET base images are separate from the build SDK pin; do not change them as part of an SDK-only alignment unless the runtime itself is also being updated.
+## 6. Dependencies
 
-If the exact SDK patch is not published for an existing distro suffix, explicitly review the distro change rather than choosing an unavailable tag.
+- **MAUI:** set `MauiVersion` in `source/SkiaSharp.Build.props`.
+- **Uno:** update the `Uno.Sdk/<version>` project SDK in the Uno sample
+  projects (Basic, Gallery, SkiaFiddle), `Uno.WinUI` in
+  `SkiaSharp.Views.Uno.WinUI.csproj` and `scripts/VERSIONS.txt`, and
+  `Uno.Monaco.Editor` in SkiaFiddle. Prerelease Uno builds compiled against a
+  preview workload fail on GA (CS1705).
+- **ASP.NET Core:** update the Blazor library, samples and WASM test pins.
+- **API diffs:** move the MAUI and Apple reference packs in
+  `scripts/infra/docs/api-diff-tools.cake` and `scripts/VERSIONS.txt` to the
+  new major (`Microsoft.<platform>.Ref.net11.0_27.2`). Keep packs with no
+  new-major release on their last version.
 
-### 11. NuGet & Feeds
+## 7. Automation, skills and docs
 
-- [ ] `nuget.config` — Remove old preview feeds, keep dotnet-public + dotnet-eng + test-device-runners
+- **GitHub workflows:** most use `global-json-file: global.json`. Check
+  hard-coded `-f net<major>` arguments (`build-site.yml`,
+  `track-benchmarks.yml`) and emsdk versions.
+- **Skills:** check the scripts and commands that pass a framework. For
+  example, the `update-skia` skill runs tests with `-p:TargetFramework=net<major>.0`.
+- **`AGENTS.md`:** update the test command.
+- **Developer docs:** `documentation/dev/*` should point to the authoritative
+  version files instead of repeating pins.
 
-> **Note:** `nuget.org` is a disallowed source in the SkiaSharp CI pipeline. If you encounter missing package restore errors during development, you can temporarily add nuget.org to work through issues, but it **must be removed before merging**. Request mirroring for any missing packages.
+## 8. Validate
 
-## Pre-Merge Checklist
+Locally (see `AGENTS.md`):
 
-Before merging a .NET upgrade PR, verify these items:
+```bash
+dotnet cake --target=externals-download          # C#-only bump; no native changes
+dotnet build binding/SkiaSharp/SkiaSharp.csproj
+dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0
+```
 
-- [ ] **`nuget.config`** — Must NOT contain `nuget.org` source (disallowed in CI)
-- [ ] **All CI stages pass** — Tests, samples, API diff, and package stages must be green
-- [ ] **Documentation updated** — `documentation/dev/updating-dotnet-version.md` reflects any new learnings
+In CI, a .NET bump touches every stage, so both pipelines must be green:
 
-## Known Issues & Breaking Changes
+- **Public (dnceng-public, definition 345):** runs on the PR.
+- **Internal (dnceng/internal):** runs package (1642), then tests (1630).
+  PR branches don't trigger them automatically. Push the branch to the
+  internal mirror and queue the package build; tests then run from its
+  artifacts. Queue tests against an older package build to check
+  infrastructure changes early. The `update-dotnet` skill has the commands.
 
-When upgrading .NET versions, watch for these common issues:
+## Known failure modes
 
-### Floating-Point Precision Changes
-.NET 9 changed `System.Numerics.Matrix4x4.CreateFromAxisAngle` to go through `Quaternion`, producing slightly different floating-point results. Tests using exact float comparisons may need tolerance adjustments. The `AssertSimilar` helper in `tests/Tests/SkiaSharp/SKTest.cs` uses `Math.Round()` (not truncation) to handle this.
+Each of these surfaced during the .NET 11 update.
 
-### Apple TPV Version Numbering  
-Starting with .NET 10, Apple workloads use **Xcode 26 unified SDK versioning**. The TPV is `26.0` for all Apple platforms, not the OS version numbers like `18.0` (iOS), `15.0` (MacCatalyst), etc. Build errors like `NETSDK1140: 18.0 is not a valid TargetPlatformVersion for iOS` indicate this issue.
+| Symptom | Cause | Fix |
+|---|---|---|
+| `_ValidateXcodeVersion` fails on Apple builds | Workload set recommends a newer Xcode than the agent has | Move macOS jobs to an image with that Xcode |
+| `invalid developer directory '/Applications/Xcode_<v>.app'` | Pool/image override lacks the pinned Xcode | Use the pool from the pipeline YAML; don't override to a hosted image |
+| iOS oldest leg fails to boot | Simulator runtime not shipped with the new Xcode | Raise the oldest iOS leg |
+| MT7199 on Uno iOS heads | New iOS SDK requires the scene lifecycle | Add `UIApplicationSceneManifest` and a `SceneDelegate` |
+| `ApiTest.LibraryImportsUseCdeclCallingConvention` fails on Mac Catalyst | Debug arm64 Catalyst defaults to SDK-only trimming | `MtouchLink=None` for Debug in the device test project |
+| `sdkmanager` can't find `platforms;android-<api>` | Package ID has a minor version | Use `<api>.0` in `ANDROID_PLATFORM_VERSIONS` |
+| NETSDK1181 for `android-arm`/`android-x86` | No 32-bit CoreCLR Android runtime packs | Use 64-bit RIDs only |
+| XA1036/XA4216 | Hard-coded `uses-sdk` below the new minimum | Remove it from the manifest |
+| CS1705 Java.Interop mismatch | Prerelease Uno built against a preview workload | Move to a stable Uno release |
+| Android API 36 job loses its agent | NativeAssets projects rebuilt on every build; the test step relinked while the emulator ran | Set `DebugType=None` for NativeAssets in `binding/Directory.Build.props` (fixed in #5875) |
+| Windows Docker sample: `not enough space on the disk` | Bigger SDK/images fill C: on hosted agents | `free-disk-space.ps1` removes unused Windows toolchains |
+| Windows MAUI device tests report zero results | MSIX app ignores `DOTNET_ROOT`; image has no machine-wide new runtime | `SelfContained=true` for the Windows device test app |
+| Linux musl/glibc native builds fail with missing `ar` | New cross images lack `binutils` | Install `binutils` in the Dockerfiles |
+| Blazor consumers fail with MSB4019 | Static web assets packed from a new-format TFM | List `TFMPrevious` first |
+| Blazor samples never start on Linux agents | Chromium reports `en-US@posix`; new WASM runtime rejects it | Pin the Playwright `Locale` to `en-US` |
+| macOS sample goldens differ by a few thousand pixels | New macOS text rasterization | Re-baseline the macOS goldens |
+| Release API diffs show wrong inherited members | API-diff resolves new assemblies against old reference packs | Move API-diff packs to the new major |
 
-### MAUI Breaking Changes
-Check the MAUI release notes for API changes. Common issues:
-- Namespace/type removals (e.g., `Microsoft.Maui.Hosting.Compatibility` removed in .NET 10)
-- New minimum OS versions
-- Changes to workload dependencies
+## Reference
 
-### Tizen Workload
-Tizen is not an official Microsoft workload. Samsung may lag behind on .NET version support. Check https://github.com/Samsung/Tizen.NET for compatibility before upgrading.
+### CI SDK and workload provisioning
 
-## Files That Auto-Update (no manual changes needed)
-
-These use MSBuild properties from `SkiaSharp.Build.props`:
-
-- All projects using `$(BasicTargetFrameworks)` — NativeAssets.Linux, Win32, WebAssembly, etc.
-- All projects using `$(WindowsTargetFrameworks)` — NativeAssets.WinUI, NanoServer, Views.WinUI
-- All projects using `$(MauiTargetFrameworks)` — Views.Maui.Core, Views.Maui.Controls
-- All projects using `$(UnoTargetFrameworks)` — Views.Uno.WinUI (.NET 10 and later only, as Uno Platform 7 requires)
-- All projects using `$(TFMCurrent)` — Benchmarks, test console projects, Direct3D
-- `binding/NativeAssets.Build.targets` — Uses `$(TFMCurrent)`
-- `native/winui/.../SkiaSharp.Views.WinUI.Native.Projection.csproj` — Uses `$(WindowsTargetFrameworksPrevious)`
-
-## Files That Are Safe (no changes needed)
-
-- `IsTargetFrameworkCompatible('net7.0')` conditions in binding csproj files — floor check
-- `.slnx` / `.slnf` files — don't encode TFMs
-- `samples/Gallery/` — Legacy samples, not updated
-
-## How to Test a Preview .NET Version (e.g., .NET 11 Preview)
-
-Since platform workloads only support 2 versions at a time, testing a preview means shifting the TFM chain:
-
-1. Create a branch
-2. Follow the full upgrade checklist above, setting:
-   - `TFMPrevious` ← old `TFMCurrent` (e.g., `net10.0`)
-   - `TFMCurrent` ← the preview version (e.g., `net11.0`)
-   - `global.json` SDK version ← preview SDK (e.g., `11.0.100-preview.1`)
-   - `global.json` `allowPrerelease` ← `true`
-   - `DOTNET_VERSION` ← preview SDK version
-   - `DOTNET_WORKLOAD_VERSION` ← preview workload set version
-3. Build and test on the branch
-4. Merge when the new .NET version goes GA
-
-To validate a preview without upgrading the repository, add a side-by-side SDK
-descriptor (below) to the jobs that need it and select it for that job with
-`jobSdkVersion`; all other jobs keep repository `global.json`. No job does this
-by default.
-
-## Declarative CI SDK and Workload Provisioning
-
-The bootstrapper has one `dotnetSdks` list. Its default is the repository SDK
-only; managed jobs request a workload set explicitly:
+The bootstrapper (`scripts/azure-templates-jobs-bootstrapper.yml`) takes a
+`dotnetSdks` list. Managed jobs request the workload set explicitly:
 
 ```yaml
 dotnetSdks:
@@ -215,62 +326,22 @@ dotnetSdks:
       manifestVersion: $(DOTNET_TIZEN_MANIFEST_VERSION)
 ```
 
-Additional entries without `workloadSetVersion` install only that SDK. When a set is present,
-`workloads` optionally overrides the centralized host list with explicit IDs.
-An empty `dotnetSdks` list performs no host .NET provisioning; container images
-own their SDK installations.
+`scripts/azure-templates-steps-dotnet.yml` expands each entry into a
+`UseDotNet@2` install. Workloads come from
+`scripts/infra/managed/install-dotnet-workloads.ps1`, which installs the exact
+workload set (`dotnet workload install --version <set>`) and then Samsung's
+pinned Tizen manifest separately. Entries without `workloadSetVersion` only
+install an SDK. An empty list provisions nothing, for container jobs. Jobs
+keep the repository `global.json` unless `jobSdkVersion` selects another SDK.
 
-`scripts/azure-templates-steps-dotnet.yml` expands these descriptors into standard
-`UseDotNet@2` tasks and helper calls. The helper uses a temporary exact-SDK
-`global.json` context and the repository's approved `nuget.config` feeds. It
-does not modify repository `global.json` or select an SDK through `DOTNET_ROOT`.
-Samsung manifests are registered under the first PATH `dotnet` application's
-resolved installation root.
+### Testing a preview
 
-Installation order does not select the build SDK. Ordinary jobs keep repository
-`global.json`; `jobSdkVersion` explicitly selects a whole-job SDK by updating only
-the `sdk` object, preserving tool and Arcade configuration.
+To try the next preview without upgrading:
 
-Tizen is opt-in because Samsung's manifest is not part of Microsoft's workload
-set. Its publication band/version are explicit and distinct from the consuming
-SDK feature band. The helper registers the pinned manifest, installs the
-Microsoft IDs once with the exact workload set, then installs Tizen separately
-without manifest updates.
+- **WASM tests:** `--previewtfm=true` on the WASM tests sets
+  `UsePreviewTFM=true`, which shifts the window to the preview.
+- **Other jobs:** add a side-by-side `dotnetSdks` entry and select it with
+  `jobSdkVersion`.
 
-## How to Verify TPVs
-
-After installing the new SDK, check actual workload TPVs:
-
-```bash
-dotnet workload list
-# Then check manifest files in:
-# ~/.dotnet/sdk-manifests/<version>/
-
-# Or try to create a project and observe the error for valid TPVs:
-dotnet new console -f net10.0-ios
-# Error will list valid TPVs like: 26.0, 26.2
-```
-
-## Workload Pinning
-
-Workload pins are declared by each SDK descriptor's `workloadSetVersion`, using
-`DOTNET_WORKLOAD_VERSION`.
-The helper receives `-SdkVersion`, `-WorkloadSetVersion` and explicit workload IDs.
-It uses workload sets (`dotnet workload install --version <version>`) for
-reproducible builds.
-
-**Why not use `workloadVersion` in `global.json`?** Native builds (which skip SDK/workload install) still read `global.json`. If the pinned workload version isn't pre-installed on the agent, the build fails immediately. By passing the version through the pipeline variable, we control when workload pinning applies.
-
-**Exception:** The `tizen` ID uses Samsung's explicitly versioned manifest in the
-same helper; it does not infer a version from Microsoft's set.
-
-## CI Troubleshooting
-
-### Reusing Native Artifacts
-Native artifacts are reused automatically through content-based caching: `scripts/infra/caching/repo-deps.py` hashes the native inputs and `Cache@2` restores a matching build, which sets `CACHE_SKIP` and skips native compilation. Nothing needs to be set by hand, and there is no way to point a run at an arbitrary previous build ID — artifacts are only ever downloaded from the current run or from an exact connected pipeline run.
-
-### SDK Version Mismatch
-If CI agents don't have the exact SDK version in `global.json`, use `"rollForward": "latestPatch"` to accept any patch version in the same feature band (e.g., `10.0.100` accepts `10.0.102`).
-
-### Workload Install Failures
-If `dotnet workload restore` fails with "no project found", the pipeline uses explicit `dotnet workload install` with a list of workloads instead.
+To land a preview upgrade, do the full update with `allowPrerelease: true` and
+the preview SDK and workload set.
