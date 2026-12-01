@@ -12,6 +12,12 @@ on:
       - .github/workflows/windows-cet-validation.yml
       - native/windows/build.cake
       - native/windows/libHarfBuzzSharp/libHarfBuzzSharp.vcxproj
+      - native/uwp/**
+      - native/uwp-angle/**
+      - native/winui/**
+      - native/winui-angle/**
+      - scripts/infra/native/windows/angle-gn/BUILD.gn
+      - scripts/infra/shared/msbuild.cake
       - tests/CetPolicyFixture.cs
       - tests/CetRuntimeTests.cs
       - tests/Directory.Build.targets
@@ -146,4 +152,78 @@ jobs:
             output/native/winui/x64/*.dll
             tests/**/TestResults/*.trx
             output/logs/testlogs/SkiaSharp.Tests.Devices.windows/**/*.trx
+          if-no-files-found: warn
+
+  windows-variants:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [msvc, nanoserver, uwp]
+    env:
+      GIT_SYNC_DEPS_SKIP_EMSDK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Initialize native sources
+        run: git submodule update --init --recursive externals/skia
+      - name: Configure Windows native toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet tool restore
+          ./scripts/infra/native/windows/select-vs.ps1
+          ./scripts/infra/native/windows/install-components.ps1
+          ./scripts/infra/native/windows/select-llvm.ps1
+          ./scripts/infra/native/shared/install-ninja.ps1
+          $python = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+          "PYTHON_EXE=$python" | Add-Content $env:GITHUB_ENV
+      - name: Build and verify x64 native variant
+        shell: pwsh
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          switch ($env:VARIANT) {
+            'msvc' {
+              dotnet cake native/windows/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL" --llvm=msvc --variant=msvc/windows
+              $paths = 'output/native/msvc/windows/x64/libSkiaSharp.dll', 'output/native/msvc/windows/x64/libHarfBuzzSharp.dll'
+            }
+            'nanoserver' {
+              dotnet cake native/nanoserver/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+              $paths = 'output/native/nanoserver/x64/libSkiaSharp.dll', 'output/native/nanoserver/x64/libHarfBuzzSharp.dll'
+            }
+            'uwp' {
+              dotnet cake native/uwp/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+              dotnet cake native/uwp-angle/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+              $paths = 'output/native/uwp/x64/SkiaSharp.Views.UWP.Native.dll', 'output/native/uwp/x64/libEGL.dll', 'output/native/uwp/x64/libGLESv2.dll'
+            }
+            default { throw "Unknown native variant: $env:VARIANT" }
+          }
+          $readobj = Join-Path $env:LLVM_HOME 'bin/llvm-readobj.exe'
+          foreach ($path in $paths) {
+            $headers = (& $readobj --file-headers --coff-debug-directory $path) -join "`n"
+            if ($headers -notmatch '(?m)^Format: COFF-x86-64$' -or
+                $headers -notmatch '(?m)^\s*IMAGE_DLL_CHARACTERISTICS_EX_CET_COMPAT\s+\(0x1\)') {
+              throw "Missing x64 CET compatibility marker: $path"
+            }
+            Get-FileHash -Algorithm SHA256 $path | Format-List Path, Hash
+          }
+      - name: Upload native variant evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-cet-${{ matrix.variant }}
+          path: |
+            output/native/msvc/windows/x64/*.dll
+            output/native/nanoserver/x64/*.dll
+            output/native/uwp/x64/*.dll
           if-no-files-found: warn
