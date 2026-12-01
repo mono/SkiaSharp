@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--REFRESH-->
+<title>CI progress</title>
+<style>
+  :root {
+    --success: #1a7f37; --failed: #cf222e; --running: #0969da; --pending: #afb8c1;
+    --warning: #bf8700; --canceled: #57606a; --skipped: #d0d7de; --unknown: #8250df;
+    --l-success: #d2f4da; --l-failed: #ffd8d3; --l-running: #cfe8ff; --l-pending: #f6f8fa;
+    --l-warning: #fff0b3; --l-canceled: #e1e4e8; --l-skipped: #f3f4f6; --l-unknown: #eadcff;
+    --border: #d1d9e0; --muted: #59636e;
+  }
+  body { font: 12px/1.4 -apple-system, "Segoe UI", sans-serif; margin: 10px; color: #1f2328; }
+  h1 { font-size: 16px; margin: 0; }
+  a { color: var(--running); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-size: 11px; }
+  .meta { color: var(--muted); }
+  .legend i { margin: 0 3px 0 10px; }
+  .note { background: var(--l-warning); border: 1px solid #e9c46a; border-radius: 6px; padding: 3px 8px; margin-top: 6px; }
+  section { border: 1px solid var(--border); border-radius: 6px; margin-top: 8px; overflow: hidden; }
+  section.lookup-error { border-color: #ff8182; }
+  .row { display: flex; gap: 8px; align-items: center; padding: 4px 8px; list-style: none; flex-wrap: wrap; }
+  summary.row { cursor: pointer; flex-wrap: nowrap; }
+  summary .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  summary.row::-webkit-details-marker { display: none; }
+  .head { font-size: 13px; }
+  .pct { margin-left: auto; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tag { border-radius: 10px; padding: 0 6px; font-size: 11px; font-weight: 600; background: #fff8; border: 1px solid var(--border); }
+  .tag.warn { border-color: #e9c46a; color: #9a6700; }
+  .stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1px;
+            background: #e6eaef; border-top: 1px solid #e6eaef; }
+  details { background: #fff; align-self: start; }
+  details[open] { grid-column: 1 / -1; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dot.success { background: var(--success); } .dot.failed { background: var(--failed); }
+  .dot.running { background: var(--running); } .dot.pending { background: var(--pending); }
+  .dot.warning { background: var(--warning); } .dot.canceled { background: var(--canceled); }
+  .dot.skipped { background: var(--skipped); box-shadow: inset 0 0 0 1px #8c959f; }
+  .dot.unknown, .dot.waiting { background: repeating-linear-gradient(45deg, var(--unknown) 0 2px, #fff 2px 4px); }
+  .dot.waiting { background: repeating-linear-gradient(45deg, var(--pending) 0 2px, #fff 2px 4px); }
+  .jobs { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 8px 6px 24px; }
+  .job { border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 11px; white-space: nowrap; }
+  .job.success { border-color: #8fd8a0; } .job.failed { border-color: #ff8182; font-weight: 600; }
+  .job.running { border-color: #80ccff; } .job.warning { border-color: #e9c46a; }
+  .job.canceled { border-color: #8c959f; text-decoration: line-through; }
+  .job.skipped { border-style: dashed; color: var(--muted); }
+  .job.unknown { border-color: #c297ff; border-style: dotted; }
+  .err { color: var(--failed); font-size: 11px; padding: 0 8px 3px 24px; }
+  .evidence { color: var(--muted); font-size: 11px; padding: 0 8px 4px 24px; }
+  footer { color: var(--muted); margin-top: 8px; font-size: 11px; }
+</style>
+</head>
+<body>
+<!--INJECT_DATA_HERE-->
+<div id="app"></div>
+<footer>Shading = finished jobs out of the jobs Azure DevOps has created so far (per job tile: finished steps).
+  Percentages are <b>not time estimates</b>; stages that have not started have no jobs yet, so totals can grow.
+  Canceled, skipped and unknown are never counted as success. Hover a job for details.</footer>
+<script>
+const ORDER = ["success","warning","failed","canceled","skipped","running","pending","unknown"];
+const LABEL = {success:"succeeded",warning:"succeeded with issues",failed:"failed",canceled:"canceled",
+  skipped:"skipped",running:"running",pending:"pending",unknown:"unknown",waiting:"waiting"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dot = s => `<i class="dot ${s}" title="${LABEL[s] || s}"></i>`;
+
+// Light background gradient whose coloured segments are the progress.
+function fill(parts) {
+  const total = ORDER.reduce((a, k) => a + (parts[k] || 0), 0);
+  if (!total) return "background:var(--l-pending)";
+  let at = 0; const stops = [];
+  for (const s of ORDER) {
+    if (!parts[s]) continue;
+    const end = at + parts[s] / total * 100;
+    stops.push(`var(--l-${s}) ${at.toFixed(2)}% ${end.toFixed(2)}%`); at = end;
+  }
+  return `background:linear-gradient(90deg,${stops.join(",")})`;
+}
+const pct = c => c && c.total ? `${Math.round(c.percent)}% · ${c.done}/${c.total}` : "no jobs yet";
+function dur(a, b) {
+  if (!a) return "";
+  const m = Math.floor(((b ? new Date(b) : new Date()) - new Date(a)) / 60000);
+  return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m` : `${m}m`;
+}
+
+function jobTile(j) {
+  const t = j.tasks;
+  const frac = ["running", "pending"].includes(j.state) ? (t.total ? t.done / t.total : 0) : 1;
+  const style = frac < 1 ? fill({[j.state]: frac, pending: 1 - frac}) : `background:var(--l-${j.state})`;
+  const tip = [`${j.name} — ${LABEL[j.state]}`, t.total ? `steps ${t.done}/${t.total}` : "", dur(j.startTime, j.finishTime)]
+    .filter(Boolean).join(" · ") + (j.issues.length ? "\n" + j.issues.join("\n") : "");
+  return `<span class="job ${j.state}" style="${style}" title="${esc(tip)}">${esc(j.name)}</span>`;
+}
+
+function stage(s) {
+  const open = ["running", "failed"].includes(s.state) || s.jobs.some(j => j.state === "failed");
+  const errs = s.jobs.filter(j => j.issues.length).map(j =>
+    j.issues.slice(0, 2).map(m => `<div class="err"><b>${esc(j.name)}:</b> ${esc(m)}</div>`).join("")).join("");
+  const jobs = s.jobs.length ? `<div class="jobs">${s.jobs.slice()
+      .sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state) || a.name.localeCompare(b.name))
+      .map(jobTile).join("")}</div>` : `<div class="evidence">No jobs created yet.</div>`;
+  return `<details${open ? " open" : ""}><summary class="row" style="${fill(s.counts)}">${dot(s.state)}` +
+    `<span class="name" title="${esc(s.name)}">${esc(s.name)}</span><span class="pct">${pct(s.counts)}</span></summary>${jobs}${errs}</details>`;
+}
+
+function unit(u) {
+  const b = u.build, lk = u.lookup, p = u.pipeline;
+  const pipe = `<a href="${esc(p.url)}" target="_blank">${esc(u.label)}</a>` +
+    ` <span class="meta">${esc(p.name)} (${esc(p.id)})</span>` +
+    (p.queueStatus && p.queueStatus !== "enabled" ? ` <span class="tag warn">${esc(p.queueStatus)}</span>` : "");
+  const ev = lk.evidence.length ? `<div class="evidence">${lk.evidence.map(esc).join(" · ")}</div>` : "";
+  if (!b) {
+    const st = {error: "unknown", waiting: "waiting", skipped: "skipped"}[lk.status] || "pending";
+    const what = {error: "lookup failed — status unknown", waiting: "waiting", skipped: "not inferred",
+      missing: "no run found"}[lk.status] || lk.status;
+    return `<section class="${lk.status === "error" ? "lookup-error" : ""}"><div class="row head" style="background:var(--l-pending)">` +
+      `${dot(st)}<b>${pipe}</b><span class="tag">${what}</span><span class="meta">${esc(lk.detail)}</span></div>${ev}</section>`;
+  }
+  const pr = u.progress;
+  const stale = u.current === false ? `<span class="tag warn">not current head</span>` : "";
+  const head = `<div class="row head" style="${fill(pr ? pr.jobs : {})}">${dot(b.state)}<b>${pipe}</b>` +
+    `<a href="${esc(b.url)}" target="_blank">${esc(b.number)}</a><span>${LABEL[b.state]}</span>${stale}` +
+    `<span class="meta">${esc((b.sourceBranch || "").replace(/^refs\/heads\//, ""))} @ <code>${esc((b.sourceVersion || "").slice(0, 10))}</code>` +
+    ` · ${esc(b.reason)} · ${dur(b.startTime, b.finishTime)}</span>` +
+    `<span class="pct">${pr ? pct(pr.jobs) + ` · ${pr.stageCounts.done}/${pr.stageCounts.total} stages` +
+      (pr.unexpandedStages ? ` · ${pr.unexpandedStages} not expanded` : "") : "timeline unavailable"}</span></div>`;
+  return `<section>${head}${ev}${pr ? `<div class="stages">${pr.stages.map(stage).join("")}</div>` : ""}</section>`;
+}
+
+const t = DATA.target;
+document.getElementById("app").innerHTML =
+  `<h1>CI progress — ${t.url ? `<a href="${esc(t.url)}" target="_blank">${esc(t.display)}</a>` : esc(t.display)}</h1>` +
+  `<div class="meta">` + [
+    t.headRef && `head <code>${esc(t.headRef)}</code> @ <code>${esc((t.headSha || "").slice(0, 12))}</code>`,
+    t.baseRef && `base <code>${esc(t.baseRef)}</code>`, t.state && esc(t.state),
+    t.branch && !t.headRef && `branch <code>${esc(t.branch)}</code>`,
+    t.commit && `commit <code>${esc(t.commit.slice(0, 12))}</code>`,
+    `updated ${new Date(DATA.generatedAt).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}`,
+  ].filter(Boolean).join(" · ") +
+  `<span class="legend">${ORDER.map(s => dot(s) + LABEL[s]).join("")}</span></div>` +
+  DATA.notes.map(n => `<div class="note">${esc(n)}</div>`).join("") +
+  DATA.units.map(unit).join("");
+</script>
+</body>
+</html>

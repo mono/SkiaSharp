@@ -44,6 +44,21 @@
         "Covers the actual recent release/* branches in the repo",
         "Includes ADO build IDs or links as supporting evidence"
       ]
+    },
+    {
+      "id": 3,
+      "name": "focused-pr-progress",
+      "prompt": "/ci-status 5909",
+      "expected_output": "A focused progress report for PR #5909 covering Public, Package/Build and Tests units, with an HTML dashboard under output/ai/ci-progress/ opened in the browser canvas.",
+      "files": [],
+      "expectations": [
+        "Runs ci-progress.py for the PR rather than the broad multi-branch collection",
+        "Reports Public, Package / Build and Tests units with build links and job completion percentages",
+        "Shows missing or lookup-error units explicitly and does not present historical public CI as current PR success",
+        "Identifies the Tests run by its exact package pipeline resource, or states that none consumes the package yet",
+        "States that percentages are not time estimates",
+        "Does not queue, retry, cancel or merge anything"
+      ]
     }
   ]
 }
