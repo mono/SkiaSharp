@@ -292,30 +292,220 @@ Assert-Equal @('SkiaSharp') @($unavailablePublication.UnavailablePackages.Id) `
     'The unavailable package was not identified.'
 
 $script:RegistryCalls = 0
+$script:RegistryFallbackCalls = 0
 function global:Invoke-RestMethod {
     $script:RegistryCalls++
     throw 'Registry temporarily unavailable (HTTP 503).'
+}
+function global:Invoke-WebRequest {
+    $script:RegistryFallbackCalls++
+    throw 'Fallback temporarily unavailable (HTTP 502).'
 }
 try {
     $failureCache = @{}
     $failedIndex = Get-NuGetVersionIndex 'SkiaSharp' $failureCache
     $null = Get-NuGetVersionIndex 'SkiaSharp' $failureCache
     Assert-Equal 1 $script:RegistryCalls 'Registry failures were not cached within an audit.'
-    Assert-True (!$failedIndex.Available -and $failedIndex.Message -match '503') `
-        'The registry service error was hidden.'
+    Assert-Equal 2 $script:RegistryFallbackCalls 'Fallback failures were not cached within an audit.'
+    Assert-True (!$failedIndex.Available -and $failedIndex.Message -match '503' -and
+        $failedIndex.Message -match 'v2 .*502' -and $failedIndex.Message -match 'website .*502') `
+        'The registry or fallback service errors were hidden.'
 } finally {
     Remove-Item Function:\Invoke-RestMethod
+    Remove-Item Function:\Invoke-WebRequest
 }
 function global:Invoke-RestMethod {
     $response = [Net.Http.HttpResponseMessage]::new([Net.HttpStatusCode]::NotFound)
     throw [Microsoft.PowerShell.Commands.HttpResponseException]::new('Not Found', $response)
 }
+function global:Invoke-WebRequest { throw 'A definitive v3 404 must not contact fallbacks.' }
 try {
     $absentId = Get-NuGetVersionIndex 'New.Shipping.Package' @{}
     Assert-True $absentId.Available 'A real HTTP 404 was classified as a service outage.'
     Assert-Equal 0 $absentId.Versions.Count 'An absent package ID acquired published versions.'
 } finally {
     Remove-Item Function:\Invoke-RestMethod
+    Remove-Item Function:\Invoke-WebRequest
+}
+
+$script:NuGetWebResponses = @{}
+$script:NuGetRequests = [Collections.Generic.List[string]]::new()
+$script:NuGetPrimary = { throw 'v3 TLS unavailable.' }
+function global:Invoke-RestMethod { & $script:NuGetPrimary }
+function global:Invoke-WebRequest {
+    param($Uri, $Method = 'Get', $SessionVariable, $WebSession, $Body, $TimeoutSec, $Headers)
+    $key = "$Method $Uri"
+    $script:NuGetRequests.Add($key)
+    if (!$script:NuGetWebResponses.ContainsKey($key)) { throw "No test response for $key." }
+    if ($SessionVariable) {
+        & (Get-Module Publishing.Common) {
+            param($Name)
+            Set-Variable -Name $Name -Value 'gallery-session' -Scope Script
+        } $SessionVariable
+    }
+    $response = $script:NuGetWebResponses[$key]
+    if ($response -is [scriptblock]) { return & $response }
+    return $response
+}
+try {
+    $script:NuGetPrimary = { [pscustomobject] @{ versions = @('4.155.3') } }
+    Assert-Equal @('4.155.3') @(Get-NuGetPackageVersions 'SkiaSharp') `
+        'A healthy v3 catalogue changed its versions.'
+    Assert-Equal 0 $script:NuGetRequests.Count 'A healthy v3 catalogue contacted fallback sources.'
+    $script:NuGetPrimary = { throw 'v3 TLS unavailable.' }
+    $v2Uri = 'https://www.nuget.org/api/v2/package-versions/SkiaSharp?includePrerelease=true&semVerLevel=2.0.0'
+    $script:NuGetWebResponses["Get $v2Uri"] = [pscustomobject] @{ Content = '["4.155.0.0","4.155.3"]' }
+    $v2Index = Get-NuGetVersionIndex 'SkiaSharp' @{}
+    Assert-Equal @('4.155.0', '4.155.3') $v2Index.Versions `
+        'The compact v2 fallback lost versions or used non-normalized versions.'
+    Assert-True ($v2Index.Available -and $v2Index.Source -eq 'v2' -and
+        $v2Index.Url -eq $v2Uri -and $v2Index.Message -match 'v3 TLS unavailable') `
+        'The v2 fallback hid its source or the primary failure.'
+
+    Assert-Throws { Resolve-NuGetPackageVersion 'SkiaSharp' '4.155.0-rc.1' } `
+        'supply the exact' 'The listed-only v2 catalogue claimed an exhaustive prerelease identity.'
+    $script:NuGetWebResponses["Get $v2Uri"] = { throw 'v2 catalogue unavailable (HTTP 502).' }
+    $websiteUri = 'https://www.nuget.org/packages/SkiaSharp'
+    $script:NuGetWebResponses["Get $websiteUri"] = [pscustomobject] @{
+        InputFields = @([pscustomobject] @{ name = '__RequestVerificationToken'; value = 'gallery-token' })
+        Content = @'
+<html><head><meta property="og:title" content="SkiaSharp 4.155.3" /></head>
+<a href="/packages/SkiaSharp/99.0.0">Unrelated readme link</a>
+<table aria-label="Version History of SkiaSharp"><tbody>
+<tr><td><a href="/packages/SkiaSharp/4.155.3">4.155.3</a></td></tr>
+</tbody></table><button id="load-more-versions"></button></html>
+'@
+    }
+    $script:NuGetWebResponses["Post $websiteUri/4.155.3/versiontable"] = {
+        if ($WebSession -ne 'gallery-session' -or $Body.__RequestVerificationToken -ne 'gallery-token') {
+            throw 'Full website history requires its session and antiforgery token.'
+        }
+        [pscustomobject] @{ Content = @'
+<thead><tr><th>Version</th></tr></thead><tbody>
+<tr><td><a href="/packages/SkiaSharp/4.155.3">4.155.3</a></td></tr>
+<tr><td><a href="/packages/SkiaSharp/4.154.0">4.154.0</a></td></tr>
+</tbody>
+'@ }
+    }
+    $websiteIndex = Get-NuGetVersionIndex 'SkiaSharp' @{}
+    Assert-True ($websiteIndex.Available -and $websiteIndex.Source -eq 'website' -and
+        $websiteIndex.Message -match 'v3 TLS unavailable' -and $websiteIndex.Message -match '502') `
+        "The website fallback hid the preceding service failures: $($websiteIndex | ConvertTo-Json -Compress -Depth 4)"
+    Assert-Equal @('4.154.0', '4.155.3') $websiteIndex.Versions `
+        'Website discovery retained unrelated versions, readme links, or only the shortened history.'
+    Assert-Throws { Resolve-NuGetPackageVersion 'SkiaSharp' '4.155.0-rc.1' } `
+        'supply the exact' 'Website-only discovery claimed an exhaustive prerelease identity.'
+
+    $exactPackage = @([pscustomobject] @{ Id = 'SkiaSharp'; Version = '4.152.0-rc.1.123.4' })
+    $exactUri = "$websiteUri/$($exactPackage[0].Version)"
+    $script:NuGetWebResponses["Get $exactUri"] = [pscustomobject] @{ Content = @'
+<head><meta property="og:title" content="SkiaSharp 4.152.0-rc.1.123.4" /></head>
+'@ }
+    $unlisted = Get-NuGetPublication $exactPackage @{ SkiaSharp = $websiteIndex }
+    Assert-True ($unlisted.State -eq 'complete' -and $unlisted.Packages[0].Url -eq $exactUri) `
+        'An exact unlisted package was incorrectly marked missing from gallery history.'
+    $script:NuGetWebResponses["Get $exactUri"] = [pscustomobject] @{ Content = @'
+<head><meta property="og:title" content="SkiaSharp 4.155.3" /></head>
+The specified version 4.152.0-rc.1.123.4 was not found. You have been taken to version 4.155.3.
+'@ }
+    Assert-Equal 'missing' (Get-NuGetPublication $exactPackage @{ SkiaSharp = $v2Index }).State `
+        'A website HTTP 200 version-not-found page was accepted as an exact public package.'
+    $script:NuGetWebResponses["Get $exactUri"] = { throw 'Website temporarily unavailable (HTTP 503).' }
+    Assert-Equal 'unavailable' (Get-NuGetPublication $exactPackage @{ SkiaSharp = $websiteIndex }).State `
+        'An exact-version website outage was treated as package absence.'
+    $script:NuGetWebResponses["Get $exactUri"] = [pscustomobject] @{ Content = @'
+<head><meta property="og:title" content="Other.Package 4.152.0-rc.1.123.4" /></head>
+'@ }
+    Assert-Equal 'unavailable' (Get-NuGetPublication $exactPackage @{ SkiaSharp = $websiteIndex }).State `
+        'A website page for another package was accepted as publication evidence.'
+
+    $script:NuGetWebResponses["Get $websiteUri"] = [pscustomobject] @{ Content = '<html>Service unavailable</html>' }
+    $brokenWebsite = Get-NuGetVersionIndex 'SkiaSharp' @{}
+    Assert-True (!$brokenWebsite.Available -and $brokenWebsite.Message -match 'did not identify SkiaSharp') `
+        'An unrecognized website page was treated as an empty catalogue.'
+    $script:NuGetWebResponses["Get $v2Uri"] = [pscustomobject] @{
+        Content = '{"versions":["4.155.3"]}'
+    }
+    Assert-True (!(Get-NuGetVersionIndex 'SkiaSharp' @{}).Available) `
+        'A malformed compact v2 catalogue was accepted.'
+    $script:NuGetWebResponses["Get $v2Uri"] = [pscustomobject] @{ Content = '[]' }
+    $emptyIndex = Get-NuGetVersionIndex 'SkiaSharp' @{}
+    Assert-True ($emptyIndex.Available -and $emptyIndex.Versions.Count -eq 0) `
+        'An empty v2 version list was incorrectly classified as an outage.'
+
+    $sourceUri = 'https://api.nuget.org/v3-flatcontainer/skiasharp/4.155.3/skiasharp.nuspec'
+    $downloadUri = 'https://www.nuget.org/api/v2/package/SkiaSharp/4.155.3'
+    $sourceNuspec = '<package><metadata><id>SkiaSharp</id><version>4.155.3</version><repository branch="release/4.155.3" commit="' + ('a' * 40) + '" /></metadata></package>'
+    $script:NuGetWebResponses["Get $sourceUri"] = { throw 'v3 nuspec TLS unavailable.' }
+    $script:NuGetRangeMode = 'normal'
+    $script:NuGetWebResponses["Get $downloadUri"] = {
+        if (!$Headers.Range) { throw 'Do not download the full package to read its nuspec.' }
+        $range = $Headers.Range.Substring(6).Split('-')
+        $start = if (!$range[0]) { [Math]::Max(0, $script:NuGetZipBytes.Length - [int] $range[1]) } else {
+            [int] $range[0]
+        }
+        $end = if (!$range[0]) { $script:NuGetZipBytes.Length - 1 } else { [int] $range[1] }
+        $bytes = [byte[]] $script:NuGetZipBytes[$start..$end]
+        $script:NuGetRangeBytes += $bytes.Length
+        $tag = if ($script:NuGetRangeMode -eq 'changed' -and $Headers['If-Match']) { '"changed"' } else {
+            'package-etag'
+        }
+        if ($Headers.Range -ne 'bytes=-65557' -and $Headers['If-Match'] -ne '"package-etag"') {
+            throw 'Subsequent nuspec ranges must be conditional on the original package ETag.'
+        }
+        if ($script:NuGetRangeMode -eq 'truncated') { $bytes = [byte[]] $bytes[0..($bytes.Length - 2)] }
+        [pscustomobject] @{
+            StatusCode = if ($script:NuGetRangeMode -eq 'ignored') { 200 } else { 206 }
+            Headers = @{ 'Content-Range' = "bytes $start-$end/$($script:NuGetZipBytes.Length)"; ETag = $tag }
+            Content = $bytes
+            RawContentStream = [IO.MemoryStream]::new($bytes, $false)
+        }
+    }
+    foreach ($compression in @([IO.Compression.CompressionLevel]::Optimal, [IO.Compression.CompressionLevel]::NoCompression)) {
+        $stream = [IO.MemoryStream]::new()
+        $zip = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create, $true)
+        $padding = $zip.CreateEntry('native/library.bin', [IO.Compression.CompressionLevel]::NoCompression).Open()
+        $padding.Write([byte[]]::new(131072))
+        $padding.Dispose()
+        $writer = [IO.StreamWriter]::new($zip.CreateEntry('SkiaSharp.nuspec', $compression).Open())
+        $writer.Write($sourceNuspec)
+        $writer.Dispose()
+        $zip.Dispose()
+        $script:NuGetZipBytes = $stream.ToArray()
+        $stream.Dispose()
+        $script:NuGetRangeBytes = 0
+        $fallbackSource = Get-NuGetPackageSource 'SkiaSharp' '4.155.3'
+        Assert-Equal 'release/4.155.3' $fallbackSource.Branch 'The ranged nuspec read lost the source branch.'
+        Assert-Equal ('a' * 40) $fallbackSource.Commit 'The ranged nuspec read lost the source commit.'
+        Assert-True ($script:NuGetRangeBytes -lt 70000) `
+            'Reading the nuspec transferred the package payload instead of only ZIP metadata and the entry.'
+    }
+    foreach ($mode in @('ignored', 'changed', 'truncated')) {
+        $script:NuGetRangeMode = $mode
+        Assert-Throws { Get-NuGetPackageSource 'SkiaSharp' '4.155.3' } 'consistent byte range|incorrect byte range' `
+            "The ranged nuspec reader accepted a $mode response."
+    }
+    $script:NuGetWebResponses["Get $downloadUri"] = { throw 'Package CDN unavailable.' }
+    Assert-Throws { Get-NuGetPackageSource 'SkiaSharp' '4.155.3' } `
+        'v3 nuspec TLS unavailable.*Package CDN unavailable.*website cannot verify' `
+        'Unavailable nuspec provenance was replaced by website availability.'
+    $script:NuGetWebResponses["Get $sourceUri"] = [pscustomobject] @{
+        Content = $sourceNuspec.Replace('<id>SkiaSharp</id>', '<id>Other.Package</id>')
+    }
+    $script:NuGetRequests.Clear()
+    Assert-Throws { Get-NuGetPackageSource 'SkiaSharp' '4.155.3' } 'does not identify SkiaSharp' `
+        'A nuspec for another package was accepted.'
+    Assert-Equal @("Get $sourceUri") @($script:NuGetRequests) `
+        'A provenance mismatch was hidden by retrying another source.'
+    $script:NuGetWebResponses["Get $sourceUri"] = [pscustomobject] @{
+        Content = $sourceNuspec.Replace('<version>4.155.3</version>', '<version>4.155.3.0</version>')
+    }
+    Assert-Equal ('a' * 40) (Get-NuGetPackageSource 'SkiaSharp' '4.155.3').Commit `
+        'A NuGet-normalized zero revision was rejected in the exact package nuspec.'
+} finally {
+    Remove-Item Function:\Invoke-RestMethod
+    Remove-Item Function:\Invoke-WebRequest
+    & (Get-Module Publishing.Common) { Remove-Variable -Name session -Scope Script -ErrorAction SilentlyContinue }
 }
 
 # The current Windows product pack inputs and shipping rows enumerate the same IDs.

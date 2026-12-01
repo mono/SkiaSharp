@@ -68,6 +68,19 @@ JSON `Publication` reports `complete`, `partial`, `missing`, or `unavailable`,
 plus counts and missing/unavailable ID/version pairs. Reused public versions
 count as available; a partial set alone does not establish why packages are missing.
 
+NuGet checks try the v3 catalogue, then the compact v2 version list, then the website's
+full version history. Fallback evidence URLs and preceding failures remain in the
+JSON results. Versions absent from a fallback catalogue receive an exact website
+check, including detection of NuGet's HTTP 200 "version not found" page.
+Unreachable or unrecognizable pages remain `unavailable`, not `missing`.
+Fallback catalogues omit unlisted versions, so abbreviated preview/RC versions
+require the v3 catalogue or an explicitly supplied exact version.
+Source provenance still requires the exact package's nuspec: if v3 is unavailable,
+HTTP byte ranges read the v2 package's ZIP directory and nuspec without downloading
+its assemblies or native libraries. Inconsistent ranges, changed ETags, unsupported
+ZIP layouts, and truncated entries fail explicitly. Website availability never substitutes for
+the nuspec's package identity, repository branch, or commit.
+
 The text report combines shipping status in one table and keeps sync work separate:
 
 | Section | Meaning |
