@@ -76,8 +76,8 @@ After the solution identifies a failure, filter only its owning host:
 
 ```bash
 dotnet test <owning-project> \
-  -p:TargetFramework=net10.0 \
-  -p:TargetFrameworks=net10.0 \
+  -p:TargetFramework=net11.0 \
+  -p:TargetFrameworks=net11.0 \
   -- --filter-method "*SpecificTest*"
 ```
 

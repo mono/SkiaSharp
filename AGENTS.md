@@ -118,7 +118,7 @@ Single source of truth for all commands:
 | **Build Native (Linux x64)** | `dotnet cake --target=externals-linux --arch=x64` |
 | **Build Native (Linux ARM64)** | `dotnet cake --target=externals-linux --arch=arm64` |
 | **Build C#** | `dotnet build binding/SkiaSharp/SkiaSharp.csproj` |
-| **Test** | `dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0` |
+| **Test** | `dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0` |
 | **Regenerate** | `pwsh -NoLogo -NoProfile -File ./utils/generate.ps1` |
 | **Regenerate release-notes (Prepare: api diffs + facts + index)** | `.agents/skills/release-notes/scripts/prepare.sh [--force] [--min-version X --max-version Y]` |
 | **Render all pages + TOC/index (offline, from committed JSON)** | `.agents/skills/release-notes/scripts/render.sh [--min-version X --max-version Y]` |
@@ -305,7 +305,7 @@ ThreadLocal<SKPaint> paint = new(() => new SKPaint());
 ### Running Tests
 
 ```bash
-dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0
+dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0
 ```
 
 The unfiltered solution is the primary test entry point and the only final validation.
@@ -324,7 +324,7 @@ Example:
 
 ```bash
 dotnet test tests/SkiaSharp.Vulkan.Tests.Console/SkiaSharp.Vulkan.Tests.Console.csproj \
-  -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 \
+  -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0 \
   -- --filter-method "*CreateVkContextIsValid*"
 ```
 
@@ -429,6 +429,7 @@ and optional pre-publication BAR/CI package testing. See
 | Release notes | `/release-notes` | "generate release notes", "regenerate 3.119.x", "write release notes for" |
 | Skia analyst | `/skia-analyst` | "what changed", "what are we missing", "feature gap", "api diff", "scout features", "diff tags" |
 | Update Skia | `/update-skia` | "update to milestone NNN", "bump Skia" |
+| Update .NET | `/update-dotnet` | "update to .NET 12", "/update-dotnet 12", "bump the SDK", "drop net10" |
 | Review Skia update | `/review-skia-update` | "review the Skia merge PR" |
 | Merge Skia update | `/merge-skia-update` | "merge the Skia bump", "land the Skia sync PRs" |
 | PR commit message | `/pr-commit-message` | "write commit message for PR" |
