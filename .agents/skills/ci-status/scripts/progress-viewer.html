@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--REFRESH-->
+<title>CI progress</title>
+<style>
+  :root {
+    --success: #1a7f37; --failed: #cf222e; --running: #0969da; --pending: #8c959f;
+    --warning: #bf8700; --canceled: #57606a; --skipped: #d0d7de; --unknown: #6e40c9;
+    --border: #d0d7de; --muted: #57606a; --bg: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         margin: 0; background: var(--bg); color: #1f2328; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  a { color: var(--running); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+  .unit-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .unit-head h2 { font-size: 17px; margin: 0; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #fff; }
+  .pill.skipped { color: #1f2328; }
+  .pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #eaeef2; margin: 6px 0; }
+  .bar > span { display: block; height: 100%; }
+  .success { background: var(--success); } .failed { background: var(--failed); }
+  .running { background: var(--running); } .pending { background: var(--pending); }
+  .warning { background: var(--warning); } .canceled { background: var(--canceled); }
+  .skipped { background: var(--skipped); }
+  .unknown { background: repeating-linear-gradient(45deg, var(--unknown), var(--unknown) 4px, #b392f0 4px, #b392f0 8px); }
+  .card.missing { background: #fff8c5; border-color: #d4a72c; }
+  .card.error { background: #ffebe9; border-color: #ff8182; }
+  details { border-top: 1px solid #eaeef2; padding: 4px 0; }
+  summary { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 3px 0; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; color: var(--muted); width: 10px; }
+  details[open] > summary::before { content: "▾"; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .stage-name { flex: 1; }
+  .mini { width: 160px; height: 6px; margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 4px 0 6px 18px; font-size: 13px; }
+  td { padding: 2px 6px; vertical-align: top; }
+  td.state { white-space: nowrap; }
+  .err { color: var(--failed); font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; font-size: 12px; }
+  .evidence { font-size: 12px; color: var(--muted); margin: 4px 0 0; padding-left: 18px; }
+  .note { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 6px 10px; margin: 8px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<!--INJECT_DATA_HERE-->
+<main>
+  <div id="header"></div>
+  <div class="legend muted" id="legend"></div>
+  <div id="notes"></div>
+  <div id="units"></div>
+  <p class="muted">Percentages count completed jobs (success, warning, failed, canceled and skipped) out of the jobs
+    Azure DevOps has created so far. They are <strong>not time estimates</strong>: jobs differ greatly in length, and
+    stages that have not started yet have no jobs, so totals can still grow. Skipped, canceled and unknown are shown
+    separately and are never counted as success.</p>
+</main>
+<script>
+const STATES = ["success","warning","failed","canceled","skipped","running","pending","unknown"];
+const LABEL = {success:"succeeded",warning:"succeeded with issues",failed:"failed",canceled:"canceled",
+  skipped:"skipped",running:"running",pending:"pending",unknown:"unknown"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pill = st => `<span class="pill ${st}">${LABEL[st] || st}</span>`;
+const bar = (c, cls = "bar") => !c || !c.total ? `<div class="${cls}"></div>` :
+  `<div class="${cls}" title="${STATES.filter(s => c[s]).map(s => `${c[s]} ${LABEL[s]}`).join(", ")}">` +
+  STATES.map(s => c[s] ? `<span class="${s}" style="width:${c[s] * 100 / c.total}%"></span>` : "").join("") + `</div>`;
+const pct = c => c && c.total ? `${c.percent}%` : "—";
+
+const t = DATA.target;
+document.getElementById("header").innerHTML =
+  `<h1>${t.url ? `<a href="${esc(t.url)}">${esc(t.display)}</a>` : esc(t.display)}</h1>` +
+  `<div class="muted">` + [
+    t.headRef && `head <code>${esc(t.headRef)}</code> @ <code>${esc((t.headSha || "").slice(0, 12))}</code>`,
+    t.baseRef && `base <code>${esc(t.baseRef)}</code>`,
+    t.state && esc(t.state),
+    t.branch && !t.headRef && `branch <code>${esc(t.branch)}</code>`,
+    t.commit && `commit <code>${esc(t.commit.slice(0, 12))}</code>`,
+    `generated ${esc(DATA.generatedAt)}`,
+  ].filter(Boolean).join(" · ") + `</div>`;
+document.getElementById("legend").innerHTML =
+  STATES.map(s => `<span><i class="dot ${s}"></i>${LABEL[s]}</span>`).join("");
+document.getElementById("notes").innerHTML = DATA.notes.map(n => `<div class="note">${esc(n)}</div>`).join("");
+
+document.getElementById("units").innerHTML = DATA.units.map(u => {
+  const b = u.build, lk = u.lookup;
+  const pipe = `<a href="${esc(u.pipeline.url)}">${esc(u.pipeline.name)}</a> (${esc(u.pipeline.id)})` +
+    (u.pipeline.queueStatus && u.pipeline.queueStatus !== "enabled" ? ` · <strong>${esc(u.pipeline.queueStatus)}</strong>` : "");
+  if (!b) {
+    const kind = lk.status === "error" ? "error" : "missing";
+    return `<div class="card ${kind}"><div class="unit-head"><h2>${esc(u.label)}</h2>` +
+      `<span class="pill ${lk.status === "error" ? "failed" : lk.status === "skipped" ? "skipped" : "pending"}">` +
+      `${lk.status === "error" ? "lookup error" : lk.status === "skipped" ? "not inferred" : "no run found"}</span>` +
+      `<span class="muted">${pipe}</span></div><div class="muted">${esc(lk.detail)}</div>` +
+      `<div class="muted">No evidence is substituted: this is not a success.</div></div>`;
+  }
+  const p = u.progress;
+  const stages = p ? p.stages.map(s => {
+    const open = ["running", "failed"].includes(s.state) ? " open" : "";
+    const jobs = s.jobs.length ? `<table>` + s.jobs.map(j =>
+      `<tr><td class="state"><i class="dot ${j.state}" style="display:inline-block"></i> ${LABEL[j.state]}</td>` +
+      `<td>${esc(j.name)}${j.issues.map(i => `<div class="err">${esc(i)}</div>`).join("")}</td>` +
+      `<td class="muted">${j.tasks.total ? `${j.tasks.done}/${j.tasks.total} tasks` : ""}</td></tr>`).join("") + `</table>`
+      : `<div class="muted" style="margin-left:18px">No jobs created yet.</div>`;
+    return `<details${open}><summary><i class="dot ${s.state}"></i><span class="stage-name">${esc(s.name)}</span>` +
+      `${bar(s.counts, "bar mini")}<span class="pct">${pct(s.counts)}</span>` +
+      `<span class="muted">${s.counts.done}/${s.counts.total} jobs</span></summary>${jobs}</details>`;
+  }).join("") : `<div class="muted">Timeline unavailable.</div>`;
+  const stale = u.current === false ? `<span class="pill warning">not current head</span>` : "";
+  const sum = p ? `<div><span class="pct">${pct(p.jobs)}</span> of ${p.jobs.total} jobs complete · ` +
+    `${p.tasks.done}/${p.tasks.total} tasks · ${p.stageCounts.done}/${p.stageCounts.total} stages` +
+    (p.unexpandedStages ? ` · ${p.unexpandedStages} stage(s) not expanded yet` : "") + `</div>${bar(p.jobs)}` : "";
+  return `<div class="card"><div class="unit-head"><h2>${esc(u.label)}</h2>${pill(b.state)}${stale}` +
+    `<a href="${esc(b.url)}">${esc(b.number)}</a><span class="muted">${pipe} · ${esc(b.sourceBranch)} @ ` +
+    `<code>${esc((b.sourceVersion || "").slice(0, 12))}</code> · ${esc(b.reason)}</span></div>` +
+    `${sum}<ul class="evidence">${lk.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul>${stages}</div>`;
+}).join("");
+</script>
+</body>
+</html>
