@@ -142,9 +142,12 @@ def summarize_timeline(records: list[dict]) -> dict:
         return None
 
     tasks_by_job: dict[str, list[str]] = {}
+    task_issues: dict[str, list[str]] = {}
     for r in records:
         if r.get("type") == "Task":
             tasks_by_job.setdefault(r.get("parentId"), []).append(classify(r.get("state"), r.get("result")))
+            task_issues.setdefault(r.get("parentId"), []).extend(
+                i.get("message", "") for i in (r.get("issues") or []) if i.get("type") == "error")
 
     grouped: dict[str | None, list[dict]] = {}
     for r in records:
@@ -156,7 +159,11 @@ def summarize_timeline(records: list[dict]) -> dict:
             "state": classify(r.get("state"), r.get("result")),
             "order": r.get("order") or 0,
             "tasks": {"done": tasks["done"], "total": tasks["total"], "failed": tasks["failed"]},
-            "issues": [i.get("message", "")[:300] for i in (r.get("issues") or []) if i.get("type") == "error"][:3],
+            "startTime": r.get("startTime"),
+            "finishTime": r.get("finishTime"),
+            "issues": list(dict.fromkeys(m[:300] for m in [
+                *(i.get("message", "") for i in (r.get("issues") or []) if i.get("type") == "error"),
+                *task_issues.get(r["id"], [])] if m))[:3],
         })
 
     out_stages = []
@@ -345,6 +352,14 @@ def find_tests_for_package(package: dict, scan: int) -> tuple[dict | None, list[
                   f"scanned {len(branch_builds)} on branch + {len(recent)} recent)"]
 
 
+def tests_not_found(package_view: dict | None, detail: str) -> dict:
+    """Lookup state when no Tests run consumes the package: 'waiting' while the package is unfinished."""
+    if package_view and package_view.get("state") in ("running", "pending"):
+        return {"status": "waiting", "evidence": [detail],
+                "detail": f"waiting for package {package_view.get('number')} to finish; Tests is triggered by it"}
+    return {"status": "missing", "detail": detail, "evidence": []}
+
+
 def package_for_tests(tests_build_id: int) -> int | None:
     return tests_resource_run(tests_build_id)
 
@@ -496,7 +511,7 @@ def resolve(target: dict, scan: int) -> dict:
             if t:
                 _found(units["tests"], TESTS, t, ev)
             else:
-                units["tests"]["lookup"] = {"status": "missing", "detail": ev[0], "evidence": []}
+                units["tests"]["lookup"] = tests_not_found(units["package"]["build"], ev[0])
         except LookupError_ as e:
             _error(units["tests"], e)
     elif not package and units["tests"]["lookup"]["status"] == "missing" and not units["tests"]["build"]:
@@ -547,7 +562,8 @@ def console(report: dict):
     for u in report["units"]:
         b, lk = u["build"], u["lookup"]
         if not b:
-            print(f"  {u['label']:<16} {'—':<3} {lk['status']}: {lk['detail']}")
+            mark = {"waiting": "⏳", "error": "❓"}.get(lk["status"], "—")
+            print(f"  {u['label']:<16} {mark:<3} {lk['status']}: {lk['detail']}")
             continue
         p = u["progress"] or {}
         jobs = p.get("jobs") or {}

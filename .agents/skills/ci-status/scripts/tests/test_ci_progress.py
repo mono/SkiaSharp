@@ -37,6 +37,8 @@ class TimelineTests(unittest.TestCase):
             {"id": "j5", "type": "Job", "parentId": "p1", "name": "run", "state": "inProgress", "result": None},
             {"id": "t1", "type": "Task", "parentId": "j5", "state": "completed", "result": "succeeded"},
             {"id": "t2", "type": "Task", "parentId": "j5", "state": "pending", "result": None},
+            {"id": "t3", "type": "Task", "parentId": "j3", "state": "completed", "result": "failed",
+             "issues": [{"type": "error", "message": "boom"}, {"type": "warning", "message": "meh"}]},
             {"id": "s2", "type": "Stage", "name": "Sign", "order": 2, "state": "pending", "result": None},
         ]
         p = cp.summarize_timeline(recs)
@@ -48,6 +50,8 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(p["unexpandedStages"], 1)
         run = next(j for j in p["stages"][0]["jobs"] if j["name"] == "run")
         self.assertEqual(run["tasks"], {"done": 1, "total": 2, "failed": 0})
+        # Errors usually live on the failing task, so they surface on the job.
+        self.assertEqual(next(j for j in p["stages"][0]["jobs"] if j["name"] == "cancel")["issues"], ["boom"])
 
 
 class AssociationTests(unittest.TestCase):
@@ -75,6 +79,10 @@ class AssociationTests(unittest.TestCase):
         with mock.patch.object(cp, "list_builds", side_effect=[[newer], []]), \
              mock.patch.object(cp, "tests_resource_run", side_effect=resources.get):
             self.assertIsNone(cp.find_tests_for_package(package, 10)[0])
+
+    def test_missing_tests_waits_only_while_package_unfinished(self):
+        self.assertEqual(cp.tests_not_found({"state": "running", "number": "1.0"}, "none")["status"], "waiting")
+        self.assertEqual(cp.tests_not_found({"state": "failed", "number": "1.0"}, "none")["status"], "missing")
 
 
 if __name__ == "__main__":
