@@ -1,9 +1,30 @@
 {
-  "theme": "Next servicing cycle",
-  "highlights_headline": "The 4.157 line is open for its next servicing update.",
-  "highlights_body": "The collected changes only advance the development version; no consumer-facing fixes are recorded yet.",
+  "theme": "Windows image decoding reliability",
+  "highlights_headline": "The upcoming 4.157.2 release fixes Windows x64 image-decoding crashes and refreshes bundled native dependencies.",
+  "highlights_body": null,
   "breaking": [],
-  "categories": [],
+  "categories": [
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "Windows x64 image error recovery no longer terminates the process",
+          "detail": "Works around an LLVM 22+ long-jump target error in clang-built x64 natives that could crash malformed JPEG decoding and lazy PNG rendering to PDF. Indirect-call Control Flow Guard remains enabled; other architectures and toolchains are unchanged.",
+          "prs": [5901]
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Bundled dependencies updated",
+          "detail": "Updates Skia's Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, and zlib to 1.4. ANGLE's separate zlib copy is unchanged.",
+          "prs": [5917]
+        }
+      ]
+    }
+  ],
   "contributor_summaries": {},
   "preview_summaries": {}
 }

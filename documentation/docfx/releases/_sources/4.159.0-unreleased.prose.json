@@ -1,16 +1,26 @@
 {
-  "theme": "Modern UWP drawing",
-  "highlights_headline": "Modern .NET UWP applications gain CPU and ANGLE-backed GPU drawing controls.",
-  "highlights_body": "The upcoming line adds a dedicated UWP views package and corrects software path-mask sampling under large translations.",
+  "theme": "GPU rendering reliability",
+  "highlights_headline": "The upcoming 4.159.0 release improves Ganesh and Graphite rendering reliability and refreshes bundled native dependencies.",
+  "highlights_body": "Servicing fixes address mask clamping, glyph-atlas lifetimes, subset-sampling precision, shader inlining, and submission-callback delivery.",
   "breaking": [],
   "categories": [
     {
-      "heading": "Platform",
+      "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Modern .NET UWP views",
-          "detail": "SkiaSharp.Views.UWP adds SKXamlCanvas and ANGLE-backed SKSwapChainPanel for net10.0-windows10.0.26100.0, declaring Windows 10 build 17763 as its minimum. SkiaSharp.NativeAssets.UWP supplies x86, x64 and ARM64 integration assets. This does not restore legacy uap10.0 support.",
-          "prs": [4540]
+          "lead": "Sampling stays within image and mask subsets",
+          "detail": "Keeps Ganesh software path masks clamped to their subsets so floating-point rounding cannot expose stale mask texels. Graphite also avoids a subset-sampling optimization when large translations could lose GPU precision.",
+          "prs": [5910]
+        },
+        {
+          "lead": "Graphite glyph-atlas data survives picture-shader preparation",
+          "detail": "Prevents atlas plots from appearing available for eviction when picture-shader key creation flushes the recorder before a consuming draw is recorded. Atlas regeneration and scratch-read retention keep the draw's glyph data valid.",
+          "prs": [5910]
+        },
+        {
+          "lead": "Shader inlining preserves scope",
+          "detail": "Fixes SkSL inlining so child declarations and for-loop initializer variables remain valid and resolve in the correct scope.",
+          "prs": [5910]
         }
       ]
     },
@@ -18,25 +28,23 @@
       "heading": "Lifecycle & Internals",
       "bullets": [
         {
-          "lead": "Control-owned UWP drawing surfaces",
-          "detail": "PaintSurface callbacks receive control-managed resources. CPU surfaces are disposed after the callback, while GPU resources are released when the context is destroyed.",
-          "prs": [4540]
+          "lead": "Pending Ganesh submission callbacks complete at disconnect",
+          "detail": "Delivers pending submitted callbacks with false when the GPU disconnects during abandonment or clean teardown, rather than delaying them until destruction.",
+          "prs": [5910]
         }
       ]
     },
     {
-      "heading": "Bug Fixes",
+      "heading": "Security",
       "bullets": [
         {
-          "lead": "Clamp software path masks",
-          "detail": "Ganesh keeps mask sampling inside the initialized texture subset when large translations cancel path coordinates, preventing stale mask pixels from entering the output at non-unit scales.",
-          "prs": [5879]
+          "lead": "Bundled dependencies updated",
+          "detail": "Updates Skia's Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, and zlib to 1.4. ANGLE's separate zlib copy is unchanged.",
+          "prs": [5916]
         }
       ]
     }
   ],
-  "contributor_summaries": {
-    "FoggyFinder": "Modern .NET UWP views, native integration and packaged drawing samples."
-  },
+  "contributor_summaries": {},
   "preview_summaries": {}
 }

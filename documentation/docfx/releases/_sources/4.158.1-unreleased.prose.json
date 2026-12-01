@@ -1,16 +1,51 @@
 {
-  "theme": "Software path mask correction",
-  "highlights_headline": "Ganesh software path masks no longer sample stale pixels under large translations.",
-  "highlights_body": null,
+  "theme": "Rendering and decoding reliability",
+  "highlights_headline": "The upcoming 4.158.1 release fixes rendering artifacts, snapshot isolation, and Windows x64 image-decoding crashes.",
+  "highlights_body": "Native servicing also corrects shader inlining and submission-callback delivery, alongside a bundled dependency refresh.",
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Keep path sampling inside mask bounds",
-          "detail": "Large cancelled translations and non-unit scales can round a computed mask domain inward. Retaining subset clamping prevents unrelated pixels from reused backing textures from entering software-rendered path masks, without changing managed APIs.",
-          "prs": [5877]
+          "lead": "Sampling stays within image and mask subsets",
+          "detail": "Fixes Ganesh software path artifacts caused by stale mask texels under large canceling translations and non-unit scales. Graphite also avoids a subset-sampling optimization when large translations could lose GPU precision.",
+          "prs": [5877, 5907]
+        },
+        {
+          "lead": "Surface snapshots remain isolated",
+          "detail": "Restores copy-on-write protection for image snapshots when source-free saveLayer filters, saveBehind restoration, or writable root-layer access modify surface pixels.",
+          "prs": [5907]
+        },
+        {
+          "lead": "Shader inlining preserves scope",
+          "detail": "Fixes SkSL inlining so child declarations and for-loop initializer variables remain valid and resolve in the correct scope.",
+          "prs": [5907]
+        },
+        {
+          "lead": "Windows x64 image decoding and PDF export no longer hit a long-jump crash",
+          "detail": "Works around an LLVM 22+ long-jump target error in clang-built x64 natives that could terminate the process on malformed JPEG decoding or lazy non-JPEG image rendering to PDF. Indirect-call Control Flow Guard remains enabled; ARM64, x86, and MSVC builds are unchanged.",
+          "prs": [5893]
+        }
+      ]
+    },
+    {
+      "heading": "Lifecycle & Internals",
+      "bullets": [
+        {
+          "lead": "Pending Ganesh submission callbacks complete at disconnect",
+          "detail": "Delivers pending submitted callbacks with false when the GPU disconnects during abandonment or clean teardown, rather than delaying them until destruction.",
+          "prs": [5907]
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Bundled dependencies updated",
+          "detail": "Updates Skia's Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, and zlib to 1.4. ANGLE's separate zlib copy is unchanged.",
+          "prs": [5915]
         }
       ]
     }

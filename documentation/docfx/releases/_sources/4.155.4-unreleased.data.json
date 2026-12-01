@@ -15,7 +15,7 @@
   "superseded_by": null,
   "api_links": [],
   "tallies": {
-    "product": 0,
+    "product": 1,
     "mixed": 0,
     "internal": 1
   },
@@ -24,6 +24,14 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "5919": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5919",
+      "title": "[M155] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4",
+      "body": "[M155] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4 (#5919)\n\nRequires: https://github.com/mono/skia/pull/488\nChanges: https://github.com/mono/skia/compare/6b4b729abd0d8cc4805d373cc6a469f8eac66655...af783771a1923b02554384450c8a2657357f927e\n\nAdvance the Skia submodule and the mono/skia cgmanifest.json commitHash\nto the release/4.155.x merge of mono/skia#488. That merge pins Brotli\n1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4, and compiles Expat\nwith the no_strict_aliasing config.\n\n~~ Component Governance versions ~~\n\nRecord the new versions, revisions and version sources for brotli,\nexpat, libpng and zlib so the manifest matches the pinned DEPS.\n\n~~ Separate ANGLE zlib registration ~~\n\nANGLE pins its own zlib through its DEPS (chromium/6275 at 646b7f56,\nupstream 1.3), and this change does not update it. Register it as an\nANGLE-only zlib component so the Skia zlib entry can report 1.4 without\nmisdescribing ANGLE's copy.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
     "5869": {
       "url": "https://github.com/mono/SkiaSharp/pull/5869",
       "title": "Bump to the next version (4.155.4) after release",

@@ -1,16 +1,41 @@
 {
-  "theme": "Software path mask correction",
-  "highlights_headline": "Ganesh software path masks retain correct sampling bounds under large translations.",
-  "highlights_body": null,
+  "theme": "Rendering and decoding reliability",
+  "highlights_headline": "The upcoming 4.156.4 release fixes rendering artifacts, snapshot isolation, and Windows x64 image-decoding crashes.",
+  "highlights_body": "Native servicing also corrects shader inlining and refreshes bundled dependencies.",
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Prevent stale mask pixels",
-          "detail": "Mask sampling remains clamped to its initialized subset when floating-point rounding under large cancelled translations and non-unit scales would otherwise expose stale pixels in reused textures. Managed APIs are unchanged.",
-          "prs": [5868]
+          "lead": "Sampling stays within image and mask subsets",
+          "detail": "Fixes Ganesh software path artifacts caused by stale mask texels under large canceling translations and non-unit scales. Graphite also avoids a subset-sampling optimization when large translations could lose GPU precision.",
+          "prs": [5868, 5900]
+        },
+        {
+          "lead": "Surface snapshots remain isolated",
+          "detail": "Restores copy-on-write protection for image snapshots when source-free saveLayer filters, saveBehind restoration, or writable root-layer access modify surface pixels.",
+          "prs": [5900]
+        },
+        {
+          "lead": "Shader inlining preserves scope",
+          "detail": "Fixes SkSL inlining so child declarations and for-loop initializer variables remain valid and resolve in the correct scope.",
+          "prs": [5900]
+        },
+        {
+          "lead": "Windows x64 image error recovery no longer terminates the process",
+          "detail": "Works around an LLVM 22+ long-jump target error in clang-built x64 natives that could crash malformed JPEG decoding and lazy PNG rendering to PDF. Indirect-call Control Flow Guard remains enabled; other architectures and toolchains are unchanged.",
+          "prs": [5902]
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Bundled dependencies updated",
+          "detail": "Updates Skia's Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, and zlib to 1.4. ANGLE's separate zlib copy is unchanged.",
+          "prs": [5918]
         }
       ]
     }
