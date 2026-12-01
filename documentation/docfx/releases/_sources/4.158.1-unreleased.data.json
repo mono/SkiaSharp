@@ -16,7 +16,7 @@
   "api_links": [],
   "tallies": {
     "product": 1,
-    "mixed": 0,
+    "mixed": 1,
     "internal": 1
   },
   "breaking_candidates": [],
@@ -24,6 +24,14 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "5893": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5893",
+      "title": "[release/4.158.x] Fix win-x64 crash on libjpeg/libpng longjmp error recovery",
+      "body": "* Fix win-x64 crash on libjpeg/libpng longjmp error recovery (#5645)\n\nSince 4.156 the Windows natives are built with the clang that ships with\nVS 2026 (LLVM 22+). LLVM 22 pads some x64 calls with a nop for Windows EH\n(llvm/llvm-project#144745), but CFGuardLongjmp's post-instruction label is\nemitted after that nop, so the CFG long-jump table points one byte past the\nreal setjmp return address. Windows rejects the target and the process dies\n(0xC0000005 with CET shadow stacks, 0xC0000409 without) whenever libjpeg or\nlibpng recovers from an error with longjmp.\n\nThe PDF backend hits this for every lazy non-JPEG image, because it first\noffers the encoded bytes to the JPEG decoder. A malformed JPEG passed to\nSKCodec.Create crashes the same way.\n\nLink x64 clang builds with /guard:cf,nolongjmp. CFG stays enabled; only the\nmiscomputed long-jump table is dropped. arm64, x86 and MSVC builds are\nunaffected and unchanged.\n\n* Link the upstream LLVM issue from the nolongjmp workaround\n\n---------\n\nCo-authored-by: Simon Cropp <simon.cropp@gmail.com>",
+      "author": "github-actions[bot]",
+      "community": false,
+      "tag": "mixed"
+    },
     "5877": {
       "url": "https://github.com/mono/SkiaSharp/pull/5877",
       "title": "[M158] Sync software path mask-clamping fix",

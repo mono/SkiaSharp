@@ -1,6 +1,6 @@
 {
-  "theme": "Software path mask correction",
-  "highlights_headline": "Ganesh software path masks no longer sample stale pixels under large translations.",
+  "theme": "Image and path rendering fixes",
+  "highlights_headline": "SkiaSharp addresses Windows x64 image-processing crashes and incorrect path-mask sampling.",
   "highlights_body": null,
   "breaking": [],
   "categories": [
@@ -8,8 +8,13 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Keep path sampling inside mask bounds",
-          "detail": "Large cancelled translations and non-unit scales can round a computed mask domain inward. Retaining subset clamping prevents unrelated pixels from reused backing textures from entering software-rendered path masks, without changing managed APIs.",
+          "lead": "Windows x64 decoding and PDF crashes",
+          "detail": "Fixes crashes during libjpeg or libpng error recovery in Windows x64 clang builds, including malformed JPEG input to SKCodec.Create and PDF drawing of lazy non-JPEG images. ARM64, x86 and MSVC builds are unchanged.",
+          "prs": [5893]
+        },
+        {
+          "lead": "Path masks stay within initialized pixels",
+          "detail": "Corrects Ganesh software path-mask sampling under large cancelled translations and non-unit scales. Mask subset clamping prevents stale texels from reused textures from affecting rendered output, without changing managed APIs or dependency versions.",
           "prs": [5877]
         }
       ]
