@@ -337,7 +337,12 @@ function global:Invoke-WebRequest {
     $key = "$Method $Uri"
     $script:NuGetRequests.Add($key)
     if (!$script:NuGetWebResponses.ContainsKey($key)) { throw "No test response for $key." }
-    if ($SessionVariable) { Set-Variable -Name $SessionVariable -Value 'gallery-session' -Scope 1 }
+    if ($SessionVariable) {
+        & (Get-Module Publishing.Common) {
+            param($Name)
+            Set-Variable -Name $Name -Value 'gallery-session' -Scope Script
+        } $SessionVariable
+    }
     $response = $script:NuGetWebResponses[$key]
     if ($response -is [scriptblock]) { return & $response }
     return $response
@@ -385,7 +390,7 @@ try {
     $websiteIndex = Get-NuGetVersionIndex 'SkiaSharp' @{}
     Assert-True ($websiteIndex.Available -and $websiteIndex.Source -eq 'website' -and
         $websiteIndex.Message -match 'v3 TLS unavailable' -and $websiteIndex.Message -match '502') `
-        'The website fallback hid the preceding service failures.'
+        "The website fallback hid the preceding service failures: $($websiteIndex | ConvertTo-Json -Compress -Depth 4)"
     Assert-Equal @('4.154.0', '4.155.3') $websiteIndex.Versions `
         'Website discovery retained unrelated versions, readme links, or only the shortened history.'
     Assert-Throws { Resolve-NuGetPackageVersion 'SkiaSharp' '4.155.0-rc.1' } `
@@ -500,6 +505,7 @@ The specified version 4.152.0-rc.1.123.4 was not found. You have been taken to v
 } finally {
     Remove-Item Function:\Invoke-RestMethod
     Remove-Item Function:\Invoke-WebRequest
+    & (Get-Module Publishing.Common) { Remove-Variable -Name session -Scope Script -ErrorAction SilentlyContinue }
 }
 
 # The current Windows product pack inputs and shipping rows enumerate the same IDs.
