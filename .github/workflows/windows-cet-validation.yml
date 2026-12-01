@@ -47,6 +47,7 @@ jobs:
           ./scripts/infra/tests/windows/install-mesa-gl.ps1
           ./scripts/infra/tests/windows/install-vulkan-icd.ps1
       - name: Build Windows x64 natives from source
+        id: native_build
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -59,6 +60,7 @@ jobs:
           $env:PYTHON_EXE = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
           dotnet cake native/windows/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
       - name: Verify native DLL CET markers and hashes
+        id: native_verify
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -84,7 +86,8 @@ jobs:
           dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 `
             -p:TestingPlatformCaptureOutput=false -- --show-live-output on --report-trx
       - name: Prepare Windows MAUI device tests
-        if: ${{ github.event_name == 'pull_request' || inputs.device_tests }}
+        id: device_prepare
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' && steps.native_verify.outcome == 'success' && (github.event_name == 'pull_request' || inputs.device_tests) }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -106,7 +109,7 @@ jobs:
           New-Item -Path $key -Force | Out-Null
           New-ItemProperty -Path $key -Name AllowDevelopmentWithoutDevLicense -PropertyType DWord -Value 1 -Force | Out-Null
       - name: Run Windows MAUI device tests under strict CET
-        if: ${{ github.event_name == 'pull_request' || inputs.device_tests }}
+        if: ${{ !cancelled() && steps.device_prepare.outcome == 'success' }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
