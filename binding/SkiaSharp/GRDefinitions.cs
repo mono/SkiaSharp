@@ -225,6 +225,7 @@ namespace SkiaSharp
 				SKColorType.Argb4444 => GRGlSizedFormat.RGBA4,
 				SKColorType.Rgba8888 => GRGlSizedFormat.RGBA8,
 				SKColorType.Rgb888x => GRGlSizedFormat.RGB8,
+				SKColorType.Bgr888x => GRGlSizedFormat.BGRA8,
 				SKColorType.Bgra8888 => GRGlSizedFormat.BGRA8,
 				SKColorType.Rgba1010102 => GRGlSizedFormat.RGB10_A2,
 				SKColorType.AlphaF16 => GRGlSizedFormat.R16F,
