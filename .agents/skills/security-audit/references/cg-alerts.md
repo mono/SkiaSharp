@@ -123,7 +123,7 @@ az devops invoke --area build --resource logs \
 |----------|--------|---------------|
 | Alpine sysroot packages | `apk.static add` in alpine Dockerfile (fontconfig) | Bump `ALPINE_VERSION` in `alpine/Dockerfile` |
 | Ubuntu/Debian .deb packages | SHA-pinned fontconfig .debs in glibc Dockerfile | Bump `FC_VERSION` + new SHA-256 in `glibc/Dockerfile` |
-| .NET cross base image | `mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net10.0-cross-*` | Bump the .NET image tag (controlled by .NET infra team) |
+| .NET cross base image | `mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net11.0-cross-*` | Bump the .NET image tag (controlled by .NET infra team) |
 | npm build tooling | .NET SDK / Cake dependencies | Update .NET SDK or pin versions |
 | Rust crate deps | .NET SDK internals | Update .NET SDK |
 | NuGet build deps | Build-time references | Update package version |

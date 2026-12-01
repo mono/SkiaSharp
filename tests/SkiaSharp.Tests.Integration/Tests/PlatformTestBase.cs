@@ -13,12 +13,12 @@ public abstract class PlatformTestBase : IDisposable
     /// <summary>
     /// Base target framework the generated temp projects build against. Passed to
     /// <c>dotnet new … -f</c> so the template-generated TFMs stay pinned to a known band even
-    /// when a newer SDK (e.g. a net11.0 preview) is installed on the machine. Platform-suffixed
-    /// MAUI TFMs (e.g. net10.0-android) derive from this.
+    /// when a newer SDK (e.g. a net12.0 preview) is installed on the machine. Platform-suffixed
+    /// MAUI TFMs (e.g. net11.0-android) derive from this.
     /// <para>
-    /// Defaults to <c>net10.0</c>. Override to exercise a different band, e.g. to smoke-test the
-    /// packages on a .NET 11 preview:
-    /// <c>dotnet test -p:BaseFramework=net11.0 -p:SdkVersion=11.0.100-preview.x -p:SdkAllowPrerelease=true</c>.
+    /// Defaults to <c>net11.0</c>. Override to exercise a different band, e.g. to smoke-test the
+    /// packages on a .NET 12 preview:
+    /// <c>dotnet test -p:BaseFramework=net12.0 -p:SdkVersion=12.0.100-preview.x -p:SdkAllowPrerelease=true</c>.
     /// (See <see cref="SdkVersion"/> / <see cref="SdkAllowPrerelease"/> for the matching SDK pin.)
     /// </para>
     /// </summary>
@@ -75,9 +75,9 @@ public abstract class PlatformTestBase : IDisposable
         
         // Write global.json to pin the temp projects to a known SDK band. The MAUI/console/Blazor
         // temp projects are generated outside the repo (in TempPath), so without this they would
-        // resolve to the highest installed SDK — including .NET 11 previews — which makes
-        // `dotnet new` emit net11.0-* TFMs that don't match the frameworks the harness builds
-        // (causing NETSDK1005 "doesn't have a target for net10.0-*"). Defaults to the .NET 10 band;
+        // resolve to the highest installed SDK — including .NET 12 previews — which makes
+        // `dotnet new` emit net12.0-* TFMs that don't match the frameworks the harness builds
+        // (causing NETSDK1005 "doesn't have a target for net11.0-*"). Defaults to the .NET 11 band;
         // pass -p:SdkVersion / -p:SdkAllowPrerelease (alongside -p:BaseFramework) to target a newer band.
         File.WriteAllText(Path.Combine(TestDir, "global.json"), $$"""
             {

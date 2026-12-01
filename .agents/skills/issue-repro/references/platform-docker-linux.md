@@ -52,6 +52,7 @@ dotnet run 2>&1
 - `net8.0` → `sdk:8.0`
 - `net9.0` → `sdk:9.0`
 - `net10.0` → `sdk:10.0`
+- `net11.0` → `sdk:11.0`
 
 ## Required Dependencies
 

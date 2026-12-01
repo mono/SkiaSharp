@@ -133,7 +133,7 @@ class RunValidationTests(ValidationFixture):
             ("managed", ["build", "binding/SkiaSharp/SkiaSharp.csproj"]),
             ("tests", [
                 "test", "tests/SkiaSharp.Tests.Console.slnx",
-                "-p:TargetFramework=net10.0", "-p:TargetFrameworks=net10.0",
+                "-p:TargetFramework=net11.0", "-p:TargetFrameworks=net11.0",
             ]),
         ):
             with self.subTest(stage=stage):
