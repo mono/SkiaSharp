@@ -15,8 +15,8 @@
   "superseded_by": null,
   "api_links": [],
   "tallies": {
-    "product": 1,
-    "mixed": 0,
+    "product": 3,
+    "mixed": 1,
     "internal": 1
   },
   "breaking_candidates": [],
@@ -24,6 +24,30 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "5915": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5915",
+      "title": "[M158] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4",
+      "body": "[M158] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4 (#5915)\n\nRequires: https://github.com/mono/skia/pull/484\nChanges: https://github.com/mono/skia/compare/934cc10bc71c3754f55572604a9992d710753cf8...d7c42e1fa90e1c586172ca1c3d674b3515d1a5a1\n\nAdvance the Skia submodule and the mono/skia cgmanifest.json commitHash\nto the release/4.158.x merge of mono/skia#484. That merge pins Brotli\n1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4, and compiles Expat\nwith the no_strict_aliasing config.\n\n~~ Component Governance versions ~~\n\nRecord the new versions, revisions and version sources for brotli,\nexpat, libpng and zlib so the manifest matches the pinned DEPS.\n\n~~ Separate ANGLE zlib registration ~~\n\nANGLE pins its own zlib through its DEPS (chromium/8118 at 456ae730,\nupstream 1.3.2), and this change does not update it. Register it as an\nANGLE-only zlib component so the Skia zlib entry can report 1.4 without\nmisdescribing ANGLE's copy.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "5907": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5907",
+      "title": "[M158] Sync Skia servicing fixes",
+      "body": "[M158] Sync Skia servicing fixes (#5907)\n\nRequires: https://github.com/mono/skia/pull/481\nChanges: https://github.com/mono/skia/compare/356d0ce8e7327df7269f9b6a40666ec443b8c9cd...934cc10bc71c3754f55572604a9992d710753cf8\n\nAdvance the Skia submodule and Component Governance records to native merge\n934cc10bc71c3754f55572604a9992d710753cf8, incorporating upstream through\n398bc27b7debbe2a494698fd090be72a86f4eaa2. The merge contains the reviewed\nnative head as a parent and has the same tree.\n\n~~ Surface snapshot isolation ~~\n\nNotify the surface for source-free saveLayer filters, saveBehind restoration,\nand writable root-layer access. These paths can modify pixels without the\nusual notification, bypassing copy-on-write protection for image snapshots.\n\n~~ Graphite subset sampling precision ~~\n\nGuard the subset-sampling optimization against large translations in the\noriginal and combined transforms. Translations that cancel on the CPU can\nstill lose precision when evaluated separately as GPU float operations,\nmaking the optimization sample outside the intended subset.\n\n~~ SkSL inliner scope ~~\n\nPreserve child symbol-table lifetimes and for-loop initializer scope while\ninlining, so inlined declarations remain valid and resolve in the correct\nscope.\n\n~~ Ganesh submission callbacks ~~\n\nDeliver pending submitted callbacks with false when GrGpu disconnects during\nabandonment or clean teardown, rather than leaving them pending until object\ndestruction.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "5893": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5893",
+      "title": "[release/4.158.x] Fix win-x64 crash on libjpeg/libpng longjmp error recovery",
+      "body": "* Fix win-x64 crash on libjpeg/libpng longjmp error recovery (#5645)\n\nSince 4.156 the Windows natives are built with the clang that ships with\nVS 2026 (LLVM 22+). LLVM 22 pads some x64 calls with a nop for Windows EH\n(llvm/llvm-project#144745), but CFGuardLongjmp's post-instruction label is\nemitted after that nop, so the CFG long-jump table points one byte past the\nreal setjmp return address. Windows rejects the target and the process dies\n(0xC0000005 with CET shadow stacks, 0xC0000409 without) whenever libjpeg or\nlibpng recovers from an error with longjmp.\n\nThe PDF backend hits this for every lazy non-JPEG image, because it first\noffers the encoded bytes to the JPEG decoder. A malformed JPEG passed to\nSKCodec.Create crashes the same way.\n\nLink x64 clang builds with /guard:cf,nolongjmp. CFG stays enabled; only the\nmiscomputed long-jump table is dropped. arm64, x86 and MSVC builds are\nunaffected and unchanged.\n\n* Link the upstream LLVM issue from the nolongjmp workaround\n\n---------\n\nCo-authored-by: Simon Cropp <simon.cropp@gmail.com>",
+      "author": "github-actions[bot]",
+      "community": false,
+      "tag": "mixed"
+    },
     "5877": {
       "url": "https://github.com/mono/SkiaSharp/pull/5877",
       "title": "[M158] Sync software path mask-clamping fix",

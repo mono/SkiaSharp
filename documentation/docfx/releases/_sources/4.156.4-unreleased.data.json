@@ -15,8 +15,8 @@
   "superseded_by": null,
   "api_links": [],
   "tallies": {
-    "product": 1,
-    "mixed": 0,
+    "product": 3,
+    "mixed": 1,
     "internal": 1
   },
   "breaking_candidates": [],
@@ -24,6 +24,33 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "5918": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5918",
+      "title": "[M156] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4",
+      "body": "[M156] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4 (#5918)\n\nRequires: https://github.com/mono/skia/pull/487\nChanges: https://github.com/mono/skia/compare/49e0782108f388f3d1911a2378bde1aa996fac44...ea645484ad890af18e1a8a46ff63fb4dc423e4d4\n\nAdvance the Skia submodule and the mono/skia cgmanifest.json commitHash\nto the release/4.156.x merge of mono/skia#487. That merge pins Brotli\n1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4, and compiles Expat\nwith the no_strict_aliasing config.\n\n~~ Component Governance versions ~~\n\nRecord the new versions, revisions and version sources for brotli,\nexpat, libpng and zlib so the manifest matches the pinned DEPS.\n\n~~ Separate ANGLE zlib registration ~~\n\nANGLE pins its own zlib through its DEPS (chromium/8118 at 456ae730,\nupstream 1.3.2), and this change does not update it. Register it as an\nANGLE-only zlib component so the Skia zlib entry can report 1.4 without\nmisdescribing ANGLE's copy.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "5900": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5900",
+      "title": "[M156] Sync Skia servicing fixes",
+      "body": "[M156] Sync Skia servicing fixes (#5900)\n\nRequires: https://github.com/mono/skia/pull/478\nChanges: https://github.com/mono/skia/compare/bf1872af15123e545ae362198c96b3501b61131e...49e0782108f388f3d1911a2378bde1aa996fac44\n\nAdvance the Skia submodule and Component Governance records to native merge\n49e0782108f388f3d1911a2378bde1aa996fac44, incorporating upstream through\nae11d28ad7211edac32d9c67f9cfddb0abdf6207. The merge contains the reviewed\nnative head as a parent and has the same tree.\n\n~~ Surface snapshot isolation ~~\n\nNotify the surface for source-free saveLayer filters, saveBehind restoration,\nand writable root-layer access. These paths can modify pixels without the\nusual notification, bypassing copy-on-write protection for image snapshots.\n\n~~ Graphite subset sampling precision ~~\n\nGuard the subset-sampling optimization against large translations in the\noriginal and combined transforms. Translations that cancel on the CPU can\nstill lose precision when evaluated separately as GPU float operations,\nmaking the optimization sample outside the intended subset.\n\n~~ SkSL inliner scope ~~\n\nPreserve child symbol-table lifetimes and for-loop initializer scope while\ninlining, so inlined declarations remain valid and resolve in the correct\nscope.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "5902": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5902",
+      "title": "[4.156.x] Fix Windows x64 longjmp crash",
+      "body": "[4.156.x] Fix Windows x64 longjmp crash (#5902)\n\nFixes: #5854\nContext: #5827, #5645, llvm/llvm-project#244137\nContext: Windows x64 source-build and benchmark run:\nhttps://github.com/mono/SkiaSharp/actions/runs/46496322501\n\nLLVM 22+ can place the CFG long-jump target one byte past the actual\nsetjmp return address when Windows EH padding emits a nop after the call.\nWindows then rejects the target and terminates the process during libjpeg\nor libpng error recovery, including malformed JPEG decoding and lazy PNG\nrendering to PDF.\n\nLink x64 clang builds with /guard:cf,nolongjmp. This retains indirect-call\nCFG while omitting the miscomputed long-jump table. The change is limited\nto x64 clang; other architectures and toolchains retain /guard:cf. The\nrelease branch's existing compiler flags are otherwise preserved. This\nworkaround can be removed once LLVM fixes the issue.\n\nAdd codec regressions for malformed JPEG and PNG headers, plus PDF tests\nfor drawing lazy PNG images directly and through shaders. The Windows x64\nsource-build run passed the native build, managed build, and benchmark\nsteps; it did not run these new malformed-input regressions.\n\nCo-authored-by: Simon Cropp <simon.cropp@gmail.com>\nCo-authored-by: Alex Soto <alex@soto.dev>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "mixed",
+      "fixes": [
+        5854
+      ]
+    },
     "5868": {
       "url": "https://github.com/mono/SkiaSharp/pull/5868",
       "title": "[M156] Integrate upstream mask-subset clamp fix",
