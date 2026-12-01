@@ -1,10 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project Sdk="Uno.Sdk/7.0.0-dev.79">
+<Project Sdk="Uno.Sdk/7.0.22">
   <PropertyGroup>
     <!-- CI ships only -browserwasm; the other heads are for local exploration. -->
-    <TargetFrameworks>net10.0-desktop;net10.0-browserwasm</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">net10.0-windows10.0.26100;$(TargetFrameworks)</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows')) or $([MSBuild]::IsOSPlatform('OSX'))">net10.0-android;net10.0-ios;$(TargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks>net11.0-desktop;net11.0-browserwasm</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">net11.0-windows10.0.26100;$(TargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows')) or $([MSBuild]::IsOSPlatform('OSX'))">net11.0-android;net11.0-ios;$(TargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -20,7 +20,11 @@
       Skia;
     </UnoFeatures>
   </PropertyGroup>
-  <PropertyGroup></PropertyGroup>
+  <PropertyGroup>
+    <!-- Emit relative asset paths so the published WASM app runs under any URL prefix
+         (/gallery-uno/, /staging/<PR>/gallery-uno/) without post-publish rewriting. -->
+    <WasmShellWebAppBasePath>./</WasmShellWebAppBasePath>
+  </PropertyGroup>
   <PropertyGroup>
     <!-- Stamped by CI; surfaced by SkiaSharpSample.Shared via AssemblyMetadata. -->
     <BuildFooter></BuildFooter>
