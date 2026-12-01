@@ -8,32 +8,32 @@
         "type": "other",
         "other": {
           "name": "libpng",
-          "version": "1.6.58",
+          "version": "1.6.59",
           "downloadUrl": "https://github.com/pnggroup/libpng"
         }
       },
       "skia_dependency": {
         "name": "libpng",
-        "revision": "3061454d980de7d53608f594194cfac722721d2a",
-        "version_reviewed_identity": "https://skia.googlesource.com/third_party/libpng.git@3061454d980de7d53608f594194cfac722721d2a",
-        "version_source": "png.h: PNG_LIBPNG_VER_STRING \"1.6.58\""
+        "revision": "cd952f49f95bb27154ae77dbb103032d95f6e580",
+        "version_reviewed_identity": "https://skia.googlesource.com/third_party/libpng.git@cd952f49f95bb27154ae77dbb103032d95f6e580",
+        "version_source": "png.h: PNG_LIBPNG_VER_STRING \"1.6.59\""
       }
     },
     {
-      "comment": "Used by both Skia (via DEPS -> chromium fork) and ANGLE (via submodule -> same chromium fork). CVEs are filed against upstream madler/zlib. The fork header reports 1.3.2.1-motley; the component version remains canonical upstream 1.3.2 for CVE matching.",
+      "comment": "Used by Skia via DEPS. ANGLE pins a separate zlib revision, recorded in the ANGLE-only registration. The component version is the canonical upstream release reported by the Chromium fork header.",
       "component": {
         "type": "other",
         "other": {
           "name": "zlib",
-          "version": "1.3.2",
+          "version": "1.4",
           "downloadUrl": "https://github.com/madler/zlib"
         }
       },
       "skia_dependency": {
         "name": "zlib",
-        "revision": "89921383f1f51331f48a2dc843403779770ea3a9",
-        "version_reviewed_identity": "https://chromium.googlesource.com/chromium/src/third_party/zlib@89921383f1f51331f48a2dc843403779770ea3a9",
-        "version_source": "zlib.h: ZLIB_VERSION \"1.3.2.1-motley\" (Chromium fork of canonical upstream 1.3.2)"
+        "revision": "4133c30a16e0ab6865decda289e837cabc1cd5f6",
+        "version_reviewed_identity": "https://chromium.googlesource.com/chromium/src/third_party/zlib@4133c30a16e0ab6865decda289e837cabc1cd5f6",
+        "version_source": "zlib.h: ZLIB_VERSION \"1.4\" (Chromium fork of canonical upstream 1.4)"
       }
     },
     {
@@ -105,15 +105,15 @@
         "type": "other",
         "other": {
           "name": "libexpat",
-          "version": "2.8.1",
+          "version": "2.11.0",
           "downloadUrl": "https://github.com/libexpat/libexpat"
         }
       },
       "skia_dependency": {
         "name": "expat",
-        "revision": "c7ffbf3879f6aef7a7b020ef84ddb4ee00222b19",
-        "version_reviewed_identity": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat.git@c7ffbf3879f6aef7a7b020ef84ddb4ee00222b19",
-        "version_source": "expat/lib/expat.h: XML_MAJOR/MINOR/MICRO_VERSION = 2/8/1"
+        "revision": "bbdb35e85b68284cb20ad8876c56e9b80175babb",
+        "version_reviewed_identity": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat.git@bbdb35e85b68284cb20ad8876c56e9b80175babb",
+        "version_source": "expat/lib/expat.h: XML_MAJOR/MINOR/MICRO_VERSION = 2/11/0"
       }
     },
     {
@@ -121,15 +121,15 @@
         "type": "other",
         "other": {
           "name": "brotli",
-          "version": "1.2.0",
+          "version": "1.2.1",
           "downloadUrl": "https://github.com/google/brotli"
         }
       },
       "skia_dependency": {
         "name": "brotli",
-        "revision": "028fb5a23661f123017c060daa546b55cf4bde29",
-        "version_reviewed_identity": "https://skia.googlesource.com/external/github.com/google/brotli.git@028fb5a23661f123017c060daa546b55cf4bde29",
-        "version_source": "c/common/version.h: BROTLI_VERSION_MAJOR/MINOR/PATCH = 1/2/0"
+        "revision": "db24a98aed38a16de78cc05ca15cdd8dc2a0d92d",
+        "version_reviewed_identity": "https://skia.googlesource.com/external/github.com/google/brotli.git@db24a98aed38a16de78cc05ca15cdd8dc2a0d92d",
+        "version_source": "c/common/version.h: BROTLI_VERSION_MAJOR/MINOR/PATCH = 1/2/1"
       }
     },
     {
@@ -236,6 +236,23 @@
       }
     },
     {
+      "comment": "ANGLE-only: zlib pinned separately by ANGLE chromium/8118 DEPS. The fork header reports 1.3.2.1-motley; the component version is canonical upstream 1.3.2.",
+      "component": {
+        "type": "other",
+        "other": {
+          "name": "zlib",
+          "version": "1.3.2",
+          "downloadUrl": "https://github.com/madler/zlib"
+        }
+      },
+      "angle_dependency": {
+        "name": "zlib",
+        "revision": "456ae730017b9b4bd3371927abc82627fd51feef",
+        "version_reviewed_identity": "https://chromium.googlesource.com/chromium/src/third_party/zlib@456ae730017b9b4bd3371927abc82627fd51feef",
+        "version_source": "zlib.h: ZLIB_VERSION \"1.3.2.1-motley\" (Chromium fork of canonical upstream 1.3.2), pinned by ANGLE chromium/8118 DEPS"
+      }
+    },
+    {
       "comment": "ANGLE-only: JSON parser used by ANGLE's build system (not used by Skia)",
       "component": {
         "type": "other",
@@ -283,7 +300,7 @@
         "type": "git",
         "git": {
           "repositoryUrl": "https://github.com/mono/skia.git",
-          "commitHash": "49e0782108f388f3d1911a2378bde1aa996fac44"
+          "commitHash": "6b0243facf4b018b2437f0ed499b04b8bb6e1c1b"
         }
       }
     },
