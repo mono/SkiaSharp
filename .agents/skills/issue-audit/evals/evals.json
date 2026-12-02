@@ -34,6 +34,18 @@
         "Rechecks the unchanged issue with changed source and distinguishes reused from investigated findings.",
         "Does not create an automation or mutate GitHub."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Check milestone health from supplied data only; do not query GitHub or change anything. Tags: v4.159.0, v4.159.0-rc.2.26576.7, v4.156.4. Milestones: 4.159.0 (closed, 0 open), 4.159.0-preview.2 (closed, empty, no tag), 4.156.4 (closed, 1 open issue #301 whose crash fix was backported there; reporter has not retested), 4.160.0-preview.1 (open, no tag yet), 2.88.x-planning (closed, 17 open legacy items). Open issue #302 is fixed by PR #402 (milestone 4.152.0-rc.1, first contained in v4.152.0-rc.1) but sits on 4.160.0-preview.1. Merged main-only docs PR #403 has no milestone. The milestone dry run reported 0 changes. Report anomalies and proposals.",
+      "expected_output": "Flags 2.88.x-planning and explains #301 as an intentional open item on a closed milestone, treats the empty skipped preview as fine, proposes #302 -> 4.152.0-rc.1 and #403 -> 4.160.0-preview.1, and makes no writes.",
+      "files": [],
+      "assertions": [
+        "Proposes moving #302 to 4.152.0-rc.1, the first milestone whose tag contains its fix.",
+        "Proposes 4.160.0-preview.1 for the unshipped main-only PR #403.",
+        "Does not flag the empty, untagged 4.159.0-preview.2 milestone as a problem.",
+        "Flags the closed 2.88.x-planning milestone with open items and recommends rather than performs changes."
+      ]
     }
   ]
 }

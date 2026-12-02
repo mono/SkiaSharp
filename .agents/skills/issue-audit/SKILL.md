@@ -4,7 +4,8 @@ description: >-
   Review a small batch of open SkiaSharp issues for forgotten or unlinked fixes,
   including coincidental fixes and backports. Use for periodic issue cleanup,
   "is this still broken?", "review recent open issues", or finding issues fixed
-  by later PRs. Produces an evidence-backed report, not automatic GitHub changes.
+  by later PRs, plus a release-milestone health check. Produces an
+  evidence-backed report, not automatic GitHub changes.
 ---
 
 # Issue Audit
@@ -89,7 +90,34 @@ If tags or packages cannot be verified, say so. Do not infer shipment from
 milestones, branch names, PR merge dates, or another session's assertion.
 For CI/docs fixes, use "not package-versioned" when appropriate.
 
-## 4. Give a short, actionable report
+## 4. Check milestone health
+
+Release milestones mirror tags, so a quick read-only check catches drift that
+fix-linking alone misses. Run the repository's dry run, which plans future
+milestones, roll-forward and closures:
+
+```bash
+pwsh -NoLogo -NoProfile -File scripts/infra/publishing/update-release-milestones.ps1
+```
+
+Then compare `gh api 'repos/mono/SkiaSharp/milestones?state=all' --paginate`
+with `git tag -l 'v*'` (strip the build suffix, e.g. `v4.159.0-rc.1.26567.13`
+-> `4.159.0-rc.1`) and report only anomalies:
+
+- a shipped tag with no milestone, or shipped work still on an open milestone;
+- a closed milestone that still holds open items (say whether it is
+  intentional, e.g. a backport awaiting the reporter's retest);
+- a merged release-line PR or its fixed issue with no milestone;
+- an untagged milestone that has items (an empty skipped preview is fine);
+- no open milestone for the next unshipped preview.
+
+When proposing an issue's milestone, use the first preview/RC milestone whose
+tag contains the fix, matching the fixing PR. A fix only on `main` belongs to
+the next unshipped preview. Duplicates, not-planned issues and transient CI
+failures get no milestone. Keep an earlier shipped milestone when a later
+backport also fixes it.
+
+## 5. Give a short, actionable report
 
 Write `output/issue-audit/YYYY-MM-DD-HHmmss.md` (UTC); this is also the handoff
 for the next run. Do not commit generated reports. Include:
@@ -109,7 +137,8 @@ Draft comment text only when requested. A milestone correction is a proposal,
 not a write; prefer `release-milestones` for applying shipped assignments.
 
 List the remaining reviewed issue IDs with a brief outcome, so "no findings"
-is distinguishable from "not reviewed". Preserve per-issue `updatedAt`, review
+is distinguishable from "not reviewed". Add milestone anomalies, or "milestones
+clean", with the dry-run result. Preserve per-issue `updatedAt`, review
 date and relevant baseline in a compact handoff table. Record a next older
 cursor and recent IDs deferred by the cap; use them to avoid starvation next
 run. If prior reports are not available in a scheduled environment, explicitly
