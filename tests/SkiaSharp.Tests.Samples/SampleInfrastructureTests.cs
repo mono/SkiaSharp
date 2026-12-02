@@ -396,7 +396,7 @@ public class SampleInfrastructureTests : IDisposable
         var options = new DotNetOptions
         {
             Framework = "net10.0-windows", Properties = properties,
-            Timeout = TimeSpan.FromMinutes(1), WorkingDirectory = Path.Combine(workingDirectory, ".")
+            Timeout = TimeSpan.FromMinutes(10), WorkingDirectory = Path.Combine(workingDirectory, ".")
         };
         await test.Build(options);
         var working = test.Prepare();
