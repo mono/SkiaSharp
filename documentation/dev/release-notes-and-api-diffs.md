@@ -814,8 +814,9 @@ SkiaSharp minor *is* the Chrome/Skia milestone):
 ```
 
 - **`stable`** — the supported SkiaSharp `major.minor` lines that actually shipped
-  stable packages on NuGet.org, not Chrome's current stable milestones. There is no
-  automatic limit on the number of supported lines; only maintainers remove them.
+  stable packages on NuGet.org. Support matches the Chrome milestones Google still
+  patches (Extended stable and Stable), so lines in between or older are removed.
+  Nothing caps or removes lines automatically; maintainers remove them.
   Preview-only lines do not count, and patches do not duplicate a line.
 - **`preview`** — the in-flight SkiaSharp preview/RC line(s).
 
@@ -826,13 +827,12 @@ additive.
 **Release-driven membership; manual retirement.** Release Finish proposes a focused
 PR from the exact public SkiaSharp package version: previews and RCs add their line to
 `preview` without changing stable support. Stable releases add their line to `stable`
-and remove only the same line from `preview`. All other supported lines are preserved,
-even when more than two stable lines remain; maintainers explicitly remove lines when
-support ends. Finishing an older shipment cannot displace another supported line. SkiaSharp does not
-ship every Chrome milestone and may lag behind Chrome, so membership comes from NuGet.org,
+and remove only the same line from `preview`. All other supported lines are preserved;
+maintainers remove a line when Google stops patching its Chrome milestone. Finishing an
+older shipment cannot displace another supported line. SkiaSharp does not
+ship every Chrome milestone and may lag behind Chrome, so additions come from NuGet.org,
 never Chromium Dash. The `history_floor` values control regeneration work, not support:
-the current floors are SkiaSharp `4.155.0` and HarfBuzzSharp `14.4.0`, matching the
-oldest supported stable line.
+the current floors are SkiaSharp `4.155.0` and HarfBuzzSharp `14.4.0`.
 
 **Chrome drift is advisory, not support policy.** The security audit's milestone heads-up
 (`.agents/skills/security-audit/scripts/query-milestone-schedule.py`, Step 3) already
@@ -847,6 +847,7 @@ Extended/Stable/Beta and `stable*`/`preview*` = our newest stable/preview milest
 | `stable* = E` (E<S) **and** `preview* < S` | 🔴 drift — stuck on extended, nothing promoting |
 | `stable* < E`, between `E` and `S`, or any stable entry off `{E,S}` | 🔴 drift — out of date / off-channel |
 | `stable* > S` | 🟡 warn — ahead of Chrome stable, verify |
+| any stable entry not `E`, `S`, or `S-1` (early-stable rollout) | 🟡 warn — Google no longer patches it; remove manually |
 | `preview* = B` or `preview* > B` | 🟢 ok — tracks beta / ahead in Dev/Canary |
 | `S < preview* < B` | 🟡 warn — trails beta, update soon |
 | `preview* ≤ S` | 🔴 drift — not a real preview |

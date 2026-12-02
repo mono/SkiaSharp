@@ -175,9 +175,10 @@ website's TOC/index grouping (see the release-notes spec §3.5). SkiaSharp ships
 packages, not a multi-tier channel product, so this is **two lists, not a mirror of
 Chrome's five channels**.
 
-This is **detection only**: maintainers edit `versions.json` manually. Additional older
-stable lines can remain supported even after Chrome leaves their milestones; never infer
-their removal from channel dates. With `E ≤ S ≤ B` =
+This is **detection only**: maintainers edit `versions.json` manually. Supported stable
+lines should match the milestones Google still patches (Extended stable and Stable, plus
+the previous Stable during an early-stable rollout); the check warns about any other
+listed line but never removes it. With `E ≤ S ≤ B` =
 Chrome Extended/Stable/Beta milestones and `stable*`/`preview*` = our newest stable/preview
 milestone:
 
@@ -188,6 +189,7 @@ milestone:
 | `stable* = E` (E<S) **and** `preview* < S` | 🔴 drift — stuck on extended, nothing promoting |
 | `stable* < E` or between `E` and `S` | 🔴 drift — newest stable is out of date / off-channel |
 | `stable* > S` | 🟡 warn — ahead of Chrome stable, verify |
+| any stable entry not `E`, `S`, or `S-1` (early-stable rollout) | 🟡 warn — Google no longer patches it; remove manually |
 | `preview* = B` or `preview* > B` | 🟢 ok — tracks beta / ahead in Dev/Canary |
 | `S < preview* < B` | 🟡 warn — trails beta, update soon |
 | `preview* ≤ S` | 🔴 drift — not a real preview |

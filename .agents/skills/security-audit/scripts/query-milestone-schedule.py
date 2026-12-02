@@ -273,8 +273,9 @@ def build_support_alerts(support, chrome_ms):
     the support-tier decision table:
 
       * the newest stable line is compared with Chrome **Stable** ``S`` and
-        **Extended-stable** ``E``. Older supported lines may remain listed until
-        maintainers explicitly remove them.
+        **Extended-stable** ``E``. Every other stable line should match a milestone
+        Google still patches: ``E``, ``S``, or ``S-1`` while ``S`` is rolling out.
+        Other lines warn; maintainers remove them explicitly.
       * preview line must cover Chrome **Beta** ``B`` (newer, in Dev/Canary, is OK;
         behind ``B`` warns; at/below ``S`` is not a real preview).
 
@@ -331,6 +332,15 @@ def build_support_alerts(support, chrome_ms):
                 "support.stable newest line is m%d, between Chrome Extended-stable %s "
                 "and Stable m%d and not a supported channel — use the Stable (m%d) or "
                 "Extended-stable milestone." % (top, e_label, S, S))})
+
+        # Google backports security fixes only to Extended-stable and Stable; the
+        # previous Stable keeps shipping during an early-stable rollout.
+        patched = {m for m in (E, S, S - 1) if m is not None and (E is None or m >= E)}
+        for m in [m for m in stable_ms if m not in patched and m <= S]:
+            alerts.append({"level": "warn", "message": (
+                "support.stable lists m%d, which Google no longer patches (Extended %s, "
+                "Stable m%d) — remove it from versions.json unless SkiaSharp backports "
+                "its security fixes itself." % (m, e_label, S))})
 
     # --- preview line ---
     if not preview_ms:

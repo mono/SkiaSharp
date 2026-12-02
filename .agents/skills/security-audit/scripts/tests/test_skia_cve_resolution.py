@@ -76,14 +76,20 @@ class BugTrailerMatchingTests(unittest.TestCase):
 
 
 class SupportScheduleTests(unittest.TestCase):
-    def test_older_supported_stable_lines_do_not_cause_drift(self):
-        support = {"stable": ["4.155", "4.156", "4.157", "4.158", "4.159"], "preview": []}
+    def test_stable_lines_google_no_longer_patches_warn(self):
+        support = {"stable": ["4.155", "4.156", "4.157", "4.158", "4.159"], "preview": ["4.160"]}
         alerts, status = schedule.build_support_alerts(
             support, {"Extended": 156, "Stable": 159, "Beta": 160}
         )
         self.assertEqual(status, "warn")
-        self.assertEqual(len(alerts), 1)
-        self.assertIn("preview is empty", alerts[0]["message"])
+        flagged = sorted(a["message"].split()[2] for a in alerts if "no longer patches" in a["message"])
+        self.assertEqual(flagged, ["m155", "m157"])
+
+        support["stable"] = ["4.156", "4.158", "4.159"]
+        _, status = schedule.build_support_alerts(
+            support, {"Extended": 156, "Stable": 159, "Beta": 160}
+        )
+        self.assertEqual(status, "ok")
 
     def test_newest_stable_line_behind_extended_stable_still_causes_drift(self):
         support = {"stable": ["4.154", "4.155"], "preview": ["4.160"]}
