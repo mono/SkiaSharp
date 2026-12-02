@@ -82,7 +82,7 @@ class SupportScheduleTests(unittest.TestCase):
             support, {"Extended": 156, "Stable": 159, "Beta": 160}
         )
         self.assertEqual(status, "warn")
-        flagged = sorted(a["message"].split()[2] for a in alerts if "no longer patches" in a["message"])
+        flagged = sorted(a["message"].split()[2].rstrip(",") for a in alerts if "no longer patches" in a["message"])
         self.assertEqual(flagged, ["m155", "m157"])
 
         support["stable"] = ["4.156", "4.158", "4.159"]
