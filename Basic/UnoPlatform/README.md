@@ -1,14 +1,15 @@
-# SkiaSharp Uno Platform Sample
+# SkiaSharp Uno Platform Sample (Native Renderer)
 
-Demonstrates SkiaSharp views in an Uno Platform 7 app. This sample uses `SKXamlCanvas` for CPU-rendered content, and Uno Platform's `SKCanvasElement` for hardware-accelerated GPU rendering (`SKSwapChainPanel` on Windows App SDK).
+Demonstrates SkiaSharp views in an Uno Platform app using the **native rendering** path. This sample uses `SKXamlCanvas` for CPU-rendered content and `SKSwapChainPanel` for hardware-accelerated GPU rendering via the platform's native graphics backend.
+
+> **See also:** The [UnoPlatformSkia](../UnoPlatformSkia/) sample demonstrates the **Skia rendering** path using `SKCanvasElement` for GPU rendering, which is the primary rendering path in Uno 6.x.
 
 ## Rendering Approach
 
 | Control | Rendering | Use Case |
 |---------|-----------|----------|
 | `SKXamlCanvas` | Software (CPU) | Static or on-demand content — works everywhere |
-| `SKCanvasElement` (Uno Platform) | GPU | Continuous animation — hardware-accelerated on every Uno Platform target |
-| `SKSwapChainPanel` | DirectX (GPU) on Windows App SDK, CPU elsewhere | Existing code using it; prefer `SKCanvasElement` for GPU drawing on Uno Platform targets |
+| `SKSwapChainPanel` | DirectX/OpenGL (GPU) | Continuous animation — hardware-accelerated on WinUI + native mobile |
 
 ## Sample Pages
 
@@ -33,7 +34,7 @@ A real-time animated shader running at full frame rate on the GPU, with pointer 
 
 **Features:**
 
-- **`SKCanvasElement`** — Uno Platform's hardware-accelerated canvas (`SKSwapChainPanel` on Windows App SDK).
+- **`SKSwapChainPanel`** — Hardware-accelerated canvas using the platform GPU backend.
 - **`SKRuntimeEffect`** — SkSL metaball "lava lamp" shader compiled at runtime with `SKRuntimeEffect.BuildShader`.
 - **Render loop** — Continuous animation with `EnableRenderLoop="True"` and an FPS counter overlay.
 - **Pointer interaction** — Pointer position is passed as a shader uniform.
@@ -59,7 +60,7 @@ A freehand drawing canvas with a color palette, brush size slider, and clear but
 
 ## Requirements
 
-- [.NET 11 SDK](https://dotnet.microsoft.com/download) or later
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) or later
 - Uno Platform workload: `dotnet workload install uno-platform`
 - Platform-specific workloads for target platforms (e.g., `android`, `ios`, `wasm-tools`)
 
@@ -68,13 +69,13 @@ A freehand drawing canvas with a color palette, brush size slider, and clear but
 Build and run the desktop target:
 
 ```bash
-dotnet run -f net11.0-desktop
+dotnet run -f net10.0-desktop
 ```
 
 Or target a specific platform:
 
 ```bash
-dotnet build -f net11.0-browserwasm     # WebAssembly
-dotnet build -f net11.0-android         # Android
-dotnet build -f net11.0-ios             # iOS
+dotnet build -f net10.0-browserwasm     # WebAssembly
+dotnet build -f net10.0-android         # Android
+dotnet build -f net10.0-ios             # iOS
 ```
