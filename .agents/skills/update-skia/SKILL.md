@@ -47,6 +47,11 @@ names.
 `SKIA_SYNC_AUTOMATION=1` selects the automation handoff in Phase 11. Without it, use the
 repository PR templates and normal developer pushes.
 
+The automated toolchain selector/guard uses PyYAML from `scripts/requirements.txt`.
+It reads the target's CI variables as YAML and requires the CI, SDK resolver, and Arcade
+bootstrap SDK pins to agree. SDK provisioning uses `eng/common/dotnet.sh`; Android workloads
+use CI's `scripts/infra/managed/install-dotnet-workloads.ps1` helper.
+
 Initialize the artifact directory once:
 
 ```bash

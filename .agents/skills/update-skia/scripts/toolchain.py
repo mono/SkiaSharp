@@ -12,9 +12,6 @@ import xml.etree.ElementTree as ET
 PROPS = "source/SkiaSharp.Build.props"
 VARIABLES = "scripts/azure-templates-variables.yml"
 TOOLCHAIN_PROPERTY = re.compile(r"tfm|tpv|targetframework|targetplatform|sdk|workload|dotnet", re.I)
-TOOLCHAIN_VARIABLE = re.compile(
-    r"(?m)^  (DOTNET_(?:VERSION|WORKLOAD_\w+|TIZEN_MANIFEST_\w+)):\s*([^\r\n#]+)"
-)
 
 
 def current_tfm(props: str) -> str:
@@ -34,22 +31,35 @@ def git(repo: Path, *args: str) -> str:
 
 
 def toolchain_variables(text: str) -> list[tuple[str, str]]:
-    return sorted((name, value.strip().strip("'\"")) for name, value in TOOLCHAIN_VARIABLE.findall(text))
+    import yaml
+
+    variables = yaml.safe_load(text)["variables"]
+    if not isinstance(variables, dict):
+        raise ValueError("Expected the CI variables mapping")
+    return sorted(
+        (name, str(value)) for name, value in variables.items()
+        if name == "DOTNET_VERSION" or name.startswith(("DOTNET_WORKLOAD_", "DOTNET_TIZEN_MANIFEST_"))
+    )
 
 
 def select(repo: Path, base: str, output: Path) -> dict[str, str]:
     global_json = git(repo, "show", f"{base}:global.json")
-    sdk = json.loads(global_json)["sdk"]["version"]
-    variables = toolchain_variables(git(repo, "show", f"{base}:{VARIABLES}"))
-    workloads = [value for name, value in variables if name == "DOTNET_WORKLOAD_VERSION"]
+    configuration = json.loads(global_json)
+    sdk = configuration["sdk"]["version"]
+    if configuration["tools"]["dotnet"] != sdk:
+        raise ValueError("Target global.json sdk.version and tools.dotnet must agree")
+    variables = dict(toolchain_variables(git(repo, "show", f"{base}:{VARIABLES}")))
+    if variables["DOTNET_VERSION"] != sdk:
+        raise ValueError("Target CI DOTNET_VERSION must agree with global.json")
+    workload = variables["DOTNET_WORKLOAD_VERSION"]
     tfm = current_tfm(git(repo, "show", f"{base}:{PROPS}"))
     if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", sdk):
         raise ValueError("Invalid target SDK version")
-    if len(workloads) != 1 or not re.fullmatch(r"\d+\.\d+\.\d+(?:\.\d+)?", workloads[0]):
-        raise ValueError("Expected exactly one target DOTNET_WORKLOAD_VERSION")
+    if not re.fullmatch(r"\d+\.\d+\.\d+(?:\.\d+)?", workload):
+        raise ValueError("Invalid target DOTNET_WORKLOAD_VERSION")
     output.mkdir(parents=True, exist_ok=True)
     (output / "global.json").write_text(global_json, encoding="utf-8")
-    return {"sdk": sdk, "workload": workloads[0], "tfm": tfm}
+    return {"sdk": sdk, "workload": workload, "tfm": tfm}
 
 
 def xml_toolchain(text: str) -> list:

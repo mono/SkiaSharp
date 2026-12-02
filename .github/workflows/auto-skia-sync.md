@@ -271,25 +271,31 @@ steps:
       chmod -R a-w "$RUNTIME_DIR"
   - name: Select target toolchain
     run: |
+      python3 -m pip install --quiet --disable-pip-version-check --break-system-packages \
+        --requirement "$SKIA_SYNC_SKILL_DIR/scripts/requirements.txt"
       python3 "$SKIA_SYNC_SKILL_DIR/scripts/toolchain.py" select \
         --repo-root "$GITHUB_WORKSPACE" --base "$SKIA_SYNC_PARENT_BASE_SHA" \
         --output-dir "$RUNNER_TEMP/skia-sync-toolchain" --env-file "$GITHUB_ENV"
-  - name: Set up target .NET SDK
-    uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-    env:
-      DOTNET_INSTALL_DIR: ${{ github.workspace }}/.dotnet
-    with:
-      global-json-file: ${{ runner.temp }}/skia-sync-toolchain/global.json
-  - name: Install target Android workload
-    working-directory: ${{ runner.temp }}/skia-sync-toolchain
+  - name: Provision target .NET toolchain
     run: |
       set -euo pipefail
+      TOOLCHAIN_DIR="$RUNNER_TEMP/skia-sync-toolchain"
+      cp "$GITHUB_WORKSPACE/global.json" "$TOOLCHAIN_DIR/workflow-global.json"
+      trap 'cp "$TOOLCHAIN_DIR/workflow-global.json" "$GITHUB_WORKSPACE/global.json"' EXIT
+      cp "$TOOLCHAIN_DIR/global.json" "$GITHUB_WORKSPACE/global.json"
+
       export DOTNET_ROOT="$GITHUB_WORKSPACE/.dotnet"
+      export DOTNET_INSTALL_DIR="$DOTNET_ROOT"
+      export DOTNET_GLOBAL_INSTALL_DIR="$DOTNET_ROOT"
+      export use_installed_dotnet_cli=false
       export PATH="$DOTNET_ROOT:$PATH"
-      test "$(dotnet --version)" = "$SKIA_SYNC_SDK"
-      dotnet workload install android --version "$SKIA_SYNC_WORKLOAD" --skip-sign-check
+      ./eng/common/dotnet.sh --version
+      test "$("$DOTNET_ROOT/dotnet" --version)" = "$SKIA_SYNC_SDK"
+      pwsh -NoLogo -NoProfile -File ./scripts/infra/managed/install-dotnet-workloads.ps1 \
+        -SdkVersion "$SKIA_SYNC_SDK" -WorkloadSetVersion "$SKIA_SYNC_WORKLOAD" -Workloads android
       {
         echo "DOTNET_ROOT=$DOTNET_ROOT"
+        echo "DOTNET_INSTALL_DIR=$DOTNET_INSTALL_DIR"
         echo "DOTNET_MULTILEVEL_LOOKUP=0"
       } >> "$GITHUB_ENV"
       echo "$DOTNET_ROOT" >> "$GITHUB_PATH"
@@ -448,9 +454,11 @@ the supplied values.
   pointer, and the target upstream ref and recorded base-upstream SHA are fetched.
 - The exact update-skia skill from the triggering workflow revision is staged read-only at
   `$SKIA_SYNC_SKILL_DIR`. It remains authoritative after the product checkout switches branches.
-- The SDK from the resolved parent commit's `global.json` and its versioned Android workload
-  set are installed in `.dotnet` and exported through `PATH` / `DOTNET_ROOT`. The selected
-  SDK, workload set, and shipping test TFM are logged during provisioning.
+- The repository's `eng/common/dotnet.sh` bootstraps the SDK using the resolved parent commit's
+  `global.json` temporarily, then restores the original configuration. The same
+  `install-dotnet-workloads.ps1` helper as CI installs the target's pinned Android workload set.
+  The SDK is installed in `.dotnet` and exported through `PATH` / `DOTNET_ROOT`.
+  The selected SDK, workload set, and shipping test TFM are logged during provisioning.
 - No native tree is prebuilt. The first mandatory merged-target source build starts cold and normally
   takes 10–20 minutes. Wait for it to finish; do not treat the expected quiet compile period as a hang,
   cancel it, or restart it solely because of its duration.

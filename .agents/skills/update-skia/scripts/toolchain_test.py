@@ -19,8 +19,12 @@ class ToolchainTests(unittest.TestCase):
         self.git("init", "--initial-branch=main")
         self.git("config", "user.name", "Toolchain Test")
         self.git("config", "user.email", "test@example.invalid")
-        self.write("global.json", json.dumps({"sdk": {"version": "10.0.203", "rollForward": "latestPatch"}}))
-        self.write(VARIABLES, "variables:\n  DOTNET_WORKLOAD_VERSION: '10.0.202'\n  SKIASHARP_VERSION: 4.150.0\n")
+        self.write("global.json", json.dumps({
+            "sdk": {"version": "10.0.203", "rollForward": "latestPatch"},
+            "tools": {"dotnet": "10.0.203"},
+        }))
+        self.write(VARIABLES, "variables:\n  DOTNET_VERSION: '10.0.203'\n"
+                   "  DOTNET_WORKLOAD_VERSION: '10.0.202'\n  SKIASHARP_VERSION: 4.150.0\n")
         self.write(PROPS, "<Project><PropertyGroup><TFMCurrent>net10.0</TFMCurrent></PropertyGroup></Project>")
         self.write("sample.csproj", '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>'
                    '<TargetFramework>$(TFMCurrent)</TargetFramework></PropertyGroup></Project>')
@@ -42,8 +46,8 @@ class ToolchainTests(unittest.TestCase):
         self.git("commit", "--allow-empty", "-m", "Fixture")
 
     def test_select_reads_exact_base_without_changing_main_checkout(self):
-        self.write("global.json", '{"sdk":{"version":"11.0.100"}}')
-        self.write(VARIABLES, "variables:\n  DOTNET_WORKLOAD_VERSION: '11.0.100.1'\n")
+        self.write("global.json", '{"sdk":{"version":"11.0.100"},"tools":{"dotnet":"11.0.100"}}')
+        self.write(VARIABLES, "variables:\n  DOTNET_VERSION: '11.0.100'\n  DOTNET_WORKLOAD_VERSION: '11.0.100.1'\n")
         self.write(PROPS, "<Project><PropertyGroup><TFMCurrent>net11.0</TFMCurrent></PropertyGroup>"
                    "<PropertyGroup Condition=\"'$(UsePreviewTFM)' == 'true'\">"
                    "<TFMCurrent>net12.0</TFMCurrent></PropertyGroup></Project>")
@@ -60,6 +64,22 @@ class ToolchainTests(unittest.TestCase):
                                  json.loads((output / "global.json").read_text()))
         self.assertEqual(status, self.git("status", "--porcelain"))
         self.assertEqual("11.0.100", json.loads((self.repo / "global.json").read_text())["sdk"]["version"])
+
+    def test_select_rejects_mismatched_sdk_and_bootstrap_pins(self):
+        self.write("global.json", '{"sdk":{"version":"10.0.203"},"tools":{"dotnet":"11.0.100"}}')
+        self.commit()
+        with self.assertRaisesRegex(ValueError, "must agree"):
+            select(self.repo, "HEAD", self.root / "selected")
+
+    def test_select_reads_yaml_scalars_and_rejects_a_different_ci_sdk(self):
+        self.write(VARIABLES, 'variables:\n    DOTNET_VERSION: "10.0.203" # CI SDK\n'
+                   '    DOTNET_WORKLOAD_VERSION: >-\n      10.0.202\n')
+        self.commit()
+        self.assertEqual("10.0.202", select(self.repo, "HEAD", self.root / "selected")["workload"])
+        self.write(VARIABLES, "variables:\n  DOTNET_VERSION: '11.0.100'\n  DOTNET_WORKLOAD_VERSION: '10.0.202'\n")
+        self.commit()
+        with self.assertRaisesRegex(ValueError, "CI DOTNET_VERSION must agree"):
+            select(self.repo, "HEAD", self.root / "selected")
 
     def test_current_tfm_rejects_missing_conditional_only_or_ambiguous_values(self):
         for body in (
@@ -128,7 +148,8 @@ class ToolchainTests(unittest.TestCase):
                    '<TargetFramework>$(TFMCurrent)</TargetFramework>\n'
                    '<AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>\n'
                    '<ItemGroup><PackageReference Include="Example" Version="2.0"/></ItemGroup></Project>')
-        self.write(VARIABLES, "variables:\n  DOTNET_WORKLOAD_VERSION: '10.0.202'\n  SKIASHARP_VERSION: 4.151.0\n")
+        self.write(VARIABLES, "variables:\n  DOTNET_VERSION: '10.0.203'\n"
+                   "  DOTNET_WORKLOAD_VERSION: '10.0.202'\n  SKIASHARP_VERSION: 4.151.0\n")
         self.commit()
         guard(self.repo, self.base)
         # A temporary edit that is restored before committing is not a net product change.

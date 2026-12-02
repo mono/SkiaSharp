@@ -4,7 +4,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
+import os
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 
 import yaml
@@ -94,24 +100,97 @@ class AutoSkiaSyncWorkflowTests(unittest.TestCase):
         steps = compiled["jobs"]["agent"]["steps"]
         names = [step.get("name") for step in steps]
         select = names.index("Select target toolchain")
-        setup = names.index("Set up target .NET SDK")
-        workload = names.index("Install target Android workload")
+        provision = names.index("Provision target .NET toolchain")
         self.assertLess(names.index("Stage immutable workflow assets"), select)
-        self.assertLess(select, setup)
-        self.assertLess(setup, workload)
+        self.assertLess(select, provision)
         self.assertIn('--base "$SKIA_SYNC_PARENT_BASE_SHA"', steps[select]["run"])
-        self.assertEqual(
-            "${{ runner.temp }}/skia-sync-toolchain/global.json",
-            steps[setup]["with"]["global-json-file"],
-        )
-        self.assertEqual("${{ github.workspace }}/.dotnet", steps[setup]["env"]["DOTNET_INSTALL_DIR"])
-        self.assertEqual("${{ runner.temp }}/skia-sync-toolchain", steps[workload]["working-directory"])
-        self.assertIn('--version "$SKIA_SYNC_WORKLOAD"', steps[workload]["run"])
-        self.assertIn('>> "$GITHUB_PATH"', steps[workload]["run"])
+        self.assertIn("./eng/common/dotnet.sh --version", steps[provision]["run"])
+        self.assertIn("-File ./scripts/infra/managed/install-dotnet-workloads.ps1", steps[provision]["run"])
+        self.assertIn('-WorkloadSetVersion "$SKIA_SYNC_WORKLOAD" -Workloads android', steps[provision]["run"])
+        self.assertIn('>> "$GITHUB_PATH"', steps[provision]["run"])
+        self.assertFalse(any("actions/setup-dotnet@" in step.get("uses", "") for step in steps))
         guard = names.index("Reject committed toolchain changes")
         self.assertLess(names.index("Finalize sync metadata"), guard)
         self.assertLess(guard, names.index("Package sync branches and validation reports"))
         self.assertIn('--base "$SKIA_SYNC_PARENT_BASE_SHA"', steps[guard]["run"])
+
+    def test_bootstrap_uses_target_and_restores_workflow_config_even_on_workload_failure(self):
+        compiled = yaml.safe_load(COMPILED_WORKFLOW.read_text(encoding="utf-8"))
+        bootstrap = next(
+            step["run"] for step in compiled["jobs"]["agent"]["steps"]
+            if step.get("name") == "Provision target .NET toolchain"
+        )
+        for workload_exit in (0, 37):
+            with self.subTest(workload_exit=workload_exit), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp).resolve()
+                repo = root / "repo"
+                common = repo / "eng/common"
+                common.mkdir(parents=True)
+                source = WORKFLOW.parents[2] / "eng/common"
+                for name in ("dotnet.sh", "tools.sh", "pipeline-logging-functions.sh"):
+                    shutil.copy2(source / name, common / name)
+                installer = "scripts/infra/managed/install-dotnet-workloads.ps1"
+                (repo / installer).parent.mkdir(parents=True)
+                shutil.copy2(WORKFLOW.parents[2] / installer, repo / installer)
+                (repo / "nuget.config").write_text("<configuration />")
+                workflow_global = '{"sdk":{"version":"11.0.100"},"tools":{"dotnet":"11.0.100"}}\n'
+                (repo / "global.json").write_text(workflow_global)
+                toolchain = root / "skia-sync-toolchain"
+                toolchain.mkdir()
+                (toolchain / "global.json").write_text(
+                    '{"sdk":{"version":"10.0.203"},"tools":{"dotnet":"10.0.203"}}'
+                )
+                # Exercise the real bootstrap with an already installed, isolated SDK.
+                sdk = repo / ".dotnet"
+                (sdk / "sdk/10.0.203").mkdir(parents=True)
+                dotnet = sdk / "dotnet"
+                dotnet.write_text(f"""#!{sys.executable}
+import json
+import os
+from pathlib import Path
+import sys
+config = json.loads(Path("global.json").read_text())
+assert config["sdk"]["version"] == "10.0.203"
+assert os.environ["DOTNET_INSTALL_DIR"] == str(Path(os.environ["GITHUB_WORKSPACE"]) / ".dotnet")
+with open(os.environ["FIXTURE_CALLS"], "a") as log:
+    log.write(json.dumps(sys.argv[1:]) + "\\n")
+if sys.argv[1:] == ["--version"]:
+    print("10.0.203")
+elif sys.argv[1:] == ["workload", "install", "android", "--version", "10.0.202",
+                      "--configfile", str(Path(os.environ["GITHUB_WORKSPACE"]) / "nuget.config"),
+                      "--skip-sign-check"]:
+    sys.exit(int(os.environ["FIXTURE_WORKLOAD_EXIT"]))
+else:
+    raise AssertionError(sys.argv)
+""")
+                dotnet.chmod(0o755)
+                env_file, path_file = root / "env", root / "path"
+                calls = root / "calls"
+                result = subprocess.run(
+                    ["bash", "-c", bootstrap], cwd=repo, capture_output=True, text=True,
+                    env=os.environ | {
+                        "GITHUB_WORKSPACE": str(repo), "RUNNER_TEMP": str(root),
+                        "GITHUB_ENV": str(env_file), "GITHUB_PATH": str(path_file),
+                        "SKIA_SYNC_SDK": "10.0.203", "SKIA_SYNC_WORKLOAD": "10.0.202",
+                        "FIXTURE_CALLS": str(calls), "FIXTURE_WORKLOAD_EXIT": str(workload_exit),
+                        "ci": "false",
+                    },
+                )
+                self.assertEqual(0 if workload_exit == 0 else 1, result.returncode, result.stdout + result.stderr)
+                self.assertEqual(workflow_global, (repo / "global.json").read_text())
+                self.assertEqual([
+                    ["--version"], ["--version"], ["--version"],
+                    ["workload", "install", "android", "--version", "10.0.202",
+                     "--configfile", str(repo / "nuget.config"), "--skip-sign-check"],
+                ], [json.loads(line) for line in calls.read_text().splitlines()])
+                if workload_exit:
+                    self.assertIn(f"Microsoft workload installation failed ({workload_exit})", result.stderr)
+                    self.assertFalse(env_file.exists())
+                    self.assertFalse(path_file.exists())
+                else:
+                    self.assertIn(f"DOTNET_ROOT={sdk}\n", env_file.read_text())
+                    self.assertIn(f"DOTNET_INSTALL_DIR={sdk}\n", env_file.read_text())
+                    self.assertEqual(f"{sdk}\n", path_file.read_text())
 
 
 if __name__ == "__main__":
