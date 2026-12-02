@@ -159,6 +159,7 @@ def render_md(data):
                 for line in c.get("lines", []):
                     proof = ", ".join(
                         f"`{a['commit'][:12]}` ancestor={a['isAncestor']}"
+                        + (f" via cherry-pick `{a['cherryPick'][:12]}`" if a.get("cherryPick") else "")
                         for a in line.get("fixAncestry", [])
                     )
                     note = sanitize_cell(line.get("note", ""))

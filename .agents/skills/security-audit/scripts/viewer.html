@@ -394,7 +394,7 @@ function renderFinding(f, idx) {
     ]).map(line => `<tr><td style="white-space:nowrap;">${esc(c.id)}</td><td>${esc(line.branch)}</td>
       <td><code title="${esc(line.skiaCommit || '')}">${esc((line.skiaCommit || 'unknown').slice(0, 12))}</code></td>
       <td>${assessmentBadge(line.assessment)}</td><td>${esc(line.note || '')}
-      ${(line.fixAncestry || []).map(a => `<div><code title="${esc(a.commit)}">${esc(a.commit.slice(0, 12))}</code>: ancestor=${a.isAncestor === true}</div>`).join('')}</td></tr>`)).join('');
+      ${(line.fixAncestry || []).map(a => `<div><code title="${esc(a.commit)}">${esc(a.commit.slice(0, 12))}</code>: ancestor=${a.isAncestor === true}${a.cherryPick ? ` via cherry-pick <code title="${esc(a.cherryPick)}">${esc(a.cherryPick.slice(0, 12))}</code>` : ''}</div>`).join('')}</td></tr>`)).join('');
     body += `<table class="table table-sm"><thead><tr><th>CVE</th><th>Line</th><th>Skia pin</th><th>Assessment</th><th>Evidence / limitation</th></tr></thead><tbody>${exposureRows}</tbody></table>`;
     if (historical.length) {
       body += `<details><summary>Verified fixed (historical): ${historical.length}</summary><ul>` +

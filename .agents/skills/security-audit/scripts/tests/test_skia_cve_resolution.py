@@ -116,13 +116,23 @@ class ResolutionTests(unittest.TestCase):
         }]}]}]}], "references": [
             {"url": "https://issues.chromium.org/issues/123?x=1"},
             {"url": "https://bugs.chromium.org/p/chromium/issues/detail?id=456"},
+            {"url": "http://code.google.com/p/chromium/issues/detail?id=321"},
         ]}
         bugs, milestones, versions = resolver.hints({}, [
             record, {"bug_id": "789", "chrome_version": "122.0.1.3", "milestone": 122}
         ])
-        self.assertEqual(bugs, ["123", "456", "789"])
+        self.assertEqual(bugs, ["123", "321", "456", "789"])
         self.assertEqual(milestones, [121, 122])
         self.assertEqual(versions, ["121.0.1.2", "122.0.1.3"])
+
+    def test_chrome_entries_required_when_skia_component_or_bug_in_skia_history(self):
+        chrome = [
+            {"cve_id": "CVE-2026-0002", "component": "ANGLE", "bug_id": "999"},
+            {"cve_id": "CVE-2026-0003", "component": "WebGL", "bug_id": "1234"},
+            {"cve_id": "CVE-2026-0004", "component": "Skia", "bug_id": "888"},
+        ]
+        with self.assertRaisesRegex(ValueError, "CVE-2026-0003, CVE-2026-0004$"):
+            resolver.resolve(self.report(), self.repo, self.skia, self.lines, chrome, {})
 
     def test_old_milestone_and_candidate_ancestry_never_close_without_review(self):
         result = self.resolve()
@@ -145,6 +155,29 @@ class ResolutionTests(unittest.TestCase):
         self.assertEqual(cve["assessment"], "needs_review")
         self.assertEqual(result["summary"]["highestSeverity"], "CRITICAL")
         self.assertEqual(self.validate(result).returncode, 0)
+
+    def test_reviewed_cherry_pick_closes_line_but_unreviewed_pick_does_not(self):
+        resolver.git(self.skia, "checkout", "--quiet", "-b", "pick-line", self.base)
+        (self.skia / "picked").write_text("Bounds fix, cherry-picked\n")
+        resolver.git(self.skia, "add", ".")
+        resolver.git(self.skia, "commit", "--quiet", "-m", f"[M155] Bounds fix\n\nBug: 123\n(cherry picked from commit {self.fix})")
+        pick = resolver.git(self.skia, "rev-parse", "HEAD")
+        resolver.git(self.skia, "checkout", "--quiet", "--detach", self.tip)
+        resolver.git(self.repo, "update-index", "--cacheinfo", f"160000,{pick},externals/skia")
+        tree = resolver.git(self.repo, "write-tree")
+        parent = resolver.git(self.repo, "commit-tree", tree, "-p", self.release_parent, "-m", "Picked pin")
+        resolver.git(self.repo, "update-ref", "refs/remotes/origin/release/4.156.x", parent)
+        lines = [("main", "origin/main"), ("release/4.156.x", "origin/release/4.156.x")]
+        review = self.review(self.fix)
+        self.assertEqual(self.resolve(review, lines)["findings"][0]["cves"][0]["assessment"], "needs_review")
+        review["CVE-2016-0001"]["cherryPicks"] = {self.fix: [pick]}
+        result = self.resolve(review, lines)
+        cve = result["findings"][0]["cves"][0]
+        self.assertEqual(cve["assessment"], "already_fixed")
+        self.assertEqual(cve["lines"][1]["fixAncestry"][0]["cherryPick"], pick)
+        self.assertEqual(self.validate(result).returncode, 0)
+        cve["fixVerification"]["cherryPicks"] = {}
+        self.assertFalse(verified_fixed(cve))
 
     def test_verified_history_is_retained_but_not_headline_severity(self):
         result = self.resolve(self.review(self.base))

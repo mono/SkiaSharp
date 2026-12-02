@@ -26,7 +26,12 @@ def verified_line(cve, line):
         and line.get("assessment") in CLOSED
         and len(ancestry) == len(commits)
         and {a.get("commit") for a in ancestry} == set(commits)
-        and all(a.get("isAncestor") is True for a in ancestry)
+        and all(
+            a.get("isAncestor") is True
+            or (a.get("cherryPickIsAncestor") is True
+                and a.get("cherryPick") in (verification.get("cherryPicks") or {}).get(a.get("commit"), []))
+            for a in ancestry
+        )
     )
 
 

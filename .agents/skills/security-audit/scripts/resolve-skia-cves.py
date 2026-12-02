@@ -52,6 +52,7 @@ def hints(cve, records):
                 if isinstance(value, str):
                     bugs.update(re.findall(
                         r"(?:issues\.chromium\.org/issues/|crbug\.com/|"
+                        r"(?:bugs|code)\.google\.com/p/chromium/issues/detail\?id=|"
                         r"bugs\.chromium\.org/p/chromium/issues/detail\?id=)(\d+)", value
                     ))
             version = node.get("versionEndExcluding")
@@ -71,6 +72,31 @@ def hints(cve, records):
         if re.fullmatch(r"\d+(?:\.\d+)+", version):
             milestones.add(int(version.split(".")[0]))
     return sorted(bugs), sorted(milestones), sorted(versions)
+
+
+def referenced_commits(skia, cve, records):
+    """Skia commits linked directly from advisories, if present in fetched history."""
+    found = set()
+    for record in [cve, *records]:
+        for node in walk(record):
+            for value in node.values():
+                if isinstance(value, str):
+                    for sha in re.findall(r"skia\.googlesource\.com/skia/\+/([0-9a-f]{7,40})", value):
+                        try:
+                            found.add(git(skia, "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}"))
+                        except RuntimeError:
+                            pass
+    return found
+
+
+def bug_index(skia):
+    """Map every standalone number in fetched commit messages to commits, in one history pass."""
+    index = {}
+    for entry in git(skia, "log", "--all", "--format=%H%x1f%B%x1e").split("\x1e"):
+        sha, _, body = entry.strip().partition("\x1f")
+        for number in set(re.findall(r"(?<![0-9])[0-9]+(?![0-9])", body)):
+            index.setdefault(number, set()).add(sha)
+    return index
 
 
 def discover_lines(repo, remote):
@@ -114,6 +140,7 @@ def snapshot(repo, skia, branch, ref):
 def resolve(report, repo, skia, lines, records, reviewed):
     if Path(git(skia, "rev-parse", "--show-toplevel")).resolve() != skia.resolve():
         raise ValueError("--skia must be an initialized Skia repository, not the parent checkout")
+    messages = bug_index(skia)
     indexed = {}
     for record in records:
         cid = record.get("id") or record.get("cve_id") or record.get("cveId")
@@ -127,7 +154,16 @@ def resolve(report, repo, skia, lines, records, reviewed):
     cves = finding.get("cves", []) + finding.get("nonChromeCves", [])
     if not isinstance(reviewed, dict) or set(reviewed) - {c["id"] for c in cves}:
         raise ValueError("Reviewed fixes must be a mapping keyed by CVE IDs present in the report")
-    missing = set(indexed) - {c["id"] for c in cves}
+    reported = {c["id"] for c in cves}
+    # Chrome Releases also lists ANGLE/GPU/WebGL CVEs. Require Skia-component entries and any
+    # other entry whose bug ID is referenced in Skia history; other components are hints only.
+    required = {
+        cid for cid, recs in indexed.items()
+        if any("cve_id" not in r or (r.get("component") or "").lower() == "skia"
+               or str(r.get("bug_id") or "") in messages for r in recs)
+    }
+    indexed = {cid: recs for cid, recs in indexed.items() if cid in required or cid in reported}
+    missing = required - reported
     if missing:
         raise ValueError(f"Source CVEs missing from report (do not drop them): {', '.join(sorted(missing))}")
     snapshots = [snapshot(repo, skia, branch, ref) for branch, ref in lines]
@@ -144,12 +180,9 @@ def resolve(report, repo, skia, lines, records, reviewed):
             cve["bugUrl"] = f"https://issues.chromium.org/issues/{bugs[0]}"
         elif not cve.get("bugIdNote"):
             cve["bugIdNote"] = "No Chromium bug ID in supplied NVD or Chrome Releases records."
-        candidates = set()
+        candidates = referenced_commits(skia, cve, indexed.get(cve["id"], []))
         for bug in bugs:
-            candidates.update(git(
-                skia, "log", "--all", "--extended-regexp",
-                f"--grep=(^|[^0-9]){bug}([^0-9]|$)", "--format=%H",
-            ).splitlines())
+            candidates.update(messages.get(bug, ()))
         cve["candidateFixes"] = [
             {"commit": sha, "title": git(skia, "show", "-s", "--format=%s", sha)}
             for sha in sorted(candidates)
@@ -171,6 +204,17 @@ def resolve(report, repo, skia, lines, records, reviewed):
                     raise ValueError(f"{cve['id']}: invalid fix commit {commit}")
             if len(set(commits)) != len(commits):
                 raise ValueError(f"{cve['id']}: duplicate fix commits")
+            picks = verification.get("cherryPicks", {})
+            if not isinstance(picks, dict) or set(picks) - set(commits):
+                raise ValueError(f"{cve['id']}: cherryPicks must map reviewed fix commits to equivalent commits")
+            for equivalents in picks.values():
+                if not isinstance(equivalents, list):
+                    raise ValueError(f"{cve['id']}: cherryPicks values must be lists")
+                for pick in equivalents:
+                    if (not isinstance(pick, str) or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", pick)
+                            or pick in commits
+                            or git(skia, "rev-parse", "--verify", f"{pick}^{{commit}}") != pick):
+                        raise ValueError(f"{cve['id']}: invalid cherry-pick commit {pick}")
         # Never promote grep candidates or reuse an earlier report's unverified verdict.
         cve.pop("fixVerification", None)
         cve["fixCommit"] = commits[0] if commits else None
@@ -179,20 +223,26 @@ def resolve(report, repo, skia, lines, records, reviewed):
             "Bug-message matches are candidates only; inspect the patch and advisory, then supply --verified-fixes."
         )
         if commits:
-            cve["fixVerification"] = copy.deepcopy(verification)
+            cve["fixVerification"] = copy.deepcopy(
+                {k: v for k, v in verification.items() if k in ("commits", "cherryPicks", "evidence")})
         cve["lines"] = []
         for base in snapshots:
             line = dict(base, assessment="needs_review", fixAncestry=[])
             if commits and not base.get("note"):
-                line["fixAncestry"] = [
-                    {"commit": commit, "isAncestor": ancestor(skia, commit, base["skiaCommit"])}
-                    for commit in commits
-                ]
-                if all(a["isAncestor"] for a in line["fixAncestry"]):
+                for commit in commits:
+                    entry = {"commit": commit, "isAncestor": ancestor(skia, commit, base["skiaCommit"])}
+                    if not entry["isAncestor"]:
+                        # A reviewed cherry-pick has a different SHA but carries the same fix.
+                        pick = next((p for p in verification.get("cherryPicks", {}).get(commit, [])
+                                     if ancestor(skia, p, base["skiaCommit"])), None)
+                        if pick:
+                            entry.update(cherryPick=pick, cherryPickIsAncestor=True)
+                    line["fixAncestry"].append(entry)
+                if all(a["isAncestor"] or a.get("cherryPickIsAncestor") for a in line["fixAncestry"]):
                     line["assessment"] = "already_fixed"
                 else:
                     line["note"] = (
-                        "Reviewed fix not an ancestor; investigate cherry-picks, introduction and reachability."
+                        "Reviewed fix (or reviewed cherry-pick) not an ancestor; investigate introduction and reachability."
                         + (" Skia history is shallow; fetch full history." if shallow else "")
                     )
             elif not line.get("note"):
@@ -235,7 +285,8 @@ def main():
                         help="Raw NVD API page; repeat for every page")
     parser.add_argument("--chrome-releases", type=Path)
     parser.add_argument("--verified-fixes", type=Path,
-                        help='Reviewed mapping: {"CVE-...": {"commits": ["full SHA"], "evidence": "patch review"}}')
+                        help='Reviewed mapping: {"CVE-...": {"commits": ["full SHA"], "cherryPicks": '
+                             '{"fix SHA": ["equivalent SHA"]}, "evidence": "patch review"}}')
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:

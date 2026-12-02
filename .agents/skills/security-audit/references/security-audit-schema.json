@@ -318,6 +318,14 @@
                       "uniqueItems": true,
                       "items": { "$ref": "#/$defs/sha" }
                     },
+                    "cherryPicks": {
+                      "type": "object",
+                      "description": "Reviewed equivalent commits (cherry-picks with different SHAs) keyed by fix commit.",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": { "$ref": "#/$defs/sha" }
+                      }
+                    },
                     "evidence": { "type": "string", "minLength": 1 }
                   },
                   "additionalProperties": false
@@ -354,7 +362,9 @@
                               "required": ["commit", "isAncestor"],
                               "properties": {
                                 "commit": { "$ref": "#/$defs/sha" },
-                                "isAncestor": { "type": "boolean" }
+                                "isAncestor": { "type": "boolean" },
+                                "cherryPick": { "$ref": "#/$defs/sha" },
+                                "cherryPickIsAncestor": { "type": "boolean" }
                               },
                               "additionalProperties": false
                             }
