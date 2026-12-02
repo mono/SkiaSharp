@@ -8,7 +8,7 @@ public abstract class DockerSampleTestBase(DockerSampleFixture docker)
     protected Task<string> BuildSample(string folder, string dockerfile)
     {
         folder = folder.Replace('\\', '/').Replace('/', Path.DirectorySeparatorChar);
-        return docker.Image(folder, async tag =>
+        return docker.Image(Path.Combine(folder, dockerfile), async tag =>
         {
             var context = Path.Combine(Repo.ArtifactsDir, SampleWorkspace.CreateIdentity(folder), "context");
             try
@@ -41,6 +41,13 @@ public abstract class DockerSampleTestBase(DockerSampleFixture docker)
         var sample = SampleLookup.Discover(Repo.SamplesDir, SampleLookup.HostPlatform)
             .Single(sample => sample.Folder == folder && sample.Kind.HasFlag(SampleLookup.EntryKind.Docker));
         var tag = await BuildSample(folder, sample.FileName);
+        await docker.Run(tag, arguments, test);
+    }
+
+    private protected async Task RunSample(string folder, string dockerfile, IEnumerable<string> arguments, Func<DockerRunningApp, Task> test)
+    {
+        folder = folder.Replace('\\', '/').Replace('/', Path.DirectorySeparatorChar);
+        var tag = await BuildSample(folder, dockerfile);
         await docker.Run(tag, arguments, test);
     }
 }

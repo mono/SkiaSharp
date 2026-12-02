@@ -244,7 +244,6 @@ namespace SkiaSharp
 			private const string libevas = "libevas.so.1";
 
 			private static readonly Type IntPtrType;
-			private static readonly Type EvasGlApiType;
 			private static readonly FieldInfo[] apiFields;
 
 			private readonly IntPtr glEvas;
@@ -279,8 +278,7 @@ namespace SkiaSharp
 			static EvasGlLoader ()
 			{
 				IntPtrType = typeof (IntPtr);
-				EvasGlApiType = typeof (EvasGlApi);
-				apiFields = EvasGlApiType.GetFields (BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+				apiFields = typeof (EvasGlApi).GetFields (BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
 			}
 
 			public unsafe EvasGlLoader (IntPtr evas)
