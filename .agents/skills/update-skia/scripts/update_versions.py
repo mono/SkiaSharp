@@ -152,6 +152,9 @@ def parse_deps(content: str) -> dict[str, dict[str, str]]:
 def other_registrations(manifest: dict) -> dict[str, dict]:
     registrations = {}
     for registration in manifest["registrations"]:
+        # ANGLE pins its own copies (e.g. zlib) under the same component name.
+        if "angle_dependency" in registration:
+            continue
         component = registration.get("component", {}).get("other", {})
         name = component.get("name")
         if name:
