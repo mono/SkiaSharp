@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.Versioning;
 using Windows.ApplicationModel;
 using Windows.Foundation.Metadata;
 using Windows.Graphics.Display;
@@ -32,8 +33,9 @@ namespace SkiaSharp.Views.UWP
 		private const float DpiBase = 96.0f;
 
 #if WINUI
-		private const bool HasXamlRoot = true;
+		private static readonly bool HasXamlRoot = true;
 #else
+		[SupportedOSPlatformGuard("windows10.0.18362")]
 		private static readonly bool HasXamlRoot =
 			ApiInformation.IsPropertyPresent("Windows.UI.Xaml.UIElement", "XamlRoot");
 #endif
@@ -178,6 +180,9 @@ namespace SkiaSharp.Views.UWP
 			}
 		}
 
+#if !WINUI
+		[SupportedOSPlatform("windows10.0.18362")]
+#endif
 		private void OnXamlRootChanged(XamlRoot xamlRoot = null, XamlRootChangedEventArgs e = null)
 		{
 			var root = xamlRoot ?? XamlRoot;

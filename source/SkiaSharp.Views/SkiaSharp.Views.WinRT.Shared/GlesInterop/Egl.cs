@@ -8,7 +8,7 @@ using EGLConfig = System.IntPtr;
 using EGLSurface = System.IntPtr;
 using EGLNativeDisplayType = System.IntPtr;
 using EGLNativeWindowType = System.IntPtr;
-using glbool = System.Int32;
+using EGLBoolean = System.Int32;
 
 namespace SkiaSharp.Views.GlesInterop
 {
@@ -23,8 +23,8 @@ namespace SkiaSharp.Views.GlesInterop
 		public static readonly IntPtr EGL_NO_CONTEXT = IntPtr.Zero;
 		public static readonly IntPtr EGL_NO_SURFACE = IntPtr.Zero;
 
-		public const glbool EGL_FALSE = 0;
-		public const glbool EGL_TRUE = 1;
+		public const EGLBoolean EGL_FALSE = 0;
+		public const EGLBoolean EGL_TRUE = 1;
 		public const int EGL_SUCCESS = 0x3000;
 
 		// Config attributes
@@ -89,35 +89,35 @@ namespace SkiaSharp.Views.GlesInterop
 		[DllImport(libEGL)]
 		public static extern EGLDisplay eglGetPlatformDisplayEXT(uint platform, EGLNativeDisplayType native_display, int* attrib_list);
 		[DllImport(libEGL)]
-		public static extern glbool eglInitialize(EGLDisplay dpy, int* major, int* minor);
+		public static extern EGLBoolean eglInitialize(EGLDisplay dpy, int* major, int* minor);
 		[DllImport(libEGL)]
-		public static extern glbool eglChooseConfig(EGLDisplay dpy, int* attrib_list, EGLConfig* configs, int config_size, int* num_config);
+		public static extern EGLBoolean eglChooseConfig(EGLDisplay dpy, int* attrib_list, EGLConfig* configs, int config_size, int* num_config);
 		[DllImport(libEGL)]
 		public static extern EGLContext eglCreateContext(EGLDisplay dpy, EGLConfig config, EGLContext share_context, int* attrib_list);
 		[DllImport(libEGL)]
 		public static extern EGLSurface eglCreateWindowSurface(EGLDisplay dpy, EGLConfig config, EGLNativeWindowType win, int* attrib_list);
 		[DllImport(libEGL)]
-		public static extern glbool eglQuerySurface(EGLDisplay dpy, EGLSurface surface, int attribute, int* value);
+		public static extern EGLBoolean eglQuerySurface(EGLDisplay dpy, EGLSurface surface, int attribute, int* value);
 		[DllImport(libEGL)]
-		public static extern glbool eglDestroySurface(EGLDisplay dpy, EGLSurface surface);
+		public static extern EGLBoolean eglDestroySurface(EGLDisplay dpy, EGLSurface surface);
 		[DllImport(libEGL)]
 		public static extern EGLContext eglGetCurrentContext();
 		[DllImport(libEGL)]
-		public static extern glbool eglMakeCurrent(EGLDisplay dpy, EGLSurface draw, EGLSurface read, EGLContext ctx);
+		public static extern EGLBoolean eglMakeCurrent(EGLDisplay dpy, EGLSurface draw, EGLSurface read, EGLContext ctx);
 		[DllImport(libEGL)]
-		public static extern glbool eglSwapBuffers(EGLDisplay dpy, EGLSurface surface);
+		public static extern EGLBoolean eglSwapBuffers(EGLDisplay dpy, EGLSurface surface);
 		[DllImport(libEGL)]
-		public static extern glbool eglDestroyContext(EGLDisplay dpy, EGLContext ctx);
+		public static extern EGLBoolean eglDestroyContext(EGLDisplay dpy, EGLContext ctx);
 		[DllImport(libEGL)]
-		public static extern glbool eglTerminate(EGLDisplay dpy);
+		public static extern EGLBoolean eglTerminate(EGLDisplay dpy);
 		[DllImport(libEGL)]
 		public static extern int eglGetError();
 		[DllImport(libEGL)]
-		public static extern glbool eglBindAPI(uint api);
+		public static extern EGLBoolean eglBindAPI(uint api);
 		[DllImport(libEGL)]
 		public static extern EGLSurface eglCreatePbufferSurface(EGLDisplay dpy, EGLConfig config, int* attrib_list);
 		[DllImport(libEGL)]
-		public static extern glbool eglSurfaceAttrib(EGLDisplay dpy, EGLSurface surface, int attribute, int value);
+		public static extern EGLBoolean eglSurfaceAttrib(EGLDisplay dpy, EGLSurface surface, int attribute, int value);
 
 		public static IntPtr eglGetProcAddress(string procname)
 		{

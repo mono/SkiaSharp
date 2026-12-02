@@ -6,6 +6,7 @@ namespace SkiaSharp.Views.Tizen
 {
 	/// <summary>An abstract view that can be inherited from to allow drawing on using SkiaSharp drawing commands.</summary>
 	/// <remarks />
+	[Obsolete ("ElmSharp was deprecated in Tizen API12. Use SkiaSharp.Views.Tizen.NUI.CustomRenderingView instead.")]
 	public abstract class CustomRenderingView : Widget
 	{
 		private readonly Evas.ImagePixelsSetCallback redrawCallback;
@@ -113,6 +114,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="parent">The parent object.</param>
 		/// <returns>Returns the pointer to the new handle.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12.")]
 		protected sealed override IntPtr CreateHandle(EvasObject parent)
 		{
 			var handle = Interop.Elementary.elm_layout_add(parent);
@@ -132,6 +134,7 @@ namespace SkiaSharp.Views.Tizen
 
 		/// <summary>Implemented by derived <see cref="T:SkiaSharp.Views.Tizen.CustomRenderingView" /> types to clean up resources used by the control.</summary>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12.")]
 		protected sealed override void OnUnrealize()
 		{
 			DestroyAnimator();

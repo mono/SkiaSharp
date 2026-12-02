@@ -1,3 +1,4 @@
+using System;
 using ElmSharp;
 
 namespace SkiaSharp.Views.Tizen
@@ -12,6 +13,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="point">The Tizen point.</param>
 		/// <returns>Returns a SkiaSharp point.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static SKPoint ToSKPoint(this Point point)
 		{
 			return new SKPoint(point.X, point.Y);
@@ -21,6 +23,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="point">The Tizen point.</param>
 		/// <returns>Returns a SkiaSharp point.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static SKPointI ToSKPointI(this Point point)
 		{
 			return new SKPointI(point.X, point.Y);
@@ -48,6 +51,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="point">The SkiaSharp point.</param>
 		/// <returns>Returns a Tizen point.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static Point ToPoint(this SKPoint point)
 		{
 			return new Point { X = (int)point.X, Y = (int)point.Y };
@@ -57,6 +61,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="point">The SkiaSharp point.</param>
 		/// <returns>Returns a Tizen point.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static Point ToPoint(this SKPointI point)
 		{
 			return new Point { X = point.X, Y = point.Y };
@@ -68,6 +73,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="size">The Tizen size.</param>
 		/// <returns>Returns a SkiaSharp size.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static SKSize ToSKSize(this Size size)
 		{
 			return new SKSize(size.Width, size.Height);
@@ -77,6 +83,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="size">The Tizen size.</param>
 		/// <returns>Returns a SkiaSharp size.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static SKSizeI ToSKSizeI(this Size size)
 		{
 			return new SKSizeI(size.Width, size.Height);
@@ -104,6 +111,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="size">The SkiaSharp size.</param>
 		/// <returns>Returns a Tizen size.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static Size ToSize(this SKSize size)
 		{
 			return new Size((int)size.Width, (int)size.Height);
@@ -113,6 +121,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="size">The SkiaSharp size.</param>
 		/// <returns>Returns a Tizen size.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static Size ToSize(this SKSizeI size)
 		{
 			return new Size(size.Width, size.Height);
@@ -124,6 +133,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="rect">The Tizen rectangle.</param>
 		/// <returns>Returns a SkiaSharp rectangle.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static SKRect ToSKRect(this Rect rect)
 		{
 			return new SKRect(rect.Left, rect.Top, rect.Right, rect.Bottom);
@@ -133,6 +143,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="rect">The Tizen rectangle.</param>
 		/// <returns>Returns a SkiaSharp rectangle.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static SKRectI ToSKRectI(this Rect rect)
 		{
 			return new SKRectI(rect.Left, rect.Top, rect.Right, rect.Bottom);
@@ -160,6 +171,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="rect">The SkiaSharp rectangle.</param>
 		/// <returns>Returns a Tizen rectangle.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static Rect ToRect(this SKRect rect)
 		{
 			return new Rect((int)rect.Left, (int)rect.Top, (int)rect.Right, (int)rect.Bottom);
@@ -169,6 +181,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="rect">The SkiaSharp rectangle.</param>
 		/// <returns>Returns a Tizen rectangle.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static Rect ToRect(this SKRectI rect)
 		{
 			return new Rect(rect.Left, rect.Top, rect.Right, rect.Bottom);
@@ -180,6 +193,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="color">The Tizen color.</param>
 		/// <returns>Returns a SkiaSharp color.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static SKColor ToSKColor(this Color color)
 		{
 			return new SKColor((byte)color.R, (byte)color.G, (byte)color.B, (byte)color.A);
@@ -198,6 +212,7 @@ namespace SkiaSharp.Views.Tizen
 		/// <param name="color">The SkiaSharp color.</param>
 		/// <returns>Returns a Tizen color.</returns>
 		/// <remarks />
+		[Obsolete ("ElmSharp was deprecated in Tizen API12. Use the Tizen.NUI types instead.")]
 		public static Color ToColor(this SKColor color)
 		{
 			return Color.FromRgba(color.Red, color.Green, color.Blue, color.Alpha);
