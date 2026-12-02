@@ -26,6 +26,7 @@
 #   upstream_ref       google/skia branch to merge
 #   GITHUB_WORKSPACE   parent repository checkout
 #   GITHUB_ENV         environment file for subsequent workflow steps
+#   RUNNER_TEMP        receives the base commit's global.json for SDK provisioning
 
 set -euo pipefail
 
@@ -46,6 +47,17 @@ if [ -z "$PARENT_SKIA_SHA" ]; then
   exit 1
 fi
 echo "origin/${BASE_BRANCH} submodule gitlink: $PARENT_SKIA_SHA"
+
+# The agent builds the base branch, so provision that commit's .NET toolchain, not the
+# workflow revision's: global.json selects the SDK and CI's DOTNET_WORKLOAD_VERSION
+# variable selects the workload set, exactly as the base branch's own CI does.
+DOTNET_GLOBAL_JSON="${RUNNER_TEMP:?RUNNER_TEMP not set}/skia-sync-global.json"
+git -C "$WORKSPACE" show "${PARENT_BASE_SHA}:global.json" >"$DOTNET_GLOBAL_JSON"
+DOTNET_SDK=$(jq -er '.sdk.version' "$DOTNET_GLOBAL_JSON")
+DOTNET_WORKLOAD=$(git -C "$WORKSPACE" show "${PARENT_BASE_SHA}:scripts/azure-templates-variables.yml" |
+  yq -e '.variables.DOTNET_WORKLOAD_VERSION')
+echo "origin/${BASE_BRANCH} .NET toolchain: SDK ${DOTNET_SDK}, workload set ${DOTNET_WORKLOAD}"
+
 git -C "$SKIA_DIR" fetch origin "$SKIA_BASE_BRANCH" 2>&1
 SKIA_BASE_SHA=$(git -C "$SKIA_DIR" rev-parse "origin/${SKIA_BASE_BRANCH}^{commit}")
 echo "origin/${SKIA_BASE_BRANCH} tip: $SKIA_BASE_SHA"
@@ -122,6 +134,9 @@ TARGET_UPSTREAM_SHA=$(git -C "$SKIA_DIR" rev-parse "upstream/${UPSTREAM_REF}^{co
 {
   echo "SKIA_SYNC_PARENT_BASE_SHA=$PARENT_BASE_SHA"
   echo "SKIA_SYNC_PARENT_SKIA_SHA=$PARENT_SKIA_SHA"
+  echo "SKIA_SYNC_DOTNET_GLOBAL_JSON=$DOTNET_GLOBAL_JSON"
+  echo "SKIA_SYNC_DOTNET_SDK=$DOTNET_SDK"
+  echo "SKIA_SYNC_DOTNET_WORKLOAD=$DOTNET_WORKLOAD"
   echo "SKIA_SYNC_SKIA_BASE_SHA=$SKIA_BASE_SHA"
   echo "SKIA_SYNC_SKIA_BASE_UPSTREAM_SHA=$SKIA_BASE_UPSTREAM_SHA"
   echo "SKIA_BASE_UPSTREAM_SHA=$BASE_UPSTREAM_SHA"

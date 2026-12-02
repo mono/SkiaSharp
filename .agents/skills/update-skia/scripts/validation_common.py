@@ -59,6 +59,15 @@ def run_validation(
     return exit_code
 
 
+def current_tfm(repo_root: Path) -> str:
+    """Ask MSBuild for the checked-out branch's shipping TFM (never the opt-in preview TFM)."""
+    output = subprocess.check_output(
+        ["dotnet", "msbuild", "source/SkiaSharp.Build.props", "-getProperty:TFMCurrent"],
+        cwd=repo_root, text=True,
+    )
+    return output.strip()
+
+
 def argument_parser(description: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--repo-root", type=Path)
