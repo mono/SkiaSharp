@@ -10,6 +10,7 @@ including all findings, Chrome Releases data, CG alerts, and next steps.
 import json
 import sys
 from pathlib import Path
+from skia_cve_evidence import highest_severity, verified_fixed
 
 
 def sev_emoji(sev):
@@ -96,7 +97,7 @@ def render_md(data):
     lines.append(f"| ⚪ False Positive | {summary.get('falsePositive', 0)} |")
     lines.append(f"| ✅ Clean | {summary.get('clean', 0)} |")
     lines.append(f"| **Total CVEs** | **{summary.get('totalCves', 0)}** |")
-    lines.append(f"| **Highest Severity** | **{summary.get('highestSeverity', 'N/A')}** |")
+    lines.append(f"| **Highest Severity (unresolved / affected)** | **{highest_severity(data)}** |")
     lines.append("")
 
     # Findings
@@ -114,6 +115,13 @@ def render_md(data):
         label = status_label(status)
         cves = f.get("cves", [])
         non_chrome = f.get("nonChromeCves", [])
+        if dep == "skia":
+            scope = meta.get("skiaLines", [])
+            historical = [c for c in cves + non_chrome if verified_fixed(c, scope)]
+            cves = [c for c in cves if not verified_fixed(c, scope)]
+            non_chrome = [c for c in non_chrome if not verified_fixed(c, scope)]
+        else:
+            historical = []
 
         lines.append(f"### {i}. {emoji} {dep} — {label}")
         lines.append("")
@@ -127,7 +135,9 @@ def render_md(data):
             lines.append(f"| Min Fix | {f['fixVersion']} |")
         if f.get("latestVersion"):
             lines.append(f"| Latest | {f['latestVersion']} |")
-        lines.append(f"| CVEs | {len(cves) + len(non_chrome)} |")
+        lines.append(f"| Unresolved / affected CVEs | {len(cves) + len(non_chrome)} |")
+        if historical:
+            lines.append(f"| Verified fixed (historical) | {len(historical)} |")
         if f.get("issues"):
             issues_str = ", ".join(
                 f"#{i['number'] if isinstance(i, dict) else i}" for i in f["issues"]
@@ -140,10 +150,43 @@ def render_md(data):
             lines.append(f"| PRs | {prs_str} |")
         lines.append("")
 
+        if dep == "skia":
+            lines.append("**Per-line exposure (milestones alone do not prove a fix):**")
+            lines.append("")
+            lines.append("| CVE | Line | Skia pin | Assessment | Evidence / limitation |")
+            lines.append("|-----|------|----------|------------|-----------------------|")
+            for c in cves + non_chrome:
+                for line in c.get("lines", []):
+                    proof = ", ".join(
+                        f"`{a['commit'][:12]}` ancestor={a['isAncestor']}"
+                        for a in line.get("fixAncestry", [])
+                    )
+                    note = sanitize_cell(line.get("note", ""))
+                    lines.append(
+                        f"| {c['id']} | {sanitize_cell(line['branch'])} | "
+                        f"`{line.get('skiaCommit', 'unknown')[:12]}` | "
+                        f"{line['assessment']} | {proof} {note} |"
+                    )
+                if not c.get("lines"):
+                    lines.append(f"| {c['id']} | Unknown | | needs_review | Per-line evidence missing |")
+            lines.append("")
+            if historical:
+                lines.extend(["<details>", f"<summary>Verified fixed (historical): {len(historical)}</summary>", "",
+                              "| CVE | Reviewed fix commits | Verified lines |",
+                              "|-----|----------------------|----------------|"])
+                for c in historical:
+                    commits = ", ".join(f"`{sha}`" for sha in c["fixVerification"]["commits"])
+                    branches = ", ".join(
+                        f"{sanitize_cell(line['branch'])} (`{line['skiaCommit'][:12]}`)"
+                        for line in c["lines"]
+                    )
+                    lines.append(f"| {c['id']} | {commits} | {branches} |")
+                lines.extend(["", "</details>", ""])
+
         # CVE table
         if cves:
             # Sort: affected first, then by severity
-            assess_order = {"potentially_affected": 0, "affected": 0, "needs_attention": 0, "undiscovered": 1, "already_fixed": 2, "false_positive": 3}
+            assess_order = {"potentially_affected": 0, "affected": 0, "needs_attention": 0, "needs_review": 1, "undiscovered": 1, "already_fixed": 2, "false_positive": 3}
             sev_order_map = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
             cves_sorted = sorted(cves, key=lambda c: (
                 assess_order.get((c.get("assessment") or "").lower(), 1),
@@ -152,7 +195,7 @@ def render_md(data):
 
             has_fixed_in = any(c.get("fixedIn") or c.get("fixMilestone") for c in cves_sorted)
             if has_fixed_in:
-                lines.append("| Severity | CVE | Fixed In | Assessment | Description |")
+                lines.append("| Severity | CVE | Chrome fix milestone (hint) | Assessment | Description |")
                 lines.append("|----------|-----|----------|------------|-------------|")
             else:
                 lines.append("| Severity | CVE | Assessment | Description |")
@@ -161,7 +204,7 @@ def render_md(data):
             for c in cves_sorted:
                 sev = c.get("severity", "?")
                 cve_id = c.get("id", "?")
-                fixed = c.get("fixedIn") or c.get("fixMilestone") or ""
+                fixed = c.get("fixMilestone") or c.get("fixedIn") or ""
                 assess = c.get("assessment", "?")
                 desc = sanitize_cell(c.get("description", ""))
                 if has_fixed_in:
@@ -259,10 +302,15 @@ def render_md(data):
 
         structured = cr.get("structuredCves", [])
         milestone = meta.get("skiaMilestone", 0)
-        above = [c for c in structured if (c.get("milestone") or 0) > milestone]
+        historical_ids = {
+            c["id"] for f in findings if f.get("dependency") == "skia"
+            for c in f.get("cves", []) + f.get("nonChromeCves", [])
+            if verified_fixed(c, meta.get("skiaLines", []))
+        }
+        above = [c for c in structured if c.get("cveId") not in historical_ids]
 
         if above:
-            lines.append(f"### CVEs Above Current Milestone (m{milestone})")
+            lines.append("### Unresolved Disclosures (all milestones; Chrome fix versions are hints)")
             lines.append("")
             lines.append("| Severity | CVE | Component | Fixed In | Bug | Blog |")
             lines.append("|----------|-----|-----------|----------|-----|------|")

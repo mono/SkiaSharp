@@ -28,14 +28,13 @@ This is why the default output is main-centric and does **not** walk previous re
 > ℹ️ This is scheduling context, **not** a security check on its own. Pair it with the Chrome
 > Releases blog (CVE disclosure) and the Skia CVE resolution process to decide urgency.
 
-### Branch ↔ milestone mapping (verified)
+### Branch ↔ milestone mapping (live, not a static support table)
 
-| Branch | Pinned milestone | NuGet |
-|--------|------------------|-------|
-| `main` | 150 (current Beta) | 4.150.x |
-| `release/4.148.x` | 148 (Extended) | 4.148.0 |
-| `release/3.119.x` | 119 | 3.119.5 |
-| `release/2.88.x` | 88 | 2.88.x |
+Read `scripts/VERSIONS.txt` on main and the hand-maintained `support.stable` /
+`support.preview` lists in `scripts/infra/docs/versions.json`. For security exposure,
+`resolve-skia-cves.py` walks every listed release line and reads `SkMilestone.h` at its
+actual Skia pin. Do not infer CVE coverage or support retirement from Chrome channels.
+The m150 values below are illustrative schedule-output examples, not current pins.
 
 `<major>` is the SkiaSharp epoch (currently `4`); the **minor is the milestone**. Milestones are
 globally unique across majors, so `release/*.<M>.x` is unambiguous. A `release/<major>.<M>.x`

@@ -43,6 +43,7 @@ combined into a single unified report.
 - **[references/report-schema.md](references/report-schema.md)** — JSON schema for structured output
 - **[references/security-audit-schema.json](references/security-audit-schema.json)** — Machine-readable JSON Schema (Draft 2020-12)
 - **[scripts/validate-security-audit.py](scripts/validate-security-audit.py)** — Validates report JSON against schema + semantic checks
+- **[scripts/resolve-skia-cves.py](scripts/resolve-skia-cves.py)** — Extracts CVE hints and candidate fixes, then checks reviewed fix ancestry against every supported line
 - **[scripts/render-security-audit.py](scripts/render-security-audit.py)** — Renders JSON → standalone HTML
 - **[scripts/render-security-audit-md.py](scripts/render-security-audit-md.py)** — Renders JSON → Markdown (for AI consumption)
 - **[scripts/viewer.html](scripts/viewer.html)** — HTML template (Bootstrap 5)
@@ -268,18 +269,19 @@ Report mismatches as findings.
 
 ### Step 5: Audit Skia Core CVEs
 
-> 🛑 Skia is the product, not just a dependency. Every Skia CVE must be resolved to a
-> specific fix commit, branch, cherry-pick test, and reachability assessment. Classification
-> by milestone alone is INCOMPLETE.
+> Skia is the product, not just a dependency. Prefer false positives over missed CVEs.
+> Investigate every disclosure, without a CVE-year cutoff. Milestone ordering and bug-ID
+> matches are hints, not closure evidence. Unresolved findings keep their severity.
 
 **See [references/skia-cve-resolution.md](references/skia-cve-resolution.md) for the full
 process**, including:
 
-- NVD query (`keywordSearch=Skia`)
+- Paginated NVD query (`keywordSearch=Skia`) and Chrome Releases cross-reference
 - Bug ID extraction from `issues.chromium.org/issues/NNNNN` references
 - `git fetch upstream chrome/mNNN` + `git log --grep=<bug_id>` to find fix commits
-- Branch ancestry verification (our milestone? our tree?)
-- Cherry-pick feasibility test
+- Run `resolve-skia-cves.py` against main and all `versions.json` supported lines
+- Review candidate patches; supply `--verified-fixes` to verify actual per-pin ancestry
+- Cherry-pick feasibility test in an isolated worktree only
 - Reachability through SkiaSharp C API
 - Non-Chrome CVEs (Android / vendor bulletins)
 - Required output fields per CVE
@@ -326,6 +328,9 @@ NVD searches alone.
 ### Step 8: Check False Positives
 
 Before flagging anything, verify the CVE actually affects SkiaSharp.
+When evidence is incomplete, retain `needs_review` rather than dismissing the disclosure.
+For Skia, even `false_positive` / `nvd_range_error` requires reviewed fix ancestry on all
+assessed lines; platform/integration-layer assumptions alone cannot close a CVE.
 
 **General false positives** (apply to any dependency):
 
@@ -372,6 +377,10 @@ Build the JSON object with these top-level keys:
 > are already_fixed but 2 are needs_attention, the finding status is `"needs_attention"`).
 
 Save as `output/ai/security-audit-{date}.json`.
+Run the Skia resolver on the assembled report (see its reference for complete commands),
+then validate/render the resolved JSON. Preserve `meta.skiaLines`, each CVE's `lines`,
+candidate matches and reviewed-fix evidence. The headline highest severity covers only
+unresolved/affected CVEs and CG alerts, not verified historical fixes.
 
 ---
 
@@ -409,6 +418,7 @@ The HTML renders:
 
 - Summary cards with status counts
 - Collapsible findings with CVE tables, severity badges, NVD links
+- Per-line Skia exposure and a collapsed "verified fixed (historical)" group without headline CVSS
 - Chrome Releases blog section with above-milestone CVEs by component
 - Version verification table with match/mismatch indicators
 - Skia upstream verification details with commit links
@@ -458,7 +468,7 @@ These rules apply to the JSON assembly (Step 9) and are enforced by the renderer
 3. **CVEs with NVD version range errors** go in the ⚪ false positive section with the fix
    commit as evidence — not in findings with a "but it's actually fixed" note.
 4. **CVEs without a CVSS score** should use the vendor severity rating (e.g., Chromium
-   "High" → HIGH ~8.8) and note that the official CVSS is pending.
+   "High" → HIGH), keep `cvss: null`, and note that the official CVSS is pending.
 5. **"Undiscovered"** means a CVE found proactively by the audit (via NVD/web search) that
    has no corresponding user-filed GitHub issue. It does NOT mean the CVE is unknown to the
    world.

@@ -7,6 +7,7 @@ Exits: 0=valid, 1=fixable errors (retry), 2=fatal.
 import json
 import sys
 from pathlib import Path
+from skia_cve_evidence import CLOSED, highest_severity, verified_fixed, verified_line
 
 if len(sys.argv) != 2:
     print("Usage: python3 validate-security-audit.py <report.json>")
@@ -44,6 +45,10 @@ try:
         errors.append(f"Schema: {p}: {e.message}")
 except ImportError:
     warnings.append("jsonschema not installed — run: pip install jsonschema (schema check skipped)")
+
+if errors:
+    print("Schema validation failed:\n" + "\n".join(errors))
+    sys.exit(1)
 
 # --- Semantic checks ---
 meta = data.get("meta", {})
@@ -169,7 +174,7 @@ elif not (isinstance(skia_sha, str) and len(skia_sha) >= 7 and all(c in "0123456
 if not versions:
     warnings.append("versionVerification is empty — should list verified dependencies")
 
-# 9. Skia CVE completeness — every CVE in a skia finding must be fully resolved.
+# 9. Skia CVE completeness — unresolved evidence must remain explicit.
 #    Pattern: each essential field is either a concrete value OR has an accompanying
 #    *Note field explaining why it's missing. Silent nulls are forbidden.
 def _has_note(cve, key):
@@ -179,11 +184,32 @@ def _has_note(cve, key):
 for f in findings:
     if f.get("dependency") != "skia":
         continue
-    if f.get("status") == "clean":
-        continue
-    for j, cve in enumerate(f.get("cves", [])):
+    skia_cves = f.get("cves", []) + f.get("nonChromeCves", [])
+    scope = meta.get("skiaLines", [])
+    expected = {line.get("branch"): line for line in scope}
+    if skia_cves and (not scope or len(expected) != len(scope)):
+        errors.append("meta.skiaLines must list the unique assessed support lines (or explicit scope)")
+    for j, cve in enumerate(skia_cves):
         cid = cve.get("id", f"cves[{j}]")
         loc = f"finding 'skia' / {cid}"
+        lines = cve.get("lines", [])
+        if not lines or {line.get("branch") for line in lines} != set(expected):
+            errors.append(f"{loc}: lines must cover every meta.skiaLines branch")
+        if len({line.get("branch") for line in lines}) != len(lines):
+            errors.append(f"{loc}: duplicate line evidence")
+        for line in lines:
+            base = expected.get(line.get("branch"), {})
+            if any(line.get(key) != base.get(key) for key in
+                   ("sourceRef", "parentCommit", "skiaCommit", "milestone")):
+                errors.append(f"{loc}: line evidence does not match the assessed pin for {line.get('branch')}")
+            if line.get("assessment") in CLOSED and not verified_line(cve, line):
+                errors.append(f"{loc}: closed line requires reviewed fix commits and positive ancestry")
+            if line.get("assessment") == "needs_review" and not _has_note(line, "note"):
+                errors.append(f"{loc}: unresolved line requires a note")
+        if cve.get("assessment") in CLOSED and not verified_fixed(cve, scope):
+            errors.append(f"{loc}: {cve['assessment']} requires reviewed fix commits and positive ancestry on every line")
+        if f.get("status") in ("clean", "false_positive") and not verified_fixed(cve, scope):
+            errors.append(f"{loc}: unresolved CVE cannot be hidden in a {f['status']} finding")
 
         # Always-required basics
         if not cve.get("description"):
@@ -221,19 +247,10 @@ for f in findings:
             if cve.get("inOurTree") is None:
                 errors.append(f"{loc}: assessment='affected' requires inOurTree (boolean, never null)")
 
-# 10. Minimum CVE count check — the NVD "Skia" query typically returns 15+ recent CVEs.
-#     If the report has significantly fewer, the agent may have dropped "already fixed" ones.
-skia_cve_count = 0
-for f in findings:
-    if f.get("dependency") == "skia":
-        skia_cve_count += len(f.get("cves", []))
-        skia_cve_count += len(f.get("nonChromeCves", []))
-
-if skia_cve_count < 10:
-    warnings.append(
-        f"Only {skia_cve_count} Skia CVEs in report — NVD typically returns 15+ recent CVEs. "
-        "Verify that 'already_fixed' and 'false_positive' CVEs were not silently dropped."
-    )
+# 10. Historical fixed CVSS scores must not inflate the current-risk headline.
+actual_highest = highest_severity(data)
+if summary.get("highestSeverity") != actual_highest:
+    errors.append(f"summary.highestSeverity must be {actual_highest} (unresolved/affected CVEs and CG alerts only)")
 
 # --- Output ---
 if warnings:

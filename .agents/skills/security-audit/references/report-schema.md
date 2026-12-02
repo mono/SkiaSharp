@@ -94,8 +94,8 @@ Array of finding objects, sorted by priority then severity.
       "fixedIn": "m146",
       "description": "Heap buffer overflow in Skia",
       "source": "NVD (Chrome CPE)",
-      "assessment": "affected",
-      "evidence": "Fix milestone m146 > our m132"
+      "assessment": "needs_review",
+      "evidence": "Chrome fix milestone m146 is a triage hint; reviewed fix ancestry at supported pins is pending"
     }
   ],
   "nonChromeCves": [
@@ -134,9 +134,38 @@ Array of finding objects, sorted by priority then severity.
 |-------|---------|
 | `affected` | CVE applies to our version |
 | `already_fixed` | Fix is in our version |
-| `false_positive` | Does not affect SkiaSharp (reason in `evidence`) |
+| `false_positive` | Does not affect SkiaSharp (reason in `evidence`; Skia additionally requires reviewed fix ancestry) |
 | `needs_review` | Cannot determine without manual analysis |
 | `nvd_range_error` | NVD version range is wrong; fix commit already in our tree |
+
+### Skia per-line evidence
+
+`resolve-skia-cves.py` adds `meta.skiaLines`: the assessed main and supported release
+snapshots, each with `branch`, `sourceRef`, `parentCommit`, `skiaCommit`, and `milestone`.
+An unavailable ref/pin/header is retained with a `note`, never omitted. Explicit
+`--line BRANCH=REF` arguments replace the default scope and must be identified as such.
+
+Each Skia CVE (including `nonChromeCves[]`) has:
+
+- `candidateFixes`: bug-message matches (`commit`, `title`), **not closure evidence**.
+- `bugIds`, `chromeFixVersions`, `fixMilestoneHints`: all extracted metadata; hints only.
+- `fixVerification`: reviewed `{ "commits": ["full SHA", "..."], "evidence": "patch review with sources" }`.
+  Required for closed verdicts; `fixCommit` equals the first commit in this complete fix set.
+- `lines`: matching snapshots plus `assessment`, `fixAncestry` (one
+  `{ "commit": "full SHA", "isAncestor": true/false }` per required fix), and an explicit
+  `note` for unresolved evidence.
+
+`already_fixed`, `false_positive`, and `nvd_range_error` require every reviewed fix to be
+an ancestor of every assessed line's exact Skia pin. The validator checks line coverage
+and pin consistency, even for `clean` findings. Missing evidence is `needs_review`; a
+milestone comparison or an unreviewed candidate cannot close a CVE. See
+[Skia CVE resolution](skia-cve-resolution.md) for reviewing equivalent cherry-picks and
+non-applicability cases under this intentionally false-positive-biased policy.
+
+`summary.highestSeverity` includes unresolved/affected CVEs and CG alerts, excluding
+only verified historical Skia fixes (and closed third-party CVEs). Keep original CVSS
+in JSON. HTML/Markdown collapse verified historical fixes without prominent severity
+and retain unresolved CVEs with severity and per-line exposure.
 
 ### CVE Fields — "Value OR Note" Principle
 

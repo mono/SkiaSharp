@@ -13,6 +13,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from skia_cve_evidence import prepare_presentation
 
 
 def main():
@@ -44,6 +45,7 @@ def main():
         if key not in data:
             print(f"❌ Missing required key: {key}")
             sys.exit(1)
+    prepare_presentation(data)
 
     # Load HTML template
     template_path = Path(__file__).parent / "viewer.html"

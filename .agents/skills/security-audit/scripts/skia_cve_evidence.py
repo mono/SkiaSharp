@@ -1,0 +1,80 @@
+"""Shared evidence rules for Skia CVE resolution and report presentation."""
+import re
+
+
+CLOSED = {"already_fixed", "false_positive", "nvd_range_error"}
+SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
+
+
+def verified_line(cve, line):
+    verification = cve.get("fixVerification") or {}
+    commits = verification.get("commits", [])
+    ancestry = line.get("fixAncestry", [])
+    return bool(
+        commits
+        and all(isinstance(c, str) and SHA.fullmatch(c) for c in commits)
+        and len(set(commits)) == len(commits)
+        and isinstance(verification.get("evidence"), str)
+        and verification["evidence"].strip()
+        and cve.get("fixCommit") == commits[0]
+        and line.get("branch")
+        and line.get("sourceRef")
+        and SHA.fullmatch(line.get("parentCommit") or "")
+        and SHA.fullmatch(line.get("skiaCommit") or "")
+        and type(line.get("milestone")) is int
+        and line["milestone"] > 0
+        and line.get("assessment") in CLOSED
+        and len(ancestry) == len(commits)
+        and {a.get("commit") for a in ancestry} == set(commits)
+        and all(a.get("isAncestor") is True for a in ancestry)
+    )
+
+
+def verified_fixed(cve, expected_lines=()):
+    lines = cve.get("lines") or []
+    branches = [line.get("branch") for line in lines]
+    actual = {line.get("branch"): line for line in lines}
+    pins_match = all(
+        expected.get("branch") in actual
+        and all(actual[expected["branch"]].get(key) == expected.get(key)
+                for key in ("sourceRef", "parentCommit", "skiaCommit", "milestone"))
+        for expected in expected_lines
+    )
+    return bool(
+        cve.get("assessment") in CLOSED
+        and lines
+        and len(set(branches)) == len(branches)
+        and (not expected_lines or set(branches) == {line["branch"] for line in expected_lines})
+        and pins_match
+        and all(verified_line(cve, line) for line in lines)
+    )
+
+
+def highest_severity(data):
+    severities = []
+    scope = data.get("meta", {}).get("skiaLines", [])
+    for finding in data.get("findings", []):
+        for cve in finding.get("cves", []) + finding.get("nonChromeCves", []):
+            if finding.get("dependency") == "skia":
+                closed = verified_fixed(cve, scope)
+            else:
+                closed = cve.get("assessment") in CLOSED
+            if not closed:
+                severities.append((cve.get("severity") or "").upper())
+    severities.extend(
+        (alert.get("severity") or "").upper()
+        for alert in data.get("cgAlerts", {}).get("alerts", [])
+    )
+    return next((s for s in ("CRITICAL", "HIGH", "MEDIUM", "LOW") if s in severities), "NONE")
+
+
+def prepare_presentation(data):
+    """Mark only evidence-backed historical CVEs as collapsible, without changing the source JSON."""
+    scope = data.get("meta", {}).get("skiaLines", [])
+    data["summary"]["highestSeverity"] = highest_severity(data)
+    for finding in data.get("findings", []):
+        if finding.get("dependency") != "skia":
+            continue
+        for cve in finding.get("cves", []) + finding.get("nonChromeCves", []):
+            cve["_verifiedFixed"] = verified_fixed(cve, scope)
+    return data
