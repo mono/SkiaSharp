@@ -162,10 +162,14 @@ milestone comparison or an unreviewed candidate cannot close a CVE. See
 [Skia CVE resolution](skia-cve-resolution.md) for reviewing equivalent cherry-picks and
 non-applicability cases under this intentionally false-positive-biased policy.
 
+`summary.totalCves` counts CVE entries across findings, so the same CVE affecting
+multiple dependencies can be counted more than once.
+
 `summary.highestSeverity` includes unresolved/affected CVEs and CG alerts, excluding
 only verified historical Skia fixes (and closed third-party CVEs). Keep original CVSS
-in JSON. HTML/Markdown collapse verified historical fixes without prominent severity
-and retain unresolved CVEs with severity and per-line exposure.
+in JSON. HTML/Markdown collapse verified historical Skia fixes and closed third-party
+disclosures without prominent severity, while retaining their assessments and evidence.
+Unresolved CVEs retain their severity and per-line exposure.
 
 ### CVE Fields — "Value OR Note" Principle
 

@@ -10,7 +10,7 @@ including all findings, Chrome Releases data, CG alerts, and next steps.
 import json
 import sys
 from pathlib import Path
-from skia_cve_evidence import highest_severity, verified_fixed
+from skia_cve_evidence import closed, highest_severity, verified_fixed
 
 
 def sev_emoji(sev):
@@ -85,6 +85,8 @@ def render_md(data):
         lines.append(f"**Verification Note:** {meta['upstreamVerificationNote']}")
     if meta.get("upstreamBehindBy"):
         lines.append(f"**Behind Upstream By:** {meta['upstreamBehindBy']} commits")
+    if meta.get("notes"):
+        lines.append(f"**Scope and limitations:** {meta['notes']}")
     lines.append("")
 
     # Summary
@@ -96,7 +98,7 @@ def render_md(data):
     lines.append(f"| 🆕 Undiscovered | {summary.get('undiscovered', 0)} |")
     lines.append(f"| ⚪ False Positive | {summary.get('falsePositive', 0)} |")
     lines.append(f"| ✅ Clean | {summary.get('clean', 0)} |")
-    lines.append(f"| **Total CVEs** | **{summary.get('totalCves', 0)}** |")
+    lines.append(f"| **CVE entries** | **{summary.get('totalCves', 0)}** |")
     lines.append(f"| **Highest Severity (unresolved / affected)** | **{highest_severity(data)}** |")
     lines.append("")
 
@@ -115,13 +117,10 @@ def render_md(data):
         label = status_label(status)
         cves = f.get("cves", [])
         non_chrome = f.get("nonChromeCves", [])
-        if dep == "skia":
-            scope = meta.get("skiaLines", [])
-            historical = [c for c in cves + non_chrome if verified_fixed(c, scope)]
-            cves = [c for c in cves if not verified_fixed(c, scope)]
-            non_chrome = [c for c in non_chrome if not verified_fixed(c, scope)]
-        else:
-            historical = []
+        scope = meta.get("skiaLines", [])
+        historical = [c for c in cves + non_chrome if closed(f, c, scope)]
+        cves = [c for c in cves if not closed(f, c, scope)]
+        non_chrome = [c for c in non_chrome if not closed(f, c, scope)]
 
         lines.append(f"### {i}. {emoji} {dep} — {label}")
         lines.append("")
@@ -137,7 +136,8 @@ def render_md(data):
             lines.append(f"| Latest | {f['latestVersion']} |")
         lines.append(f"| Unresolved / affected CVEs | {len(cves) + len(non_chrome)} |")
         if historical:
-            lines.append(f"| Verified fixed (historical) | {len(historical)} |")
+            label = "Verified fixed (historical)" if dep == "skia" else "Closed disclosures"
+            lines.append(f"| {label} | {len(historical)} |")
         if f.get("issues"):
             issues_str = ", ".join(
                 f"#{i['number'] if isinstance(i, dict) else i}" for i in f["issues"]
@@ -183,6 +183,16 @@ def render_md(data):
                     )
                     lines.append(f"| {c['id']} | {commits} | {branches} |")
                 lines.extend(["", "</details>", ""])
+
+        elif historical:
+            lines.extend(["<details>", f"<summary>Closed disclosures: {len(historical)}</summary>", "",
+                          "| CVE | Assessment | Evidence |",
+                          "|-----|------------|----------|"])
+            for c in historical:
+                lines.append(
+                    f"| {c['id']} | {c['assessment']} | {sanitize_cell(c.get('evidence', ''))} |"
+                )
+            lines.extend(["", "</details>", ""])
 
         # CVE table
         if cves:

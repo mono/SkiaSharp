@@ -61,8 +61,8 @@ High-confidence CVE entries extracted from the known blog format. Each has:
 | `severity` | Critical / High / Medium / Low |
 | `component` | Affected component (Skia, ANGLE, Canvas, etc.) |
 | `description` | Brief vulnerability description |
-| `bug_id` | Chromium issue tracker ID |
-| `bug_url` | Full URL to `issues.chromium.org` |
+| `bug_id` | Chromium issue tracker ID, or null when the post omits it |
+| `bug_url` | Full URL to `issues.chromium.org`, or null without a bug ID |
 | `chrome_version` | Chrome version that includes the fix |
 | `milestone` | Chrome milestone number (e.g., 147) |
 | `bounty` | Bug bounty amount (null if N/A) |
@@ -111,7 +111,7 @@ When filtering for SkiaSharp relevance, these components are important:
 | **ANGLE** | Direct — separate native component for WinUI |
 | **Canvas** | High — HTML Canvas uses Skia under the hood |
 | **Fonts** | High — font rendering uses Skia/FreeType/HarfBuzz |
-| **GPU** | Medium — GPU compositing may involve Skia paths |
+| **GPU / GFX** | Medium — GPU compositing may involve Skia paths |
 | **Compositing** | Medium — may involve Skia rendering |
 | **WebGL** | Low — WebGL uses ANGLE, potentially relevant |
 | **Vulkan** | Low — Vulkan backend in Skia (compiled out in most SkiaSharp builds) |
@@ -143,8 +143,11 @@ As usual, our ongoing internal security work was responsible for a wide range of
 
 **Format notes:**
 - Bounty may be `N/A`, `$AMOUNT`, or `[TBD]`
-- Bug ID is always numeric (links to issues.chromium.org)
+- Bug IDs, when present, are numeric (links to issues.chromium.org)
 - Severity is always one of: Critical, High, Medium, Low
-- Component appears after the colon in the description
+- Component generally appears in the description after the CVE ID
 - "Reported by Google" means internally found (no bounty)
 - Some posts mention "exploit exists in the wild" — flag these immediately
+- ChromeOS and LTS posts may omit the bounty, use a bare bug ID, omit the colon,
+  or use `High Fixes CVE-...` without a bug ID; these are also extracted when
+  their severity, CVE ID and description appear on one line.

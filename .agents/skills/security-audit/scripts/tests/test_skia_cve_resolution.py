@@ -25,7 +25,47 @@ def load(name, filename):
 
 resolver = load("resolver", "resolve-skia-cves.py")
 markdown = load("markdown", "render-security-audit-md.py")
+schedule = load("schedule", "query-milestone-schedule.py")
+chrome = load("chrome", "query-chrome-releases.py")
 from skia_cve_evidence import prepare_presentation, verified_fixed
+
+
+class ChromeExtractionTests(unittest.TestCase):
+    def test_extracts_lts_and_chromeos_disclosures_without_duplicates(self):
+        text = (
+            "[$7000][123456] High CVE-2026-10001: Use after free in Skia. "
+            "Reported by Example on 2026-01-01\n"
+            "500138014 High CVE-2026-99220: Uninitialized Use in GPU\n"
+            "[$500] [1478971] Medium CVE-2024-25557 Physical Pages UAF in PowerVR GPU\n"
+            "High Fixes\u00a0 CVE-2025-0932 Use After Free in GPU driver\n"
+            "[N/A][502282040] High CVE-2026-13805: Use after free in GFX. "
+            "Reported by Google on 2026-04-13\n"
+        )
+        entries = chrome.extract_structured_cves(text, "https://example.test", "144.0.0.0", 144)
+        by_id = {entry["cve_id"]: entry for entry in entries}
+        self.assertEqual(len(entries), 5)
+        self.assertEqual(by_id["CVE-2026-99220"]["bug_id"], "500138014")
+        self.assertEqual(by_id["CVE-2024-25557"]["bug_id"], "1478971")
+        self.assertIsNone(by_id["CVE-2025-0932"]["bug_id"])
+        self.assertTrue(chrome.is_relevant_component(by_id["CVE-2026-13805"]["description"]))
+
+
+class SupportScheduleTests(unittest.TestCase):
+    def test_older_supported_stable_lines_do_not_cause_drift(self):
+        support = {"stable": ["4.155", "4.156", "4.157", "4.158", "4.159"], "preview": []}
+        alerts, status = schedule.build_support_alerts(
+            support, {"Extended": 156, "Stable": 159, "Beta": 160}
+        )
+        self.assertEqual(status, "warn")
+        self.assertEqual(len(alerts), 1)
+        self.assertIn("preview is empty", alerts[0]["message"])
+
+    def test_newest_stable_line_behind_extended_stable_still_causes_drift(self):
+        support = {"stable": ["4.154", "4.155"], "preview": ["4.160"]}
+        _, status = schedule.build_support_alerts(
+            support, {"Extended": 156, "Stable": 159, "Beta": 160}
+        )
+        self.assertEqual(status, "drift")
 
 
 class ResolutionTests(unittest.TestCase):
@@ -194,6 +234,28 @@ class ResolutionTests(unittest.TestCase):
         self.assertTrue(prepared["findings"][0]["cves"][0]["_verifiedFixed"])
         prepared["cgAlerts"] = {"alerts": [{"severity": "High"}]}
         self.assertEqual(prepare_presentation(prepared)["summary"]["highestSeverity"], "HIGH")
+
+    def test_closed_third_party_disclosures_are_not_counted_as_unresolved(self):
+        result = self.resolve(self.review(self.base))
+        result["findings"].append({
+            "dependency": "libpng", "status": "needs_attention",
+            "cves": [
+                {"id": "CVE-2026-0001", "severity": "CRITICAL", "description": "Fixed",
+                 "source": "Advisory", "assessment": "already_fixed", "evidence": "Fix is present."},
+                {"id": "CVE-2026-0002", "severity": "HIGH", "description": "Unreviewed",
+                 "source": "Advisory", "assessment": "needs_review"},
+            ],
+        })
+        prepared = prepare_presentation(copy.deepcopy(result))
+        fixed, unresolved = prepared["findings"][1]["cves"]
+        self.assertTrue(fixed["_closed"])
+        self.assertFalse(unresolved["_closed"])
+        self.assertEqual(prepared["summary"]["highestSeverity"], "HIGH")
+        vendor = markdown.render_md(result).split("libpng — Needs attention", 1)[1]
+        self.assertIn("| Unresolved / affected CVEs | 1 |", vendor)
+        self.assertIn("Closed disclosures: 1", vendor)
+        self.assertIn("CVE-2026-0001 | already_fixed | Fix is present.", vendor)
+        self.assertNotIn("🔴 CRITICAL", vendor)
 
     def test_missing_stable_line_stays_unresolved_and_preview_uses_matching_main(self):
         lines = resolver.discover_lines(self.repo, "origin")

@@ -88,7 +88,7 @@ def main():
     size_kb = os.path.getsize(output_path) / 1024
     summary = data.get("summary", {})
     print(f"✅ {output_path.name} ({size_kb:.0f} KB)")
-    print(f"   m{milestone} • {date} • {summary.get('totalCves', '?')} CVEs • Highest: {summary.get('highestSeverity', '?')}")
+    print(f"   m{milestone} • {date} • {summary.get('totalCves', '?')} CVE entries • Highest: {summary.get('highestSeverity', '?')}")
     print(f"   🔴 {summary.get('needsAttention', 0)} attention · 🆕 {summary.get('undiscovered', 0)} undiscovered · ⚪ {summary.get('falsePositive', 0)} FP · ✅ {summary.get('clean', 0)} clean")
     print(f"   Output: {output_path}")
 

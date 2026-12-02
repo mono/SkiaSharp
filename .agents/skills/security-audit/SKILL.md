@@ -165,8 +165,8 @@ and printed under **"Support tiers (versions.json)"**:
 | 🟡 `warn` | Plausible but worth noting (e.g. `stable` ahead of Chrome Stable, `preview` empty or trailing Beta). | Mention in the prose summary. |
 | 🔴 `drift` | `stable` is behind/off-channel, or `preview` is not a real preview. | **Raise a finding** in `nextSteps`: edit `versions.json` `support` to the milestones we actually ship. |
 
-This is a docs-grouping check, not a CVE — but a `drift` verdict means the website is
-mis-stating what is supported, so treat it as a finding.
+This is a docs-grouping check, not a CVE. Investigate a `drift` verdict against the
+versions actually released; do not infer that older supported lines should be removed.
 
 #### Use the result
 

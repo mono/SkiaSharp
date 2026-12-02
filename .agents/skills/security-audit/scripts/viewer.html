@@ -60,6 +60,8 @@
     </div>
   </div>
 
+  <div class="alert alert-warning" id="audit-limitations" style="display:none"></div>
+
   <!-- Summary Cards -->
   <div class="row g-3 mb-4" id="summary-cards"></div>
 
@@ -361,8 +363,8 @@ function renderCveTable(cves, columns) {
 
 function renderFinding(f, idx) {
   const [statusLabel, statusCls] = STATUS_LABELS[f.status] || ['?', ''];
-  const activeCves = [...(f.cves || []), ...(f.nonChromeCves || [])].filter(c => !c._verifiedFixed);
-  const historical = [...(f.cves || []), ...(f.nonChromeCves || [])].filter(c => c._verifiedFixed);
+  const activeCves = [...(f.cves || []), ...(f.nonChromeCves || [])].filter(c => !c._closed);
+  const historical = [...(f.cves || []), ...(f.nonChromeCves || [])].filter(c => c._closed);
   const hasCves = activeCves.length > 0;
   const collapseId = `finding-${idx}`;
 
@@ -403,10 +405,14 @@ function renderFinding(f, idx) {
           ${c.lines.map(line => `<div>${esc(line.branch)}: <code>${esc(line.skiaCommit)}</code></div>`).join('')}</li>`).join('') +
         '</ul></details>';
     }
+  } else if (historical.length) {
+    body += `<details><summary>Closed disclosures: ${historical.length}</summary><ul>` +
+      historical.map(c => `<li>${esc(c.id)}: ${esc(c.assessment)}<div>${esc(c.evidence || '')}</div></li>`).join('') +
+      '</ul></details>';
   }
 
   // Chrome CVEs
-  const chromeCves = (f.cves || []).filter(c => !c._verifiedFixed);
+  const chromeCves = (f.cves || []).filter(c => !c._closed);
   if (chromeCves.length > 0) {
     // Normalize: populate fixedIn from fixMilestone if missing
     chromeCves.forEach(c => { if (c.fixMilestone) c.fixedIn = c.fixMilestone; });
@@ -420,7 +426,7 @@ function renderFinding(f, idx) {
   }
 
   // Non-Chrome CVEs
-  const nonChromeCves = (f.nonChromeCves || []).filter(c => !c._verifiedFixed);
+  const nonChromeCves = (f.nonChromeCves || []).filter(c => !c._closed);
   if (nonChromeCves.length > 0) {
     body += `<h6 class="mt-3">Non-Chrome CVEs (Manual Review)</h6>`;
     body += renderCveTable(nonChromeCves, [
@@ -445,7 +451,7 @@ function renderFinding(f, idx) {
         <span class="status-pill ${statusCls} me-2">${statusLabel}</span>
         <strong class="me-auto">${esc(f.dependency)}</strong>
         ${hasCves ? `<span class="badge bg-danger">${activeCves.length} unresolved / affected CVEs</span>` : ''}
-        ${historical.length ? `<span class="badge bg-secondary">${historical.length} historical</span>` : ''}
+        ${historical.length ? `<span class="badge bg-secondary">${historical.length} ${f.dependency === 'skia' ? 'historical' : 'closed'}</span>` : ''}
         <i class="bi bi-chevron-down ms-2"></i>
       </div>
       <div class="collapse ${f.status === 'clean' || f.status === 'false_positive' ? '' : 'show'}" id="${collapseId}">
@@ -666,10 +672,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const d = DATA;
   const cgTotal = d.cgAlerts ? (d.cgAlerts.totalAlerts || 0) : 0;
   const crTotal = d.chromeReleases ? (d.chromeReleases.skiaRelevantCves || 0) : 0;
-  const subtitleParts = [`${d.meta.date}`, `Skia m${d.meta.skiaMilestone}`, `${d.summary.totalCves} CVEs`];
+  const subtitleParts = [`${d.meta.date}`, `Skia m${d.meta.skiaMilestone}`, `${d.summary.totalCves} CVE entries`];
   if (cgTotal > 0) subtitleParts.push(`${cgTotal} CG alerts`);
-  if (crTotal > 0) subtitleParts.push(`${crTotal} Chrome blog CVEs`);
+  if (crTotal > 0) subtitleParts.push(`${crTotal} Chrome blog disclosures`);
   document.getElementById('header-subtitle').textContent = subtitleParts.join(' · ');
+  if (d.meta.notes) {
+    const limitations = document.getElementById('audit-limitations');
+    limitations.textContent = d.meta.notes;
+    limitations.style.display = '';
+  }
   document.getElementById('header-badges').innerHTML =
     `<span class="badge bg-${d.summary.highestSeverity === 'CRITICAL' ? 'danger' : d.summary.highestSeverity === 'HIGH' ? 'warning' : 'info'}">${d.summary.highestSeverity}</span>`;
   renderSummary(d.summary, d.cgAlerts);

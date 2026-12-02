@@ -5,8 +5,8 @@ Chromium release heads-up for SkiaSharp's Skia bumps.
 Model (see references/milestone-schedule.md for the full rationale):
   - `main` is the SkiaSharp front line and tracks the Chrome **Beta** milestone.
   - As milestones graduate Beta -> Stable -> Extended stable, a `release/<major>.<M>.x`
-    branch is cut from a `main` that was already on milestone M, so on the *milestone*
-    axis those release lines are inherently covered.
+    branch is cut from a `main` that was already on milestone M. Security fixes still
+    require separate ancestry checks on each supported release line.
   - Therefore "where we are" = main's milestone, and the one signal that matters is:
         is  main_milestone >= beta_channel_milestone ?
     If main falls behind Beta, the bump to the new milestone is overdue. The schedule
@@ -272,9 +272,9 @@ def build_support_alerts(support, chrome_ms):
     ``chrome_ms`` maps channel name -> milestone (from fetch_releases). Implements
     the support-tier decision table:
 
-      * stable line must sit on Chrome **Stable** ``S``, or on **Extended-stable**
-        ``E`` during the promotion gap (when a preview already reaches ``S``);
-        every stable entry must be ``S`` or ``E`` — nothing older or off-channel.
+      * the newest stable line is compared with Chrome **Stable** ``S`` and
+        **Extended-stable** ``E``. Older supported lines may remain listed until
+        maintainers explicitly remove them.
       * preview line must cover Chrome **Beta** ``B`` (newer, in Dev/Canary, is OK;
         behind ``B`` warns; at/below ``S`` is not a real preview).
 
@@ -295,7 +295,6 @@ def build_support_alerts(support, chrome_ms):
     e_label = "m%d" % E if E is not None else "m?"
     stable_ms = sorted({m for m in (line_milestone(l) for l in support["stable"]) if m is not None})
     preview_ms = sorted({m for m in (line_milestone(l) for l in support["preview"]) if m is not None})
-    allowed = {m for m in (E, S) if m is not None}
     floor = E if E is not None else S
 
     # --- stable line ---
@@ -306,13 +305,6 @@ def build_support_alerts(support, chrome_ms):
     else:
         top = max(stable_ms)
         ptop = max(preview_ms) if preview_ms else None
-        # Additional (older) supported lines must still be on a stable-class channel.
-        for m in stable_ms:
-            if m != top and m not in allowed:
-                alerts.append({"level": "error", "message": (
-                    "support.stable also lists m%d, which is neither the Chrome Stable "
-                    "(m%d) nor Extended-stable (%s) milestone — supported lines must be "
-                    "stable or extended-stable." % (m, S, e_label))})
         # Headline: where the newest supported stable sits vs the channels.
         if top == S:
             pass  # current stable — ideal

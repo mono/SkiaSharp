@@ -55,16 +55,18 @@ def verified_fixed(cve, expected_lines=()):
     )
 
 
+def closed(finding, cve, scope):
+    if finding.get("dependency") == "skia":
+        return verified_fixed(cve, scope)
+    return cve.get("assessment") in CLOSED
+
+
 def highest_severity(data):
     severities = []
     scope = data.get("meta", {}).get("skiaLines", [])
     for finding in data.get("findings", []):
         for cve in finding.get("cves", []) + finding.get("nonChromeCves", []):
-            if finding.get("dependency") == "skia":
-                closed = verified_fixed(cve, scope)
-            else:
-                closed = cve.get("assessment") in CLOSED
-            if not closed:
+            if not closed(finding, cve, scope):
                 severities.append((cve.get("severity") or "").upper())
     severities.extend(
         (alert.get("severity") or "").upper()
@@ -74,12 +76,12 @@ def highest_severity(data):
 
 
 def prepare_presentation(data):
-    """Mark only evidence-backed historical CVEs as collapsible, without changing the source JSON."""
+    """Mark closed CVEs for presentation, without changing the source JSON."""
     scope = data.get("meta", {}).get("skiaLines", [])
     data["summary"]["highestSeverity"] = highest_severity(data)
     for finding in data.get("findings", []):
-        if finding.get("dependency") != "skia":
-            continue
         for cve in finding.get("cves", []) + finding.get("nonChromeCves", []):
-            cve["_verifiedFixed"] = verified_fixed(cve, scope)
+            cve["_closed"] = closed(finding, cve, scope)
+            if finding.get("dependency") == "skia":
+                cve["_verifiedFixed"] = cve["_closed"]
     return data
