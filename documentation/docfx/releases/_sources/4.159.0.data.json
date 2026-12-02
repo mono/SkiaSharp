@@ -32,7 +32,7 @@
     }
   ],
   "tallies": {
-    "product": 11,
+    "product": 13,
     "mixed": 2,
     "internal": 37
   },
@@ -329,6 +329,22 @@
     }
   ],
   "prs": {
+    "5916": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5916",
+      "title": "[M159] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4",
+      "body": "[M159] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4 (#5916)\n\nRequires: https://github.com/mono/skia/pull/485\nChanges: https://github.com/mono/skia/compare/cb396dafcdf129030e651c3aecc9e3aa781692f9...b2cfee470d3dd16c94fdc84e68184795aead852e\n\nAdvance the Skia submodule and the mono/skia cgmanifest.json commitHash\nto the release/4.159.x merge of mono/skia#485. That merge pins Brotli\n1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4, and compiles Expat\nwith the no_strict_aliasing config.\n\n~~ Component Governance versions ~~\n\nRecord the new versions, revisions and version sources for brotli,\nexpat, libpng and zlib so the manifest matches the pinned DEPS.\n\n~~ Separate ANGLE zlib registration ~~\n\nANGLE pins its own zlib through its DEPS (chromium/8118 at 456ae730,\nupstream 1.3.2), and this change does not update it. Register it as an\nANGLE-only zlib component so the Skia zlib entry can report 1.4 without\nmisdescribing ANGLE's copy.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "5910": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5910",
+      "title": "[M159] Sync Skia servicing fixes",
+      "body": "[M159] Sync Skia servicing fixes (#5910)\n\nRequires: https://github.com/mono/skia/pull/483\nChanges: https://github.com/mono/skia/compare/436352e4a9d8146ce18d2dedfc84bd8c91da18c3...cb396dafcdf129030e651c3aecc9e3aa781692f9\n\nAdvance the Skia submodule and Component Governance records to native merge\ncb396dafcdf129030e651c3aecc9e3aa781692f9, incorporating upstream through\n0426edc17189413179d678b2cb18ba27d97a364b. The merge contains the reviewed\nnative head as a parent and has the same tree.\n\n~~ Ganesh software-mask clamping ~~\n\nKeep subset clamping for software path masks instead of relying on a\nCPU-computed domain. Floating-point rounding can shrink that domain and\nincorrectly elide clamping, exposing stale approximate-fit mask texels.\n\n~~ Graphite glyph-atlas lifetimes ~~\n\nPicture-shader key creation can flush the shared recorder after atlas plots\nare stamped but before their consuming draw is recorded, making plots appear\navailable for eviction. Regenerate the atlas after key creation, flush and\nretry once if needed, and retain scratch reads until the draw is recorded;\ndiscard them on early return.\n\n~~ Graphite subset sampling precision ~~\n\nGuard the subset-sampling optimization against large translations in the\noriginal and combined transforms. CPU-side cancellation does not guarantee\nequivalent precision in the GPU's separate float operations.\n\n~~ Ganesh submission callbacks ~~\n\nDeliver pending submitted callbacks with false when GrGpu disconnects during\nabandonment or clean teardown, rather than waiting for destruction.\n\n~~ SkSL inliner scope ~~\n\nPreserve child symbol-table lifetimes and for-loop initializer scope while\ninlining, so inlined declarations remain valid and resolve in the correct\nscope.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
     "5320": {
       "url": "https://github.com/mono/SkiaSharp/pull/5320",
       "title": "[MAUI] Make SKGLView proxy window binding trim-safe",
