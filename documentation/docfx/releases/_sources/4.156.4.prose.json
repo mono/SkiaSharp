@@ -1,7 +1,7 @@
 {
-  "theme": "Decoding and rendering reliability",
-  "highlights_headline": "The collected 4.156.4 changes fix Windows x64 decoding crashes and improve rendering correctness.",
-  "highlights_body": "The update also protects surface snapshots and refreshes Skia's bundled compression and parsing libraries.",
+  "theme": "Image and rendering reliability",
+  "highlights_headline": "SkiaSharp 4.156.4 fixes Windows x64 image error-recovery crashes and improves rendering and surface snapshot correctness.",
+  "highlights_body": "This servicing release also refreshes Skia's bundled compression and parsing libraries without changing the managed API surface.",
   "breaking": [],
   "categories": [
     {
@@ -9,13 +9,23 @@
       "bullets": [
         {
           "lead": "Windows x64 image error recovery",
-          "detail": "Prevents process termination during libjpeg/libpng error recovery, including malformed JPEG decoding and lazy PNG rendering to PDF. The workaround is limited to x64 clang builds; other architectures and toolchains are unchanged.",
+          "detail": "Prevents process termination during libjpeg and libpng error recovery, including malformed JPEG decoding and lazy PNG rendering to PDF. The workaround applies only to x64 clang builds; other architectures and toolchains are unchanged.",
           "prs": [5902]
         },
         {
-          "lead": "Rendering and snapshot correctness",
-          "detail": "Preserves snapshot isolation during layer filters, saveBehind restoration and writable root-layer access. Fixes Ganesh software-mask clamping and Graphite subset sampling under large translations, and preserves declaration scope during SkSL inlining.",
+          "lead": "Surface snapshots remain isolated",
+          "detail": "Restores copy-on-write protection for image snapshots when source-free saveLayer filters, saveBehind restoration or writable root-layer access modify surface pixels.",
+          "prs": [5900]
+        },
+        {
+          "lead": "Correct GPU subset sampling",
+          "detail": "Fixes Ganesh software-mask clamping and Graphite subset sampling under large translations, preventing sampling outside the intended subset.",
           "prs": [5868, 5900]
+        },
+        {
+          "lead": "SkSL declaration scope preserved",
+          "detail": "Preserves declaration lifetimes and for-loop initializer scope during SkSL inlining so declarations remain valid and resolve in the correct scope.",
+          "prs": [5900]
         }
       ]
     },
@@ -23,13 +33,20 @@
       "heading": "Security",
       "bullets": [
         {
-          "lead": "Bundled libraries updated",
-          "detail": "Skia now uses Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib copy is unchanged.",
+          "lead": "Bundled libraries refreshed",
+          "detail": "Updates Skia's bundled Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4. ANGLE's separate zlib copy is unchanged.",
           "prs": [5918]
         }
       ]
     }
   ],
   "contributor_summaries": {},
-  "preview_summaries": {}
+  "preview_summaries": {},
+  "harfbuzz_summary": "HarfBuzzSharp 14.4.0.104 co-ships with this release. No HarfBuzz-specific PRs were collected for this release.",
+  "release_summaries": {
+    "v4.156.4": {
+      "headline": "SkiaSharp 4.156.4 improves image decoding reliability and rendering correctness.",
+      "body": "Fixes Windows x64 image error-recovery crashes, protects surface snapshots and corrects GPU subset sampling and SkSL inlining. Updates Skia's bundled Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4; ANGLE's separate zlib copy is unchanged. The managed API surface is unchanged."
+    }
+  }
 }
