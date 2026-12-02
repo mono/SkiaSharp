@@ -75,7 +75,7 @@ After the solution identifies a failure, filter only its owning host:
 | Direct3D | `tests/SkiaSharp.Direct3D.Tests.Console/SkiaSharp.Direct3D.Tests.Console.csproj` |
 
 ```bash
-TEST_TFM=$(python3 "${SKIA_SYNC_SKILL_DIR:-.agents/skills/update-skia}/scripts/toolchain.py" tfm --repo-root "$PWD")
+TEST_TFM=$(dotnet msbuild source/SkiaSharp.Build.props -getProperty:TFMCurrent)
 dotnet test <owning-project> \
   -p:TargetFramework="$TEST_TFM" \
   -p:TargetFrameworks="$TEST_TFM" \

@@ -269,20 +269,15 @@ steps:
         printf 'SKIA_SYNC_SKILL_DIR=%s\n' "$RUNTIME_DIR/update-skia"
       } >> "$GITHUB_ENV"
       chmod -R a-w "$RUNTIME_DIR"
-  - name: Select target toolchain
-    run: |
-      python3 -m pip install --quiet --disable-pip-version-check --break-system-packages \
-        --requirement "$SKIA_SYNC_SKILL_DIR/scripts/requirements.txt"
-      python3 "$SKIA_SYNC_SKILL_DIR/scripts/toolchain.py" select \
-        --repo-root "$GITHUB_WORKSPACE" --base "$SKIA_SYNC_PARENT_BASE_SHA" \
-        --output-dir "$RUNNER_TEMP/skia-sync-toolchain" --env-file "$GITHUB_ENV"
   - name: Provision target .NET toolchain
+    # eng/common/dotnet.sh installs the SDK pinned by the repository-root global.json, so
+    # swap in the base commit's copy (resolved by skia-sync-prepare-skia.sh) and restore the
+    # workflow's afterwards. Workloads use the same helper and pinned set as the base CI.
     run: |
       set -euo pipefail
-      TOOLCHAIN_DIR="$RUNNER_TEMP/skia-sync-toolchain"
-      cp "$GITHUB_WORKSPACE/global.json" "$TOOLCHAIN_DIR/workflow-global.json"
-      trap 'cp "$TOOLCHAIN_DIR/workflow-global.json" "$GITHUB_WORKSPACE/global.json"' EXIT
-      cp "$TOOLCHAIN_DIR/global.json" "$GITHUB_WORKSPACE/global.json"
+      cp global.json "$RUNNER_TEMP/skia-sync-workflow-global.json"
+      trap 'cp "$RUNNER_TEMP/skia-sync-workflow-global.json" global.json' EXIT
+      cp "$SKIA_SYNC_DOTNET_GLOBAL_JSON" global.json
 
       export DOTNET_ROOT="$GITHUB_WORKSPACE/.dotnet"
       export DOTNET_INSTALL_DIR="$DOTNET_ROOT"
@@ -290,9 +285,10 @@ steps:
       export use_installed_dotnet_cli=false
       export PATH="$DOTNET_ROOT:$PATH"
       ./eng/common/dotnet.sh --version
-      test "$("$DOTNET_ROOT/dotnet" --version)" = "$SKIA_SYNC_SDK"
+      test "$("$DOTNET_ROOT/dotnet" --version)" = "$SKIA_SYNC_DOTNET_SDK"
       pwsh -NoLogo -NoProfile -File ./scripts/infra/managed/install-dotnet-workloads.ps1 \
-        -SdkVersion "$SKIA_SYNC_SDK" -WorkloadSetVersion "$SKIA_SYNC_WORKLOAD" -Workloads android
+        -SdkVersion "$SKIA_SYNC_DOTNET_SDK" -WorkloadSetVersion "$SKIA_SYNC_DOTNET_WORKLOAD" -Workloads android
+      echo "Provisioned SDK $SKIA_SYNC_DOTNET_SDK with workload set $SKIA_SYNC_DOTNET_WORKLOAD"
       {
         echo "DOTNET_ROOT=$DOTNET_ROOT"
         echo "DOTNET_INSTALL_DIR=$DOTNET_INSTALL_DIR"
@@ -411,10 +407,29 @@ post-steps:
       fi
       git diff --quiet
       git diff --cached --quiet
-  - name: Reject committed toolchain changes
-    run: |
-      python3 "$SKIA_SYNC_SKILL_DIR/scripts/toolchain.py" guard \
-        --repo-root "$GITHUB_WORKSPACE" --base "$SKIA_SYNC_PARENT_BASE_SHA"
+
+      # Toolchain files may legitimately change for an upstream adaptation, but the agent must
+      # never edit them to fit its environment. Flag every committed change for human review.
+      TOOLCHAIN_CHANGES=$(
+        {
+          git diff --name-only "$SKIA_SYNC_PARENT_BASE_SHA" HEAD -- \
+            '*global.json' '*.props' '*.targets' '*.csproj'
+          if git diff "$SKIA_SYNC_PARENT_BASE_SHA" HEAD -- scripts/azure-templates-variables.yml |
+              grep -Eq '^[-+][[:space:]]+DOTNET_'; then
+            echo "scripts/azure-templates-variables.yml (DOTNET_* variables)"
+          fi
+        } | sort -u
+      )
+      if [ -n "$TOOLCHAIN_CHANGES" ]; then
+        echo "::warning::The sync changed toolchain or project files; flagged for human review:"
+        echo "$TOOLCHAIN_CHANGES"
+        {
+          printf '\n## Toolchain review\n\n'
+          printf 'This sync changed SDK, workload, MSBuild, or project files. Confirm each is a '
+          printf 'genuine upstream adaptation, not a workaround for the agent environment:\n\n'
+          while IFS= read -r path; do printf -- '- `%s`\n' "$path"; done <<<"$TOOLCHAIN_CHANGES"
+        } >> "$SKIA_SYNC_ARTIFACT_DIR/skia-sync-skiasharp-summary.md"
+      fi
   - name: Package sync branches and validation reports
     run: python3 "$SKIA_SYNC_RUNTIME_DIR/skia-sync-publish-handoff.py" pack "$RUNNER_TEMP/skia-sync-publish"
   - name: Upload sync handoff
@@ -454,11 +469,9 @@ the supplied values.
   pointer, and the target upstream ref and recorded base-upstream SHA are fetched.
 - The exact update-skia skill from the triggering workflow revision is staged read-only at
   `$SKIA_SYNC_SKILL_DIR`. It remains authoritative after the product checkout switches branches.
-- The repository's `eng/common/dotnet.sh` bootstraps the SDK using the resolved parent commit's
-  `global.json` temporarily, then restores the original configuration. The same
-  `install-dotnet-workloads.ps1` helper as CI installs the target's pinned Android workload set.
-  The SDK is installed in `.dotnet` and exported through `PATH` / `DOTNET_ROOT`.
-  The selected SDK, workload set, and shipping test TFM are logged during provisioning.
+- The .NET SDK (`global.json`) and Android workload set (`DOTNET_WORKLOAD_VERSION`) of the
+  resolved base commit are installed in `.dotnet` with `eng/common/dotnet.sh` and CI's
+  `install-dotnet-workloads.ps1`, and exported through `PATH` / `DOTNET_ROOT`.
 - No native tree is prebuilt. The first mandatory merged-target source build starts cold and normally
   takes 10–20 minutes. Wait for it to finish; do not treat the expected quiet compile period as a hang,
   cancel it, or restart it solely because of its duration.
@@ -482,7 +495,8 @@ the supplied values.
 - Commit only to `${{ needs.pre_activation.outputs.head_branch }}` in both local repositories.
 - Never modify `global.json`, SDK/TFM/workload properties, or project target frameworks to work
   around the agent environment, and never enable `UsePreviewTFM`. Report a toolchain mismatch
-  as a provisioning failure. The host rejects committed toolchain changes against the resolved base.
+  as a provisioning failure. The host flags every committed toolchain or project file change for
+  human review.
 
 ## 4. Automated delivery
 

@@ -95,24 +95,79 @@ class AutoSkiaSyncWorkflowTests(unittest.TestCase):
         self.assertNotIn("SKIASHARP_AUTOBUMP_TOKEN", str(compiled["jobs"]["agent"]))
         self.assertIn("publish-sync", compiled["jobs"])
 
-    def test_target_toolchain_is_provisioned_before_agent_and_guarded_before_packaging(self):
+    def test_target_toolchain_is_provisioned_before_agent_and_flagged_before_packaging(self):
         compiled = yaml.safe_load(COMPILED_WORKFLOW.read_text(encoding="utf-8"))
         steps = compiled["jobs"]["agent"]["steps"]
         names = [step.get("name") for step in steps]
-        select = names.index("Select target toolchain")
         provision = names.index("Provision target .NET toolchain")
-        self.assertLess(names.index("Stage immutable workflow assets"), select)
-        self.assertLess(select, provision)
-        self.assertIn('--base "$SKIA_SYNC_PARENT_BASE_SHA"', steps[select]["run"])
+        self.assertLess(names.index("Prepare Skia checkout"), provision)
+        self.assertLess(provision, names.index("Install native build dependencies"))
         self.assertIn("./eng/common/dotnet.sh --version", steps[provision]["run"])
         self.assertIn("-File ./scripts/infra/managed/install-dotnet-workloads.ps1", steps[provision]["run"])
-        self.assertIn('-WorkloadSetVersion "$SKIA_SYNC_WORKLOAD" -Workloads android', steps[provision]["run"])
+        self.assertIn('-WorkloadSetVersion "$SKIA_SYNC_DOTNET_WORKLOAD" -Workloads android', steps[provision]["run"])
         self.assertIn('>> "$GITHUB_PATH"', steps[provision]["run"])
         self.assertFalse(any("actions/setup-dotnet@" in step.get("uses", "") for step in steps))
-        guard = names.index("Reject committed toolchain changes")
-        self.assertLess(names.index("Finalize sync metadata"), guard)
-        self.assertLess(guard, names.index("Package sync branches and validation reports"))
-        self.assertIn('--base "$SKIA_SYNC_PARENT_BASE_SHA"', steps[guard]["run"])
+        self.assertFalse(any("workload install" in step.get("run", "") for step in steps))
+        finalize = names.index("Finalize sync metadata")
+        self.assertLess(finalize, names.index("Package sync branches and validation reports"))
+        self.assertIn('git diff --name-only "$SKIA_SYNC_PARENT_BASE_SHA" HEAD', steps[finalize]["run"])
+
+    def test_committed_toolchain_changes_are_flagged_for_review(self):
+        compiled = yaml.safe_load(COMPILED_WORKFLOW.read_text(encoding="utf-8"))
+        finalize = next(
+            step["run"] for step in compiled["jobs"]["agent"]["steps"]
+            if step.get("name") == "Finalize sync metadata"
+        )
+        guard = finalize[finalize.index("# Toolchain files may"):]
+        git = lambda *args: subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True)
+        cases = {
+            "unrelated": ({"binding/SkiaSharp/SKCanvas.cs": "x"}, []),
+            "toolchain": ({
+                "global.json": "{}", "samples/Gallery/Gallery.csproj": "<Project />",
+                "source/SkiaSharp.Build.props": "<Project />",
+                "scripts/azure-templates-variables.yml": "variables:\n  DOTNET_VERSION: '10.0.401'\n",
+            }, [
+                "global.json", "samples/Gallery/Gallery.csproj",
+                "scripts/azure-templates-variables.yml (DOTNET_* variables)",
+                "source/SkiaSharp.Build.props",
+            ]),
+            "milestone-metadata": ({
+                "scripts/azure-templates-variables.yml": "variables:\n  DOTNET_VERSION: '10.0.203'\n  SKIA_VERSION: '2'\n",
+            }, []),
+        }
+        for name, (files, flagged) in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as temp:
+                repo = Path(temp) / "repo"
+                (repo / "scripts").mkdir(parents=True)
+                (repo / "scripts/azure-templates-variables.yml").write_text(
+                    "variables:\n  DOTNET_VERSION: '10.0.203'\n  SKIA_VERSION: '1'\n"
+                )
+                git("init", "-q")
+                git("add", ".")
+                git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
+                base = git("rev-parse", "HEAD").stdout.strip()
+                for path, content in files.items():
+                    (repo / path).parent.mkdir(parents=True, exist_ok=True)
+                    (repo / path).write_text(content)
+                git("add", ".")
+                git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "sync")
+                summary = Path(temp) / "skia-sync-skiasharp-summary.md"
+                summary.write_text("## Changes\n")
+                result = subprocess.run(
+                    ["bash", "-euo", "pipefail", "-c", guard], cwd=repo, capture_output=True, text=True,
+                    env=os.environ | {"SKIA_SYNC_PARENT_BASE_SHA": base, "SKIA_SYNC_ARTIFACT_DIR": temp},
+                )
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                body = summary.read_text()
+                if flagged:
+                    self.assertIn("::warning::", result.stdout)
+                    self.assertIn("## Toolchain review", body)
+                    self.assertEqual(
+                        [f"- `{path}`" for path in flagged],
+                        [line for line in body.splitlines() if line.startswith("- `")],
+                    )
+                else:
+                    self.assertEqual("## Changes\n", body)
 
     def test_bootstrap_uses_target_and_restores_workflow_config_even_on_workload_failure(self):
         compiled = yaml.safe_load(COMPILED_WORKFLOW.read_text(encoding="utf-8"))
@@ -135,9 +190,7 @@ class AutoSkiaSyncWorkflowTests(unittest.TestCase):
                 (repo / "nuget.config").write_text("<configuration />")
                 workflow_global = '{"sdk":{"version":"11.0.100"},"tools":{"dotnet":"11.0.100"}}\n'
                 (repo / "global.json").write_text(workflow_global)
-                toolchain = root / "skia-sync-toolchain"
-                toolchain.mkdir()
-                (toolchain / "global.json").write_text(
+                (root / "skia-sync-global.json").write_text(
                     '{"sdk":{"version":"10.0.203"},"tools":{"dotnet":"10.0.203"}}'
                 )
                 # Exercise the real bootstrap with an already installed, isolated SDK.
@@ -171,7 +224,8 @@ else:
                     env=os.environ | {
                         "GITHUB_WORKSPACE": str(repo), "RUNNER_TEMP": str(root),
                         "GITHUB_ENV": str(env_file), "GITHUB_PATH": str(path_file),
-                        "SKIA_SYNC_SDK": "10.0.203", "SKIA_SYNC_WORKLOAD": "10.0.202",
+                        "SKIA_SYNC_DOTNET_GLOBAL_JSON": str(root / "skia-sync-global.json"),
+                        "SKIA_SYNC_DOTNET_SDK": "10.0.203", "SKIA_SYNC_DOTNET_WORKLOAD": "10.0.202",
                         "FIXTURE_CALLS": str(calls), "FIXTURE_WORKLOAD_EXIT": str(workload_exit),
                         "ci": "false",
                     },

@@ -48,12 +48,6 @@ class ValidationFixture(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         self.repo = self.root / "repo with spaces; not a shell"
         self.repo.mkdir()
-        (self.repo / "source").mkdir()
-        (self.repo / "source/SkiaSharp.Build.props").write_text(
-            "<Project><PropertyGroup><TFMCurrent>net11.0</TFMCurrent></PropertyGroup>"
-            "<PropertyGroup Condition=\"'$(UsePreviewTFM)' == 'true'\">"
-            "<TFMCurrent>net12.0</TFMCurrent></PropertyGroup></Project>"
-        )
         self.artifacts = self.root / "artifacts with spaces"
         self.artifacts.mkdir()
         self.bin = self.root / "bin"
@@ -86,7 +80,7 @@ class RunValidationTests(ValidationFixture):
         self.fixture = self.root / "fixture.py"
         self.fixture.write_text(FIXTURE, encoding="utf-8")
 
-    def run_cli(self, stage, *args, runner_exit=0):
+    def run_cli(self, stage, *args, runner_exit=0, tfm="net11.0"):
         script = {"native": build_native, "managed": build_managed, "tests": run_tests}[stage]
         def checked_run(selected_stage, parser, parsed_args, commands):
             from validation_common import validation_paths
@@ -99,6 +93,7 @@ class RunValidationTests(ValidationFixture):
                 script.__file__, "--repo-root", str(self.repo), *args,
             ]),
             patch.object(script, "run_validation", side_effect=checked_run) as runner,
+            patch("validation_common.subprocess.check_output", return_value=f"{tfm}\n") as msbuild,
             patch(
                 "validation_common.subprocess.run",
                 side_effect=AssertionError("CLI command selection must not launch a process"),
@@ -109,6 +104,7 @@ class RunValidationTests(ValidationFixture):
                 exit_code = script.main()
             except SystemExit as error:
                 exit_code = error.code
+        self.msbuild = msbuild
         return exit_code, runner
 
     def run_commands(self, stage, commands):
@@ -168,16 +164,19 @@ class RunValidationTests(ValidationFixture):
                 )
                 self.assertEqual([], self.records())
 
-    def test_tests_use_release_tfm_without_requiring_a_preview_block(self):
-        (self.repo / "source/SkiaSharp.Build.props").write_text(
-            "<Project><PropertyGroup><TFMCurrent>net10.0</TFMCurrent></PropertyGroup></Project>"
-        )
-        exit_code, runner = self.run_cli("tests")
-        self.assertEqual(0, exit_code)
-        runner.assert_called_once_with("tests", ANY, ANY, [[
-            "dotnet", "test", "tests/SkiaSharp.Tests.Console.slnx",
-            "-p:TargetFramework=net10.0", "-p:TargetFrameworks=net10.0",
-        ]])
+    def test_tests_use_the_checked_out_branch_tfm_from_msbuild(self):
+        for tfm in ("net10.0", "net11.0"):
+            with self.subTest(tfm=tfm):
+                exit_code, runner = self.run_cli("tests", tfm=tfm)
+                self.assertEqual(0, exit_code)
+                self.msbuild.assert_called_once_with(
+                    ["dotnet", "msbuild", "source/SkiaSharp.Build.props", "-getProperty:TFMCurrent"],
+                    cwd=self.repo.resolve(), text=True,
+                )
+                runner.assert_called_once_with("tests", ANY, ANY, [[
+                    "dotnet", "test", "tests/SkiaSharp.Tests.Console.slnx",
+                    f"-p:TargetFramework={tfm}", f"-p:TargetFrameworks={tfm}",
+                ]])
 
     def test_native_requires_explicit_arguments_and_rejects_extra_commands(self):
         for args in (
