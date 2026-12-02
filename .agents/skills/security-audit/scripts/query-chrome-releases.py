@@ -262,9 +262,10 @@ def clean_description(text: str) -> str:
     """Drop reporter/date trailers and normalize the blog's non-breaking spacing."""
     text = re.sub(r"\s+Reported\s+by\s+.*$", "", text, flags=re.IGNORECASE)
     text = re.sub(r"\s+on\s+\d{4}-\d{2}-\d{2}\b.*$", "", text)
-    if not re.search(r"\bin\s+\S+\s*\.?\s*$", text):
-        # Some posts render "<type> in <component>" with the "in" lost to a link: "overflow\xa0 GPU".
-        text = re.sub(r"\xa0\s*(?=[A-Z][\w/-]*\s*\.?\s*$)", " in ", text)
+    if not re.search(r"\bin\b", text):
+        # Some posts lose the "in" of "<type> in <component>" to a link, leaving a
+        # wide gap ("overflow\xa0 GPU" or "overflow  GPU") before the component.
+        text = re.sub(r"(?:\xa0\s*|\s{2,})(?=[A-Z][\w/-]*\s*\.?\s*$)", " in ", text)
     return re.sub(r"\s+", " ", text).strip().rstrip(".").strip()
 
 

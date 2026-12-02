@@ -49,6 +49,16 @@ class ChromeExtractionTests(unittest.TestCase):
         self.assertIsNone(by_id["CVE-2025-0932"]["bug_id"])
         self.assertTrue(chrome.is_relevant_component(by_id["CVE-2026-13805"]["description"]))
 
+    def test_descriptions_drop_date_trailer_and_restore_missing_in(self):
+        cases = {
+            "Out of bounds write in WebGL\u00a0 on\u00a0 2026-08-20": "Out of bounds write in WebGL",
+            "Heap buffer overflow  GPU": "Heap buffer overflow in GPU",
+            "Use after free\u00a0 GPU": "Use after free in GPU",
+            "Out of bounds write in GPU on Mac": "Out of bounds write in GPU on Mac",
+        }
+        for raw, expected in cases.items():
+            self.assertEqual(chrome.clean_description(raw), expected)
+
 
 class BugTrailerMatchingTests(unittest.TestCase):
     def test_only_trailers_and_tracker_urls_yield_bug_ids(self):
