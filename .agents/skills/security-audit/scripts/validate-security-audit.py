@@ -7,7 +7,7 @@ Exits: 0=valid, 1=fixable errors (retry), 2=fatal.
 import json
 import sys
 from pathlib import Path
-from skia_cve_evidence import CLOSED, highest_severity, verified_fixed, verified_line
+from skia_cve_evidence import CLOSED, highest_severity, summarize, verified_fixed, verified_line
 
 if len(sys.argv) != 2:
     print("Usage: python3 validate-security-audit.py <report.json>")
@@ -251,6 +251,9 @@ for f in findings:
 actual_highest = highest_severity(data)
 if summary.get("highestSeverity") != actual_highest:
     errors.append(f"summary.highestSeverity must be {actual_highest} (unresolved/affected CVEs and CG alerts only)")
+for key, expected in summarize(data).items():
+    if key in summary and summary[key] != expected:
+        errors.append(f"summary.{key} must be {expected} (unique IDs; closed CVEs excluded)")
 
 # --- Output ---
 if warnings:

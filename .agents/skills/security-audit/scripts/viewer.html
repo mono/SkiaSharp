@@ -157,26 +157,46 @@ function assessmentBadge(val) {
   return esc(val);
 }
 
+const TIER_LABELS = {
+  current: 'Current tier (fix milestone near our pins, or recent)',
+  legacy: 'Legacy tier (old Chrome fix milestone or pre-2020; still needs review)',
+  unresolvable: 'Unresolvable by the resolver (no Chrome milestone or bug ID)',
+};
+
+function sevBreakdown(bySev) {
+  return ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].filter(k => (bySev || {})[k])
+    .map(k => `<span class="${sevClass(k)}">${bySev[k]} ${k.toLowerCase()}</span>`).join(' · ') || 'none';
+}
+
 function renderSummary(s, cgAlerts) {
+  // CVE counts are unique, open IDs only; component status is a separate row of cards.
   const cgCount = cgAlerts ? (cgAlerts.totalAlerts || 0) : 0;
-  const cgHigh = cgAlerts ? ((cgAlerts.bySeverity || {}).High || 0) + ((cgAlerts.bySeverity || {}).Critical || 0) : 0;
-  const cards = [
-    ['Needs Attention', s.needsAttention + cgHigh, 'danger', 'exclamation-triangle', 'CVEs requiring action or patches'],
-    ['CG Alerts', cgCount, cgHigh > 0 ? 'danger' : 'warning', 'shield-exclamation', 'Build pipeline container vulnerabilities'],
-    ['Undiscovered', s.undiscovered, 'primary', 'search', 'Proactively found, no issue filed yet'],
-    ['False Positive', s.falsePositive, 'secondary', 'x-circle', 'Not applicable to SkiaSharp'],
-    ['Clean', s.clean, 'success', 'check-circle', 'Dependencies with no open CVEs'],
+  const platform = s.platformScoped || { openCves: 0, openBySeverity: {}, openByTier: {} };
+  const tiers = s.openByTier || {};
+  const cveCards = [
+    ['Open CVEs (all platforms)', s.openCves, 'danger', 'exclamation-octagon',
+      `${sevBreakdown(s.openBySeverity)}<br>${tiers.current || 0} current · ${tiers.legacy || 0} legacy · ${tiers.unresolvable || 0} unresolvable`],
+    ['Open CVEs (WinUI/UWP ANGLE only)', platform.openCves, 'warning', 'windows', sevBreakdown(platform.openBySeverity)],
+    ['Closed (historical)', s.closedCves, 'success', 'check2-all', `of ${s.uniqueCves} unique CVE IDs; reviewed evidence only`],
+    ['CG alerts', cgCount, 'warning', 'shield-exclamation', `highest: ${esc(s.highestCgSeverity || 'NONE')}`],
   ];
-  const el = document.getElementById('summary-cards');
-  el.innerHTML = cards.map(([label, count, color, icon, desc]) => `
-    <div class="col-6 col-md">
-      <div class="card text-center p-3">
+  const componentCards = [
+    ['Components needing attention', s.needsAttention, 'danger'],
+    ['Undiscovered', s.undiscovered, 'primary'],
+    ['False positive', s.falsePositive, 'secondary'],
+    ['Clean (0 open)', s.clean, 'success'],
+  ];
+  document.getElementById('summary-cards').innerHTML = cveCards.map(([label, count, color, icon, desc]) => `
+    <div class="col-6 col-md-3">
+      <div class="card text-center p-3 h-100">
         <div class="fs-2 text-${color}"><i class="bi bi-${icon}"></i></div>
-        <div class="fs-1 fw-bold">${count}</div>
+        <div class="fs-1 fw-bold">${count ?? 0}</div>
         <div class="text-muted small">${label}</div>
-        <div class="text-muted" style="font-size:0.7rem;">${desc}</div>
+        <div class="text-muted" style="font-size:0.75rem;">${desc}</div>
       </div>
-    </div>`).join('');
+    </div>`).join('') + `<div class="col-12"><div class="d-flex flex-wrap gap-3 small text-muted">` +
+    componentCards.map(([label, count, color]) => `<span><strong class="text-${color}">${count ?? 0}</strong> ${label}</span>`).join('') +
+    `</div></div>`;
 }
 
 function renderOverview(vers, findings, cgAlerts) {
@@ -187,7 +207,7 @@ function renderOverview(vers, findings, cgAlerts) {
   // Enrich each entry with CVE count and finding index
   const enriched = (vers || []).map(v => {
     const f = findingMap[v.name];
-    const activeCves = f ? [...(f.cves||[]), ...(f.nonChromeCves||[])].filter(c => !c._verifiedFixed) : [];
+    const activeCves = f ? [...(f.cves||[]), ...(f.nonChromeCves||[])].filter(c => !c._closed) : [];
     const cveTotal = activeCves.length;
     // Derive highest severity from CVEs
     let maxSev = '';
@@ -328,8 +348,8 @@ function renderCveTable(cves, columns) {
   const mainCols = columns.filter(c => c.key !== 'description');
   const hasDesc = columns.some(c => c.key === 'description');
   const hasSource = columns.some(c => c.key === 'source');
-  const descWidth = hasSource ? '35%' : '50%';
-  const hdrs = mainCols.map(c => `<th>${c.label}</th>`).join('') + (hasDesc ? `<th style="width:${descWidth};">Description</th>` : '');
+  const COL_WIDTH = { id: '150px', fixedIn: '90px', severity: '85px', cvss: '60px', assessment: '140px', source: '150px' };
+  const hdrs = mainCols.map(c => `<th style="width:${COL_WIDTH[c.key] || 'auto'};">${c.label}</th>`).join('') + (hasDesc ? `<th>Description</th>` : '');
   const rows = sorted.map((cve, i) => {
     const cells = mainCols.map(c => {
       const val = cve[c.key] || '';
@@ -390,14 +410,21 @@ function renderFinding(f, idx) {
   body += `</tbody></table>`;
 
   if (f.dependency === 'skia') {
-    body += '<h6>Per-line exposure</h6><p class="small text-muted">Milestones are hints, not proof of a fix. Missing evidence remains unresolved.</p>';
-    const exposureRows = activeCves.flatMap(c => (c.lines?.length ? c.lines : [
-      {branch: 'Unknown', assessment: 'needs_review', note: 'Per-line evidence missing'}
-    ]).map(line => `<tr><td style="white-space:nowrap;">${esc(c.id)}</td><td>${esc(line.branch)}</td>
-      <td><code title="${esc(line.skiaCommit || '')}">${esc((line.skiaCommit || 'unknown').slice(0, 12))}</code></td>
-      <td>${assessmentBadge(line.assessment)}</td><td>${esc(line.note || '')}
-      ${(line.fixAncestry || []).map(a => `<div><code title="${esc(a.commit)}">${esc(a.commit.slice(0, 12))}</code>: ancestor=${a.isAncestor === true}${a.cherryPick ? ` via cherry-pick <code title="${esc(a.cherryPick)}">${esc(a.cherryPick.slice(0, 12))}</code>` : ''}</div>`).join('')}</td></tr>`)).join('');
-    body += `<table class="table table-sm"><thead><tr><th>CVE</th><th>Line</th><th>Skia pin</th><th>Assessment</th><th>Evidence / limitation</th></tr></thead><tbody>${exposureRows}</tbody></table>`;
+    const lineNames = (DATA.meta.skiaLines || []).map(l => l.branch);
+    const differing = activeCves.filter(c => !c.lines?.length || new Set(c.lines.map(l => l.assessment)).size > 1);
+    const same = activeCves.length - differing.length;
+    body += `<h6>Per-line exposure</h6><p class="small text-muted">Lines: ${esc(lineNames.join(', '))}. Milestones are hints, not proof of a fix.` +
+      (same ? ` ${same} open CVEs have the same status (needs review) on all ${lineNames.length} lines.` : '') + '</p>';
+    if (differing.length) {
+      const exposureRows = differing.flatMap(c => (c.lines?.length ? c.lines : [
+        {branch: 'Unknown', assessment: 'needs_review', note: 'Per-line evidence missing'}
+      ]).map(line => `<tr><td style="white-space:nowrap;">${esc(c.id)}</td><td>${esc(line.branch)}</td>
+        <td><code title="${esc(line.skiaCommit || '')}">${esc((line.skiaCommit || 'unknown').slice(0, 12))}</code></td>
+        <td>${assessmentBadge(line.assessment)}</td><td>${esc(line.note || '')}
+        ${(line.fixAncestry || []).map(a => `<div><code title="${esc(a.commit)}">${esc(a.commit.slice(0, 12))}</code>: ancestor=${a.isAncestor === true}${a.cherryPick ? ` via cherry-pick <code title="${esc(a.cherryPick)}">${esc(a.cherryPick.slice(0, 12))}</code>` : ''}</div>`).join('')}</td></tr>`)).join('');
+      body += `<p class="small"><strong>${differing.length} CVEs differ between lines</strong> (a reviewed fix is missing on some lines):</p>
+        <table class="table table-sm"><thead><tr><th>CVE</th><th>Line</th><th>Skia pin</th><th>Assessment</th><th>Evidence / limitation</th></tr></thead><tbody>${exposureRows}</tbody></table>`;
+    }
     if (historical.length) {
       body += `<details><summary>Verified fixed (historical): ${historical.length}</summary><ul>` +
         historical.map(c => `<li>${esc(c.id)}: ${(c.fixVerification.commits).map(sha => `<code>${esc(sha)}</code>`).join(', ')}
@@ -412,29 +439,38 @@ function renderFinding(f, idx) {
   }
 
   // Chrome CVEs
+  const tierGroup = (title, cves, cols, collapsed) => {
+    if (!cves.length) return '';
+    const table = renderCveTable(cves, cols);
+    return collapsed
+      ? `<details class="mb-2"><summary>${esc(title)}: ${cves.length}</summary>${table}</details>`
+      : `<h6 class="mt-2">${esc(title)}: ${cves.length}</h6>${table}`;
+  };
   const chromeCves = (f.cves || []).filter(c => !c._closed);
   if (chromeCves.length > 0) {
-    // Normalize: populate fixedIn from fixMilestone if missing
     chromeCves.forEach(c => { if (c.fixMilestone) c.fixedIn = c.fixMilestone; });
     const hasFixedIn = chromeCves.some(c => c.fixedIn);
-    body += `<h6>CVEs</h6>`;
     const cveCols = [{key:'id', label:'CVE'}];
     if (hasFixedIn) cveCols.push({key:'fixedIn', label:'Chrome fix'});
     cveCols.push({key:'severity', label:'Severity'}, {key:'cvss', label:'CVSS'},
       {key:'description', label:'Description'}, {key:'assessment', label:'Status'});
-    body += renderCveTable(chromeCves, cveCols);
+    const tierOf = c => c.priorityTier || 'current';
+    const tiered = chromeCves.some(c => tierOf(c) !== 'current');
+    for (const tier of ['current', 'legacy', 'unresolvable']) {
+      const group = chromeCves.filter(c => tierOf(c) === tier);
+      body += tiered ? tierGroup(TIER_LABELS[tier], group, cveCols, tier !== 'current')
+        : (group.length ? `<h6>CVEs</h6>${renderCveTable(group, cveCols)}` : '');
+    }
   }
 
-  // Non-Chrome CVEs
   const nonChromeCves = (f.nonChromeCves || []).filter(c => !c._closed);
-  if (nonChromeCves.length > 0) {
-    body += `<h6 class="mt-3">Non-Chrome CVEs (Manual Review)</h6>`;
-    body += renderCveTable(nonChromeCves, [
-      {key:'id', label:'CVE'}, {key:'severity', label:'Severity'},
-      {key:'description', label:'Description'}, {key:'source', label:'Source'},
-      {key:'assessment', label:'Status'}
-    ]);
-  }
+  const nonChromeCols = [
+    {key:'id', label:'CVE'}, {key:'severity', label:'Severity'},
+    {key:'description', label:'Description'}, {key:'source', label:'Source'},
+    {key:'assessment', label:'Status'}
+  ];
+  body += tierGroup('Non-Chrome CVEs (manual review)', nonChromeCves.filter(c => c.priorityTier !== 'unresolvable'), nonChromeCols, false);
+  body += tierGroup(TIER_LABELS.unresolvable, nonChromeCves.filter(c => c.priorityTier === 'unresolvable'), nonChromeCols, true);
 
   // Action + Notes
   if (f.action) body += `<div class="alert alert-info mt-3 py-2 small"><strong>Action:</strong> ${esc(f.action)}</div>`;
@@ -450,8 +486,8 @@ function renderFinding(f, idx) {
         <span class="me-2 fw-bold">${idx + 1}.</span>
         <span class="status-pill ${statusCls} me-2">${statusLabel}</span>
         <strong class="me-auto">${esc(f.dependency)}</strong>
-        ${hasCves ? `<span class="badge bg-danger">${activeCves.length} unresolved / affected CVEs</span>` : ''}
-        ${historical.length ? `<span class="badge bg-secondary">${historical.length} ${f.dependency === 'skia' ? 'historical' : 'closed'}</span>` : ''}
+        ${f.platforms?.length ? `<span class="badge bg-info text-dark me-2">${esc(f.platforms.join(', '))} only</span>` : ''}
+        ${hasCves || historical.length ? `<span class="badge bg-${hasCves ? 'danger' : 'success'}">${activeCves.length} open · ${historical.length} closed (historical)</span>` : ''}
         <i class="bi bi-chevron-down ms-2"></i>
       </div>
       <div class="collapse ${f.status === 'clean' || f.status === 'false_positive' ? '' : 'show'}" id="${collapseId}">
@@ -504,7 +540,9 @@ function renderChromeReleases(cr, milestone) {
   const historicalIds = new Set(DATA.findings.filter(f => f.dependency === 'skia')
     .flatMap(f => [...(f.cves || []), ...(f.nonChromeCves || [])])
     .filter(c => c._verifiedFixed).map(c => c.id));
-  const active = (cr.structuredCves || []).filter(c => !historicalIds.has(c.cveId));
+  const notAssessed = cr.notAssessed || {};
+  const skipped = new Set(notAssessed.cveIds || []);
+  const active = (cr.structuredCves || []).filter(c => !historicalIds.has(c.cveId) && !skipped.has(c.cveId));
   const aboveMilestone = active.filter(c => c.milestone > milestone).length;
   badge.innerHTML = `<span class="badge bg-${active.length > 0 ? 'warning' : 'secondary'}">${active.length} unresolved disclosures</span>`;
 
@@ -548,7 +586,9 @@ function renderChromeReleases(cr, milestone) {
     });
 
     const table = document.getElementById('cr-cve-table');
-    table.innerHTML = `<h6 class="mb-2">Unresolved disclosures (all milestones; Chrome fix versions are hints)</h6>` +
+    table.innerHTML = (notAssessed.count ? `<p class="small"><strong>Chrome components not in SkiaSharp (not assessed): ${notAssessed.count}</strong>
+        (${esc((notAssessed.components || []).join(', '))}); their bug IDs are not in Skia or ANGLE history.</p>` : '') +
+      `<details><summary>Raw blog disclosures not closed: ${cves.length} (already assessed in the findings above)</summary>` +
       sorted.map(([comp, compCves]) => {
         const rows = compCves.sort((a, b) => (sevOrder[a.severity] ?? 9) - (sevOrder[b.severity] ?? 9))
           .map(c => {
@@ -565,7 +605,7 @@ function renderChromeReleases(cr, milestone) {
         return `<div class="mb-2"><strong>${esc(comp)}</strong> <span class="badge bg-secondary">${compCves.length}</span>
         <table class="table table-sm cve-table mb-1"><thead><tr><th>Severity</th><th>CVE</th><th>Fixed In</th><th>Bug</th><th>Blog</th></tr></thead>
         <tbody>${rows}</tbody></table></div>`;
-      }).join('');
+      }).join('') + '</details>';
   }
 
   // Meta
@@ -672,7 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const d = DATA;
   const cgTotal = d.cgAlerts ? (d.cgAlerts.totalAlerts || 0) : 0;
   const crTotal = d.chromeReleases ? (d.chromeReleases.skiaRelevantCves || 0) : 0;
-  const subtitleParts = [`${d.meta.date}`, `Skia m${d.meta.skiaMilestone}`, `${d.summary.totalCves} CVE entries`];
+  const subtitleParts = [`${d.meta.date}`, `Skia m${d.meta.skiaMilestone}`, `${d.summary.uniqueCves ?? d.summary.totalCves} unique CVEs (${d.summary.openCves ?? '?'} open)`];
   if (cgTotal > 0) subtitleParts.push(`${cgTotal} CG alerts`);
   if (crTotal > 0) subtitleParts.push(`${crTotal} Chrome blog disclosures`);
   document.getElementById('header-subtitle').textContent = subtitleParts.join(' · ');
@@ -682,11 +722,16 @@ document.addEventListener('DOMContentLoaded', () => {
     limitations.style.display = '';
   }
   document.getElementById('header-badges').innerHTML =
-    `<span class="badge bg-${d.summary.highestSeverity === 'CRITICAL' ? 'danger' : d.summary.highestSeverity === 'HIGH' ? 'warning' : 'info'}">${d.summary.highestSeverity}</span>`;
+    `<span class="badge bg-${d.summary.highestSeverity === 'CRITICAL' ? 'danger' : d.summary.highestSeverity === 'HIGH' ? 'warning' : 'info'}">Highest open: ${d.summary.highestSeverity}</span>`;
   renderSummary(d.summary, d.cgAlerts);
   renderOverview(d.versionVerification, d.findings, d.cgAlerts);
   const container = document.getElementById('findings-container');
-  container.innerHTML = d.findings.map((f, i) => renderFinding(f, i)).join('');
+  const global = d.findings.filter(f => !f.platforms?.length);
+  const scoped = d.findings.filter(f => f.platforms?.length);
+  container.innerHTML = global.map((f, i) => renderFinding(f, i)).join('') + (scoped.length
+    ? `<h5 class="mt-4 mb-2"><i class="bi bi-windows me-2"></i>Platform-scoped findings (WinUI/UWP ANGLE natives only)</h5>
+       <p class="small text-muted">These ship only in the listed native packages and do not drive the all-platform headline.</p>` +
+      scoped.map((f, i) => renderFinding(f, global.length + i)).join('') : '');
   renderNextSteps(d.nextSteps);
   if (d.cgAlerts) renderCgAlerts(d.cgAlerts);
   if (d.chromeReleases) renderChromeReleases(d.chromeReleases, d.meta.skiaMilestone);

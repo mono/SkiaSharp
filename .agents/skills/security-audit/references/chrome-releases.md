@@ -116,6 +116,12 @@ When filtering for SkiaSharp relevance, these components are important:
 | **WebGL** | Low — WebGL uses ANGLE, potentially relevant |
 | **Vulkan** | Low — Vulkan backend in Skia (compiled out in most SkiaSharp builds) |
 
+Only Skia and ANGLE are shipped. Other components (GPU, WebGL, Canvas, Compositing,
+WebGPU, Dawn, …) become findings only when their bug ID appears in Skia or ANGLE
+history; otherwise record them in `chromeReleases.notAssessed` as a count rather than
+listing them as unresolved CVEs. ANGLE ships only in the WinUI/UWP natives, so its
+finding carries `platforms` and is reported separately from the all-platform headline.
+
 ## Typical Blog Post Format
 
 For AI context, here's the typical structure (may evolve over time):
@@ -146,6 +152,8 @@ As usual, our ongoing internal security work was responsible for a wide range of
 - Bug IDs, when present, are numeric (links to issues.chromium.org)
 - Severity is always one of: Critical, High, Medium, Low
 - Component generally appears in the description after the CVE ID
+- `clean_description()` strips the reporter / date suffix and normalizes
+  "<issue> <component>" to "<issue> in <component>" (e.g. "Heap buffer overflow in GPU")
 - "Reported by Google" means internally found (no bounty)
 - Some posts mention "exploit exists in the wild" — flag these immediately
 - ChromeOS and LTS posts may omit the bounty, use a bare bug ID, omit the colon,

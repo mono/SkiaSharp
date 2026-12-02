@@ -50,6 +50,21 @@ class ChromeExtractionTests(unittest.TestCase):
         self.assertTrue(chrome.is_relevant_component(by_id["CVE-2026-13805"]["description"]))
 
 
+class BugTrailerMatchingTests(unittest.TestCase):
+    def test_only_trailers_and_tracker_urls_yield_bug_ids(self):
+        body = (
+            "Roll skcms from 10736f2da359 to 4410736abc (3 revisions)\n\n"
+            "Fixes overflow seen in 10736 frames; see crbug.com/10736x.\n"
+            "https://issues.chromium.org/issues/4410736abc\n\n"
+            "Bug: chromium:10736, b/20001\n"
+            "Fixed: 30002\n"
+            "Change-Id: I10736f2da359\n"
+            "See https://issues.chromium.org/issues/40003\n"
+        )
+        self.assertEqual(resolver.bug_ids_in_message(body), {"10736", "20001", "30002", "40003"})
+        self.assertEqual(resolver.bug_ids_in_message("Roll skcms 10736f2da359\n\nRefs 10736"), set())
+
+
 class SupportScheduleTests(unittest.TestCase):
     def test_older_supported_stable_lines_do_not_cause_drift(self):
         support = {"stable": ["4.155", "4.156", "4.157", "4.158", "4.159"], "preview": []}
@@ -251,6 +266,9 @@ class ResolutionTests(unittest.TestCase):
         self.assertTrue(fixed["_closed"])
         self.assertFalse(unresolved["_closed"])
         self.assertEqual(prepared["summary"]["highestSeverity"], "HIGH")
+        self.assertEqual(prepared["summary"]["openBySeverity"]["CRITICAL"], 0)
+        self.assertEqual(prepared["summary"]["openBySeverity"]["HIGH"], 1)
+        self.assertEqual(prepared["summary"]["closedCves"], 2)
         vendor = markdown.render_md(result).split("libpng — Needs attention", 1)[1]
         self.assertIn("| Unresolved / affected CVEs | 1 |", vendor)
         self.assertIn("Closed disclosures: 1", vendor)

@@ -20,6 +20,14 @@ JSON schema for the security audit report. The AI generates this JSON as structu
     "falsePositive": 4,
     "clean": 5,
     "totalCves": 12,
+    "uniqueCves": 11,
+    "closedCves": 4,
+    "openCves": 6,
+    "openBySeverity": {"CRITICAL": 0, "HIGH": 4, "MEDIUM": 2, "LOW": 0, "NONE": 0},
+    "openByTier": {"current": 5, "legacy": 1, "unresolvable": 0},
+    "platformScoped": {"openCves": 1, "openBySeverity": {...}, "openByTier": {...}},
+    "highestCveSeverity": "HIGH",
+    "highestCgSeverity": "MEDIUM",
     "highestSeverity": "HIGH"
   },
   "versionVerification": [ ... ],
@@ -163,10 +171,20 @@ milestone comparison or an unreviewed candidate cannot close a CVE. See
 non-applicability cases under this intentionally false-positive-biased policy.
 
 `summary.totalCves` counts CVE entries across findings, so the same CVE affecting
-multiple dependencies can be counted more than once.
+multiple dependencies can be counted more than once. `uniqueCves`, `closedCves`,
+`openCves`, `openBySeverity`, `openByTier`, `platformScoped`, `highestCveSeverity` and
+`highestCgSeverity` are computed by `skia_cve_evidence.summarize()` over unique CVE IDs;
+the validator rejects values that differ. A CVE is closed only if every finding listing
+it closes it. Findings with `platforms` (e.g. `["winui-angle", "uwp-angle"]`) count in
+`platformScoped`, not the all-platform headline. Each CVE may carry `priorityTier`
+(`current` / `legacy` / `unresolvable`), a review-ordering hint that never closes it.
+`chromeReleases.notAssessed` (`count`, `components`, `cveIds`) records Chrome
+disclosures in components SkiaSharp does not ship (bug ID absent from Skia and ANGLE
+history); they are counted, not listed as findings.
 
-`summary.highestSeverity` includes unresolved/affected CVEs and CG alerts, excluding
-only verified historical Skia fixes (and closed third-party CVEs). Keep original CVSS
+`summary.highestSeverity` includes unresolved/affected all-platform CVEs and CG alerts,
+excluding verified historical Skia fixes, closed third-party CVEs and platform-scoped
+findings. Keep original CVSS
 in JSON. HTML/Markdown collapse verified historical Skia fixes and closed third-party
 disclosures without prominent severity, while retaining their assessments and evidence.
 Unresolved CVEs retain their severity and per-line exposure.

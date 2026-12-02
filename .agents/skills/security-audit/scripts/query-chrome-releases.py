@@ -258,6 +258,16 @@ def is_relevant_component(description: str) -> bool:
     return any(comp.lower() in desc_lower for comp in RELEVANT_COMPONENTS)
 
 
+def clean_description(text: str) -> str:
+    """Drop reporter/date trailers and normalize the blog's non-breaking spacing."""
+    text = re.sub(r"\s+Reported\s+by\s+.*$", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s+on\s+\d{4}-\d{2}-\d{2}\b.*$", "", text)
+    if not re.search(r"\bin\s+\S+\s*\.?\s*$", text):
+        # Some posts render "<type> in <component>" with the "in" lost to a link: "overflow\xa0 GPU".
+        text = re.sub(r"\xa0\s*(?=[A-Z][\w/-]*\s*\.?\s*$)", " in ", text)
+    return re.sub(r"\s+", " ", text).strip().rstrip(".").strip()
+
+
 def extract_structured_cves(text: str, post_url: str, chrome_version: str, milestone: int) -> list:
     """Apply regex to extract structured CVE entries from post text."""
     cves = []
@@ -283,6 +293,7 @@ def extract_structured_cves(text: str, post_url: str, chrome_version: str, miles
             description = match.group(5).strip()
             reporter = (match.group(6) or "").strip() or None
             date_reported = (match.group(7) or "").strip() or None
+        description = clean_description(description)
 
         # Determine component from description
         component = "Unknown"

@@ -379,8 +379,12 @@ Build the JSON object with these top-level keys:
 Save as `output/ai/security-audit-{date}.json`.
 Run the Skia resolver on the assembled report (see its reference for complete commands),
 then validate/render the resolved JSON. Preserve `meta.skiaLines`, each CVE's `lines`,
-candidate matches and reviewed-fix evidence. The headline highest severity covers only
-unresolved/affected CVEs and CG alerts, not verified historical fixes.
+candidate matches and reviewed-fix evidence. The summary counts unique CVE IDs; the
+headline highest severity covers only unresolved all-platform CVEs and CG alerts, never
+closed CVEs. Give the ANGLE finding `platforms: ["winui-angle", "uwp-angle"]` so it is
+reported separately. Add other Chrome components as findings only when their bug ID is in
+Skia or ANGLE history; count the rest in `chromeReleases.notAssessed`. Keep `nextSteps`
+a short prioritized action list.
 
 ---
 
@@ -416,9 +420,9 @@ This produces:
 
 The HTML renders:
 
-- Summary cards with status counts
-- Collapsible findings with CVE tables, severity badges, NVD links
-- Per-line Skia exposure and a collapsed "verified fixed (historical)" group without headline CVSS
+- Summary cards: open CVEs by severity/tier (all platforms vs platform-scoped), closed count, CG alerts, and a separate component-status row
+- Collapsible findings with CVE tables, severity badges, NVD links; current tier first, legacy and unresolvable tiers collapsed
+- Per-line Skia exposure only for CVEs that differ between lines, and a collapsed "verified fixed (historical)" group without headline CVSS
 - Chrome Releases blog section with above-milestone CVEs by component
 - Version verification table with match/mismatch indicators
 - Skia upstream verification details with commit links

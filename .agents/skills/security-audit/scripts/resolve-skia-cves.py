@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from skia_cve_evidence import highest_severity, verified_fixed
+from skia_cve_evidence import highest_severity, priority_tier, summarize, verified_fixed
 
 
 def git(repo, *args):
@@ -89,12 +89,32 @@ def referenced_commits(skia, cve, records):
     return found
 
 
+TRAILER = re.compile(r"^[ \t]*(?:Bug|Bugs|Fixed|BUG)[ \t]*[:=][ \t]*(.+)$", re.M | re.I)
+TRAILER_TOKEN = re.compile(r"^(?:[a-z][\w.-]*[:/])?(\d+)$", re.I)
+TRACKER_URL = re.compile(
+    r"(?:issues\.chromium\.org/issues/|issues\.skia\.org/issues/|issues\.angleproject\.org/issues/|"
+    r"crbug\.com/(?:[a-z-]+/)?|bugs\.chromium\.org/p/[\w-]+/issues/detail\?id=|"
+    r"(?:bugs|code)\.google\.com/p/chromium/issues/detail\?id=)(\d+)(?![\w])", re.I
+)
+
+
+def bug_ids_in_message(body):
+    """Bug IDs from Bug:/Fixed: trailers and tracker URLs only, never hashes or free text."""
+    ids = set(TRACKER_URL.findall(body))
+    for value in TRAILER.findall(body):
+        for token in re.split(r"[,;\s]+", value.strip()):
+            match = TRAILER_TOKEN.fullmatch(token.strip("()[]."))
+            if match:
+                ids.add(match[1])
+    return ids
+
+
 def bug_index(skia):
-    """Map every standalone number in fetched commit messages to commits, in one history pass."""
+    """Map bug IDs from trailers and tracker URLs in fetched commit messages to commits."""
     index = {}
     for entry in git(skia, "log", "--all", "--format=%H%x1f%B%x1e").split("\x1e"):
         sha, _, body = entry.strip().partition("\x1f")
-        for number in set(re.findall(r"(?<![0-9])[0-9]+(?![0-9])", body)):
+        for number in bug_ids_in_message(body):
             index.setdefault(number, set()).add(sha)
     return index
 
@@ -137,7 +157,7 @@ def snapshot(repo, skia, branch, ref):
     return line
 
 
-def resolve(report, repo, skia, lines, records, reviewed):
+def resolve(report, repo, skia, lines, records, reviewed, legacy_gap=10):
     if Path(git(skia, "rev-parse", "--show-toplevel")).resolve() != skia.resolve():
         raise ValueError("--skia must be an initialized Skia repository, not the parent checkout")
     messages = bug_index(skia)
@@ -169,6 +189,8 @@ def resolve(report, repo, skia, lines, records, reviewed):
     snapshots = [snapshot(repo, skia, branch, ref) for branch, ref in lines]
     report["meta"]["skiaLines"] = snapshots
     shallow = git(skia, "rev-parse", "--is-shallow-repository") == "true"
+    oldest = min((line["milestone"] for line in snapshots if line.get("milestone")), default=None)
+    report_year = int(str(report["meta"].get("date") or "0000")[:4]) or None
     for cve in cves:
         bugs, milestones, versions = hints(cve, indexed.get(cve["id"], []))
         cve["bugIds"] = bugs
@@ -251,6 +273,7 @@ def resolve(report, repo, skia, lines, records, reviewed):
         cve["assessment"] = "already_fixed"
         if not verified_fixed(cve, snapshots):
             cve["assessment"] = "needs_review"
+        cve["priorityTier"] = priority_tier(cve, oldest, report_year or 0, legacy_gap)
         cve["inOurTree"] = next(
             (line["assessment"] == "already_fixed" if line["fixAncestry"] else None
              for line in cve["lines"] if line["branch"] == "main"), None
@@ -269,7 +292,7 @@ def resolve(report, repo, skia, lines, records, reviewed):
     report["summary"]["totalCves"] = sum(
         len(f.get("cves", [])) + len(f.get("nonChromeCves", [])) for f in report["findings"]
     )
-    report["summary"]["highestSeverity"] = highest_severity(report)
+    report["summary"].update(summarize(report), highestSeverity=highest_severity(report))
     return report
 
 
@@ -287,6 +310,8 @@ def main():
     parser.add_argument("--verified-fixes", type=Path,
                         help='Reviewed mapping: {"CVE-...": {"commits": ["full SHA"], "cherryPicks": '
                              '{"fix SHA": ["equivalent SHA"]}, "evidence": "patch review"}}')
+    parser.add_argument("--legacy-gap", type=int, default=10,
+                        help="Triage only: fix milestones this far below the oldest pin are 'legacy' (never closed)")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
@@ -312,7 +337,7 @@ def main():
         lines = [tuple(item.split("=", 1)) for item in args.line] if args.line else discover_lines(args.repo, args.remote)
         if any(len(line) != 2 or not all(line) for line in lines) or len({b for b, _ in lines}) != len(lines):
             raise ValueError("--line requires unique BRANCH=REF entries")
-        result = resolve(report, args.repo, args.skia or args.repo / "externals/skia", lines, records, reviewed)
+        result = resolve(report, args.repo, args.skia or args.repo / "externals/skia", lines, records, reviewed, args.legacy_gap)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + "\n")
         print(f"Wrote {args.output}; {len(lines)} lines, unresolved CVEs retain their severity.")

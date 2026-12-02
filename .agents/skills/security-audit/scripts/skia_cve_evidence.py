@@ -61,24 +61,84 @@ def closed(finding, cve, scope):
     return cve.get("assessment") in CLOSED
 
 
-def highest_severity(data):
-    severities = []
+SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
+TIERS = ("current", "legacy", "unresolvable")
+
+
+def _highest(values):
+    values = {(v or "").upper() for v in values}
+    return next((s for s in SEVERITIES if s in values), "NONE")
+
+
+def priority_tier(cve, oldest_milestone, report_year, legacy_gap=10):
+    """Triage priority only; never changes an assessment or closes a CVE."""
+    match = re.match(r"CVE-(\d{4})-", cve.get("id") or "")
+    year = int(match[1]) if match else None
+    fix = re.fullmatch(r"m(\d+)", str(cve.get("fixMilestone") or ""))
+    fix = int(fix[1]) if fix else None
+    has_bug = bool(cve.get("bugIds") or cve.get("bugId"))
+    if fix is None and not has_bug and year is not None and year <= report_year - 2:
+        return "unresolvable"
+    if (fix is not None and oldest_milestone and fix <= oldest_milestone - legacy_gap) or (year and year < 2020):
+        return "legacy"
+    return "current"
+
+
+def open_cves(data):
+    """Yield (finding, cve) for unresolved CVEs; closed CVEs never feed headline counts."""
     scope = data.get("meta", {}).get("skiaLines", [])
     for finding in data.get("findings", []):
         for cve in finding.get("cves", []) + finding.get("nonChromeCves", []):
             if not closed(finding, cve, scope):
-                severities.append((cve.get("severity") or "").upper())
-    severities.extend(
-        (alert.get("severity") or "").upper()
-        for alert in data.get("cgAlerts", {}).get("alerts", [])
-    )
-    return next((s for s in ("CRITICAL", "HIGH", "MEDIUM", "LOW") if s in severities), "NONE")
+                yield finding, cve
+
+
+def summarize(data):
+    """Unique-CVE headline counts. Platform-scoped findings are reported separately."""
+    scope = data.get("meta", {}).get("skiaLines", [])
+    state = {}
+    for finding in data.get("findings", []):
+        platform = bool(finding.get("platforms"))
+        for cve in finding.get("cves", []) + finding.get("nonChromeCves", []):
+            entry = state.setdefault(cve["id"], {"open": False, "global": False, "severities": set(), "tiers": set()})
+            if closed(finding, cve, scope):
+                continue
+            entry["open"] = True
+            entry["global"] |= not platform
+            entry["severities"].add((cve.get("severity") or "").upper())
+            entry["tiers"].add(cve.get("priorityTier") or "current")
+
+    def counts(entries):
+        return {
+            "openCves": len(entries),
+            "openBySeverity": {s: sum(_highest(e["severities"]) == s for e in entries)
+                               for s in SEVERITIES + ("NONE",)},
+            "openByTier": {t: sum(next(x for x in TIERS if x in e["tiers"]) == t for e in entries)
+                           for t in TIERS},
+        }
+
+    opened = [e for e in state.values() if e["open"]]
+    result = {
+        "uniqueCves": len(state),
+        "closedCves": len(state) - len(opened),
+        **counts([e for e in opened if e["global"]]),
+        "platformScoped": counts([e for e in opened if not e["global"]]),
+        "highestCveSeverity": _highest(s for e in opened if e["global"] for s in e["severities"]),
+        "highestCgSeverity": _highest(a.get("severity") for a in data.get("cgAlerts", {}).get("alerts", [])),
+    }
+    return result
+
+
+def highest_severity(data):
+    """Headline severity: unresolved all-platform CVEs plus CG alerts, never closed CVEs."""
+    summary = summarize(data)
+    return _highest([summary["highestCveSeverity"], summary["highestCgSeverity"]])
 
 
 def prepare_presentation(data):
     """Mark closed CVEs for presentation, without changing the source JSON."""
     scope = data.get("meta", {}).get("skiaLines", [])
-    data["summary"]["highestSeverity"] = highest_severity(data)
+    data["summary"].update(summarize(data), highestSeverity=highest_severity(data))
     for finding in data.get("findings", []):
         for cve in finding.get("cves", []) + finding.get("nonChromeCves", []):
             cve["_closed"] = closed(finding, cve, scope)

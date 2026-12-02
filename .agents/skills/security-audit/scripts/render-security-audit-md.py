@@ -10,7 +10,13 @@ including all findings, Chrome Releases data, CG alerts, and next steps.
 import json
 import sys
 from pathlib import Path
-from skia_cve_evidence import closed, highest_severity, verified_fixed
+from skia_cve_evidence import TIERS, closed, highest_severity, summarize, verified_fixed
+
+TIER_LABELS = {
+    "current": "Current tier (fix milestone near our pins, or recent)",
+    "legacy": "Legacy tier (old Chrome fix milestone or pre-2020; still needs review)",
+    "unresolvable": "Unresolvable by the resolver (no Chrome milestone or bug ID)",
+}
 
 
 def sev_emoji(sev):
@@ -89,17 +95,32 @@ def render_md(data):
         lines.append(f"**Scope and limitations:** {meta['notes']}")
     lines.append("")
 
-    # Summary
+    # Summary: open CVEs (unique IDs) are separate from component status.
+    stats = summarize(data)
+    platform = stats["platformScoped"]
     lines.append("## Summary")
     lines.append("")
-    lines.append("| Status | Count |")
-    lines.append("|--------|-------|")
-    lines.append(f"| 🔴 Needs Attention | {summary.get('needsAttention', 0)} |")
+    lines.append(f"**Highest open severity:** {highest_severity(data)} "
+                 f"(CVEs: {stats['highestCveSeverity']}, CG alerts: {stats['highestCgSeverity']}). "
+                 "Closed CVEs never count toward it.")
+    lines.append("")
+    lines.append("| Open CVEs (unique IDs) | All platforms | WinUI/UWP ANGLE only |")
+    lines.append("|------------------------|---------------|----------------------|")
+    for sev in ("CRITICAL", "HIGH", "MEDIUM", "LOW"):
+        lines.append(f"| {sev_emoji(sev)} {sev} | {stats['openBySeverity'][sev]} | {platform['openBySeverity'][sev]} |")
+    for tier in TIERS:
+        lines.append(f"| Tier: {tier} | {stats['openByTier'][tier]} | {platform['openByTier'][tier]} |")
+    lines.append(f"| **Total open** | **{stats['openCves']}** | **{platform['openCves']}** |")
+    lines.append("")
+    lines.append(f"**Closed with reviewed evidence (historical):** {stats['closedCves']} of "
+                 f"{stats['uniqueCves']} unique CVE IDs.")
+    lines.append("")
+    lines.append("| Component status | Count |")
+    lines.append("|------------------|-------|")
+    lines.append(f"| 🔴 Needs attention | {summary.get('needsAttention', 0)} |")
     lines.append(f"| 🆕 Undiscovered | {summary.get('undiscovered', 0)} |")
-    lines.append(f"| ⚪ False Positive | {summary.get('falsePositive', 0)} |")
-    lines.append(f"| ✅ Clean | {summary.get('clean', 0)} |")
-    lines.append(f"| **CVE entries** | **{summary.get('totalCves', 0)}** |")
-    lines.append(f"| **Highest Severity (unresolved / affected)** | **{highest_severity(data)}** |")
+    lines.append(f"| ⚪ False positive | {summary.get('falsePositive', 0)} |")
+    lines.append(f"| ✅ Clean (0 open) | {summary.get('clean', 0)} |")
     lines.append("")
 
     # Findings
@@ -108,7 +129,8 @@ def render_md(data):
 
     # Sort findings: needs_attention/in_progress first
     status_order = {"needs_attention": 0, "in_progress": 1, "undiscovered": 2, "ready_to_merge": 3, "false_positive": 4, "clean": 5}
-    sorted_findings = sorted(findings, key=lambda f: status_order.get(f.get("status", ""), 9))
+    sorted_findings = sorted(findings, key=lambda f: (bool(f.get("platforms")), status_order.get(f.get("status", ""), 9)))
+    platform_header = False
 
     for i, f in enumerate(sorted_findings, 1):
         dep = f.get("dependency", "?")
@@ -122,7 +144,16 @@ def render_md(data):
         cves = [c for c in cves if not closed(f, c, scope)]
         non_chrome = [c for c in non_chrome if not closed(f, c, scope)]
 
-        lines.append(f"### {i}. {emoji} {dep} — {label}")
+        if f.get("platforms") and not platform_header:
+            platform_header = True
+            lines.append("## Platform-scoped findings (WinUI/UWP ANGLE natives only)")
+            lines.append("")
+            lines.append("These ship only in the listed native packages and do not drive the all-platform headline.")
+            lines.append("")
+        open_count = len(cves) + len(non_chrome)
+        counts = f" · {open_count} open · {len(historical)} closed (historical)" if open_count or historical else ""
+        scope_note = f" — platforms: {', '.join(f['platforms'])}" if f.get("platforms") else ""
+        lines.append(f"### {i}. {emoji} {dep} — {label}{counts}{scope_note}")
         lines.append("")
 
         # Info table
@@ -151,25 +182,34 @@ def render_md(data):
         lines.append("")
 
         if dep == "skia":
-            lines.append("**Per-line exposure (milestones alone do not prove a fix):**")
+            open_skia = cves + non_chrome
+            differing = [c for c in open_skia
+                         if len({line["assessment"] for line in c.get("lines", [])}) > 1 or not c.get("lines")]
+            line_names = [line["branch"] for line in scope]
+            lines.append(f"**Per-line exposure** ({', '.join(line_names)}; milestones alone never prove a fix):")
             lines.append("")
-            lines.append("| CVE | Line | Skia pin | Assessment | Evidence / limitation |")
-            lines.append("|-----|------|----------|------------|-----------------------|")
-            for c in cves + non_chrome:
-                for line in c.get("lines", []):
-                    proof = ", ".join(
-                        f"`{a['commit'][:12]}` ancestor={a['isAncestor']}"
-                        + (f" via cherry-pick `{a['cherryPick'][:12]}`" if a.get("cherryPick") else "")
-                        for a in line.get("fixAncestry", [])
-                    )
-                    note = sanitize_cell(line.get("note", ""))
-                    lines.append(
-                        f"| {c['id']} | {sanitize_cell(line['branch'])} | "
-                        f"`{line.get('skiaCommit', 'unknown')[:12]}` | "
-                        f"{line['assessment']} | {proof} {note} |"
-                    )
-                if not c.get("lines"):
-                    lines.append(f"| {c['id']} | Unknown | | needs_review | Per-line evidence missing |")
+            same = len(open_skia) - len(differing)
+            if same:
+                lines.append(f"- {same} open CVEs have the same status on all {len(line_names)} lines (needs_review).")
+            if differing:
+                lines.append(f"- {len(differing)} CVEs differ between lines (a reviewed fix is missing on some lines):")
+                lines.append("")
+                lines.append("| CVE | Line | Skia pin | Assessment | Evidence |")
+                lines.append("|-----|------|----------|------------|----------|")
+                for c in differing:
+                    for line in c.get("lines", []):
+                        proof = ", ".join(
+                            f"`{a['commit'][:12]}` ancestor={a['isAncestor']}"
+                            + (f" via cherry-pick `{a['cherryPick'][:12]}`" if a.get("cherryPick") else "")
+                            for a in line.get("fixAncestry", [])
+                        )
+                        lines.append(
+                            f"| {c['id']} | {sanitize_cell(line['branch'])} | "
+                            f"`{line.get('skiaCommit', 'unknown')[:12]}` | "
+                            f"{line['assessment']} | {proof} {sanitize_cell(line.get('note', ''))} |"
+                        )
+                    if not c.get("lines"):
+                        lines.append(f"| {c['id']} | Unknown | | needs_review | Per-line evidence missing |")
             lines.append("")
             if historical:
                 lines.extend(["<details>", f"<summary>Verified fixed (historical): {len(historical)}</summary>", "",
@@ -205,24 +245,35 @@ def render_md(data):
             ))
 
             has_fixed_in = any(c.get("fixedIn") or c.get("fixMilestone") for c in cves_sorted)
-            if has_fixed_in:
-                lines.append("| Severity | CVE | Chrome fix milestone (hint) | Assessment | Description |")
-                lines.append("|----------|-----|----------|------------|-------------|")
-            else:
-                lines.append("| Severity | CVE | Assessment | Description |")
-                lines.append("|----------|-----|------------|-------------|")
-
-            for c in cves_sorted:
-                sev = c.get("severity", "?")
-                cve_id = c.get("id", "?")
-                fixed = c.get("fixMilestone") or c.get("fixedIn") or ""
-                assess = c.get("assessment", "?")
-                desc = sanitize_cell(c.get("description", ""))
+            by_tier = {t: [c for c in cves_sorted if (c.get("priorityTier") or "current") == t] for t in TIERS}
+            tiered = any(by_tier[t] for t in TIERS[1:])
+            for tier in TIERS:
+                group = by_tier[tier]
+                if not group:
+                    continue
+                collapsed = tier != "current"
+                if tiered:
+                    if collapsed:
+                        lines.extend(["<details>", f"<summary>{TIER_LABELS[tier]}: {len(group)}</summary>", ""])
+                    else:
+                        lines.extend([f"**{TIER_LABELS[tier]}: {len(group)}**", ""])
                 if has_fixed_in:
-                    lines.append(f"| {sev_emoji(sev)} {sev} | {cve_id} | {fixed} | {assess} | {desc} |")
+                    lines.append("| Severity | CVE | Chrome fix milestone (hint) | Assessment | Description |")
+                    lines.append("|----------|-----|----------|------------|-------------|")
                 else:
-                    lines.append(f"| {sev_emoji(sev)} {sev} | {cve_id} | {assess} | {desc} |")
-            lines.append("")
+                    lines.append("| Severity | CVE | Assessment | Description |")
+                    lines.append("|----------|-----|------------|-------------|")
+                for c in group:
+                    sev = c.get("severity", "?")
+                    fixed = c.get("fixMilestone") or c.get("fixedIn") or ""
+                    desc = sanitize_cell(c.get("description", ""))
+                    if has_fixed_in:
+                        lines.append(f"| {sev_emoji(sev)} {sev} | {c.get('id', '?')} | {fixed} | {c.get('assessment', '?')} | {desc} |")
+                    else:
+                        lines.append(f"| {sev_emoji(sev)} {sev} | {c.get('id', '?')} | {c.get('assessment', '?')} | {desc} |")
+                lines.append("")
+                if tiered and collapsed:
+                    lines.extend(["</details>", ""])
 
             # Resolution details (for AI downstream consumption)
             resolved_cves = [c for c in cves_sorted if c.get("fixCommit") or c.get("reachability") or c.get("inOurTree") is not None]
@@ -247,18 +298,27 @@ def render_md(data):
 
         # Non-Chrome CVEs
         if non_chrome:
-            lines.append("**Non-Chrome CVEs (Manual Review):**")
-            lines.append("")
-            lines.append("| Severity | CVE | Source | Assessment | Description |")
-            lines.append("|----------|-----|--------|------------|-------------|")
-            for c in non_chrome:
-                sev = c.get("severity", "?")
-                cve_id = c.get("id", "?")
-                source = c.get("source", "?")
-                assess = c.get("assessment", "?")
-                desc = sanitize_cell(c.get("description", ""))
-                lines.append(f"| {sev_emoji(sev)} {sev} | {cve_id} | {source} | {assess} | {desc} |")
-            lines.append("")
+            for title, group, collapsed in (
+                ("Non-Chrome CVEs (manual review)",
+                 [c for c in non_chrome if c.get("priorityTier") != "unresolvable"], False),
+                (TIER_LABELS["unresolvable"],
+                 [c for c in non_chrome if c.get("priorityTier") == "unresolvable"], True),
+            ):
+                if not group:
+                    continue
+                if collapsed:
+                    lines.extend(["<details>", f"<summary>{title}: {len(group)}</summary>", ""])
+                else:
+                    lines.extend([f"**{title}: {len(group)}**", ""])
+                lines.append("| Severity | CVE | Source | Assessment | Description |")
+                lines.append("|----------|-----|--------|------------|-------------|")
+                for c in group:
+                    sev = c.get("severity", "?")
+                    lines.append(f"| {sev_emoji(sev)} {sev} | {c.get('id', '?')} | {c.get('source', '?')} | "
+                                 f"{c.get('assessment', '?')} | {sanitize_cell(c.get('description', ''))} |")
+                lines.append("")
+                if collapsed:
+                    lines.extend(["</details>", ""])
 
         # Action
         if f.get("action"):
@@ -318,10 +378,21 @@ def render_md(data):
             for c in f.get("cves", []) + f.get("nonChromeCves", [])
             if verified_fixed(c, meta.get("skiaLines", []))
         }
-        above = [c for c in structured if c.get("cveId") not in historical_ids]
+        skipped = set((cr.get("notAssessed") or {}).get("cveIds", []))
+        above = [c for c in structured if c.get("cveId") not in historical_ids | skipped]
 
+        not_assessed = cr.get("notAssessed") or {}
+        if not_assessed.get("count"):
+            lines.append(f"**Chrome components not in SkiaSharp (not assessed):** {not_assessed['count']} CVEs "
+                         f"({', '.join(not_assessed.get('components', []))}). Their bug IDs were not found in "
+                         "Skia or ANGLE history.")
+            lines.append("")
         if above:
-            lines.append("### Unresolved Disclosures (all milestones; Chrome fix versions are hints)")
+            lines.append("Skia and ANGLE disclosures below are already assessed in the findings above; "
+                         "this is the raw blog list for cross-reference.")
+            lines.append("")
+            lines.append("<details>")
+            lines.append(f"<summary>Raw blog disclosures not closed: {len(above)}</summary>")
             lines.append("")
             lines.append("| Severity | CVE | Component | Fixed In | Bug | Blog |")
             lines.append("|----------|-----|-----------|----------|-----|------|")
@@ -341,7 +412,7 @@ def render_md(data):
                 blog = c.get("blogPostUrl", "")
                 blog_link = f"[Post]({blog})" if blog else ""
                 lines.append(f"| {sev_emoji(sev)} {sev} | {cve_id} | {comp} | m{ms} | {bug_link} | {blog_link} |")
-            lines.append("")
+            lines.extend(["", "</details>", ""])
 
         # Summary by component
         comp_counts = {}
