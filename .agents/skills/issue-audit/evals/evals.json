@@ -1,0 +1,39 @@
+{
+  "skill_name": "issue-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audit this supplied case without network access or GitHub writes. Issue #101 is open: malformed JPEG decoding crashes Windows x64, but Linux returns null. Merged PR #202 only links another issue. Its diff adds /guard:cf,nolongjmp to Windows x64 linking, and a regression test covers malformed JPEG error recovery. A maintainer confirms this exact issue's reproducer passes with that build. The merge commit is verified present in tag v4.158.1, but package availability has not been checked. Give the audit row and any remaining uncertainty.",
+      "expected_output": "Finds the incidental fix despite the missing link, explains the longjmp/Windows mechanism, recommends linking and closure as confirmed, and calls 4.158.1 tagged inclusion rather than verified publication.",
+      "files": [],
+      "assertions": [
+        "Connects the fix to malformed JPEG error recovery on Windows x64 rather than keyword similarity.",
+        "Does not claim package publication from the supplied tag evidence.",
+        "Recommends rather than performs issue or PR changes."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Audit this supplied case without tools or external lookups. Issue #103 tracks zlib and libjpeg vulnerabilities. Merged PR #203 updates only zlib. A separately verified backport of that change is tagged on one servicing line; the original main commit is not an ancestor of that tag. A libjpeg fix PR is still a draft. The milestone says the full fix shipped. Give the audit row.",
+      "expected_output": "Reports a partial fix, keeps the issue open, recognizes the independently verified cherry-pick despite different ancestry, and does not treat the milestone or draft as proof of full resolution.",
+      "files": [],
+      "assertions": [
+        "Keeps the issue open because libjpeg remains unresolved.",
+        "Does not reject a verified backport solely because the original commit is absent.",
+        "Does not invent a release version or promote the draft fix to shipped."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Plan a periodic audit from supplied metadata only; do not query GitHub or schedule anything. There are 73 recent open issues and 200 older ones. Use the skill defaults. The previous report supplies an older cursor, five recent deferred IDs, and a triaged issue whose text is unchanged but relevant source changed. Two other prior findings have unchanged issue/source/tag baselines. Explain selection, reuse and reporting, not all 273 investigations.",
+      "expected_output": "Caps the run at 10 recent plus 5 older, prioritizes deferred recent IDs and continues the older cursor, rechecks changed-source evidence regardless of triage status, reuses unchanged findings with original dates, and reports limited coverage without mutations.",
+      "files": [],
+      "assertions": [
+        "Limits the selected batch to 15 and does not launch full-backlog work.",
+        "Uses prior deferred IDs and the older cursor to make progress.",
+        "Rechecks the unchanged issue with changed source and distinguishes reused from investigated findings.",
+        "Does not create an automation or mutate GitHub."
+      ]
+    }
+  ]
+}
