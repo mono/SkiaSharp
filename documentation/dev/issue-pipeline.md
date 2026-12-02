@@ -8,6 +8,13 @@ This repo has a **3-step issue pipeline** designed to minimize duplicated work:
 
 The skills are meant to be run in order (often by different people / at different times). **Data is handed off via JSON files** stored on the `docs-data-cache` branch.
 
+For periodic cleanup rather than a new triage/repro/fix cycle, use
+[`issue-audit`](../../.agents/skills/issue-audit/SKILL.md). It checks a small
+sample of recent and older open issues for forgotten or unlinked fixes and
+verified release inclusion, then writes a report under `output/issue-audit/`.
+It does not change GitHub or create a schedule. Supply the previous report on
+the next run to continue the older-issue rotation and avoid repeating findings.
+
 | Step | Skill | Output | Primary job |
 |------|-------|--------|-------------|
 | 1 | `issue-triage` | `ai-triage/{n}.json` | Classification, code investigation, workaround search, suggested action |
