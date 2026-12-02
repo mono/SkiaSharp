@@ -17,7 +17,7 @@
   "tallies": {
     "product": 3,
     "mixed": 0,
-    "internal": 13
+    "internal": 16
   },
   "breaking_candidates": [],
   "contributors": [
@@ -32,6 +32,30 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "5942": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5942",
+      "title": "Add a bounded issue audit skill",
+      "body": "* Add bounded issue audit skill\n\nFind overlooked fixes and backports in small batches without automatically changing GitHub issues. Carry review baselines forward for repeat audits.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Add a milestone health check to the issue-audit skill\n\nRelease milestones mirror tags. The existing milestone dry run plans future\nmilestones and closures but does not compare shipped tags with milestones or\nflag closed milestones that still hold open items, so the audit now does both\nand records the rule for proposing an issue's milestone: the first\npreview/RC milestone whose tag contains the fix, matching the fixing PR.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5948": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5948",
+      "title": "Keep backported issues on their first shipped milestone",
+      "body": "When one issue is fixed by backports into several servicing lines, GitHub\nrecords no closing references for non-default branches, so reconciling a\nlater line computes that line as the owner. The forward-move guard then\nemitted a warning that blocked every assignment for the release\n(4.157.2 left #5871, #5901 and #5917 unassigned because #5854 was already\non shipped 4.156.4).\n\nAn issue on an earlier closed or shipped milestone is now kept there\nwithout a warning. Pull requests still block, since Git reachability\ndetermines their release exactly.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5931": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5931",
+      "title": "docs: regenerate API diffs and release notes",
+      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+      "author": "github-actions[bot]",
+      "community": false,
+      "tag": "internal"
+    },
     "5924": {
       "url": "https://github.com/mono/SkiaSharp/pull/5924",
       "title": "docs: regenerate API diffs and release notes",
