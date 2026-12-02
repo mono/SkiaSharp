@@ -408,27 +408,35 @@ post-steps:
       git diff --quiet
       git diff --cached --quiet
 
-      # Toolchain files may legitimately change for an upstream adaptation, but the agent must
-      # never edit them to fit its environment. Flag every committed change for human review.
+      # The agent must never edit the target toolchain to fit its environment. SDK and CI
+      # workload pins fail the run; project/MSBuild files may legitimately change for an
+      # upstream adaptation, so those are flagged for human review instead.
       TOOLCHAIN_CHANGES=$(
         {
-          git diff --name-only "$SKIA_SYNC_PARENT_BASE_SHA" HEAD -- \
-            '*global.json' '*.props' '*.targets' '*.csproj'
+          git diff --name-only "$SKIA_SYNC_PARENT_BASE_SHA" HEAD -- '*global.json'
           if git diff "$SKIA_SYNC_PARENT_BASE_SHA" HEAD -- scripts/azure-templates-variables.yml |
               grep -Eq '^[-+][[:space:]]+DOTNET_'; then
             echo "scripts/azure-templates-variables.yml (DOTNET_* variables)"
           fi
         } | sort -u
       )
-      if [ -n "$TOOLCHAIN_CHANGES" ]; then
-        echo "::warning::The sync changed toolchain or project files; flagged for human review:"
-        echo "$TOOLCHAIN_CHANGES"
+      PROJECT_CHANGES=$(
+        git diff --name-only "$SKIA_SYNC_PARENT_BASE_SHA" HEAD -- '*.props' '*.targets' '*.csproj' | sort -u
+      )
+      if [ -n "$PROJECT_CHANGES" ]; then
+        echo "::warning::The sync changed MSBuild or project files; flagged for human review:"
+        echo "$PROJECT_CHANGES"
         {
           printf '\n## Toolchain review\n\n'
-          printf 'This sync changed SDK, workload, MSBuild, or project files. Confirm each is a '
-          printf 'genuine upstream adaptation, not a workaround for the agent environment:\n\n'
-          while IFS= read -r path; do printf -- '- %s\n' "$path"; done <<<"$TOOLCHAIN_CHANGES"
+          printf 'This sync changed MSBuild or project files. Confirm each is a genuine '
+          printf 'upstream adaptation, not a workaround for the agent environment:\n\n'
+          while IFS= read -r path; do printf -- '- %s\n' "$path"; done <<<"$PROJECT_CHANGES"
         } >> "$SKIA_SYNC_ARTIFACT_DIR/skia-sync-skiasharp-summary.md"
+      fi
+      if [ -n "$TOOLCHAIN_CHANGES" ]; then
+        echo "::error::The sync changed the target SDK or workload pins; report toolchain mismatches as provisioning failures:"
+        echo "$TOOLCHAIN_CHANGES"
+        exit 1
       fi
   - name: Package sync branches and validation reports
     run: python3 "$SKIA_SYNC_RUNTIME_DIR/skia-sync-publish-handoff.py" pack "$RUNNER_TEMP/skia-sync-publish"
@@ -495,8 +503,8 @@ the supplied values.
 - Commit only to `${{ needs.pre_activation.outputs.head_branch }}` in both local repositories.
 - Never modify `global.json`, SDK/TFM/workload properties, or project target frameworks to work
   around the agent environment, and never enable `UsePreviewTFM`. Report a toolchain mismatch
-  as a provisioning failure. The host flags every committed toolchain or project file change for
-  human review.
+  as a provisioning failure. The host fails the run on committed `global.json` or CI `DOTNET_*`
+  changes and flags committed props, targets, or project file changes for human review.
 
 ## 4. Automated delivery
 

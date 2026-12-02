@@ -112,30 +112,27 @@ class AutoSkiaSyncWorkflowTests(unittest.TestCase):
         self.assertLess(finalize, names.index("Package sync branches and validation reports"))
         self.assertIn('git diff --name-only "$SKIA_SYNC_PARENT_BASE_SHA" HEAD', steps[finalize]["run"])
 
-    def test_committed_toolchain_changes_are_flagged_for_review(self):
+    def test_committed_toolchain_pins_fail_and_project_changes_are_flagged(self):
         compiled = yaml.safe_load(COMPILED_WORKFLOW.read_text(encoding="utf-8"))
         finalize = next(
             step["run"] for step in compiled["jobs"]["agent"]["steps"]
             if step.get("name") == "Finalize sync metadata"
         )
-        guard = finalize[finalize.index("# Toolchain files may"):]
+        guard = finalize[finalize.index("# The agent must never edit the target toolchain"):]
         git = lambda *args: subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True)
+        projects = {"samples/Gallery/Gallery.csproj": "<Project />", "source/SkiaSharp.Build.props": "<Project />"}
         cases = {
-            "unrelated": ({"binding/SkiaSharp/SKCanvas.cs": "x"}, []),
-            "toolchain": ({
-                "global.json": "{}", "samples/Gallery/Gallery.csproj": "<Project />",
-                "source/SkiaSharp.Build.props": "<Project />",
-                "scripts/azure-templates-variables.yml": "variables:\n  DOTNET_VERSION: '10.0.401'\n",
-            }, [
-                "global.json", "samples/Gallery/Gallery.csproj",
-                "scripts/azure-templates-variables.yml (DOTNET_* variables)",
-                "source/SkiaSharp.Build.props",
-            ]),
+            "unrelated": ({"binding/SkiaSharp/SKCanvas.cs": "x"}, [], False),
+            "projects": (projects, ["samples/Gallery/Gallery.csproj", "source/SkiaSharp.Build.props"], False),
+            "global-json": ({"global.json": "{}", **projects}, list(sorted(projects)), True),
+            "ci-dotnet": ({
+                "scripts/azure-templates-variables.yml": "variables:\n  DOTNET_VERSION: '10.0.401'\n  SKIA_VERSION: '1'\n",
+            }, [], True),
             "milestone-metadata": ({
                 "scripts/azure-templates-variables.yml": "variables:\n  DOTNET_VERSION: '10.0.203'\n  SKIA_VERSION: '2'\n",
-            }, []),
+            }, [], False),
         }
-        for name, (files, flagged) in cases.items():
+        for name, (files, flagged, fails) in cases.items():
             with self.subTest(name), tempfile.TemporaryDirectory() as temp:
                 repo = Path(temp) / "repo"
                 (repo / "scripts").mkdir(parents=True)
@@ -157,7 +154,8 @@ class AutoSkiaSyncWorkflowTests(unittest.TestCase):
                     ["bash", "-euo", "pipefail", "-c", guard], cwd=repo, capture_output=True, text=True,
                     env=os.environ | {"SKIA_SYNC_PARENT_BASE_SHA": base, "SKIA_SYNC_ARTIFACT_DIR": temp},
                 )
-                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertEqual(1 if fails else 0, result.returncode, result.stdout + result.stderr)
+                self.assertEqual(fails, "::error::" in result.stdout)
                 body = summary.read_text()
                 if flagged:
                     self.assertIn("::warning::", result.stdout)
