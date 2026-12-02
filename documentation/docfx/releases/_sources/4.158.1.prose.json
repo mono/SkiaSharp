@@ -1,0 +1,45 @@
+{
+  "theme": "Decoding and rendering reliability",
+  "highlights_headline": "The collected 4.158.1 changes fix Windows x64 decoding crashes and improve rendering correctness.",
+  "highlights_body": "The update also protects surface snapshots, resolves pending GPU submission callbacks on teardown, and refreshes bundled native libraries.",
+  "breaking": [],
+  "categories": [
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "Windows x64 image error recovery",
+          "detail": "Prevents crashes when libjpeg/libpng recovers from decoding errors, including malformed JPEG input and lazy non-JPEG images drawn into PDFs. The workaround affects x64 clang builds; arm64, x86 and MSVC builds are unchanged.",
+          "prs": [5893]
+        },
+        {
+          "lead": "Rendering and snapshot correctness",
+          "detail": "Preserves snapshot isolation during layer filters, saveBehind restoration and writable root-layer access. Fixes Ganesh software-mask clamping and Graphite subset sampling under large translations, and preserves declaration scope during SkSL inlining.",
+          "prs": [5877, 5907]
+        }
+      ]
+    },
+    {
+      "heading": "Lifecycle & Internals",
+      "bullets": [
+        {
+          "lead": "Submission callbacks finish on disconnect",
+          "detail": "Pending Ganesh submitted callbacks receive false when the GPU disconnects during abandonment or clean teardown, rather than waiting until object destruction.",
+          "prs": [5907]
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Bundled libraries updated",
+          "detail": "Skia now uses Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib copy is unchanged.",
+          "prs": [5915]
+        }
+      ]
+    }
+  ],
+  "contributor_summaries": {},
+  "preview_summaries": {}
+}
