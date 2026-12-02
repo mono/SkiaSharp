@@ -163,8 +163,8 @@ class AutoSkiaSyncWorkflowTests(unittest.TestCase):
                     self.assertIn("::warning::", result.stdout)
                     self.assertIn("## Toolchain review", body)
                     self.assertEqual(
-                        [f"- `{path}`" for path in flagged],
-                        [line for line in body.splitlines() if line.startswith("- `")],
+                        [f"- {path}" for path in flagged],
+                        [line for line in body.splitlines() if line.startswith("- ")],
                     )
                 else:
                     self.assertEqual("## Changes\n", body)

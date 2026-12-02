@@ -427,7 +427,7 @@ post-steps:
           printf '\n## Toolchain review\n\n'
           printf 'This sync changed SDK, workload, MSBuild, or project files. Confirm each is a '
           printf 'genuine upstream adaptation, not a workaround for the agent environment:\n\n'
-          while IFS= read -r path; do printf -- '- `%s`\n' "$path"; done <<<"$TOOLCHAIN_CHANGES"
+          while IFS= read -r path; do printf -- '- %s\n' "$path"; done <<<"$TOOLCHAIN_CHANGES"
         } >> "$SKIA_SYNC_ARTIFACT_DIR/skia-sync-skiasharp-summary.md"
       fi
   - name: Package sync branches and validation reports
