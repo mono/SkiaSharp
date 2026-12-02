@@ -48,6 +48,12 @@ class ValidationFixture(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         self.repo = self.root / "repo with spaces; not a shell"
         self.repo.mkdir()
+        (self.repo / "source").mkdir()
+        (self.repo / "source/SkiaSharp.Build.props").write_text(
+            "<Project><PropertyGroup><TFMCurrent>net11.0</TFMCurrent></PropertyGroup>"
+            "<PropertyGroup Condition=\"'$(UsePreviewTFM)' == 'true'\">"
+            "<TFMCurrent>net12.0</TFMCurrent></PropertyGroup></Project>"
+        )
         self.artifacts = self.root / "artifacts with spaces"
         self.artifacts.mkdir()
         self.bin = self.root / "bin"
@@ -161,6 +167,17 @@ class RunValidationTests(ValidationFixture):
                     ],
                 )
                 self.assertEqual([], self.records())
+
+    def test_tests_use_release_tfm_without_requiring_a_preview_block(self):
+        (self.repo / "source/SkiaSharp.Build.props").write_text(
+            "<Project><PropertyGroup><TFMCurrent>net10.0</TFMCurrent></PropertyGroup></Project>"
+        )
+        exit_code, runner = self.run_cli("tests")
+        self.assertEqual(0, exit_code)
+        runner.assert_called_once_with("tests", ANY, ANY, [[
+            "dotnet", "test", "tests/SkiaSharp.Tests.Console.slnx",
+            "-p:TargetFramework=net10.0", "-p:TargetFrameworks=net10.0",
+        ]])
 
     def test_native_requires_explicit_arguments_and_rejects_extra_commands(self):
         for args in (

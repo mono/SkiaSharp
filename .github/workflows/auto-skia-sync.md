@@ -269,6 +269,30 @@ steps:
         printf 'SKIA_SYNC_SKILL_DIR=%s\n' "$RUNTIME_DIR/update-skia"
       } >> "$GITHUB_ENV"
       chmod -R a-w "$RUNTIME_DIR"
+  - name: Select target toolchain
+    run: |
+      python3 "$SKIA_SYNC_SKILL_DIR/scripts/toolchain.py" select \
+        --repo-root "$GITHUB_WORKSPACE" --base "$SKIA_SYNC_PARENT_BASE_SHA" \
+        --output-dir "$RUNNER_TEMP/skia-sync-toolchain" --env-file "$GITHUB_ENV"
+  - name: Set up target .NET SDK
+    uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+    env:
+      DOTNET_INSTALL_DIR: ${{ github.workspace }}/.dotnet
+    with:
+      global-json-file: ${{ runner.temp }}/skia-sync-toolchain/global.json
+  - name: Install target Android workload
+    working-directory: ${{ runner.temp }}/skia-sync-toolchain
+    run: |
+      set -euo pipefail
+      export DOTNET_ROOT="$GITHUB_WORKSPACE/.dotnet"
+      export PATH="$DOTNET_ROOT:$PATH"
+      test "$(dotnet --version)" = "$SKIA_SYNC_SDK"
+      dotnet workload install android --version "$SKIA_SYNC_WORKLOAD" --skip-sign-check
+      {
+        echo "DOTNET_ROOT=$DOTNET_ROOT"
+        echo "DOTNET_MULTILEVEL_LOOKUP=0"
+      } >> "$GITHUB_ENV"
+      echo "$DOTNET_ROOT" >> "$GITHUB_PATH"
 
 # -- Pre-agent steps ---------------------------------------------------
 # Run on the host before the agent starts. Packages installed here are visible
@@ -301,7 +325,6 @@ pre-agent-steps:
         echo "VK_DRIVER_FILES=$LAVAPIPE_ICD"
       } >> "$GITHUB_ENV"
       fc-cache -f
-      ./eng/common/dotnet.sh workload install android --skip-sign-check
     env:
       DEBIAN_FRONTEND: noninteractive
   - name: Verify Mesa lavapipe
@@ -382,6 +405,10 @@ post-steps:
       fi
       git diff --quiet
       git diff --cached --quiet
+  - name: Reject committed toolchain changes
+    run: |
+      python3 "$SKIA_SYNC_SKILL_DIR/scripts/toolchain.py" guard \
+        --repo-root "$GITHUB_WORKSPACE" --base "$SKIA_SYNC_PARENT_BASE_SHA"
   - name: Package sync branches and validation reports
     run: python3 "$SKIA_SYNC_RUNTIME_DIR/skia-sync-publish-handoff.py" pack "$RUNNER_TEMP/skia-sync-publish"
   - name: Upload sync handoff
@@ -421,6 +448,9 @@ the supplied values.
   pointer, and the target upstream ref and recorded base-upstream SHA are fetched.
 - The exact update-skia skill from the triggering workflow revision is staged read-only at
   `$SKIA_SYNC_SKILL_DIR`. It remains authoritative after the product checkout switches branches.
+- The SDK from the resolved parent commit's `global.json` and its versioned Android workload
+  set are installed in `.dotnet` and exported through `PATH` / `DOTNET_ROOT`. The selected
+  SDK, workload set, and shipping test TFM are logged during provisioning.
 - No native tree is prebuilt. The first mandatory merged-target source build starts cold and normally
   takes 10–20 minutes. Wait for it to finish; do not treat the expected quiet compile period as a hang,
   cancel it, or restart it solely because of its duration.
@@ -442,6 +472,9 @@ the supplied values.
   preconditions before widening the search. Expand to surrounding logs or broader history only when
   evidence rules out that path.
 - Commit only to `${{ needs.pre_activation.outputs.head_branch }}` in both local repositories.
+- Never modify `global.json`, SDK/TFM/workload properties, or project target frameworks to work
+  around the agent environment, and never enable `UsePreviewTFM`. Report a toolchain mismatch
+  as a provisioning failure. The host rejects committed toolchain changes against the resolved base.
 
 ## 4. Automated delivery
 

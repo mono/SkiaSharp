@@ -89,19 +89,29 @@ class AutoSkiaSyncWorkflowTests(unittest.TestCase):
         self.assertNotIn("SKIASHARP_AUTOBUMP_TOKEN", str(compiled["jobs"]["agent"]))
         self.assertIn("publish-sync", compiled["jobs"])
 
-    def test_android_workload_uses_repository_sdk_bootstrap(self):
-        workflow = WORKFLOW.read_text(encoding="utf-8")
-
-        self.assertIn(
-            "./eng/common/dotnet.sh workload install android --skip-sign-check",
-            workflow,
+    def test_target_toolchain_is_provisioned_before_agent_and_guarded_before_packaging(self):
+        compiled = yaml.safe_load(COMPILED_WORKFLOW.read_text(encoding="utf-8"))
+        steps = compiled["jobs"]["agent"]["steps"]
+        names = [step.get("name") for step in steps]
+        select = names.index("Select target toolchain")
+        setup = names.index("Set up target .NET SDK")
+        workload = names.index("Install target Android workload")
+        self.assertLess(names.index("Stage immutable workflow assets"), select)
+        self.assertLess(select, setup)
+        self.assertLess(setup, workload)
+        self.assertIn('--base "$SKIA_SYNC_PARENT_BASE_SHA"', steps[select]["run"])
+        self.assertEqual(
+            "${{ runner.temp }}/skia-sync-toolchain/global.json",
+            steps[setup]["with"]["global-json-file"],
         )
-        self.assertNotRegex(
-            workflow,
-            re.compile(
-                r"(?m)^\s*dotnet workload install android --skip-sign-check\s*$"
-            ),
-        )
+        self.assertEqual("${{ github.workspace }}/.dotnet", steps[setup]["env"]["DOTNET_INSTALL_DIR"])
+        self.assertEqual("${{ runner.temp }}/skia-sync-toolchain", steps[workload]["working-directory"])
+        self.assertIn('--version "$SKIA_SYNC_WORKLOAD"', steps[workload]["run"])
+        self.assertIn('>> "$GITHUB_PATH"', steps[workload]["run"])
+        guard = names.index("Reject committed toolchain changes")
+        self.assertLess(names.index("Finalize sync metadata"), guard)
+        self.assertLess(guard, names.index("Package sync branches and validation reports"))
+        self.assertIn('--base "$SKIA_SYNC_PARENT_BASE_SHA"', steps[guard]["run"])
 
 
 if __name__ == "__main__":
