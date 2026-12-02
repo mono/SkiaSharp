@@ -202,6 +202,10 @@ directives. Body scanning excludes HTML comments, inline code, and fenced
 code. Body-only candidates are validated through the issues endpoint:
 PR targets and missing issues (HTTP 404) are skipped with explicit warnings.
 Authentication, network, and server errors fail reconciliation.
+An issue already on an earlier closed or shipped milestone stays there, so a
+fix backported to several servicing lines keeps its first shipped release.
+A PR in that position still blocks, because Git reachability determines its
+release exactly.
 
 `update-release-milestones.ps1` reads the current Skia identity and Chromium
 schedule to maintain preview.1, preview.2, RC 1, and stable milestones.

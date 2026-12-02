@@ -477,7 +477,7 @@ function Get-LinkedIssues([string] $Repository, [int] $PullRequest) {
     return @($numbers | Sort-Object)
 }
 
-# Plans one assignment and blocks forward moves out of earlier closed or shipped milestones.
+# Plans one assignment; keeps issues and blocks pull requests on earlier closed or shipped milestones.
 function Get-ReleaseAssignmentPlan(
     [string] $Kind,
     [int] $Number,
@@ -506,6 +506,17 @@ function Get-ReleaseAssignmentPlan(
         ) {
             $via = if ($ViaPullRequest) { " via pull request #$ViaPullRequest" } else { '' }
             $reason = if ($currentTag) { "shipped as $currentTag" } else { 'is closed' }
+            if ($Kind -eq 'issue') {
+                # An issue fixed by several backports keeps its first shipped milestone.
+                return [pscustomobject] @{
+                    Status = 'kept'
+                    Operation = $null
+                    Warning = $null
+                    Reason = (
+                        "Keeping issue #$Number$via on earlier milestone " +
+                        "$CurrentMilestone ($reason) instead of $TargetMilestone.")
+                }
+            }
             return [pscustomobject] @{
                 Status = 'blocked'
                 Operation = $null
@@ -622,6 +633,10 @@ function Set-PlannedReleaseAssignment(
                 "$($Item.Kind) #$($Item.Number) is already assigned to $($Item.ToMilestone).")
             return
         }
+        if ($livePlan.Status -eq 'kept') {
+            Write-ReleaseStatus checked $livePlan.Reason
+            return
+        }
         if ($livePlan.Status -eq 'blocked') {
             throw $livePlan.Warning
         }
@@ -683,15 +698,16 @@ function Set-PlannedReleaseAssignment(
             -TargetMilestone $Item.ToMilestone `
             -Milestones $postWriteMilestones `
             -Tags $postWriteTags
-        if ($postWritePlan.Status -eq 'blocked') {
+        if ($postWritePlan.Status -in @('blocked', 'kept')) {
+            $postWriteReason = if ($postWritePlan.Warning) { $postWritePlan.Warning } else { $postWritePlan.Reason }
             $postWriteItem = Get-GitHubIssue -Repository $Repository -Number $Item.Number
             if ([string] $postWriteItem.milestone.title -ne $Item.ToMilestone) {
                 throw (
-                    "$($postWritePlan.Warning) The item changed again after mutation; " +
+                    "$postWriteReason The item changed again after mutation; " +
                     'no automatic restoration was attempted.')
             }
             Restore-PlannedReleaseAssignment -Repository $Repository -Item $Item
-            throw "$($postWritePlan.Warning) The concurrent change was detected after mutation and the assignment was restored."
+            throw "$postWriteReason The concurrent change was detected after mutation and the assignment was restored."
         }
     }
 }
@@ -802,6 +818,9 @@ foreach ($targetTitle in $targetTitles) {
                 -Milestones $milestones `
                 -Tags $tags
             if ($issuePlan.Status -eq 'correct') {
+                $correct++
+            } elseif ($issuePlan.Status -eq 'kept') {
+                Write-ReleaseStatus checked $issuePlan.Reason
                 $correct++
             } elseif ($issuePlan.Status -eq 'blocked') {
                 $warnings.Add($issuePlan.Warning)
