@@ -671,6 +671,55 @@ class UpdateVersionsTests(unittest.TestCase):
             errors,
         )
 
+    def test_angle_registration_does_not_shadow_skia_dependency(self) -> None:
+        base = {
+            "path": "third_party/externals/zlib",
+            "url": "https://example.test/zlib",
+            "revision": "old-sha",
+        }
+        final = dict(base, revision="new-sha")
+
+        def manifest(revision: str, version: str) -> dict:
+            return {
+                "registrations": [
+                    {
+                        "component": {
+                            "type": "other",
+                            "other": {"name": "zlib", "version": version},
+                        },
+                        "skia_dependency": {
+                            "name": "zlib",
+                            "revision": revision,
+                            "version_reviewed_identity": (
+                                f"https://example.test/zlib@{revision}"
+                            ),
+                            "version_source": f"zlib.h: {version}",
+                        },
+                    },
+                    {
+                        "component": {
+                            "type": "other",
+                            "other": {"name": "zlib", "version": "1.0"},
+                        },
+                        "angle_dependency": {
+                            "name": "zlib",
+                            "revision": "angle-sha",
+                        },
+                    },
+                ]
+            }
+
+        final_manifest = manifest("new-sha", "2.0")
+        _, errors = reconcile_dependency_metadata(
+            final_manifest,
+            manifest("old-sha", "1.0"),
+            {"zlib": base},
+            {"zlib": final},
+        )
+
+        self.assertEqual([], errors)
+        self.assertNotIn("skia_dependency", final_manifest["registrations"][1])
+
     def test_disabled_dependency_requires_manifest_registration_removal(self) -> None:
         deps_path = self.root / "externals" / "skia" / "DEPS"
         deps_path.write_text(
