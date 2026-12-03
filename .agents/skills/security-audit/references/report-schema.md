@@ -157,7 +157,8 @@ Each Skia CVE (including `nonChromeCves[]`) has:
 
 - `candidateFixes`: bug-message matches (`commit`, `title`), **not closure evidence**.
 - `bugIds`, `chromeFixVersions`, `fixMilestoneHints`: all extracted metadata; hints only.
-- `fixVerification`: reviewed `{ "commits": ["full SHA", "..."], "evidence": "patch review with sources" }`.
+- `fixVerification`: `{ "method": "reviewed" | "chrome_build", "commits": ["full SHA", "..."], "evidence": "..." }`,
+  plus optional `cherryPicks` and, for `chrome_build`, `chromeBuilds: [{ "version", "commit" }]`.
   Required for closed verdicts; `fixCommit` equals the first commit in this complete fix set.
 - `lines`: matching snapshots plus `assessment`, `fixAncestry` (one
   `{ "commit": "full SHA", "isAncestor": true/false }` per required fix), and an explicit

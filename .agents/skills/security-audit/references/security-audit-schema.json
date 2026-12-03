@@ -550,6 +550,23 @@
                     "evidence": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "method": {
+                      "enum": ["reviewed", "chrome_build"],
+                      "description": "reviewed = human-reviewed mapping (ledger or --verified-fixes); chrome_build = bug-tagged commits contained in the exact Skia commit of the fixed Chrome build."
+                    },
+                    "chromeBuilds": {
+                      "type": "array",
+                      "description": "Fixed Chrome versions and the Skia commit each shipped (Chromium Dash).",
+                      "items": {
+                        "type": "object",
+                        "required": ["version", "commit"],
+                        "properties": {
+                          "version": {"type": "string"},
+                          "commit": {"$ref": "#/$defs/sha"}
+                        },
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "additionalProperties": false

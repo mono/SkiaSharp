@@ -8,7 +8,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from chrome_build_fixes import (HistoryIndex, bug_ids_in_message, find_build_fixes, line_fix,
+                                load_build_hashes)
 from skia_cve_evidence import highest_severity, priority_tier, summarize, verified_fixed
+
+SCRIPTS = Path(__file__).resolve().parent
+LEDGER = SCRIPTS.parent / "data" / "reviewed-fixes.json"
 
 
 def git(repo, *args):
@@ -89,36 +94,6 @@ def referenced_commits(skia, cve, records):
     return found
 
 
-TRAILER = re.compile(r"^[ \t]*(?:Bug|Bugs|Fixed|BUG)[ \t]*[:=][ \t]*(.+)$", re.M | re.I)
-TRAILER_TOKEN = re.compile(r"^(?:[a-z][\w.-]*[:/])?(\d+)$", re.I)
-TRACKER_URL = re.compile(
-    r"(?:issues\.chromium\.org/issues/|issues\.skia\.org/issues/|issues\.angleproject\.org/issues/|"
-    r"crbug\.com/(?:[a-z-]+/)?|bugs\.chromium\.org/p/[\w-]+/issues/detail\?id=|"
-    r"(?:bugs|code)\.google\.com/p/chromium/issues/detail\?id=)(\d+)(?![\w])", re.I
-)
-
-
-def bug_ids_in_message(body):
-    """Bug IDs from Bug:/Fixed: trailers and tracker URLs only, never hashes or free text."""
-    ids = set(TRACKER_URL.findall(body))
-    for value in TRAILER.findall(body):
-        for token in re.split(r"[,;\s]+", value.strip()):
-            match = TRAILER_TOKEN.fullmatch(token.strip("()[]."))
-            if match:
-                ids.add(match[1])
-    return ids
-
-
-def bug_index(skia):
-    """Map bug IDs from trailers and tracker URLs in fetched commit messages to commits."""
-    index = {}
-    for entry in git(skia, "log", "--all", "--format=%H%x1f%B%x1e").split("\x1e"):
-        sha, _, body = entry.strip().partition("\x1f")
-        for number in bug_ids_in_message(body):
-            index.setdefault(number, set()).add(sha)
-    return index
-
-
 def discover_lines(repo, remote):
     support = json.loads(git(repo, "show", f"{remote}/main:scripts/infra/docs/versions.json")).get("support", {})
     supported = list(dict.fromkeys(support.get("stable", []) + support.get("preview", [])))
@@ -157,10 +132,51 @@ def snapshot(repo, skia, branch, ref):
     return line
 
 
-def resolve(report, repo, skia, lines, records, reviewed, legacy_gap=10):
+def auto_verification(skia, index, cve, bugs, versions, build_lookup, snapshots):
+    """Closure evidence from the exact Skia commits Google shipped in the fixed Chrome build."""
+    groups, builds, note = find_build_fixes(skia, index, bugs, build_lookup(versions) if versions else {})
+    if not groups:
+        return None, note
+    reps = [group[0] for group in groups]
+    tagged = set().union(*(index.bugs.get(b, set()) for b in bugs))
+    ancestry, picks = {}, {}
+    for line in snapshots:
+        if line.get("note"):
+            continue
+        entries = []
+        for rep, group in zip(reps, groups):
+            found = line_fix(skia, index, group, tagged, line["skiaCommit"])
+            entry = {"commit": rep, "isAncestor": found == rep}
+            if found and found != rep:
+                entry.update(cherryPick=found, cherryPickIsAncestor=True)
+                picks.setdefault(rep, [])
+                if found not in picks[rep]:
+                    picks[rep].append(found)
+            entries.append(entry)
+        ancestry[line["branch"]] = entries
+    verification = {
+        "method": "chrome_build",
+        "commits": reps,
+        "evidence": (
+            f"Automatic: Chromium Dash maps fixed Chrome {', '.join(b['version'] for b in builds)} to Skia "
+            f"{', '.join(dict.fromkeys(b['commit'][:12] for b in builds))}; that build contains {len(reps)} commit group(s) "
+            f"tagged with bug {', '.join(bugs)}, not reverted. Line equivalents matched by identical SHA, "
+            "Gerrit Change-Id, cherry-pick trailer or stable patch-id."
+        ),
+        "chromeBuilds": builds,
+    }
+    if picks:
+        verification["cherryPicks"] = picks
+    return (verification, ancestry), None
+
+
+def resolve(report, repo, skia, lines, records, reviewed, legacy_gap=10, ledger=None, build_lookup=None):
     if Path(git(skia, "rev-parse", "--show-toplevel")).resolve() != skia.resolve():
         raise ValueError("--skia must be an initialized Skia repository, not the parent checkout")
-    messages = bug_index(skia)
+    snapshots = [snapshot(repo, skia, branch, ref) for branch, ref in lines]
+    # Pins may be detached from every fetched ref; index their history too.
+    index = HistoryIndex(skia, [line["skiaCommit"] for line in snapshots if line.get("milestone")])
+    messages = index.bugs
     indexed = {}
     for record in records:
         cid = record.get("id") or record.get("cve_id") or record.get("cveId")
@@ -175,6 +191,8 @@ def resolve(report, repo, skia, lines, records, reviewed, legacy_gap=10):
     if not isinstance(reviewed, dict) or set(reviewed) - {c["id"] for c in cves}:
         raise ValueError("Reviewed fixes must be a mapping keyed by CVE IDs present in the report")
     reported = {c["id"] for c in cves}
+    # The committed ledger persists earlier human reviews; explicit --verified-fixes win.
+    reviewed = {**{k: v for k, v in (ledger or {}).items() if k in reported}, **reviewed}
     # Chrome Releases also lists ANGLE/GPU/WebGL CVEs. Require Skia-component entries and any
     # other entry whose bug ID is referenced in Skia history; other components are hints only.
     required = {
@@ -186,7 +204,6 @@ def resolve(report, repo, skia, lines, records, reviewed, legacy_gap=10):
     missing = required - reported
     if missing:
         raise ValueError(f"Source CVEs missing from report (do not drop them): {', '.join(sorted(missing))}")
-    snapshots = [snapshot(repo, skia, branch, ref) for branch, ref in lines]
     report["meta"]["skiaLines"] = snapshots
     shallow = git(skia, "rev-parse", "--is-shallow-repository") == "true"
     oldest = min((line["milestone"] for line in snapshots if line.get("milestone")), default=None)
@@ -211,7 +228,13 @@ def resolve(report, repo, skia, lines, records, reviewed, legacy_gap=10):
         ]
         verification = reviewed.get(cve["id"])
         commits = []
-        if verification is not None:
+        auto, auto_note = (None, None)
+        if verification is None and build_lookup:
+            auto, auto_note = auto_verification(skia, index, cve, bugs, versions, build_lookup, snapshots)
+            if auto:
+                verification = auto[0]
+                commits = verification["commits"]
+        if verification is not None and not auto:
             if not isinstance(verification, dict):
                 raise ValueError(f"{cve['id']}: reviewed fix entry must be an object")
             commits = verification.get("commits", [])
@@ -241,16 +264,29 @@ def resolve(report, repo, skia, lines, records, reviewed, legacy_gap=10):
         cve.pop("fixVerification", None)
         cve["fixCommit"] = commits[0] if commits else None
         cve["fixCommitTitle"] = git(skia, "show", "-s", "--format=%s", commits[0]) if commits else None
-        cve["fixCommitNote"] = "Reviewed fix set; see fixVerification." if commits else (
-            "Bug-message matches are candidates only; inspect the patch and advisory, then supply --verified-fixes."
+        cve["fixCommitNote"] = (
+            "Automatic fix set from the fixed Chrome build; see fixVerification." if auto
+            else "Reviewed fix set; see fixVerification." if commits
+            else "Bug-message matches are candidates only; inspect the patch and advisory, then add a reviewed entry."
+            + (f" Automatic check: {auto_note}" if auto_note else "")
         )
-        if commits:
+        if auto:
+            cve["fixVerification"] = verification
+        elif commits:
             cve["fixVerification"] = copy.deepcopy(
                 {k: v for k, v in verification.items() if k in ("commits", "cherryPicks", "evidence")})
+            cve["fixVerification"]["method"] = "reviewed"
         cve["lines"] = []
         for base in snapshots:
             line = dict(base, assessment="needs_review", fixAncestry=[])
-            if commits and not base.get("note"):
+            if auto and not base.get("note"):
+                line["fixAncestry"] = auto[1][base["branch"]]
+                if all(a["isAncestor"] or a.get("cherryPickIsAncestor") for a in line["fixAncestry"]):
+                    line["assessment"] = "already_fixed"
+                else:
+                    line["note"] = ("A fix shipped in the fixed Chrome build has no equivalent at this pin; "
+                                    "backport it or review manually.")
+            elif commits and not base.get("note"):
                 for commit in commits:
                     entry = {"commit": commit, "isAncestor": ancestor(skia, commit, base["skiaCommit"])}
                     if not entry["isAncestor"]:
@@ -310,6 +346,14 @@ def main():
     parser.add_argument("--verified-fixes", type=Path,
                         help='Reviewed mapping: {"CVE-...": {"commits": ["full SHA"], "cherryPicks": '
                              '{"fix SHA": ["equivalent SHA"]}, "evidence": "patch review"}}')
+    parser.add_argument("--ledger", type=Path, default=LEDGER,
+                        help="Committed reviewed-fix ledger (same format as --verified-fixes); applied automatically")
+    parser.add_argument("--dash-cache", type=Path, default=Path("output/ai/chromium-dash-cache.json"),
+                        help="Cache of Chromium Dash fetch_version responses")
+    parser.add_argument("--no-auto-verify", action="store_true",
+                        help="Disable automatic closure from fixed Chrome build commits")
+    parser.add_argument("--offline", action="store_true",
+                        help="Use only the Chromium Dash cache; never fetch")
     parser.add_argument("--legacy-gap", type=int, default=10,
                         help="Triage only: fix milestones this far below the oldest pin are 'legacy' (never closed)")
     parser.add_argument("--output", type=Path, required=True)
@@ -334,10 +378,15 @@ def main():
         if args.chrome_releases:
             records.extend(json.loads(args.chrome_releases.read_text())["structured_cves"])
         reviewed = json.loads(args.verified_fixes.read_text()) if args.verified_fixes else {}
+        ledger = json.loads(args.ledger.read_text()) if args.ledger and args.ledger.exists() else {}
+        ledger = {k: v for k, v in ledger.items() if k.startswith("CVE-")}
+        build_lookup = None if args.no_auto_verify else (
+            lambda versions: load_build_hashes(versions, "skia", args.dash_cache, fetch=not args.offline))
         lines = [tuple(item.split("=", 1)) for item in args.line] if args.line else discover_lines(args.repo, args.remote)
         if any(len(line) != 2 or not all(line) for line in lines) or len({b for b, _ in lines}) != len(lines):
             raise ValueError("--line requires unique BRANCH=REF entries")
-        result = resolve(report, args.repo, args.skia or args.repo / "externals/skia", lines, records, reviewed, args.legacy_gap)
+        result = resolve(report, args.repo, args.skia or args.repo / "externals/skia", lines, records, reviewed,
+                         args.legacy_gap, ledger, build_lookup)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + "\n")
         print(f"Wrote {args.output}; {len(lines)} lines, unresolved CVEs retain their severity.")

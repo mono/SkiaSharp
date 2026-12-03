@@ -1,0 +1,61 @@
+{
+  "_about": "Human-reviewed Skia CVE fix mappings, applied automatically by resolve-skia-cves.py. Add an entry only after reviewing the advisory and complete patch set; format matches --verified-fixes. Closure still requires per-line ancestry at every run.",
+  "CVE-2026-119261": {
+    "commits": [
+      "0a8b2fc4864f895efd170fc81fe780a6c77d0b9d"
+    ],
+    "cherryPicks": {
+      "0a8b2fc4864f895efd170fc81fe780a6c77d0b9d": [
+        "961c7e83d9434470c588f210a1bb5375f2970d73",
+        "1a5c8ccd7cd396d8b264c23f4f8a56842061e3de",
+        "68a46b3cd3f2a5d75a2d0bee031fc34b0d0859a5"
+      ]
+    },
+    "evidence": "Chrome identifies bug 574213633. Reviewed the parser invalid-type guard and runtime-effect regression, and checked equivalent patch IDs and explicit cherry-pick trailers; no later revert of these fixes was found. Sources: https://skia-review.googlesource.com/c/skia/+/1400318 and https://github.com/mono/skia/pull/462.",
+    "reviewed": "2026-12-02"
+  },
+  "CVE-2026-126912": {
+    "commits": [
+      "866b61ca92c9f92c0f0b8de2d050fae11a32c3ec"
+    ],
+    "cherryPicks": {
+      "866b61ca92c9f92c0f0b8de2d050fae11a32c3ec": [
+        "0ac7dc60875041f529546e2d033f29703bf1a985",
+        "8cba45b732f9ab77c55bb5a337e7f1db24331127",
+        "682482c8a67b905f76be24cc3c95215e87dbd3f5",
+        "0c4b66e0971bbf4ea0881268eb63bdcbc2af194e"
+      ]
+    },
+    "evidence": "Chrome identifies bug 569286603; reviewed the relanded convex raster overflow fix and regression. Explicit cherry-pick trailers and patch comparison establish equivalence; the m157 difference is declaration ordering. No later revert was found. The fix is conditional on SK_LEGACY_ALPHA_RUNS not being defined; no such definition was found in the tracked build configuration. Sources: https://skia-review.googlesource.com/c/skia/+/1408636 and https://github.com/mono/skia/pull/462.",
+    "reviewed": "2026-12-02"
+  },
+  "CVE-2026-141847": {
+    "commits": [
+      "c2d40fc8f6b39f784ec81a56e8595862c63aad88"
+    ],
+    "cherryPicks": {
+      "c2d40fc8f6b39f784ec81a56e8595862c63aad88": [
+        "ae11d28ad7211edac32d9c67f9cfddb0abdf6207",
+        "67a3d4893a02564d8522926f36f8025b1ac8e204",
+        "a7b70268c147d7b3d6605eaa25fb7856a8080790"
+      ]
+    },
+    "evidence": "Chrome identifies bug 589666178; reviewed the SkSL inliner symbol-table lifetime fix and runtime shader regression. Reviewed cherry-pick trailers and compared the m156, m158 and m159 patches; no later revert was found. No claim is made for lines lacking the reviewed fix. Source: https://skia-review.googlesource.com/c/skia/+/1439576.",
+    "reviewed": "2026-12-02"
+  },
+  "CVE-2026-141877": {
+    "commits": [
+      "e3ca8c1d0b8fe591358544e6eec09b45094a3a1c"
+    ],
+    "cherryPicks": {
+      "e3ca8c1d0b8fe591358544e6eec09b45094a3a1c": [
+        "a25ae07c4f767332f86dd21c671476d94ba66c63",
+        "13d0b32615a37694706193863b9ee8d1f4593b2c",
+        "03498559971eb8052e9c0fee7cab002abaf3959d",
+        "9f4865091a623a758dd310b1920e8c17b9646265"
+      ]
+    },
+    "evidence": "Chrome identifies bug 584003006; reviewed the relanded Ganesh buffer-allocation overflow guards and regression cases. Checked explicit cherry-pick trailers and patch equivalence, including the m159 patch; no revert of the reland or reviewed picks was found. No claim is made for lines lacking the reviewed fix. Source: https://github.com/mono/skia/commit/e3ca8c1d0b8fe591358544e6eec09b45094a3a1c.",
+    "reviewed": "2026-12-02"
+  }
+}

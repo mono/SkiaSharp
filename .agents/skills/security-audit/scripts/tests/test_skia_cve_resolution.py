@@ -250,6 +250,34 @@ class ResolutionTests(unittest.TestCase):
         cve["fixVerification"]["cherryPicks"] = {}
         self.assertFalse(verified_fixed(cve))
 
+    def test_fixed_chrome_build_closes_only_lines_with_equivalent_fixes(self):
+        records = [{"id": "CVE-2016-0001", "chrome_version": "121.0.1.2"}]
+        lookup = lambda versions: {v: self.tip for v in versions}
+        result = resolver.resolve(self.report(), self.repo, self.skia, self.lines, records, {},
+                                  build_lookup=lookup)
+        cve = result["findings"][0]["cves"][0]
+        self.assertEqual(cve["fixVerification"]["method"], "chrome_build")
+        self.assertEqual(set(cve["fixVerification"]["commits"]), {self.fix, self.followup})
+        self.assertEqual([l["assessment"] for l in cve["lines"]], ["already_fixed", "needs_review"])
+        self.assertEqual(cve["assessment"], "needs_review")
+        self.assertEqual(self.validate(result).returncode, 0)
+        # A plain cherry-pick (no trailer) of both fixes is matched by stable patch-id.
+        resolver.git(self.skia, "checkout", "--quiet", "--detach", self.base)
+        resolver.git(self.skia, "cherry-pick", self.fix, self.followup)
+        pick = resolver.git(self.skia, "rev-parse", "HEAD")
+        resolver.git(self.skia, "checkout", "--quiet", "--detach", self.tip)
+        resolver.git(self.repo, "update-index", "--cacheinfo", f"160000,{pick},externals/skia")
+        tree = resolver.git(self.repo, "write-tree")
+        parent = resolver.git(self.repo, "commit-tree", tree, "-p", self.release_parent, "-m", "Auto pin")
+        resolver.git(self.repo, "update-ref", "refs/remotes/origin/release/4.157.x", parent)
+        lines = [("main", "origin/main"), ("release/4.157.x", "origin/release/4.157.x")]
+        result = resolver.resolve(self.report(), self.repo, self.skia, lines, records, {},
+                                  build_lookup=lookup)
+        cve = result["findings"][0]["cves"][0]
+        self.assertEqual(cve["assessment"], "already_fixed")
+        self.assertTrue(all(a.get("cherryPickIsAncestor") for a in cve["lines"][1]["fixAncestry"]))
+        self.assertEqual(self.validate(result).returncode, 0)
+
     def test_verified_history_is_retained_but_not_headline_severity(self):
         result = self.resolve(self.review(self.base))
         cve = result["findings"][0]["cves"][0]

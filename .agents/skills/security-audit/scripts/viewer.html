@@ -177,7 +177,7 @@ function renderSummary(s, cgAlerts) {
     ['Open CVEs (all platforms)', s.openCves, 'danger', 'exclamation-octagon',
       `${sevBreakdown(s.openBySeverity)}<br>${tiers.current || 0} current · ${tiers.legacy || 0} legacy · ${tiers.unresolvable || 0} unresolvable`],
     ['Open CVEs (WinUI/UWP ANGLE only)', platform.openCves, 'warning', 'windows', sevBreakdown(platform.openBySeverity)],
-    ['Closed (historical)', s.closedCves, 'success', 'check2-all', `of ${s.uniqueCves} unique CVE IDs; reviewed evidence only`],
+    ['Closed (historical)', s.closedCves, 'success', 'check2-all', `of ${s.uniqueCves} unique CVE IDs; fix-ancestry evidence only`],
     ['CG alerts', cgCount, 'warning', 'shield-exclamation', `highest: ${esc(s.highestCgSeverity || 'NONE')}`],
   ];
   const componentCards = [
@@ -422,12 +422,12 @@ function renderFinding(f, idx) {
         <td><code title="${esc(line.skiaCommit || '')}">${esc((line.skiaCommit || 'unknown').slice(0, 12))}</code></td>
         <td>${assessmentBadge(line.assessment)}</td><td>${esc(line.note || '')}
         ${(line.fixAncestry || []).map(a => `<div><code title="${esc(a.commit)}">${esc(a.commit.slice(0, 12))}</code>: ancestor=${a.isAncestor === true}${a.cherryPick ? ` via cherry-pick <code title="${esc(a.cherryPick)}">${esc(a.cherryPick.slice(0, 12))}</code>` : ''}</div>`).join('')}</td></tr>`)).join('');
-      body += `<p class="small"><strong>${differing.length} CVEs differ between lines</strong> (a reviewed fix is missing on some lines):</p>
+      body += `<p class="small"><strong>${differing.length} CVEs differ between lines</strong> (a verified fix is missing on some lines):</p>
         <table class="table table-sm"><thead><tr><th>CVE</th><th>Line</th><th>Skia pin</th><th>Assessment</th><th>Evidence / limitation</th></tr></thead><tbody>${exposureRows}</tbody></table>`;
     }
     if (historical.length) {
       body += `<details><summary>Verified fixed (historical): ${historical.length}</summary><ul>` +
-        historical.map(c => `<li>${esc(c.id)}: ${(c.fixVerification.commits).map(sha => `<code>${esc(sha)}</code>`).join(', ')}
+        historical.map(c => `<li>${esc(c.id)} <span class="badge text-bg-${c.fixVerification.method === 'chrome_build' ? 'info' : 'secondary'}">${c.fixVerification.method === 'chrome_build' ? 'auto (Chrome build)' : 'reviewed (ledger)'}</span>: ${(c.fixVerification.commits).map(sha => `<code>${esc(sha)}</code>`).join(', ')}
           <div>${esc(c.fixVerification.evidence)}</div>
           ${c.lines.map(line => `<div>${esc(line.branch)}: <code>${esc(line.skiaCommit)}</code></div>`).join('')}</li>`).join('') +
         '</ul></details>';

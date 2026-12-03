@@ -280,7 +280,10 @@ process**, including:
 - Bug ID extraction from `issues.chromium.org/issues/NNNNN` references
 - `git fetch upstream chrome/mNNN` + `git log --grep=<bug_id>` to find fix commits
 - Run `resolve-skia-cves.py` against main and all `versions.json` supported lines
-- Review candidate patches; supply `--verified-fixes` to verify actual per-pin ancestry
+- Automatic closure from Google's fixed Chrome build (Chromium Dash → Skia commit → bug-tagged
+  fixes → equivalents on each pin); fetch upstream `chrome/*` first
+- Review remaining candidates and record them in the committed ledger
+  `data/reviewed-fixes.json`, so future audits reuse them
 - Cherry-pick feasibility test in an isolated worktree only
 - Reachability through SkiaSharp C API
 - Non-Chrome CVEs (Android / vendor bulletins)

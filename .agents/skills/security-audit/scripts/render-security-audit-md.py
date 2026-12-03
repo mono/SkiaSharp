@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 from skia_cve_evidence import TIERS, closed, highest_severity, summarize, verified_fixed
 
+METHOD_LABELS = {"reviewed": "reviewed (ledger)", "chrome_build": "auto (Chrome build)"}
+
 TIER_LABELS = {
     "current": "Current tier (fix milestone near our pins, or recent)",
     "legacy": "Legacy tier (old Chrome fix milestone or pre-2020; still needs review)",
@@ -112,7 +114,7 @@ def render_md(data):
         lines.append(f"| Tier: {tier} | {stats['openByTier'][tier]} | {platform['openByTier'][tier]} |")
     lines.append(f"| **Total open** | **{stats['openCves']}** | **{platform['openCves']}** |")
     lines.append("")
-    lines.append(f"**Closed with reviewed evidence (historical):** {stats['closedCves']} of "
+    lines.append(f"**Closed with fix-ancestry evidence (historical):** {stats['closedCves']} of "
                  f"{stats['uniqueCves']} unique CVE IDs.")
     lines.append("")
     lines.append("| Component status | Count |")
@@ -192,7 +194,7 @@ def render_md(data):
             if same:
                 lines.append(f"- {same} open CVEs have the same status on all {len(line_names)} lines (needs_review).")
             if differing:
-                lines.append(f"- {len(differing)} CVEs differ between lines (a reviewed fix is missing on some lines):")
+                lines.append(f"- {len(differing)} CVEs differ between lines (a verified fix is missing on some lines):")
                 lines.append("")
                 lines.append("| CVE | Line | Skia pin | Assessment | Evidence |")
                 lines.append("|-----|------|----------|------------|----------|")
@@ -213,15 +215,16 @@ def render_md(data):
             lines.append("")
             if historical:
                 lines.extend(["<details>", f"<summary>Verified fixed (historical): {len(historical)}</summary>", "",
-                              "| CVE | Reviewed fix commits | Verified lines |",
-                              "|-----|----------------------|----------------|"])
+                              "| CVE | Method | Fix commits | Verified lines |",
+                              "|-----|--------|-------------|----------------|"])
                 for c in historical:
                     commits = ", ".join(f"`{sha}`" for sha in c["fixVerification"]["commits"])
                     branches = ", ".join(
                         f"{sanitize_cell(line['branch'])} (`{line['skiaCommit'][:12]}`)"
                         for line in c["lines"]
                     )
-                    lines.append(f"| {c['id']} | {commits} | {branches} |")
+                    method = METHOD_LABELS.get(c["fixVerification"].get("method"), "reviewed")
+                    lines.append(f"| {c['id']} | {method} | {commits} | {branches} |")
                 lines.extend(["", "</details>", ""])
 
         elif historical:
