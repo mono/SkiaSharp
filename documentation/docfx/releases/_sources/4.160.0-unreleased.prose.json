@@ -1,0 +1,83 @@
+{
+  "theme": "Skia m160 and modern integrations",
+  "highlights_headline": "The unreleased 4.160 line brings Skia m160, modern .NET UWP controls, and broader AOT compatibility metadata.",
+  "highlights_body": "The platform targets move to .NET 11 and .NET 10, with higher minimum versions for Android, Mac Catalyst, and macOS. Other changes add an opaque BGR pixel format, refresh native dependencies, and correct GPU path-mask rendering.",
+  "breaking": [
+    {
+      "title": "Update platform targets and minimum OS versions",
+      "body": "Move from the dropped .NET 9 platform targets to .NET 10 or .NET 11. Minimum OS versions rise to Android 24, Mac Catalyst 17.0, and macOS 14.0; update application deployment targets accordingly. Tizen remains on net10.0-tizen10.0. The net6.0, netstandard2.x, net462, and net48 targets are unchanged.",
+      "prs": [5875]
+    }
+  ],
+  "categories": [
+    {
+      "heading": "Engine",
+      "bullets": [
+        {
+          "lead": "Skia m160",
+          "detail": "Updates edge-clipping, glyph bounds, font-matrix handling, codecs, and GPU correctness. Ganesh retains the earlier servicing behavior: low-level flush failure abandons the context except for promise-image fulfillment failures and unsupported semaphores. Check GRContext.IsAbandoned and recreate an abandoned context.",
+          "prs": [5909]
+        }
+      ]
+    },
+    {
+      "heading": "API Surface",
+      "bullets": [
+        {
+          "lead": "Opaque BGR pixel format",
+          "detail": "Adds SKColorType.Bgr888x for 32-bit BGR pixels with an ignored fourth byte. Color-type helpers report four bytes per pixel and opaque alpha, and OpenGL format mapping uses GL_BGRA8. Existing managed signatures are unchanged by the engine update.",
+          "prs": [5909]
+        }
+      ]
+    },
+    {
+      "heading": "Platform",
+      "bullets": [
+        {
+          "lead": "Modern .NET UWP controls",
+          "detail": "Adds SkiaSharp.Views.UWP CPU and ANGLE-backed GPU controls for Windows.UI.Xaml, plus UWP native assets for x86, x64, and ARM64. The declared minimum is Windows 10.0.17763.0; legacy uap10.0 support is not restored. The packaged sample requires Visual Studio 2026 MSBuild; ARM64 was build-validated, not hardware-tested.",
+          "prs": [4540]
+        },
+        {
+          "lead": "AOT and trimming metadata",
+          "detail": "Managed libraries targeting .NET 7 or later declare AOT compatibility. Views and integrations now advertise trimmability alongside bindings that already did. MAUI Windows gains generated AOT interop support for its swap-chain panel, and a Linux NativeAOT console container sample is available.",
+          "prs": [5864]
+        },
+        {
+          "lead": "Tizen ElmSharp deprecations",
+          "detail": "The ElmSharp CustomRenderingView, SKCanvasView, SKGLSurfaceView, and related TizenExtensions overloads are now obsolete, matching Tizen API 12. Migrate to SkiaSharp.Views.Tizen.NUI; the existing ElmSharp APIs remain present.",
+          "prs": [5950]
+        }
+      ]
+    },
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "GPU software path-mask clamping",
+          "detail": "Preserves clamping for reused Ganesh software path masks when large translations and path coordinates cancel. This prevents sampling stale texels outside the initialized mask region.",
+          "prs": [5879]
+        },
+        {
+          "lead": "Framework integration compatibility",
+          "detail": ".NET Framework WPF uses signed GLWpfControl 3.3.1 with OpenTK 3.3.3. Uno integration moves to stable Uno 7 for .NET 11 compatibility. Blazor packages retain a static-web-assets layout readable by the .NET 10 SDK, avoiding missing-import build failures.",
+          "prs": [5950, 5875]
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Refreshed native dependencies",
+          "detail": "Updates bundled Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, zlib to 1.4, and FreeType to 2.15.0. Native HarfBuzz remains at 15.0.0; its package revision does not represent an engine upgrade.",
+          "prs": [5909]
+        }
+      ]
+    }
+  ],
+  "contributor_summaries": {
+    "FoggyFinder": "Modern .NET UWP controls, native integration, and packaged drawing samples."
+  },
+  "preview_summaries": {}
+}
