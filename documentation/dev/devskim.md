@@ -16,6 +16,10 @@ The stage checks out the Skia submodule, runs the unit tests of the gate, instal
 repository's own `nuget.config`, runs [`run_devskim.py`](../../scripts/infra/devskim/run_devskim.py), and publishes the
 SARIF reports and logs as the `devskim` artifact (`devskim_failed_<attempt>` when it fails).
 
+The stage installs its own .NET 10 SDK (`DEVSKIM_DOTNET_VERSION`) rather than the repository's `DOTNET_VERSION`.
+DevSkim 1.0.100 is built for .NET 8 to 10 and does not run on a newer runtime, so it could not start on the .NET 11 SDK
+that the rest of the pipeline uses.
+
 ## What is scanned
 
 | Tree                                       | What it is                                           | Why                             |
@@ -76,9 +80,13 @@ python3 -m unittest discover -s scripts/infra/devskim -p "test_*.py"
 
 The reports are written to `output/devskim`.
 
+DevSkim 1.0.100 needs a .NET 8, 9 or 10 runtime. If only .NET 11 is installed, `devskim` fails to start with "You must
+install or update .NET"; install .NET 10, or run it with `DOTNET_ROLL_FORWARD=Major`.
+
 ## Updating DevSkim
 
-Change the version in `azure-templates-stages-devskim.yml` and in this document. DevSkim spells the switch that disables
+Change the version in `azure-templates-stages-devskim.yml` and in this document, and keep `DEVSKIM_DOTNET_VERSION` on a
+.NET major version that the new DevSkim is built for. DevSkim spells the switch that disables
 inline suppressions `--disable-supression`, and it writes the rule tags on the results, not on the rules. Check both
 after an update, run the gate tests and a real scan, and look at the control file result: it fails when the new version
 no longer detects the banned function.

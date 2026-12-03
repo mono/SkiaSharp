@@ -22,6 +22,9 @@ stages:
         variables:
           DOTNET_NOLOGO: true
           DEVSKIM_VERSION: 1.0.100
+          # DevSkim 1.0.100 is built for .NET 8 to 10 and does not run on a newer runtime, so the
+          # stage installs its own SDK instead of the repository's DOTNET_VERSION.
+          DEVSKIM_DOTNET_VERSION: 10.0.x
           DEVSKIM_TOOL: $(Agent.TempDirectory)/devskim-tool
           DEVSKIM_REPORTS: $(Build.ArtifactStagingDirectory)/devskim
         templateContext:
@@ -50,11 +53,11 @@ stages:
             displayName: Create the report directory
 
           - task: UseDotNet@2
-            displayName: Install .NET $(DOTNET_VERSION)
+            displayName: Install .NET $(DEVSKIM_DOTNET_VERSION)
             retryCountOnTaskFailure: 3
             inputs:
               packageType: sdk
-              version: $(DOTNET_VERSION)
+              version: $(DEVSKIM_DOTNET_VERSION)
 
           # The C API in externals/skia is scanned, and only the pinned commit is needed.
           - bash: git submodule update --init --depth 1 externals/skia
