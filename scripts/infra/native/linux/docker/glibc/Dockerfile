@@ -13,22 +13,18 @@
 #   docker build --build-arg BUILD_ARCH=arm64 .
 #   docker build --build-arg BUILD_ARCH=x64 .
 #
-# NOTE: x86 uses a separate directory (glibc-x86/) with its own Dockerfile
-# because the .NET team doesn't ship libc++ for x86.
-#
 # Supported architectures: arm, arm64, x64, riscv64, loongarch64
-# (x86 uses glibc-x86/Dockerfile instead)
 
 ARG BUILD_ARCH=arm64
 
 # One stage per arch — .NET cross images use "amd64" instead of "x64", so we
 # map it here in a single place. BuildKit only pulls the stage referenced by
 # the final `FROM base-${BUILD_ARCH}`; the others are inert.
-FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net10.0-cross-arm         AS base-arm
-FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net10.0-cross-arm64       AS base-arm64
-FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net10.0-cross-amd64       AS base-x64
-FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net10.0-cross-riscv64     AS base-riscv64
-FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net10.0-cross-loongarch64 AS base-loongarch64
+FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net11.0-cross-arm         AS base-arm
+FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net11.0-cross-arm64       AS base-arm64
+FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net11.0-cross-amd64       AS base-x64
+FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net11.0-cross-riscv64     AS base-riscv64
+FROM mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net11.0-cross-loongarch64 AS base-loongarch64
 
 FROM base-${BUILD_ARCH}
 
@@ -59,7 +55,6 @@ RUN case "${BUILD_ARCH}" in \
                    TOOLCHAIN_ARCH_SHORT=loong64; \
                    TOOLCHAIN_ARCH_TARGET=loongarch64-linux-gnu; \
                    ROOTFS_DIR=/crossrootfs/loongarch64 ;; \
-      x86)         echo "FATAL: x86 must use glibc-x86/Dockerfile (.NET doesn't ship libc++ for x86)" && exit 1 ;; \
       *) echo "FATAL: Unsupported BUILD_ARCH=${BUILD_ARCH}" && exit 1 ;; \
     esac \
     && echo "export TOOLCHAIN_ARCH=${TOOLCHAIN_ARCH}" > /etc/skia-env \
@@ -80,7 +75,7 @@ RUN case "${BUILD_ARCH}" in \
        fi
 
 # Install the .NET SDK (needed for Cake build scripts).
-ARG DOTNET_SDK_VERSION=10.0.403
+ARG DOTNET_SDK_VERSION=11.0.100
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 RUN curl -fsSL https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.sh -o dotnet-install.sh \
     && bash dotnet-install.sh --version ${DOTNET_SDK_VERSION} --install-dir /usr/share/dotnet --verbose \
@@ -89,9 +84,9 @@ RUN curl -fsSL https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-inst
 
 ENV CC=clang CXX=clang++
 
-# zstd is needed to extract newer .deb packages (Ubuntu 22.04+ uses zstd compression).
-# (xz is already present in the .NET cross base image for the older .debs.)
-RUN tdnf install -y zstd && tdnf clean all
+# binutils provides `ar` for extracting .deb archives; zstd is needed to extract
+# newer .deb packages (Ubuntu 22.04+ uses zstd compression).
+RUN tdnf install -y binutils zstd && tdnf clean all
 
 # Install fontconfig headers into the sysroot.
 # Fontconfig .deb packages are downloaded and SHA-256 verified.

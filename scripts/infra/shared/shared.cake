@@ -106,6 +106,7 @@ var CI_ARTIFACTS_FEED_URL = Argument ("previewFeed", "https://pkgs.dev.azure.com
 var SUPPORTED_NUGETS = new Dictionary<string, Version> {
     // SkiaSharp core
     { "SkiaSharp",                                     new Version (2, 80, 0) },
+    { "SkiaSharp.Testing",                             new Version (4, 156, 0) },
     { "SkiaSharp.NativeAssets.Linux",                  new Version (2, 80, 0) },
     { "SkiaSharp.NativeAssets.Linux.NoDependencies",   new Version (2, 80, 0) },
     { "SkiaSharp.NativeAssets.NanoServer",             new Version (2, 80, 0) },
@@ -118,6 +119,7 @@ var SUPPORTED_NUGETS = new Dictionary<string, Version> {
     { "SkiaSharp.NativeAssets.tvOS",                   new Version (2, 80, 0) },
     { "SkiaSharp.NativeAssets.Win32",                  new Version (2, 80, 0) },
     { "SkiaSharp.NativeAssets.WinUI",                  new Version (2, 80, 0) },
+    { "SkiaSharp.NativeAssets.UWP",                    new Version (2, 80, 0) },
     { "SkiaSharp.Views",                               new Version (2, 80, 0) },
     { "SkiaSharp.Views.Desktop.Common",                new Version (2, 80, 0) },
     { "SkiaSharp.Views.Gtk3",                          new Version (2, 80, 0) },
@@ -126,6 +128,7 @@ var SUPPORTED_NUGETS = new Dictionary<string, Version> {
     { "SkiaSharp.Views.WPF",                           new Version (2, 80, 0) },
     { "SkiaSharp.Views.Uno.WinUI",                     new Version (2, 80, 0) },
     { "SkiaSharp.Views.WinUI",                         new Version (2, 80, 0) },
+    { "SkiaSharp.Views.UWP",                           new Version (4, 156, 0) },
     { "SkiaSharp.Views.Maui.Core",                     new Version (2, 88, 0) },
     { "SkiaSharp.Views.Maui.Controls",                 new Version (2, 88, 0) },
     { "SkiaSharp.Views.Blazor",                        new Version (2, 80, 0) },
@@ -152,7 +155,6 @@ var SUPPORTED_NUGETS = new Dictionary<string, Version> {
 
 var OBSOLETED_NUGETS = new Dictionary<string, Version> {
     // Obsolete packages no longer built but still tracked for documentation
-    { "SkiaSharp.NativeAssets.UWP",                    new Version (2, 80, 0) },
     { "SkiaSharp.NativeAssets.watchOS",                new Version (2, 80, 0) },
     { "SkiaSharp.Views.Gtk2",                          new Version (2, 80, 0) },
     { "SkiaSharp.Views.Maui.Controls.Compatibility",   new Version (2, 88, 0) },
@@ -217,6 +219,18 @@ void RunProcess(FilePath process, string args = "")
     if (result != 0) {
         throw new Exception($"Process '{process}' failed with error: {result}");
     }
+}
+
+bool RunProcess(FilePath process, string args, DirectoryPath workingDirectory, bool allowFailure = false)
+{
+    var result = StartProcess(process, new ProcessSettings {
+        Arguments = args,
+        WorkingDirectory = workingDirectory.FullPath,
+    });
+    if (result != 0 && !allowFailure) {
+        throw new Exception($"Process '{process}' failed with error: {result}");
+    }
+    return result == 0;
 }
 
 void RunProcess(FilePath process, string args, out IEnumerable<string> stdout)

@@ -121,5 +121,15 @@ namespace SkiaSharp.Tests
 			else
 				Assert.NotEqual(SKAlphaType.Unknown, alphaType);
 		}
+
+		[Fact]
+		public void Bgr888xPropertiesAreCorrect()
+		{
+			Assert.Equal(SKColorTypeNative.Bgr888x, SKColorType.Bgr888x.ToNative());
+			Assert.Equal(SKColorType.Bgr888x, SKColorTypeNative.Bgr888x.FromNative());
+			Assert.Equal(4, SKColorType.Bgr888x.GetBytesPerPixel());
+			Assert.Equal(2, SKColorType.Bgr888x.GetBitShiftPerPixel());
+			Assert.Equal(SKAlphaType.Opaque, SKColorType.Bgr888x.GetAlphaType());
+		}
 	}
 }

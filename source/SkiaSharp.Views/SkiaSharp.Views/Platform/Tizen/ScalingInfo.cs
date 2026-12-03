@@ -1,5 +1,4 @@
 using System;
-using ElmSharp;
 using Tizen.System;
 
 namespace SkiaSharp.Views.Tizen
@@ -8,7 +7,11 @@ namespace SkiaSharp.Views.Tizen
 	/// <remarks />
 	public static class ScalingInfo
 	{
-		private static readonly Lazy<string> profile = new Lazy<string>(() => Elementary.GetProfile());
+		private static readonly Lazy<string> profile = new Lazy<string>(() =>
+		{
+			Information.TryGetValue("http://tizen.org/feature/profile", out string profile);
+			return profile;
+		});
 
 		private static readonly Lazy<int> dpi = new Lazy<int>(() =>
 		{
@@ -16,9 +19,7 @@ namespace SkiaSharp.Views.Tizen
 			if (Profile == "tv")
 				return 72;
 
-#pragma warning disable CS0618 // Type or member is obsolete
-			SystemInfo.TryGetValue("http://tizen.org/feature/screen.dpi", out int dpi);
-#pragma warning restore CS0618 // Type or member is obsolete
+			Information.TryGetValue("http://tizen.org/feature/screen.dpi", out int dpi);
 			return dpi;
 		});
 

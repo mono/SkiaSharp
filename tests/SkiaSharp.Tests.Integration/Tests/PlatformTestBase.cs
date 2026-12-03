@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using SkiaSharp;
+using SkiaSharp.Testing;
 using Xunit;
 
 namespace SkiaSharp.Tests.Integration;
@@ -12,25 +13,25 @@ public abstract class PlatformTestBase : IDisposable
     /// <summary>
     /// Base target framework the generated temp projects build against. Passed to
     /// <c>dotnet new … -f</c> so the template-generated TFMs stay pinned to a known band even
-    /// when a newer SDK (e.g. a net11.0 preview) is installed on the machine. Platform-suffixed
-    /// MAUI TFMs (e.g. net10.0-android) derive from this.
+    /// when a newer SDK (e.g. a net12.0 preview) is installed on the machine. Platform-suffixed
+    /// MAUI TFMs (e.g. net11.0-android) derive from this.
     /// <para>
-    /// Defaults to <c>net10.0</c>. Override to exercise a different band, e.g. to smoke-test the
-    /// packages on a .NET 11 preview:
-    /// <c>dotnet test -p:BaseFramework=net11.0 -p:SdkVersion=11.0.100-preview.x -p:SdkAllowPrerelease=true</c>.
+    /// Defaults to <c>net11.0</c>. Override to exercise a different band, e.g. to smoke-test the
+    /// packages on a .NET 12 preview:
+    /// <c>dotnet test -p:BaseFramework=net12.0 -p:SdkVersion=12.0.100-preview.x -p:SdkAllowPrerelease=true</c>.
     /// (See <see cref="SdkVersion"/> / <see cref="SdkAllowPrerelease"/> for the matching SDK pin.)
     /// </para>
     /// </summary>
     protected static readonly string BaseFramework =
-        AppContext.GetData("BaseFramework") as string is { Length: > 0 } bf ? bf : "net10.0";
+        AppContext.GetData("BaseFramework") as string is { Length: > 0 } bf ? bf : "net11.0";
 
     /// <summary>
     /// SDK version the generated temp projects resolve to (written into their <c>global.json</c>).
-    /// Defaults to the .NET 10 band; override with <c>-p:SdkVersion=</c> when targeting a newer
+    /// Defaults to the .NET 11 band; override with <c>-p:SdkVersion=</c> when targeting a newer
     /// <see cref="BaseFramework"/>.
     /// </summary>
     protected static readonly string SdkVersion =
-        AppContext.GetData("SdkVersion") as string is { Length: > 0 } sv ? sv : "10.0.403";
+        AppContext.GetData("SdkVersion") as string is { Length: > 0 } sv ? sv : "11.0.100";
 
     /// <summary>
     /// Whether the generated temp projects may resolve a prerelease SDK. Defaults to <c>false</c>;
@@ -74,9 +75,9 @@ public abstract class PlatformTestBase : IDisposable
         
         // Write global.json to pin the temp projects to a known SDK band. The MAUI/console/Blazor
         // temp projects are generated outside the repo (in TempPath), so without this they would
-        // resolve to the highest installed SDK — including .NET 11 previews — which makes
-        // `dotnet new` emit net11.0-* TFMs that don't match the frameworks the harness builds
-        // (causing NETSDK1005 "doesn't have a target for net10.0-*"). Defaults to the .NET 10 band;
+        // resolve to the highest installed SDK — including .NET 12 previews — which makes
+        // `dotnet new` emit net12.0-* TFMs that don't match the frameworks the harness builds
+        // (causing NETSDK1005 "doesn't have a target for net11.0-*"). Defaults to the .NET 11 band;
         // pass -p:SdkVersion / -p:SdkAllowPrerelease (alongside -p:BaseFramework) to target a newer band.
         File.WriteAllText(Path.Combine(TestDir, "global.json"), $$"""
             {
@@ -159,7 +160,7 @@ public abstract class PlatformTestBase : IDisposable
     }
 
     /// <summary>
-    /// Compares two images using SKPixelComparer and saves a diff image.
+    /// Compares two images using SKImageComparison and saves a diff image.
     /// Returns the similarity percentage (0-100).
     /// </summary>
     protected async Task<double> CompareAndSaveDiff(byte[] expected, byte[] actual, string diffName)
@@ -186,16 +187,22 @@ public abstract class PlatformTestBase : IDisposable
         
         try
         {
-            // Compare using SKPixelComparer
-            var result = SkiaSharp.Extended.SKPixelComparer.Compare(expectedImage, compareActual);
+            var options = new SKComparisonOptions
+            {
+                AlphaType = SKAlphaType.Premul,
+                AlphaTolerance = null,
+            };
+
+            // Compare using SKImageComparison
+            var result = SKImageComparison.Compare(expectedImage, compareActual, options);
             var similarity = result.TotalPixels > 0 
-                ? (1.0 - (double)result.ErrorPixelCount / result.TotalPixels) * 100 
+                ? (1.0 - (double)result.MismatchedPixelCount / result.TotalPixels) * 100
                 : 0;
             
-            Output.WriteLine($"Comparison: {result.TotalPixels} total, {result.ErrorPixelCount} errors, {result.AbsoluteError} absolute error");
+            Output.WriteLine($"Comparison: {result.TotalPixels} total, {result.MismatchedPixelCount} mismatched pixels, {result.RawMetrics.SumAbsoluteError} sum absolute error");
             
             // Generate and save diff image
-            using var diffImage = SkiaSharp.Extended.SKPixelComparer.GenerateDifferenceMask(expectedImage, compareActual);
+            using var diffImage = SKImageComparison.GenerateDifferenceImage(expectedImage, compareActual, SKDifferenceStyle.BinaryMask, options);
             using var diffData = diffImage.Encode(SKEncodedImageFormat.Png, 100);
             var diffPath = Path.Combine(ScreenshotDir, $"{diffName}-diff.png");
             await File.WriteAllBytesAsync(diffPath, diffData.ToArray());

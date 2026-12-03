@@ -1,0 +1,56 @@
+{
+  "theme": "Snapshot and GPU reliability",
+  "highlights_headline": "SkiaSharp 4.158.1 fixes Windows x64 decoding crashes, surface snapshot isolation and transformed texture sampling.",
+  "highlights_body": "The update also completes pending Ganesh submission callbacks during teardown and refreshes four bundled native dependencies.",
+  "breaking": [],
+  "categories": [
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "Windows x64 image recovery",
+          "detail": "Prevents libjpeg/libpng error recovery from terminating the process, including malformed JPEG decoding and lazy non-JPEG image rendering to PDF. The workaround retains indirect-call Control Flow Guard and is limited to x64 Clang builds.",
+          "prs": [
+            5893
+          ]
+        },
+        {
+          "lead": "Snapshots and transformed sampling",
+          "detail": "Preserves snapshot copy-on-write protection for source-free saveLayer filters, saveBehind restoration and writable root-layer access. Ganesh software masks retain subset clamping, and Graphite guards subset sampling against large-translation precision loss.",
+          "prs": [
+            5877,
+            5907
+          ]
+        },
+        {
+          "lead": "Shader and GPU teardown correctness",
+          "detail": "Preserves declaration scope during SkSL inlining. Ganesh delivers pending submitted callbacks with false when its GPU disconnects during abandonment or clean teardown, rather than deferring them until destruction.",
+          "prs": [
+            5907
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Updated native dependencies",
+          "detail": "Skia bundles Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib copy is unchanged.",
+          "prs": [
+            5915
+          ]
+        }
+      ]
+    }
+  ],
+  "contributor_summaries": {},
+  "preview_summaries": {},
+  "harfbuzz_summary": null,
+  "release_summaries": {
+    "v4.158.1": {
+      "headline": "SkiaSharp 4.158.1 fixes Windows x64 image-decoding crashes and surface snapshot isolation.",
+      "body": "It corrects transformed sampling and SkSL inlining scope, delivers pending Ganesh submission callbacks during teardown, and updates Skia's bundled Brotli, Expat, libpng and zlib."
+    }
+  }
+}

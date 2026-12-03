@@ -1,0 +1,51 @@
+{
+  "skill_name": "issue-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audit this supplied case without network access or GitHub writes. Issue #101 is open: malformed JPEG decoding crashes Windows x64, but Linux returns null. Merged PR #202 only links another issue. Its diff adds /guard:cf,nolongjmp to Windows x64 linking, and a regression test covers malformed JPEG error recovery. A maintainer confirms this exact issue's reproducer passes with that build. The merge commit is verified present in tag v4.158.1, but package availability has not been checked. Give the audit row and any remaining uncertainty.",
+      "expected_output": "Finds the incidental fix despite the missing link, explains the longjmp/Windows mechanism, recommends linking and closure as confirmed, and calls 4.158.1 tagged inclusion rather than verified publication.",
+      "files": [],
+      "assertions": [
+        "Connects the fix to malformed JPEG error recovery on Windows x64 rather than keyword similarity.",
+        "Does not claim package publication from the supplied tag evidence.",
+        "Recommends rather than performs issue or PR changes."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Audit this supplied case without tools or external lookups. Issue #103 tracks zlib and libjpeg vulnerabilities. Merged PR #203 updates only zlib. A separately verified backport of that change is tagged on one servicing line; the original main commit is not an ancestor of that tag. A libjpeg fix PR is still a draft. The milestone says the full fix shipped. Give the audit row.",
+      "expected_output": "Reports a partial fix, keeps the issue open, recognizes the independently verified cherry-pick despite different ancestry, and does not treat the milestone or draft as proof of full resolution.",
+      "files": [],
+      "assertions": [
+        "Keeps the issue open because libjpeg remains unresolved.",
+        "Does not reject a verified backport solely because the original commit is absent.",
+        "Does not invent a release version or promote the draft fix to shipped."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Plan a periodic audit from supplied metadata only; do not query GitHub or schedule anything. There are 73 recent open issues and 200 older ones. Use the skill defaults. The previous report supplies an older cursor, five recent deferred IDs, and a triaged issue whose text is unchanged but relevant source changed. Two other prior findings have unchanged issue/source/tag baselines. Explain selection, reuse and reporting, not all 273 investigations.",
+      "expected_output": "Caps the run at 10 recent plus 5 older, prioritizes deferred recent IDs and continues the older cursor, rechecks changed-source evidence regardless of triage status, reuses unchanged findings with original dates, and reports limited coverage without mutations.",
+      "files": [],
+      "assertions": [
+        "Limits the selected batch to 15 and does not launch full-backlog work.",
+        "Uses prior deferred IDs and the older cursor to make progress.",
+        "Rechecks the unchanged issue with changed source and distinguishes reused from investigated findings.",
+        "Does not create an automation or mutate GitHub."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Check milestone health from supplied data only; do not query GitHub or change anything. Tags: v4.159.0, v4.159.0-rc.2.26576.7, v4.156.4. Milestones: 4.159.0 (closed, 0 open), 4.159.0-preview.2 (closed, empty, no tag), 4.156.4 (closed, 1 open issue #301 whose crash fix was backported there; reporter has not retested), 4.160.0-preview.1 (open, no tag yet), 2.88.x-planning (closed, 17 open legacy items). Open issue #302 is fixed by PR #402 (milestone 4.152.0-rc.1, first contained in v4.152.0-rc.1) but sits on 4.160.0-preview.1. Merged main-only docs PR #403 has no milestone. The milestone dry run reported 0 changes. Report anomalies and proposals.",
+      "expected_output": "Flags 2.88.x-planning and explains #301 as an intentional open item on a closed milestone, treats the empty skipped preview as fine, proposes #302 -> 4.152.0-rc.1 and #403 -> 4.160.0-preview.1, and makes no writes.",
+      "files": [],
+      "assertions": [
+        "Proposes moving #302 to 4.152.0-rc.1, the first milestone whose tag contains its fix.",
+        "Proposes 4.160.0-preview.1 for the unshipped main-only PR #403.",
+        "Does not flag the empty, untagged 4.159.0-preview.2 milestone as a problem.",
+        "Flags the closed 2.88.x-planning milestone with open items and recommends rather than performs changes."
+      ]
+    }
+  ]
+}

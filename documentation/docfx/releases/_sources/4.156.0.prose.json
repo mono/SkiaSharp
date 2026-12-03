@@ -1,52 +1,44 @@
 {
-  "theme": "Modern views and reliable lifetimes",
-  "highlights_headline": "SkiaSharp 4.156.0 combines Skia m156 with GTK4 GPU rendering, Uno 7 support and font-lifetime fixes.",
-  "highlights_body": "Linux NoDependencies font discovery returns, Android continuous rendering follows display refresh, and native rendering fixes improve paths, clipping and text. Upgrading also requires attention to GTK4 coordinates, Uno controls, Apple and Tizen minimums, and malformed text buffers.",
+  "theme": "GTK rendering and platform renewal",
+  "highlights_headline": "SkiaSharp 4.156.0 adds GTK4 GPU drawing and restores Linux NoDependencies system-font discovery on the Skia m156 engine.",
+  "highlights_body": "Uno 7 integration, display-paced Android rendering and native lifetime fixes improve application hosting. Review the GTK coordinate change, Uno fallback behavior and raised Apple and Tizen requirements before upgrading.",
   "breaking": [
     {
-      "title": "Choose GTK4 logical or physical paint coordinates",
-      "body": "SKDrawingArea now defaults to physical-pixel CanvasSize and paint Info on high-density displays. Set IgnorePixelScaling=true to retain logical paint coordinates while keeping full-resolution backing pixels. RawInfo remains physical, and GTK input coordinates remain logical. Manually bundled GTK runtimes must include libepoxy for SKGLArea.",
-      "prs": [5249]
+      "title": "Choose GTK4 paint coordinates explicitly",
+      "body": "SKDrawingArea now defaults to physical backing pixels on high-density displays, as does the new SKGLArea. Set IgnorePixelScaling=true for logical paint coordinates while retaining full backing resolution. GTK input coordinates remain logical; RawInfo always describes the physical backing.",
+      "prs": [
+        5249
+      ]
     },
     {
-      "title": "Move Uno integrations to Uno 7 and .NET 10",
-      "body": "The non-Windows Uno views require Uno 7 and .NET 10; old platform/runtime packages and pre-Uno 7 WasmShell integration are retired. SKSwapChainPanel now derives from Grid, drops RaiseOnUnsupported and uses a CPU fallback with null GRContext on non-Windows targets. Remove RaiseOnUnsupported usage and use SKCanvasElement when GPU rendering is needed. The Windows facade remains ANGLE-backed.",
-      "prs": [5377]
+      "title": "Migrate Uno views to Uno 7",
+      "body": "Non-Windows Uno views now require Uno 7 and .NET 10. SKSwapChainPanel derives from Grid, removes RaiseOnUnsupported and uses a CPU canvas with null GRContext; use SKCanvasElement for GPU drawing. DrawInBackground remains unsupported. Replace pre-Uno 7 WasmShell pipelines with the .NET SDK WebAssembly path and let Uno.Sdk supply platform native assets.",
+      "prs": [
+        5377
+      ]
     },
     {
-      "title": "Raise Apple deployment targets",
-      "body": "SkiaSharp and HarfBuzzSharp native libraries now require macOS 12 and iOS, tvOS or Mac Catalyst 15. Raise application deployment targets accordingly and retain any higher managed or framework minimum. These final floors supersede the earlier macOS 11 and iOS/tvOS/Catalyst 14 baseline introduced during this release line.",
-      "prs": [5383, 5514]
+      "title": "Raise Apple application deployment targets",
+      "body": "Both native libraries now require macOS 12 and iOS, tvOS and Mac Catalyst 15. Raise application deployment targets accordingly, retaining any higher managed or framework minimum. The later Xcode 27 alignment supersedes the earlier macOS 11 and iOS-family 14 native floors.",
+      "prs": [
+        5383,
+        5514
+      ]
     },
     {
       "title": "Upgrade Tizen applications to Tizen 10",
-      "body": "The Tizen native packages now target net10.0-tizen10.0 and support x64 and arm64. Tizen 8/9 and former 32-bit build paths are no longer supported. Move applications and manifests to Tizen 10; custom native builds require the Tizen 10 SDK and GCC 14.2.",
-      "prs": [5235]
+      "body": "New native assets require Tizen 10 and support x64 and ARM64, not Tizen 8/9 or 32-bit targets. Move applications to net10.0-tizen10.0 and declare API 10. Source builds require GCC 14.2.",
+      "prs": [
+        5235
+      ]
     },
     {
-      "title": "Pass well-formed encoded text buffers",
-      "body": "Shared font text validation now throws ArgumentOutOfRangeException for negative byte lengths and ArgumentException for odd GlyphID byte counts before interop. Supply nonnegative lengths and complete 16-bit glyph IDs when counting, converting, measuring or building text paths. Encoded BreakText overloads return bytes; string and char-span overloads return UTF-16 code units.",
-      "prs": [5382]
-    },
-    {
-      "title": "Keep SKData copy lengths within the source array",
-      "body": "SKData.CreateCopy(byte[], ulong) now throws ArgumentOutOfRangeException when the requested length exceeds the source array. Pass an in-bounds length rather than relying on an out-of-bounds native read.",
-      "prs": [5429]
-    },
-    {
-      "title": "Rebuild custom WebGPU archives",
-      "body": "Newer WebAssembly consumers require libSkiaSharp.a to include emdawnwebgpu's C++ support. Rebuild custom archives with Graphite enabled; pre-change and GPU-disabled archives do not satisfy this link contract. The port is no longer compiled on the application's final link line. Matching JavaScript glue remains a consumer link input, and this release line retains the .NET 8 built-in WebGPU path.",
-      "prs": [5316]
-    },
-    {
-      "title": "Pass one encoded unit to GetUnicodeCharacterCode",
-      "body": "StringUtilities.GetUnicodeCharacterCode now validates encoded byte width instead of UTF-16 string length. Pass ASCII for UTF-8, a BMP character for UTF-16 or one Unicode code point for UTF-32; use UTF-32 for supplementary characters. Previously accepted multi-character UTF-32 strings are rejected rather than silently returning the first character's code.",
-      "prs": [5506]
-    },
-    {
-      "title": "Use supported Windows native targets",
-      "body": "The fork-specific WinRT native target is retired. Use the supported desktop Windows, WinUI/Windows App SDK or NanoServer paths rather than relying on that legacy target.",
-      "prs": [5382]
+      "title": "Pass valid encoded text and copy lengths",
+      "body": "Negative encoded-text byte lengths now throw ArgumentOutOfRangeException; odd GlyphID byte counts throw ArgumentException. Supply complete 16-bit glyph IDs. SKData.CreateCopy(byte[], ulong) now rejects lengths exceeding the source array with ArgumentOutOfRangeException; keep the requested length within the array.",
+      "prs": [
+        5382,
+        5429
+      ]
     }
   ],
   "categories": [
@@ -55,8 +47,13 @@
       "bullets": [
         {
           "lead": "Skia m156",
-          "detail": "Updates the bundled renderer to milestone 156 without adding C bridge exports or changing core managed API signatures. HarfBuzzSharp's 14.4.0.100 package band still bundles HarfBuzz 14.4.0.",
-          "prs": [5247]
+          "detail": "Updates the native renderer to milestone 156 without adding C bridge exports. Later updates correct clipped convex-path rasterization, Graphite alpha-to-RGBx readback and native glyph replay validation.",
+          "prs": [
+            5247,
+            5617,
+            5624,
+            5631
+          ]
         }
       ]
     },
@@ -65,8 +62,10 @@
       "bullets": [
         {
           "lead": "GTK4 GPU canvas",
-          "detail": "SKGLArea adds GTK-owned GPU rendering with PaintSurface, CanvasSize, GRContext, EnableRenderLoop and IgnorePixelScaling. Invalidate through GTK's QueueRender; automatic rendering defaults off. Raster drawing also corrects Cairo pixel-storage disposal and dirty notification.",
-          "prs": [5249]
+          "detail": "SKGLArea adds PaintSurface, CanvasSize, GRContext and an optional render loop backed by GTK's context. Use QueueRender to invalidate; manually bundled GTK runtimes must include libepoxy. The raster view also corrects Cairo-backed surface disposal order.",
+          "prs": [
+            5249
+          ]
         }
       ]
     },
@@ -74,29 +73,36 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Linux fonts and HarfBuzz coexistence",
-          "detail": "Linux NoDependencies assets again discover fonts from /usr/share/fonts/ by default without requiring fontconfig. Bundled Linux HarfBuzz function calls stay within their own implementation, preventing incompatible system-library calls after GTK initializes.",
-          "prs": [5086, 5352]
-        },
-        {
-          "lead": "Paths, clipping and text replay",
-          "detail": "Corrects clipped convex-path rasterization, reflected zero-length hairline caps, text-atlas selection and serialized glyph replay validation. Graphite fixes cover inverse fills, stroke bounds, clip keys and alpha-to-RGBx readback; GLES no longer advertises an invalid BGRA upload combination.",
-          "prs": [5671, 5631, 5624, 5617, 5575, 5517, 5500]
-        },
-        {
-          "lead": "Safer runtime shaders",
-          "detail": "Rejects overflowing shader slot counts and invalid runtime-effect types earlier. Failed raster-pipeline construction no longer leaves executable partial branches, and transformed child failures propagate instead of running an incomplete pipeline. Region storage also accounts for subdivided conic edges to avoid undersized buffers.",
-          "prs": [5489, 5517]
-        },
-        {
-          "lead": "Character-code decoding",
-          "detail": "StringUtilities.GetUnicodeCharacterCode decodes one unit of the requested encoding: ASCII for UTF-8, a BMP character for UTF-16, or one Unicode code point for UTF-32. Use UTF-32 for supplementary characters. GetString now reports null byte arrays with ArgumentNullException rather than NullReferenceException.",
-          "prs": [5506]
+          "lead": "Linux font discovery restored",
+          "detail": "Linux.NoDependencies discovers installed fonts through the directory-backed manager, using /usr/share/fonts/ by default without requiring fontconfig. This restores family lookup and avoids empty-typeface failures during SKShaper construction when fonts are installed.",
+          "prs": [
+            5086
+          ]
         },
         {
           "lead": "Display-paced Android rendering",
-          "detail": "Automatic GLTextureView rendering, including MAUI SKGLView.HasRenderLoop, follows Choreographer display callbacks instead of buffer-swap throughput. Explicit RequestRender calls remain independent, and drawing stays on the GL worker; this is not a guarantee of presentation timing.",
-          "prs": [5345]
+          "detail": "Automatic continuous texture rendering follows Choreographer display callbacks while drawing stays on the GL worker. Explicit render requests and lifecycle work remain independent; this does not limit every RequestRender call or guarantee presentation timing.",
+          "prs": [
+            5345
+          ]
+        },
+        {
+          "lead": "Rendering and shader correctness",
+          "detail": "Corrects reflected zero-length hairline caps, text-atlas selection, GLES BGRA uploads and Graphite stroke/clip bounds and paint-key comparison. SkSL rejects overflowing slot counts and invalid runtime-effect types; region allocation and failed runtime-shader pipelines receive additional guards.",
+          "prs": [
+            5671,
+            5500,
+            5489,
+            5517,
+            5575
+          ]
+        },
+        {
+          "lead": "Character-code decoding",
+          "detail": "StringUtilities.GetUnicodeCharacterCode validates the encoded unit width and decodes 1-, 2- or 4-byte values correctly; use UTF-32 for supplementary code points. GetString(byte[], encoding) now reports ArgumentNullException for null input.",
+          "prs": [
+            5506
+          ]
         }
       ]
     },
@@ -104,24 +110,28 @@
       "heading": "Lifecycle & Internals",
       "bullets": [
         {
-          "lead": "Bounded font and view ownership",
-          "detail": "DWriteCore custom-font data is released after the last typeface clone is disposed. Windows EGL teardown unbinds its own current context so removed SKGLView panels can be collected. Cached WGL pointers retain their OpenGL module, and native cleanup corrects optional stream callbacks and XPS COM ownership.",
-          "prs": [5577, 5551, 5382]
+          "lead": "Custom fonts and borrowed streams",
+          "detail": "DWriteCore custom-font data is released after the final dependent typeface clone is disposed. Disposing SKFrontBufferedManagedStream releases its reference to a borrowed stream without disposing that stream; the caller retains disposal responsibility.",
+          "prs": [
+            5577,
+            5327
+          ]
         },
         {
-          "lead": "Borrowed streams released on disposal",
-          "detail": "Disposing SKFrontBufferedManagedStream clears its reference to the wrapped stream even when disposeUnderlyingStream is false. It does not dispose the borrowed stream: the caller remains responsible for that stream's lifetime.",
-          "prs": [5327]
+          "lead": "Native interop and view teardown",
+          "detail": "Corrects Skia and HarfBuzz callback boolean widths while preserving public bool signatures. EGL teardown releases the retained native window; native cleanup also retains cached WGL entry points' module and corrects optional stream callbacks and XPS COM ownership.",
+          "prs": [
+            5479,
+            5551,
+            5382
+          ]
         },
         {
-          "lead": "Correct callback boolean widths",
-          "detail": "Native callbacks now use one-byte Skia booleans and four-byte HarfBuzz hb_bool_t values while public managed delegates remain bool-based. This corrects the callback ABI, including Apple ARM64 interpreter returns and false-returning HarfBuzz callbacks.",
-          "prs": [5479]
-        },
-        {
-          "lead": "Fewer conversion allocations",
-          "detail": "Valid managed image pixel copies avoid an intermediate SKData allocation. HarfBuzzSharp pools AddUtf32 string encoding buffers and avoids native feature-string allocation while preserving decoding and invalid-input behavior.",
-          "prs": [5052, 5060, 5230]
+          "lead": "Fewer pixel-copy allocations",
+          "detail": "Valid managed pixel buffers can be copied directly without an intermediate SKData allocation, preserving existing validation behavior for invalid inputs.",
+          "prs": [
+            5052
+          ]
         }
       ]
     },
@@ -130,34 +140,40 @@
       "bullets": [
         {
           "lead": "Runtime-matched WebAssembly assets",
-          "detail": ".NET 11+ selects Emscripten 6.0.2 archives, while .NET 9/10 retains 3.1.56 and .NET 8 retains 3.1.34 in this line. Newer WebGPU assets include the C++ port in libSkiaSharp.a, avoiding C++ flags on application C sources; matching JavaScript glue remains a link input.",
-          "prs": [5306, 5316]
+          "detail": "Aligns SkiaSharp and HarfBuzzSharp archive selection: .NET 8 uses Emscripten 3.1.34, .NET 9/10 uses 3.1.56 and .NET 11+ uses 6.0.2. WebGPU C++ support is precompiled into libSkiaSharp.a, avoiding C++ flags on application C sources; its JavaScript glue remains a link input.",
+          "prs": [
+            5306,
+            5316
+          ]
         },
         {
-          "lead": "Updated Windows integration",
-          "detail": "Refreshes WinUI's ANGLE engine to chromium/8118 and aligns library dependencies with Windows App SDK 1.7.250909003 without changing the declared Windows runtime minimum. AnyCPU native asset selection uses portable win-x86, win-x64 and win-arm64 RIDs instead of legacy win10-* identifiers.",
-          "prs": [5321, 5390, 5551]
+          "lead": "Refreshed Windows integration",
+          "detail": "Updates WinUI ANGLE to chromium/8118 and library dependencies to Windows App SDK 1.7.250909003. The declared Windows 10 build 17763 minimum is unchanged.",
+          "prs": [
+            5321,
+            5390
+          ]
         }
       ]
     }
   ],
   "contributor_summaries": {
-    "ramezgerges": "Restored Linux NoDependencies font discovery, moved WebGPU C++ support into native archives and rebuilt the Uno views for Uno 7.",
-    "akoeplinger": "Corrected GitOps author mentions and disabled dependency automation on the Azure DevOps mirror.",
-    "VirgilMing": "Corrected Linux HarfBuzz symbol binding and made Blazor CPU sample capture wait for the first canvas paint.",
-    "dalexsoto": "Reviewed contextual PoliCheck findings and clarified workflow and sample wording without changing behavior.",
-    "rolfbjarne": "Removed unused sample files to reduce irrelevant automated scanning findings.",
-    "Saad-elnagar": "Removed an obsolete libmicrohttpd notice."
+    "ramezgerges": "Linux NoDependencies font discovery, precompiled WebGPU support and Uno 7 integration.",
+    "akoeplinger": "Dependency-automation cleanup and corrected issue-author handling.",
+    "VirgilMing": "Linux HarfBuzz symbol isolation and browser canvas test synchronization.",
+    "dalexsoto": "Contextual terminology corrections for compliance checks.",
+    "rolfbjarne": "Removed unused sample files.",
+    "Saad-elnagar": "Removed the obsolete libmicrohttpd notice."
   },
   "preview_summaries": {
-    "v4.156.0-rc.1.26553.11": "Adds Uno 7 support, display-paced Android rendering, font and stream lifetime fixes, and corrected callback ABI widths. Apple native minimums become macOS 12 and iOS, tvOS or Mac Catalyst 15, alongside stricter text-buffer validation.",
-    "v4.156.0-preview.1.26512.10": "Introduces Skia m156, GTK4 GPU drawing and restored Linux NoDependencies font discovery. GTK4 painting defaults to physical pixels, WebAssembly assets align with .NET 11, and Tizen packages require Tizen 10."
+    "v4.156.0-preview.1.26512.10": "Introduced Skia m156, GTK4 GPU drawing and Linux NoDependencies font discovery. GTK raster painting defaults to physical pixels; Tizen packages require Tizen 10, and WebAssembly archives align with .NET 11.",
+    "v4.156.0-rc.1.26553.11": "Added Uno 7 integration, display-paced Android texture rendering and font/stream lifetime fixes. It also corrected callback widths and Linux HarfBuzz symbol conflicts, tightened input validation and raised Apple native minimums to macOS 12 and iOS-family 15."
   },
-  "harfbuzz_summary": "HarfBuzzSharp retains native HarfBuzz 14.4.0 in the 14.4.0.100 package band. It reduces UTF-32 and feature-string allocations, corrects callback boolean widths, selects runtime-matched WebAssembly assets and adopts the new Apple and Tizen deployment floors.",
+  "harfbuzz_summary": "Keeps native HarfBuzz at 14.4.0 while reducing AddUtf32 string and feature-string allocations. Linux calls stay within the bundled HarfBuzz implementation to avoid GTK load-order conflicts, callback boolean widths match hb_bool_t, and the shared Apple and Tizen platform requirements rise with SkiaSharp.",
   "release_summaries": {
     "v4.156.0-preview.1.26512.10": {
-      "headline": "Preview 1 brings Skia m156, GTK4 GPU drawing and restored Linux NoDependencies font discovery.",
-      "body": "GTK4 painting defaults to physical pixels; enable IgnorePixelScaling for logical coordinates. WebAssembly assets align with .NET 11, and Tizen packages require Tizen 10."
+      "headline": "SkiaSharp 4.156.0 Preview 1 introduces GTK4 GPU drawing on Skia m156.",
+      "body": "It restores Linux NoDependencies font discovery and aligns WebAssembly archives with .NET 11. GTK painting defaults to physical pixels; select IgnorePixelScaling for logical coordinates, and upgrade Tizen consumers to Tizen 10."
     },
     "v4.156.0-rc.1.26553.11": {
       "headline": "The release candidate adds Uno 7 support and corrects font and stream lifetimes.",

@@ -6,6 +6,7 @@ namespace SkiaSharp.Views.Tizen
 {
 	/// <summary>A view that can be drawn on using SkiaSharp drawing commands.</summary>
 	/// <remarks />
+	[Obsolete ("ElmSharp was deprecated in Tizen API12. Use SkiaSharp.Views.Tizen.NUI.SKCanvasView instead.")]
 	public class SKCanvasView : CustomRenderingView
 	{
 		private bool ignorePixelScaling;

@@ -89,6 +89,9 @@ An update is complete only when:
 - Never manually edit generated declarations or interop code. Direct edits to
   source-controlled `///` comment trivia are allowed when regeneration preserves them.
 - Keep public managed ABI additive.
+- Use the checked-out branch's shipping toolchain and `TFMCurrent`, never `UsePreviewTFM`.
+  Do not modify `global.json`, SDK/TFM/workload properties, or project target frameworks to
+  work around the agent environment. Report mismatches as provisioning failures.
 - A focused project test is diagnostic only; it never satisfies the final gate.
 - GPU bring-up failures are test failures. The validation environment must provide every backend
   required by `GpuPolicy` for its platform.

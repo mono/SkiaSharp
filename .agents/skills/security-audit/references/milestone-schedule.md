@@ -28,14 +28,13 @@ This is why the default output is main-centric and does **not** walk previous re
 > ℹ️ This is scheduling context, **not** a security check on its own. Pair it with the Chrome
 > Releases blog (CVE disclosure) and the Skia CVE resolution process to decide urgency.
 
-### Branch ↔ milestone mapping (verified)
+### Branch ↔ milestone mapping (live, not a static support table)
 
-| Branch | Pinned milestone | NuGet |
-|--------|------------------|-------|
-| `main` | 150 (current Beta) | 4.150.x |
-| `release/4.148.x` | 148 (Extended) | 4.148.0 |
-| `release/3.119.x` | 119 | 3.119.5 |
-| `release/2.88.x` | 88 | 2.88.x |
+Read `scripts/VERSIONS.txt` on main and the hand-maintained `support.stable` /
+`support.preview` lists in `scripts/infra/docs/versions.json`. For security exposure,
+`resolve-skia-cves.py` walks every listed release line and reads `SkMilestone.h` at its
+actual Skia pin. Do not infer CVE coverage or support retirement from Chrome channels.
+The m150 values below are illustrative schedule-output examples, not current pins.
 
 `<major>` is the SkiaSharp epoch (currently `4`); the **minor is the milestone**. Milestones are
 globally unique across majors, so `release/*.<M>.x` is unambiguous. A `release/<major>.<M>.x`
@@ -171,13 +170,15 @@ main-vs-Beta heads-up. Progress is logged to stderr, so stdout/`--output` stay c
 The same run also drift-checks the release-notes **support paths** in
 `scripts/infra/docs/versions.json` against the live channels. That block is two
 hand-maintained lists of `major.minor` lines SkiaSharp actually ships — `stable` (the
-supported stable line) and `preview` (the in-flight preview line) — and drives the
+supported stable lines) and `preview` (the in-flight preview lines) — and drives the
 website's TOC/index grouping (see the release-notes spec §3.5). SkiaSharp ships NuGet
 packages, not a multi-tier channel product, so this is **two lists, not a mirror of
 Chrome's five channels**.
 
-This is **detection only**: the fix is always a manual edit of `versions.json` (we don't
-ship every Chrome milestone, so the block must not be auto-derived). With `E ≤ S ≤ B` =
+This is **detection only**: maintainers edit `versions.json` manually. Supported stable
+lines should match the milestones Google still patches (Extended stable and Stable, plus
+the previous Stable during an early-stable rollout); the check warns about any other
+listed line but never removes it. With `E ≤ S ≤ B` =
 Chrome Extended/Stable/Beta milestones and `stable*`/`preview*` = our newest stable/preview
 milestone:
 
@@ -186,8 +187,9 @@ milestone:
 | `stable* = S` | 🟢 ok — current stable |
 | `stable* = E` (E<S) **and** `preview* ≥ S` | 🟢 ok — promotion gap (preview about to ship) |
 | `stable* = E` (E<S) **and** `preview* < S` | 🔴 drift — stuck on extended, nothing promoting |
-| `stable* < E`, between `E` and `S`, or any stable entry off `{E,S}` | 🔴 drift — out of date / off-channel |
+| `stable* < E` or between `E` and `S` | 🔴 drift — newest stable is out of date / off-channel |
 | `stable* > S` | 🟡 warn — ahead of Chrome stable, verify |
+| any stable entry not `E`, `S`, or `S-1` (early-stable rollout) | 🟡 warn — Google no longer patches it; remove manually |
 | `preview* = B` or `preview* > B` | 🟢 ok — tracks beta / ahead in Dev/Canary |
 | `S < preview* < B` | 🟡 warn — trails beta, update soon |
 | `preview* ≤ S` | 🔴 drift — not a real preview |
@@ -195,8 +197,8 @@ milestone:
 
 The verdict lands in the `support` object of the JSON (`status` = `ok`/`warn`/`drift`/
 `unknown`/`absent`) and prints under **"Support tiers (versions.json)"**. A `drift` verdict
-is an audit finding: the website is mis-stating what is supported — fix it by editing the
-`support` lists to the milestones we actually released.
+is an advisory audit finding: verify the milestones actually released before editing the
+`support` lists. It is not evidence that older supported lines should be removed.
 
 ## How the Audit Uses This
 

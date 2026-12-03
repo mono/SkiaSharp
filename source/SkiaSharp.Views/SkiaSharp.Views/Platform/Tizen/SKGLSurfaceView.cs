@@ -9,6 +9,7 @@ namespace SkiaSharp.Views.Tizen
 {
 	/// <summary>A hardware-accelerated view that can be drawn on using SkiaSharp drawing commands.</summary>
 	/// <remarks />
+	[Obsolete ("ElmSharp was deprecated in Tizen API12. Use SkiaSharp.Views.Tizen.NUI.SKGLSurfaceView instead.")]
 	public class SKGLSurfaceView : CustomRenderingView
 	{
 		private const GRSurfaceOrigin surfaceOrigin = GRSurfaceOrigin.BottomLeft;

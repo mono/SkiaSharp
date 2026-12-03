@@ -34,23 +34,32 @@ public static class DotNet
         return result.Output.Trim();
     }
 
-    public static async Task Build(
-        SampleWorkspace workspace, string project, string diagnostics, DotNetOptions? options = null)
+    public static Task Build(
+        SampleWorkspace workspace, string project, string diagnostics, DotNetOptions? options = null) =>
+        Invoke("build", workspace, project, diagnostics, options);
+
+    public static Task Publish(
+        SampleWorkspace workspace, string project, string diagnostics, string output, DotNetOptions? options = null) =>
+        Invoke("publish", workspace, project, diagnostics, options, ["-o", Path.GetFullPath(output)]);
+
+    private static async Task Invoke(
+        string verb, SampleWorkspace workspace, string project, string diagnostics, DotNetOptions? options,
+        IEnumerable<string>? extraArguments = null)
     {
         options ??= new();
         options.Validate();
         project = Path.GetFullPath(project);
         diagnostics = Path.GetFullPath(diagnostics);
         Directory.CreateDirectory(diagnostics);
-        var stdoutLog = Path.Combine(diagnostics, "build.stdout.log");
-        var stderrLog = Path.Combine(diagnostics, "build.stderr.log");
-        var binlog = Path.Combine(diagnostics, "build.binlog");
+        var stdoutLog = Path.Combine(diagnostics, $"{verb}.stdout.log");
+        var stderrLog = Path.Combine(diagnostics, $"{verb}.stderr.log");
+        var binlog = Path.Combine(diagnostics, $"{verb}.binlog");
 
         await File.WriteAllTextAsync(stdoutLog, "");
         await File.WriteAllTextAsync(stderrLog, "");
         try
         {
-            var arguments = BuildArguments(workspace, project, diagnostics, options);
+            var arguments = CommandArguments(verb, workspace, project, diagnostics, options, extraArguments);
             var result = await Execute(workspace, arguments, options with
             {
                 Timeout = options.Timeout ?? TimeSpan.FromMinutes(30),
@@ -59,11 +68,11 @@ public static class DotNet
             await File.WriteAllTextAsync(stdoutLog, result.Output);
             await File.WriteAllTextAsync(stderrLog, result.Error);
             if (result.ExitCode != 0)
-                throw new InvalidOperationException($"dotnet build {project} failed ({result.ExitCode}); see {diagnostics}");
+                throw new InvalidOperationException($"dotnet {verb} {project} failed ({result.ExitCode}); see {diagnostics}");
         }
         catch (Exception error)
         {
-            var failureLog = Path.Combine(diagnostics, "build.failure.log");
+            var failureLog = Path.Combine(diagnostics, $"{verb}.failure.log");
             await File.WriteAllTextAsync(failureLog, error.ToString());
             TestContext.Current.AddFileAttachment(failureLog, "text/plain");
             throw;
@@ -78,18 +87,25 @@ public static class DotNet
     }
 
     internal static string[] BuildArguments(
-        SampleWorkspace workspace, string project, string diagnostics, DotNetOptions? options = null)
+        SampleWorkspace workspace, string project, string diagnostics, DotNetOptions? options = null) =>
+        CommandArguments("build", workspace, project, diagnostics, options);
+
+    private static string[] CommandArguments(
+        string verb, SampleWorkspace workspace, string project, string diagnostics, DotNetOptions? options,
+        IEnumerable<string>? extraArguments = null)
     {
         options ??= new();
         options.Validate();
         var arguments = new List<string>
         {
-            "build", Path.GetFullPath(project), "-c", options.Configuration, "--nologo", "-v:minimal",
-            $"-bl:{Path.Combine(Path.GetFullPath(diagnostics), "build.binlog")}",
+            verb, Path.GetFullPath(project), "-c", options.Configuration, "--nologo", "-v:minimal",
+            $"-bl:{Path.Combine(Path.GetFullPath(diagnostics), $"{verb}.binlog")}",
             $"-p:RestoreConfigFile={Path.Combine(workspace.Root, "NuGet.Config")}",
             "-p:RestoreNoCache=true",
             "-p:UseSharedCompilation=false"
         };
+        if (extraArguments is not null)
+            arguments.AddRange(extraArguments);
         AddOptionsArguments(arguments, options);
         return arguments.ToArray();
     }

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
@@ -9,6 +9,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);SKIA4001</NoWarn>
     <RootNamespace>SkiaSharp.Tests.Integration</RootNamespace>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <Version>1.0.0</Version>
@@ -22,11 +23,11 @@
     <HarfBuzzSharpVersion Condition="'$(HarfBuzzSharpVersion)' == ''"></HarfBuzzSharpVersion>
     <RestoreSources Condition="'$(PackageSource)' != ''">$(PackageSource);https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-public/nuget/v3/index.json</RestoreSources>
 
-    <!-- Framework band for the generated temp projects. Defaults to net10.0. To smoke-test the
-         packages on a newer band (e.g. a .NET 11 preview), override all three, e.g.:
-         dotnet test -p:BaseFramework=net11.0 -p:SdkVersion=11.0.100-preview.6 -p:SdkAllowPrerelease=true -->
-    <BaseFramework Condition="'$(BaseFramework)' == ''">net10.0</BaseFramework>
-    <SdkVersion Condition="'$(SdkVersion)' == ''">10.0.403</SdkVersion>
+    <!-- Framework band for the generated temp projects. Defaults to net11.0. To smoke-test the
+         packages on a newer band (e.g. a .NET 12 preview), override all three, e.g.:
+         dotnet test -p:BaseFramework=net12.0 -p:SdkVersion=12.0.100-preview.1 -p:SdkAllowPrerelease=true -->
+    <BaseFramework Condition="'$(BaseFramework)' == ''">net11.0</BaseFramework>
+    <SdkVersion Condition="'$(SdkVersion)' == ''">11.0.100</SdkVersion>
     <SdkAllowPrerelease Condition="'$(SdkAllowPrerelease)' == ''">false</SdkAllowPrerelease>
     
     <!-- Device configuration - can be overridden via command line -->
@@ -52,13 +53,13 @@
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="1.9.1" />
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump" Version="1.9.1" />
-    <PackageReference Include="SkiaSharp.Extended" Version="3.1.0-preview.3" />
   </ItemGroup>
 
   <!-- SkiaSharp packages - version must be specified -->
   <ItemGroup Condition="'$(SkiaSharpVersion)' != ''">
     <PackageReference Include="SkiaSharp" Version="$(SkiaSharpVersion)" />
     <PackageReference Include="HarfBuzzSharp" Version="$(HarfBuzzSharpVersion)" />
+    <PackageReference Include="SkiaSharp.Testing" Version="$(SkiaSharpVersion)" />
   </ItemGroup>
 
   <!-- Test assets -->
@@ -92,5 +93,6 @@
          Text="PackageSource must be the BAR build's NuGet V3 feed." />
     <Message Importance="High" Text="Testing SkiaSharp $(SkiaSharpVersion) with HarfBuzzSharp $(HarfBuzzSharpVersion)" />
   </Target>
+
 
 </Project>

@@ -15,142 +15,177 @@
   "superseded_by": null,
   "api_links": [],
   "tallies": {
-    "product": 2,
+    "product": 3,
     "mixed": 0,
-    "internal": 14
+    "internal": 16
   },
   "breaking_candidates": [],
-  "contributors": [],
+  "contributors": [
+    {
+      "login": "FoggyFinder",
+      "url": "https://github.com/FoggyFinder",
+      "prs": [
+        4540
+      ]
+    }
+  ],
   "previews": [],
   "shipments": [],
   "prs": {
-    "5769": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5769",
-      "title": "[Skia] Sync m159 image-filter cache equality fix",
-      "body": "[Skia] Sync m159 image-filter cache equality fix (#5769)\n\nContext: https://github.com/mono/skia/pull/458\nContext: https://github.com/mono/SkiaSharp/pull/5776\nChanges: https://github.com/mono/skia/compare/96ee011489be9ba83512abb766d0712a27eb1f18...1c8b6db33a5c9ff2292fb58d65d7b344e91085f3\n\nAdvance externals/skia and its Component Governance registration to native\nmerge 1c8b6db33a5c9ff2292fb58d65d7b344e91085f3, incorporating the\nchrome/m159 cache-key fix at upstream\n8a65fa27c104d1bb5a58df5ec3e0c1655053fcf6. Keep milestone 159 and package\nand native ABI versions unchanged for this servicing update.\n\nThe image-filter cache hashes complete key bytes, while its former\nfieldwise equality used numerical matrix comparison and ignored the\nmatrix's cached type mask. Signed zero, differing type-mask state and\nruntime denormal handling could make equality inconsistent with hashing.\nThe native fix compares the complete key representation with memcmp,\nusing the constructor's existing type-mask initialization and explicit\npadding. Its upstream regression checks signed zero, type masks,\ncolliding subnormal translations, LRU eviction and purge behavior.\n\nRecord the landed native history rather than the pre-merge PR head.\nThe native merge has two parents, directly contains reviewed commit\nb57c805eedc66db3716e75ef6f5c8520be1be17b, and has the identical tree\n7dbf928a42d7006783c6aaf4ae567b34f0d37824. The dependent repin updates\nthe gitlink and matching manifest fork hash together; the manifest's\nupstream_merge_commit remains the upstream commit, not the fork merge.\n\nThe parent diff changes those two provenance files, not managed wrappers,\ngenerated declarations or tests. Independent regeneration matched the\nfive maintained generator configurations, and the fork DEPS blob is\nunchanged. Native tree equality preserves the reviewed content; it is\nnot a new native build or runtime/device test run.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+    "5942": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5942",
+      "title": "Add a bounded issue audit skill",
+      "body": "* Add bounded issue audit skill\n\nFind overlooked fixes and backports in small batches without automatically changing GitHub issues. Carry review baselines forward for repeat audits.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Add a milestone health check to the issue-audit skill\n\nRelease milestones mirror tags. The existing milestone dry run plans future\nmilestones and closures but does not compare shipped tags with milestones or\nflag closed milestones that still hold open items, so the audit now does both\nand records the rule for proposing an issue's milestone: the first\npreview/RC milestone whose tag contains the fix, matching the fixing PR.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
       "community": false,
-      "tag": "product"
+      "tag": "internal"
     },
-    "5774": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5774",
+    "5948": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5948",
+      "title": "Keep backported issues on their first shipped milestone",
+      "body": "When one issue is fixed by backports into several servicing lines, GitHub\nrecords no closing references for non-default branches, so reconciling a\nlater line computes that line as the owner. The forward-move guard then\nemitted a warning that blocked every assignment for the release\n(4.157.2 left #5871, #5901 and #5917 unassigned because #5854 was already\non shipped 4.156.4).\n\nAn issue on an earlier closed or shipped milestone is now kept there\nwithout a warning. Pull requests still block, since Git reachability\ndetermines their release exactly.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5931": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5931",
       "title": "docs: regenerate API diffs and release notes",
       "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
       "author": "github-actions[bot]",
       "community": false,
       "tag": "internal"
     },
-    "5772": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5772",
-      "title": "Build the docs site in parallel and validate it on every PR",
-      "body": "* Build the docs site in parallel and validate it on every PR\n\nThe Pages workflow built the docs and all three WASM apps serially in one\njob, and only built PRs with the automation/staging label. When the Uno 7\nmigration broke the Uno Gallery smoke test (#5771), nothing caught it on the\nPR and every main run since has failed, so the docs stopped publishing.\n\nSplit the build into setup, docs, wasm-natives, an app matrix and a quick\nassemble job. Each app uploads its output only after it builds and passes\nits smoke test; assemble copies whichever apps exist and warns about any\nthat are missing. Every PR, including forks, now builds and smoke-tests the\nsite and fails on any error. Publishing still requires a same-repo PR with\nautomation/staging, or a push/dispatch. On main, app jobs are\ncontinue-on-error so a broken app is omitted rather than blocking the docs.\n\nRelates to #5771\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Separate site validation from production and preview deployment\n\nBuild every PR event, including forks and label changes. Only publish production from main or staging for explicitly labeled same-repository PRs, and require successful app builds before publishing a PR preview.\\n\\nGate Go Live on the upstream publishing job rather than workflow success so validation-only and dry-run builds do not redeploy Pages.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
-      "author": "mattleibow",
-      "community": false,
-      "tag": "internal"
-    },
-    "5735": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5735",
-      "title": "Use the internal Skia mirror for Azure build-job checkouts",
-      "body": "* Use the internal Skia mirror for Azure build-job checkouts\n\nRoute internal package and test job submodule fetches through the existing mono-skia mirror with process-scoped URL rewriting and repository-scoped OAuth authentication. Explicitly reference the repository for protected job access, retain pinned sources and public GitHub checkout, and document the separate 1ES SDL checkout limitation.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Keep mirror routing in the existing checkout steps\n\nSelect internal routing from System.TeamProject and use Git command-scoped configuration with a step-local authorization environment variable. Remove the separate checkout template and configuration setup script while preserving inherited Git configuration and cache-miss timing.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Configure the Skia mirror once for every internal build job\n\nApply the non-secret global URL rewrite before checkout, independent of native job type or cache status. Reference the mirror in every internal bootstrapper job and retain step-local, mirror-scoped OAuth headers without persisting tokens.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Use explicit submodule checkout in public and internal jobs\n\nAlways check out self without submodules and share the existing cache-aware Git step. Remove project and cache-configuration branching from full submodule initialization while respecting checkoutSubmodules and skipSteps.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Drop internal CI details from the developer build guide\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Expand optional mirror authentication in shared checkout commands\n\nSet SKIA_GIT_OPTIONS to the header config option only for internal jobs and to empty for public jobs, avoiding duplicated Git commands. Keep global routing and checkout-step token scope unchanged.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
-      "author": "mattleibow",
-      "community": false,
-      "tag": "internal"
-    },
-    "5759": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5759",
+    "5924": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5924",
       "title": "docs: regenerate API diffs and release notes",
       "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
       "author": "github-actions[bot]",
       "community": false,
       "tag": "internal"
     },
-    "5741": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5741",
-      "title": "[M159] Sync upstream glyph and Vulkan OOM fixes",
-      "body": "[M159] Sync upstream glyph and Vulkan OOM fixes (#5741)\n\nContext: https://github.com/mono/skia/pull/453\nContext: https://github.com/mono/SkiaSharp/pull/5757\nChanges: https://github.com/mono/skia/compare/1b7b8c4340f57877940b47d24ada18eb6ec66e68...96ee011489be9ba83512abb766d0712a27eb1f18\n\nAdvance the Skia gitlink and Component Governance registration to the landed\nnative merge, 96ee011489be9ba83512abb766d0712a27eb1f18, and record upstream\nchrome/m159 revision 7a06b6cf9fc9fe32f8906c63da21a4e35f7e9f15.\nThis is a same-milestone servicing sync; package and ABI versions remain\nunchanged.\n\nThe dependent repin records the actual two-parent native merge rather than\nthe reviewed branch head. Its tree was verified identical to reviewed commit\n9f50c1175e1de5b949820c9528594ccc3fde3979, preserving the reviewed native\ncontents while retaining the landed merge ancestry.\n\n~~ Mask-filtered glyph reload divergence ~~\n\nBring in the SkScalerContext::getImage hardening for stateful font scalers\nwhose successive glyph loads disagree about paths, mask formats or bounds.\nThe native fix rasterizes the reloaded glyph rather than stale initial\nstate, clears incompatible masks instead of overflowing sub-byte rows, and\nuses full plane strides when copying clipped emboss masks. Regression cases\nalso preserve overlapping SDF data and exercise changing path geometry.\n\n~~ Imagination Vulkan descriptor allocation failures ~~\n\nBring in the Ganesh and Graphite workaround for descriptor-set allocation\nreturning host or device OOM on Imagination drivers. The affected pool is\ndeliberately abandoned because destroying it can trigger a driver failure;\nGraphite also refuses further allocation through the abandoned handle.\nThe workaround is restricted to that vendor and those allocation errors.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+    "5875": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5875",
+      "title": "Update to .NET 11 SDK and drop .NET 9",
+      "body": "Update to .NET 11 SDK and drop .NET 9 (#5875)\n\nContext: https://github.com/mono/SkiaSharp/pull/3514\nContext: https://github.com/mono/SkiaSharp/pull/5775\n\nBuild with the .NET 11.0.100 SDK and pinned workload set 11.0.100.1, and\nmove the supported window forward one release: net11.0 is current, net10.0\nis previous, and net9.0 is dropped. net6.0, netstandard2.x, net462 and\nnet48 are unchanged. The sections below cover what the new toolchain\nrequires and the update-dotnet skill that captures the process for the\nnext major.\n\n~~ Shift the supported .NET window to net11.0 and net10.0 ~~\n\nsource/SkiaSharp.Build.props sets TFMCurrent to net11.0 and TFMPrevious\nto net10.0, with platform versions Android 37.0 / 36.0 and Apple 27.2 /\n26.0, and MauiVersion 11.0.10 / 10.0.110. Minimum OS versions rise to the\n.NET 11 workload floors: Android 24.0, Mac Catalyst 17.0 and macOS 14.0.\nHard-coded frameworks in test scripts, samples, benchmarks, fuzzing,\nworkflows and the update-skia skill move to net11.0.\n\n  * Tizen stays on net10.0-tizen10.0, because there is no .NET 11 Tizen\n    workload. Its TFM comes from the Previous platform list and\n    TPVTizenCurrent is removed.\n  * The preview WASM test job and DOTNET_VERSION_PREVIEW variables are\n    removed; .NET 11 is now current. UsePreviewTFM maps to net11.0 /\n    net12.0.\n  * EMSCRIPTEN_VERSION is 6.0.2, the toolchain .NET 11 WebAssembly links\n    with; the native WASM stage still builds 3.1.56 for net9/net10.\n  * .NET 11 SDK images moved base OS, so Dockerfiles use -resolute and\n    -nanoserver-ltsc2025.\n\n~~ Xcode 27.2 requires the GoldenGate macOS image ~~\n\nWorkload set 11.0.100.1 recommends Xcode 27.2, and _ValidateXcodeVersion\nenforces it whenever an Apple app is built. Hosted Azure DevOps macOS\nimages are Intel and stop at Xcode 26.6, so the public, package and tests\npipelines run macOS jobs on AcesShared with the GoldenGate image, as\ndotnet/maui and dotnet/macios do.\n\n  * GoldenGate is arm64, so install-openjdk.ps1 selects the arm64 JDK.\n  * The tvOS simulator platform is installed in internal builds too.\n  * The oldest iOS simulator leg moves to 26.5.\n  * Xcode 27's iOS SDK requires the scene lifecycle (MT7199), so the Uno\n    iOS heads declare a UIApplicationSceneManifest and register a\n    SceneDelegate derived from UnoUISceneDelegate.\n  * The macOS web sample goldens are re-baselined for macOS 27 text\n    rendering.\n\n~~ Android API 24 floor and API 37 toolchain ~~\n\nThe oldest emulator leg moves to API 24, the new minimum.\nANDROID_PLATFORM_VERSIONS is 24,36,37.0, because the sdkmanager package\nis platforms;android-37.0. Build tools move to 36.0.0 and 37.0.0. The\nBasic Android sample builds only 64-bit RIDs, since .NET 11 Android\nRelease uses CoreCLR runtime packs with no 32-bit variants (NETSDK1181).\nIt also drops its hard-coded uses-sdk, which fell below the new minimum\n(XA1036/XA4216).\n\n~~ Keep Mac Catalyst device tests meaningful ~~\n\nDebug arm64 Mac Catalyst builds default to SDK-only trimming, which\nstrips [LibraryImport] metadata that\nApiTest.LibraryImportsUseCdeclCallingConvention inspects. The device test\nproject sets MtouchLink=None for Debug. IsMac is false on Mac Catalyst,\nso the SKTypefaceTest release-data skips also check IsMacCatalyst.\n\n~~ .NET 11 cross-build images lack ar ~~\n\nThe azurelinux-3.0-net11.0-cross-* prereqs images do not include\nbinutils. Without ar, the glibc build cannot extract .deb archives and\nthe musl build cannot archive static libraries, so both Dockerfiles\ninstall binutils.\n\n~~ Keep the Blazor package readable by .NET 10 SDKs ~~\n\nThe .NET 11 SDK packs static web assets from the first listed TFM. With a\nnet11.0 representative it emits a JSON manifest + .targets layout that\nthe .NET 10 SDK cannot read, and drops the build props the package\nimports, so consumers fail with MSB4019. SkiaSharp.Views.Blazor lists\nTFMPrevious first, so the package keeps the .props layout that every\nsupported SDK reads. The private _UseJsonManifestPackaging property was\nnot used.\n\n~~ Browser samples on POSIX-locale agents ~~\n\nOn Linux agents headless Chromium reports navigator.language as\nen-US@posix, which the .NET 11 WebAssembly runtime rejects with\nCultureNotSupportedException. The Playwright browser context pins Locale\nto en-US alongside its viewport and color scheme.\n\n~~ Stable Uno 7 for .NET 11 ~~\n\nThe Uno 7 dev builds were compiled against a preview Java.Interop and\nfail on .NET 11 GA with CS1705. Uno.Sdk moves to 7.0.22, Uno.WinUI to\n7.0.65 (which Uno.Sdk pins exactly, so there is no NU1605 downgrade) and\nSkiaFiddle's Uno.Monaco.Editor to 7.0.1. This carries the bump from\n#5775.\n\n~~ Self-contained Windows device test app ~~\n\nThe Windows device test app is registered as an MSIX package and\nactivated by Windows, so it does not inherit the job's DOTNET_ROOT. A\nframework-dependent app therefore needs .NET 11 installed machine-wide,\nwhich agent images may not have. The Windows target is now\nSelfContained, so it no longer depends on the agent image.\n\n~~ Stop NativeAssets projects rebuilding on every build ~~\n\nNativeAssets.Build.targets set DebugType=None, but .targets files are\nimported after the SDK decides CoreCompile produces a .pdb. The .pdb\noutput never existed, so every build of a NativeAssets project was out\nof date and rebuilt its dependants. The Android device tests pre-build\nthe app so ILLink does not run alongside the emulator. Their\n\"dotnet test --no-build\" step still runs Build, though, so it recompiled\nand re-linked the app while the emulator ran, exhausting the hosted\nagent. The setting moves to binding/Directory.Build.props for\n.NativeAssets. projects, which makes those builds incremental. Package\ncontents are unchanged.\n\n~~ Free C: on Windows hosted agents ~~\n\nC: holds the SDK, workloads and Docker's image store, and the .NET 11\nnanoserver-ltsc2025 images filled it during the Windows Docker sample\njob. free-disk-space.ps1 now also removes msys64, GHC, Miniconda, Rust\nand the Go, Ruby and PyPy tool caches on Windows. CodeQL is kept, because\nthe package pipeline runs CodeQL analysis.\n\n~~ API-diff reference packs follow TFMCurrent ~~\n\nThe API-diff engine resolves referenced assemblies from one search path,\nso its MAUI and Apple reference packs must match the newest assemblies.\napi-diff-tools.cake and VERSIONS.txt move to Microsoft.Maui.* 11.0.10\nand Microsoft.<platform>.Ref.net11.0_27.2, as #3514 did for .NET 10.\nTizen and Microsoft.Maui.Controls.Compatibility have no .NET 11 release\nand stay on their last versions.\n\n~~ Capture the update process in the update-dotnet skill ~~\n\nThe .NET update guide had grown by appending each release and listed\nfiles that no longer existed. The update-dotnet skill (/update-dotnet\n<major>) now owns the process:\n  1. Read the toolchain inputs from the new SDK.\n  2. Stop for maintainer decisions.\n  3. Inventory references and edit in dependency order.\n  4. Validate in public and internal CI.\n\nIts find-dotnet-references.py replaces the hand-maintained file lists. It\nreports every hard-coded TFM, SDK band, Docker tag, setup channel and\npackage pin for the given majors, plus the toolchain files that carry no\nversion string but must still be reviewed. The detailed guide lives in\nthe skill as references/guide.md, and\ndocumentation/dev/updating-dotnet-version.md is a short pointer to it.\n\nCo-authored-by: Ramez Ragaa <ramezragaa@proton.me>\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\nCo-authored-by: Alex Soto <alex@soto.dev>\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
       "community": false,
       "tag": "product"
     },
-    "5752": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5752",
+    "5920": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5920",
+      "title": "[CI] Add focused progress reporting to ci-status",
+      "body": "[CI] Add focused progress reporting to ci-status (#5920)\n\nLet `/ci-status` answer a single PR, branch, commit or build query while\nleaving the existing cross-branch health report intact. The collector uses\nthe existing pipeline registry and Azure DevOps authentication helpers,\nthen writes JSON, a self-contained HTML dashboard and a console summary.\nWatch mode refreshes while any resolved run is pending or running.\n\n~~ Associate runs with the requested target ~~\n\nPR, merge and branch refs can identify different builds, so branch recency\nalone is not reliable evidence. Match Public PR runs by\n`triggerInfo.pr.number` and flag a run whose `pr.sourceSha` differs from\nthe PR head. Match Package runs by the PR head or merge SHA in\n`sourceVersion`; match Tests to the exact Package run in\n`resources.pipelines.SkiaSharp`. A Tests lookup remains `waiting` while\nthat Package run is pending or running, then reports a missing run if no\nconsumer is found. Direct Public-build queries do not infer internal runs.\nKeep missing and failed lookups explicit rather than substituting another\nbuild. Searches are bounded by the configured recent-run scan.\n\n~~ Show progress without conflating completion and success ~~\n\nAggregate timeline stages, jobs and tasks into per-state counts. Completion\nincludes terminal failures, cancellations and skips; unknown results remain\ndistinct and are not counted as done. The dashboard uses light state fills,\na responsive stage grid and wrapping job tiles; running tiles show finished\nsteps, and failed or running stages open by default. Include task-level\nerror issues in job details and show durations. Percentages describe work\ncreated so far, not time estimates, since later stages may add jobs.\n\nValidation: `python3 -m unittest discover -s\n.agents/skills/ci-status/scripts/tests -p \"test_*.py\"` passed 15 tests,\nincluding PR-head staleness, exact Package-to-Tests association, waiting\nstate and timeline-state accounting. Live target dashboards were also\nchecked in the browser.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5914": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5914",
+      "title": "Make release audits and Skia reviews resilient",
+      "body": "* Harden release audit and Skia review tooling\n\nFall back to NuGet v2 and the website when the v3 feed is unavailable, while preserving exact publication and package provenance checks. Accept upstream main when validating Skia review reports.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Fix NuGet fallback test session scope\n\nKeep the mocked gallery session visible to the publishing module in both PowerShell invocation modes.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5899": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5899",
+      "title": "docs: regenerate API diffs and release notes",
+      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+      "author": "github-actions[bot]",
+      "community": false,
+      "tag": "internal"
+    },
+    "5897": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5897",
+      "title": "Raise release-notes PR file limit to 150",
+      "body": "The automatic release-notes PR has been blocked since 2026-11-27 by the\nsafe-outputs create-pull-request limit of 100 files (recent runs produced\n116 and 131 files).\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5882": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5882",
+      "title": "Compute ANGLE resource locations as unsigned",
+      "body": "Update the ANGLE warning patch to match the upstream review on the\nnarrowing-conversion CL: GetResourceLocation now accumulates the array\nindex into a GLuint result instead of narrowing it back to GLint.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5879": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5879",
+      "title": "[M159] Sync the software path mask clamping fix",
+      "body": "[M159] Sync the software path mask clamping fix (#5879)\n\nRequires: https://github.com/mono/skia/pull/476\nChanges: https://github.com/mono/skia/compare/436352e4a9d8146ce18d2dedfc84bd8c91da18c3...ea813f0e2f9468406babdc1ee589d41eddd48167\nChanges: https://github.com/google/skia/compare/b809e72312b060cfa2d865369b434840cf6c7538...220d4fc2d73c6361ac43263d2864bd19762117c0\n\nUpdate the SkiaSharp m159 native pin and Component Governance provenance\nfor an upstream Ganesh software path rendering fix. Large translations\ncancelled by path coordinates can round a CPU-computed mask domain\ninward. GrTextureEffect may then omit shader clamping and sample stale\ntexels outside the initialized portion of a reused approximate-fit mask.\nUpstream removes that domain so the mask subset retains clamping when it\ndoes not fill the backing texture.\n\nThe upstream regression seeds the reused mask with different coverage and\ncompares the rendered pixels under large translations and non-unit scales.\nUpstream reports 30 assertion failures before the fix and 44 passing Linux\nOpenGL and Vulkan tests afterward. SkiaSharp native builds disable Skia\ntools, so their native-artifact tests do not run that regression.\n\nThe parent PR's reported Linux source build and managed test suite passed\nagainst reviewed native commit a1abe30f24220c05c68a95d922e3348e29f4803e.\nThe landed two-parent merge ea813f0e2f9468406babdc1ee589d41eddd48167\ncontains that commit and has the same tree; repinning to it preserves the\nreviewed sources but is not another runtime test. Record that merge in the\nsubmodule and cgmanifest, and record upstream chrome/m159 commit\n220d4fc2d73c6361ac43263d2864bd19762117c0. The fork C API and DEPS are\nunchanged, regenerated bindings match, and package and ABI versions remain\nunchanged for this same-milestone sync.\n\nCo-authored-by: Julia Lavrova <jlavrova@google.com>\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "5887": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5887",
       "title": "Update issue template version dropdowns",
       "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
       "author": "github-actions[bot]",
       "community": false,
       "tag": "internal"
     },
-    "5745": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5745",
-      "title": "Update 4.159 release support tier",
-      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
-      "author": "mattleibow",
-      "community": false,
-      "tag": "internal"
-    },
-    "5749": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5749",
+    "5888": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5888",
       "title": "docs: regenerate API diffs and release notes",
       "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
       "author": "github-actions[bot]",
       "community": false,
       "tag": "internal"
     },
-    "5744": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5744",
+    "5885": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5885",
+      "title": "docs: regenerate API diffs and release notes",
+      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+      "author": "github-actions[bot]",
+      "community": false,
+      "tag": "internal"
+    },
+    "5881": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5881",
       "title": "Update issue template version dropdowns",
       "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
       "author": "github-actions[bot]",
       "community": false,
       "tag": "internal"
     },
-    "5734": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5734",
-      "title": "docs: regenerate API diffs and release notes",
-      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
-      "author": "github-actions[bot]",
-      "community": false,
-      "tag": "internal"
-    },
-    "5733": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5733",
-      "title": "docs: regenerate API diffs and release notes",
-      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
-      "author": "github-actions[bot]",
-      "community": false,
-      "tag": "internal"
-    },
-    "5732": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5732",
-      "title": "Synchronize post-deadline screenshot confirmation test",
-      "body": "* Investigate screenshot deadline regression\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Synchronize post-deadline screenshot confirmation test\n\nThe confirmation fixture wrote a matching screenshot but awaited a 20ms timer before completing capture. When that continuation is delayed beyond the bounded confirmation budget, Golden correctly reports the cached 2x2 first mismatch instead.\\n\\nControl the pending confirmation explicitly, preserving real asynchronous capture coverage and the original deadline. Assert the expired budget, pending second capture, 2x2-to-4x4 transition, exactly two attempts, and successful attachment behavior without changing production retries or tolerances.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+    "5883": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5883",
+      "title": "Update 4.158 release support tier",
+      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
       "author": "mattleibow",
       "community": false,
       "tag": "internal"
     },
-    "5723": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5723",
-      "title": "Fix OpenJDK validation with JVM diagnostics and task retries",
-      "body": "Match javac's version at the start of any output line so JAVA_TOOL_OPTIONS diagnostics do not reject a valid JDK. Keep exit-code and requested-major validation unchanged, and overwrite archive files on retry after a complete or partial extraction.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+    "5872": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5872",
+      "title": "Enable critical compiler warnings in ANGLE builds (UWP and WinUI)",
+      "body": "* Enable critical compiler warnings for UWP ANGLE\n\nSet MSVC warning level 3 and remove upstream C4244/C4267 command-line suppressions for winuwp. Apply the pinned Chromium/zlib adaptation idempotently and fail explicitly when its context changes. Desktop WinUI flags and Guardian policy remain unchanged.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Use GN warning overrides and fix ANGLE narrowing diagnostics\n\nKeep critical warning selection in the SkiaSharp GN config instead of patching Chromium and zlib build files. Re-enable C4244/C4267 after generic flags through language-specific flags, retaining existing warnings-as-errors policy.\\n\\nResolve the C4267 errors exposed by Windows CI with explicit bounded conversions. Check extension indices before narrowing so invalid values cannot silently wrap.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Enable critical compiler warnings for WinUI ANGLE too\n\nWinUI (desktop) ANGLE uses the same MSVC config as UWP and has the same\nBinSkim BA2007 findings; they were only hidden by the 1ES auto-baseline.\nApply /W3 and the C4244/C4267 enables to every MSVC ANGLE build and\nrename the source patch since it is no longer UWP-specific.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Fix additional ANGLE warnings with minimal patch\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Simplify ANGLE patch process calls\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Trim ANGLE warning patch to build inputs\n\nKeep only the checked-in sources compiled by SkiaSharp ANGLE builds; do not modify the generator or its verification hashes.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Apply complete upstream ANGLE warning fix\n\nInclude ANGLE CL 8872148 patch set 2 bounds checks, generator changes, and hashes regenerated for the pinned ANGLE revision.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Include provisional ANGLE narrowing fixes for libANGLE sites\n\nAdds the ANGLE CL 8872148 follow-up delta (local 3372b0f1) covering\nC4267 in ShaderVars.cpp, blocklayout.cpp, ProgramExecutable.cpp,\nState.cpp and angletypes.cpp/h exposed by Windows CI build 1701524.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Use ANGLE CL 8872148 PS4 narrowing fixes\n\nReplace the PS3 assert-based fixes with PS4's plain static_casts.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Update ANGLE warning fixes and collect complete MSVC diagnostics\n\nKeep /WX and all BA2007 critical warnings enabled. Use the provisional upstream follow-up for the new C4267, C4146 and C4018 sites, without palette widening or the unrelated static_assert change. Disable C4334 only for C++ and temporarily keep Ninja going to expose remaining warnings in one run.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Update ANGLE warning patch to PS5b and drop temporary ninja -k 0\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Update ANGLE warning patch to PS6 (PackColorMask return type only)\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
       "community": false,
       "tag": "internal"
     },
-    "5721": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5721",
+    "5867": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5867",
       "title": "docs: regenerate API diffs and release notes",
       "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
       "author": "github-actions[bot]",
       "community": false,
       "tag": "internal"
     },
-    "5717": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5717",
-      "title": "docs: regenerate API diffs and release notes",
-      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
-      "author": "github-actions[bot]",
-      "community": false,
-      "tag": "internal"
+    "4540": {
+      "url": "https://github.com/mono/SkiaSharp/pull/4540",
+      "title": "[UWP] Add modern .NET UWP views and native integration",
+      "body": "[UWP] Add modern .NET UWP views and native integration (#4540)\n\nFixes: https://github.com/mono/SkiaSharp/issues/2746\nContext: https://github.com/mono/SkiaSharp/pull/5155\nContext: https://github.com/mono/SkiaSharp/pull/4540#issuecomment-5124287682\nContext: https://github.com/mono/SkiaSharp/pull/4540#issuecomment-5158712361\n\nSupport the in-box Windows.UI.Xaml stack on modern .NET by sharing the\nWinUI rendering implementation while retaining platform-specific package,\nWinRT component and ANGLE build identities. Reuse the Win32 Skia and\nHarfBuzz binaries rather than introducing another core native build.\n\n~~ Modern UWP public programming model ~~\n\nAdd SkiaSharp.Views.UWP for net10.0-windows10.0.26100.0, with a declared\nminimum Windows version of 10.0.17763.0. This supports modern .NET UWP;\nit does not restore the legacy uap10.0 target reported in #2746.\n\nExpose SKXamlCanvas for CPU drawing, SKSwapChainPanel for ANGLE-backed\nGPU drawing, AngleSwapChainPanel, UWPExtensions and the corresponding\nPaintSurface event arguments in SkiaSharp.Views.UWP. Drawing callbacks\nreceive control-managed surfaces; the CPU surface is disposed after the\ncallback, while GPU resources are released when the context is destroyed.\n\nUse SkiaSharp.Views.UWP as the assembly identity, distinct from WinUI's\nSkiaSharp.Views.Windows. SkiaSharp.NativeAssets.UWP supplies the UWP ANGLE\nlibraries, native helper and managed projection for win-x86, win-x64 and\nwin-arm64, not a new libSkiaSharp or libHarfBuzzSharp. Reactivate its\npreviously obsolete package ID, register the Views package, and include the\nUWP assemblies in signing, version tracking and the Windows solutions.\nThe sample exercises this combination; that is not Store-certification\nevidence for the declared OS and architecture range.\n\n~~ Share implementation without changing WinRT platform identities ~~\n\nMove the WinUI controls and EGL context sources to\nSkiaSharp.Views.WinRT.Shared, compiled by the UWP and WinUI project heads.\nSelect Microsoft.UI.Xaml and DispatcherQueue for WinUI, and\nWindows.UI.Xaml and CoreDispatcher for UWP. The UWP UI-thread render loop\nuses its completion source to wait for the dispatched frame.\n\nMove BufferExtensions and PropertySetExtensions from the WinUI native\nproject into SkiaSharp.Views.WinRT.Native.Shared. Retain separate IDL,\nPCH, project and projection heads: UWP uses its own runtime-class namespace\nand AppContainer/WindowsApp.lib contract; WinUI retains its desktop and\nWindows App SDK contract. NativeNamespace.h rejects missing or conflicting\nplatform defines. Buffer access still uses IBufferByteAccess, and the\nPropertySet helpers still insert explicitly typed WinRT property values.\nInclude the shared native sources in both cache dependency sets.\n\nPreserve WindowsExtensions for the Windows WinUI build by testing\nWINUI && WINDOWS. Testing WINUI alone would rename the UWPExtensions\nclass consumed by non-Windows Uno builds, which also define WINUI.\nUpdate Uno's source link and document the compilation-symbol boundary.\nThe pointer-based GLES/EGL prerequisite from #5155 is already in the base;\nthis change does not reimplement its Apple or Tizen caller conversions.\n\n~~ Respect runtime availability of XamlRoot for CPU DPI tracking ~~\n\nThe UWP minimum predates XamlRoot. Probe\nApiInformation.IsPropertyPresent(\"Windows.UI.Xaml.UIElement\", \"XamlRoot\")\nrather than selecting DPI handling solely at compile time. Use\nXamlRoot.RasterizationScale when available and DisplayInformation.LogicalDpi\notherwise, with matching load/unload subscriptions. WinUI uses XamlRoot.\nUpdate the bitmap brush scale when the fallback DPI changes, so bitmap\npixels and XAML layout stay aligned. This guard preserves the older-OS\npath; the reported device execution was on Windows 11.\n\n~~ Select the ANGLE interface explicitly for UWP rendering ~~\n\nThe UWP implementation reported an indirect-call-guard failure in\ngr_glinterface_create_native_interface after background idle. Select\nGRGlInterface.CreateAngle for the UWP SKSwapChainPanel instead of probing\nthe native GL interface first, matching its EGL context.\n\nKeep WinUI's existing GRGlInterface.Create call in this change. The author\nconfirmed that the conditional deliberately limited the change to UWP.\nSuccessful sample rendering demonstrates ANGLE bring-up, not a diagnosis\nof the original CFG failure or proof of suspend/resume correctness.\n\n~~ Share the ANGLE build while retaining the XAML-specific variants ~~\n\nExtract the existing WinUI checkout and build steps into SyncAngle,\nAngleGnArgs and BuildAngle in angle-shared.cake. Preserve revision-pinned\ncheckout, dependency synchronization, conventional import-library/PDB\nnames, the SkiaSharp GN config and the Windows SDK resource compiler.\nUse the configured Visual Studio LLVM installation for Chromium's expected\nclang-cl location; fail when that compiler is missing rather than selecting\nanother installation.\n\nMark .patch and .diff as -text so Git does not convert their line endings.\n\nWinUI retains Windows App SDK/WebView2 preparation and its ANGLE variants.\nUWP builds libEGL and libGLESv2 with target_os='winuwp' and\nangle_is_winappsdk=false for the in-box XAML stack. Add x86, x64 and arm64\nproducer jobs, cache coverage and native-artifact merge inputs.\n\nThe pinned ANGLE chromium/8118 already derives ANGLE_ENABLE_WINDOWS_UWP\nfrom the non-desktop WINAPI_FAMILY in platform.h, and its\nIsWindowsVersionOrLater UWP branch bypasses VerifyVersionInfoW and\nVerSetConditionMask. An unpatched winuwp/arm64 build succeeded, so this\nintegration does not carry custom replacements for those version helpers.\n\n~~ Keep the Store CRT boundary while enabling native CFG ~~\n\nUWP ANGLE initially linked desktop MSVCP140/VCRUNTIME140 imports while the\nUWP native helper linked their _APP counterparts. The shared Spectre\n/LIBPATH selected desktop CRT import libraries ahead of the Store paths.\nApply that library-path override only when current_os != \"winuwp\".\nUWP then uses the Store CRT selected by its toolchain; the desktop WinUI\nbuild keeps its existing Spectre library path.\n\nThe Store CRT does not supply the Spectre runtime-library variants, so\nUWP artifacts are excluded from that PDB marker policy. This is separate\nfrom Control Flow Guard: compile the UWP native helper with\nControlFlowGuard=Guard and link with ControlFlowGuard=true plus\n/DEBUGTYPE:CV,FIXUP. Its x86, x64 and arm64 binaries were checked for\nGUARD_CF and CF instrumentation. Reused Win32 Skia retains its own\nstatic-CRT build contract.\n\n~~ Use standard C++20 coroutine support with the v145 toolchain ~~\n\nBuild the new UWP native component with v145, matching the repository's\ndeclared Visual Studio toolchain rather than requiring the older v143\nplatform-toolset registration.\n\nOn the CI MSVC 14.51 image, C++/WinRT's C++17 configuration added /await\nand included experimental/coroutine, failing pch.cpp with STL1011.\nSelect stdcpp20 like the WinUI component. Merely disabling /await would\nstill leave the generated C++17 header path; C++20 selects the standard\ncoroutine header instead. Local /showIncludes verification found no\nexperimental coroutine header, and the three UWP native CI jobs pass at\nd33acec5825. The helper implementations do not use coroutines.\n\n~~ Pair CsWinRT versions with their SDK and signing contracts ~~\n\nUse stable CsWinRT 2.3.1 and Windows SDK package 10.0.26100.87 for the\nUWP Views and projection projects, with the UWP SDK values defined in\nSkiaSharp.Build.props. Do not force that pair onto the existing WinUI\nprojection: retain its 19041 SDK package 10.0.19041.38 and update CsWinRT\nfrom 2.0.4 to 2.1.6. The author reported the newer CsWinRT pair as\nincompatible with the WinUI SDK selection.\n\nGate post-CsWinRT signing on SignAfterCsWinRTIIDOptimizer rather than\nthe presence of CsWinRTIncludes. WinUI opts in to signing after\nCsWinRTReplaceForPatchedRuntime; UWP uses the normal CoreCompile signing\npath. The UWP native project disables linker-generated Windows metadata,\nand its packaged managed projection is distinct from WinUI's retained\nWinMD outputs.\n\n~~ Give UWP artifacts explicit native-test policies ~~\n\nArtifactCoverage rejected the new uwp outputs because they had no\ninventory entries. Enumerate the UWP helper and ANGLE DLLs and PDBs for\nx86, x64 and arm64, plus the architecture-neutral managed projection.\nAssign their dependency, symbol and runtime-marker policies explicitly\ninstead of treating them as desktop artifacts.\n\nRequire VCRUNTIME140_APP.dll on native UWP DLLs and reject hard\nVCRUNTIME/MSVCP imports that are not _APP variants. The managed projection\nkeeps the non-AppCrt policy; delay imports remain distinct. Accept its\nportable PDB and verify its DLL CodeView identity and readable CLI metadata,\nwhile native PDBs remain subject to the MSF identity checks.\n\nThe added CheckUwpDependencies build check examines the helper and managed\nprojection for desktop CRT prefixes. The artifact suite also checks ANGLE\nand requires the Store runtime import on native UWP binaries.\n\nThe Native tests (Linux) check and the UWP helper/ANGLE producer checks\nreport success for CI build 1679151 at the current PR head. These assertions\ninspect artifacts; they do not certify Store API usage or device lifecycle.\n\n~~ Separate UWP and WinUI ARM64 API Scan surrogates ~~\n\nExtend API Scan preparation with x64 package surrogates for the UWP ARM64\nlibEGL, libGLESv2 and native helper. Their ANGLE filenames overlap WinUI's,\nso copy the UWP DLL/PDB pairs under surrogate-binaries/uwp and give the\nUWP mappings that symbol location. Reuse the package-copy helper and fail\nwhen a required surrogate file is absent.\n\nExtend the preparation fixture to include UWP symbols packages and assert\nthe emitted mappings and copied surrogate set. This validates scan input\npreparation, not an ARM64 runtime execution or a Store-certification pass.\n\n~~ Keep the sample's MSBuild and deployment requirements explicit ~~\n\nAdd a packaged UWP sample with CPU, animated GPU and pointer-drawing pages,\nincluding DPI-aware strokes, brush controls and Loaded/Unloaded animation\nmanagement. Provide self-contained publish profiles for win-x86, win-x64\nand win-arm64 with PublishAot enabled.\n\nModern UWP XAML build/deployment requires Visual Studio 2026 MSBuild in\nthe documented workflow. Supply the project without a solution file so\nthe dotnet-based sample discovery does not attempt to build it; this is\nnot automated UWP sample coverage. Document the MSBuild command and\nVisual Studio deployment that places the native assets in the package.\nThe in-repository sample imports both the core and UWP local-asset targets.\nThe UWP local target selects explicit Platform directories, but its AnyCPU\nRID branches still match win10-* rather than the package's win-* RIDs.\n\n~~ Use typed navigation results under NativeAOT ~~\n\nThe packaged AOT sample initially displayed blank page bodies. CsWinRT\nreturned the object-typed SelectedItem without the NavigationViewItem\nruntime-class shape expected by the type test, so navigation never ran.\nRead SelectedItemContainer as NavigationViewItemBase and dispatch from\nits Tag instead. Explicit page types avoid relying on runtime discovery\nof the object result.\n\nThe same package without this correction reproduced the blank pages.\nReal-mouse validation exercised CPU drawing, GPU animation, page changes\nand freehand drawing on x64 and x86/WOW64 packaged JIT and NativeAOT\nlayouts. ARM64 was build-validated, not run on hardware.\n\nCo-authored-by: FoggyFinder <foggyfinder@yandex.com>\nCo-authored-by: Charles Roddie <charles.roddie@summatic.co.uk>\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Alex Soto <alex@soto.dev>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "FoggyFinder",
+      "community": true,
+      "tag": "product",
+      "fixes": [
+        2746
+      ]
     }
   }
 }

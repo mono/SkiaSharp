@@ -21,6 +21,8 @@ Quick reference for `skia-review-schema.json` v1.0.
 Every section has `summary` (brief overview) and `recommendations` (actionable items for reviewer).
 
 **`companionPr` is required** — a Skia update always has a companion SkiaSharp PR.
+Both `meta.upstreamBranch` and `meta.oldUpstreamBranch` record the exact upstream
+ref: either `main` or a milestone branch such as `chrome/m159`.
 
 ## Scripts
 

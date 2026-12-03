@@ -282,29 +282,32 @@ $unshippedRollForward = Get-ReleaseAssignmentPlan `
 Assert-Equal 'assign' $unshippedRollForward.Status `
     'An unshipped preview could not roll forward to the next shipped milestone in its numeric line.'
 
-foreach ($unsafe in @(
-    Get-ReleaseAssignmentPlan `
-        -Kind 'pull-request' `
-        -Number 4826 `
-        -ViaPullRequest $null `
-        -CurrentMilestone '4.153.0-preview.1' `
-        -TargetMilestone '4.154.0-preview.1' `
-        -Milestones $assignmentMilestones `
-        -Tags $assignmentTags
-    Get-ReleaseAssignmentPlan `
-        -Kind 'issue' `
-        -Number 1234 `
-        -ViaPullRequest 4826 `
-        -CurrentMilestone '4.153.0-preview.1' `
-        -TargetMilestone '4.154.0-preview.1' `
-        -Milestones $assignmentMilestones `
-        -Tags $assignmentTags
-)) {
-    Assert-Equal 'blocked' $unsafe.Status `
-        'A forward move out of an earlier closed and shipped milestone was not blocked.'
-    Assert-True ($unsafe.Warning -match 'Refusing to move .* from earlier milestone') `
-        'A blocked assignment did not explain the safety invariant.'
-}
+$unsafe = Get-ReleaseAssignmentPlan `
+    -Kind 'pull-request' `
+    -Number 4826 `
+    -ViaPullRequest $null `
+    -CurrentMilestone '4.153.0-preview.1' `
+    -TargetMilestone '4.154.0-preview.1' `
+    -Milestones $assignmentMilestones `
+    -Tags $assignmentTags
+Assert-Equal 'blocked' $unsafe.Status `
+    'A pull request forward move out of an earlier shipped milestone was not blocked.'
+Assert-True ($unsafe.Warning -match 'Refusing to move .* from earlier milestone') `
+    'A blocked assignment did not explain the safety invariant.'
+
+# An issue fixed by backports into several lines keeps its first shipped milestone.
+$backportedIssue = Get-ReleaseAssignmentPlan `
+    -Kind 'issue' `
+    -Number 1234 `
+    -ViaPullRequest 4826 `
+    -CurrentMilestone '4.153.0-preview.1' `
+    -TargetMilestone '4.154.0-preview.1' `
+    -Milestones $assignmentMilestones `
+    -Tags $assignmentTags
+Assert-Equal 'kept' $backportedIssue.Status `
+    'An issue on an earlier shipped milestone was not kept there.'
+Assert-Equal $null $backportedIssue.Warning 'A kept issue blocked reconciliation.'
+Assert-Equal $null $backportedIssue.Operation 'A kept issue was reassigned.'
 
 $closedOnlyGuard = Get-ReleaseAssignmentPlan `
     -Kind 'issue' `
@@ -317,8 +320,8 @@ $closedOnlyGuard = Get-ReleaseAssignmentPlan `
         '4.153.0-preview.1' = [pscustomobject] @{ number = 74; state = 'closed' }
     } `
     -Tags @('v4.153.0-preview.1.26454.6')
-Assert-Equal 'blocked' $closedOnlyGuard.Status `
-    'A forward move out of an earlier closed milestone was not blocked without a shipped tag.'
+Assert-Equal 'kept' $closedOnlyGuard.Status `
+    'An issue on an earlier closed milestone was not kept there without a shipped tag.'
 
 $schedule = [pscustomobject] @{
     branch_point = '2026-07-27T00:00:00Z'

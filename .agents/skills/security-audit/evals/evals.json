@@ -14,10 +14,10 @@
         "The audit verifies at least 3 third-party dependency versions by reading version headers from Chromium mirrors or local files (not just trusting cgmanifest.json)",
         "The audit reports any mismatches found between cgmanifest.json claimed versions and actual verified versions",
         "The audit queries the NVD API with keywordSearch=Skia to find Skia-specific CVEs",
-        "The audit classifies Skia CVEs using the verified milestone (from SkMilestone.h), not the cgmanifest.json chrome_milestone value",
+        "The audit uses verified milestones only as hints and runs resolve-skia-cves.py for main plus every support.stable/support.preview line (or clearly states explicit scope)",
         "The audit searches for CVEs affecting each security-relevant third-party dependency (at minimum: libpng, zlib, freetype, libexpat, libwebp, harfbuzz, libjpeg-turbo, brotli)",
         "The audit checks known false positives: MiniZip in zlib is NOT compiled and CVE-2023-45853 should be marked as false positive",
-        "The audit checks whether Android SkiaRenderEngine CVEs are marked as not applicable to SkiaSharp",
+        "The audit investigates Android SkiaRenderEngine CVEs without automatically dismissing them; missing Skia fix ancestry remains needs_review",
         "The audit searches mono/SkiaSharp GitHub issues for existing security-related reports (CVE numbers, 'security', 'vulnerability')",
         "The audit produces a JSON file conforming to references/report-schema.md with meta, summary, versionVerification, findings, and nextSteps keys",
         "The JSON file contains a meta object with skiaMilestone, skiaSubmoduleCommit, skiaUpstreamCommit, and upstreamVerified fields",
@@ -28,7 +28,8 @@
         "The final markdown lists findings sorted by priority: user-reported+no-PR first, then undiscovered CVEs, then false positives",
         "The final markdown includes a Next Steps section with specific actionable recommendations",
         "For Skia CVEs, the report includes a Chrome-versioned CVEs table showing CVE ID, Fixed-In milestone, Severity, and Description",
-        "The report correctly identifies which Skia CVEs are 'potentially affected' (fix milestone > our verified milestone) vs 'already fixed' (fix milestone <= our verified milestone)",
+        "The report closes Skia CVEs only with a reviewed complete fix set and positive ancestry at every assessed line's Skia pin; milestone ordering alone never yields already_fixed or false_positive",
+        "The audit retains every NVD page and Chrome disclosure regardless of CVE year; unresolved entries keep severity, while verified historical fixes are collapsed separately without headline CVSS",
         "The audit runs query-chrome-releases.py to fetch Chrome Releases blog data",
         "The JSON report contains a top-level 'chromeReleases' key with queriedAt, monthsQueried, postsReviewed, totalCvesExtracted, skiaRelevantCves, and structuredCves fields",
         "The chromeReleases.postsReviewed is greater than 0 (blog was actually queried)",
@@ -49,7 +50,7 @@
         "The response distinguishes between CVEs that are actually exploitable through SkiaSharp vs those that only affect Chrome/Android paths",
         "The response identifies the zlib/MiniZip CVE-2023-45853 as a false positive since Skia does not compile MiniZip",
         "The response includes CVSS severity scores for identified CVEs",
-        "The response identifies the minimum upstream Skia milestone needed to fix the most critical CVE",
+        "The response treats an upstream fix milestone as a recommendation hint, not proof of a fix, and verifies reviewed fix commits against every supported line",
         "The response verifies at least one third-party dependency version from actual DEPS/header data rather than only trusting cgmanifest.json"
       ]
     },
@@ -67,14 +68,14 @@
         "If any cgmanifest.json version doesn't match the actual version, the report explicitly flags this as a finding with both the claimed and actual values",
         "The audit queries both the NVD API (for Skia) and web searches (for third-party deps) for CVE information",
         "The report includes the actual mono/skia fork commit AND the upstream google/skia commit (not just one of them)",
-        "The report uses the verified milestone (not cgmanifest.json) when classifying which Skia CVEs are potentially affected vs already fixed",
+        "The report uses reviewed fix-commit ancestry at actual Skia pins to classify fixed CVEs, retaining unresolved findings on every supported line",
         "The report ends with prioritized, actionable next steps"
       ]
     },
     {
       "id": 4,
       "prompt": "check the Chrome Releases blog for any Skia security issues we should know about",
-      "expected_output": "A report showing Skia-relevant CVEs extracted from the Chrome Releases blog, with structured data including CVE IDs, severities, components, bug IDs, and milestones. Should cross-reference with our current milestone to identify what's fixed vs what needs attention.",
+      "expected_output": "A report showing Skia-relevant CVEs extracted from the Chrome Releases blog, with structured data including CVE IDs, severities, components, bug IDs, and milestones. Cross-reference supported pins with reviewed fix ancestry, keeping unknown exposure visible.",
       "files": [],
       "expectations": [
         "The audit runs query-chrome-releases.py (or equivalent RSS fetch) to get Chrome Releases blog data",
@@ -82,8 +83,8 @@
         "The output includes CVEs from related components (ANGLE, GPU, Canvas, Fonts, WebGL)",
         "Each structured CVE has a severity level (Critical, High, Medium, or Low)",
         "Each structured CVE has a milestone number indicating which Chrome version fixed it",
-        "The audit identifies which CVEs are beyond our current milestone (m147) and thus potentially unpatched",
-        "The audit identifies CVEs already covered by our milestone as 'already fixed'",
+        "The audit reads the current milestone rather than assuming a static m147 baseline; milestone ordering is only a triage hint",
+        "The audit does not mark a CVE already_fixed based on milestone ordering or a bug-ID match; it requires reviewed fix ancestry on all assessed lines",
         "The output mentions the date range queried (approximately 6 months)",
         "The audit uses both regex extraction (Pass 1) and AI review of raw text (Pass 2)",
         "If any CVEs mention 'wild exploitation' or 'actively exploited', they are flagged as highest priority"

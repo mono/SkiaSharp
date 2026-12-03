@@ -33,7 +33,7 @@ public abstract class MauiTestBase(ITestOutputHelper output) : PlatformTestBase(
     protected abstract string PlatformName { get; }
     
     /// <summary>
-    /// Target framework moniker (e.g., "net10.0-android", "net10.0-ios")
+    /// Target framework moniker (e.g., "net11.0-android", "net11.0-ios")
     /// </summary>
     protected abstract string TargetFramework { get; }
     
@@ -176,8 +176,8 @@ public abstract class MauiTestBase(ITestOutputHelper output) : PlatformTestBase(
         var relativeProjectDir = projectName;  // Relative to TestDir
         
         // Create project (run from TestDir to pick up global.json). Pin the template to the shared
-        // BaseFramework (net10.0) so the generated TFMs always match the framework the harness
-        // builds below — the installed MAUI template can otherwise default to a newer (e.g. net11.0)
+        // BaseFramework (net11.0) so the generated TFMs always match the framework the harness
+        // builds below — the installed MAUI template can otherwise default to a newer (e.g. net12.0)
         // framework even when the SDK is pinned, since its default comes from the MAUI workload.
         await Run("dotnet", $"new maui -n {projectName} -o {relativeProjectDir} -f {BaseFramework}");
 

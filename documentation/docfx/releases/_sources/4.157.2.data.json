@@ -1,0 +1,108 @@
+{
+  "format": 6,
+  "version": "4.157.2",
+  "family": "skiasharp",
+  "status": "stable",
+  "banner": {
+    "kind": "stable",
+    "date": "December 2, 2026",
+    "nuget_url": "https://www.nuget.org/packages/SkiaSharp/4.157.2",
+    "preview_nuget_url": null,
+    "github_release_url": "https://github.com/mono/SkiaSharp/releases/tag/v4.157.2"
+  },
+  "harfbuzz": {
+    "version": "14.4.0.202",
+    "api_diff_link": "harfbuzzsharp/14.4.0.202/index.md",
+    "prs": []
+  },
+  "supersedes": [],
+  "superseded_by": null,
+  "api_links": [
+    {
+      "label": "SkiaSharp API diff",
+      "href": "4.157.2/index.md"
+    },
+    {
+      "label": "HarfBuzzSharp API diff",
+      "href": "harfbuzzsharp/14.4.0.202/index.md"
+    }
+  ],
+  "tallies": {
+    "product": 1,
+    "mixed": 1,
+    "internal": 1
+  },
+  "breaking_candidates": [],
+  "contributors": [],
+  "previews": [],
+  "shipments": [
+    {
+      "tag": "v4.157.2",
+      "core_version": "4.157.2",
+      "public_version": "4.157.2",
+      "channel": "stable",
+      "label": "Stable",
+      "previous_tag": "v4.157.1",
+      "target_sha": "6ceca0b53672b2938fab67adc3173566a7e3ed0a",
+      "date": "2026-12-02",
+      "changelog_url": "https://github.com/mono/SkiaSharp/compare/v4.157.1...v4.157.2",
+      "prs": [
+        5871,
+        5901,
+        5917
+      ],
+      "attributions": [
+        {
+          "display": "@mattleibow",
+          "kind": "human",
+          "first_time": false
+        },
+        {
+          "display": "SkiaSharp Release Bot",
+          "kind": "automation"
+        },
+        {
+          "display": "Simon Cropp",
+          "kind": "human"
+        },
+        {
+          "display": "Alex Soto",
+          "kind": "human"
+        },
+        {
+          "display": "GitHub Copilot",
+          "kind": "ai"
+        }
+      ]
+    }
+  ],
+  "prs": {
+    "5917": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5917",
+      "title": "[M157] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4",
+      "body": "[M157] Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4 (#5917)\n\nRequires: https://github.com/mono/skia/pull/486\nChanges: https://github.com/mono/skia/compare/2d1eb2a417b039035671671ac998ec8fbf3b4c95...c28a80b6a71f4a5ec5d9f4a2a92a238450d42a87\n\nAdvance the Skia submodule and the mono/skia cgmanifest.json commitHash\nto the release/4.157.x merge of mono/skia#486. That merge pins Brotli\n1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4, and compiles Expat\nwith the no_strict_aliasing config.\n\n~~ Component Governance versions ~~\n\nRecord the new versions, revisions and version sources for brotli,\nexpat, libpng and zlib so the manifest matches the pinned DEPS.\n\n~~ Separate ANGLE zlib registration ~~\n\nANGLE pins its own zlib through its DEPS (chromium/8118 at 456ae730,\nupstream 1.3.2), and this change does not update it. Register it as an\nANGLE-only zlib component so the Skia zlib entry can report 1.4 without\nmisdescribing ANGLE's copy.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "5901": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5901",
+      "title": "[4.157.x] Fix Windows x64 longjmp crash",
+      "body": "[4.157.x] Fix Windows x64 longjmp crash (#5901)\n\nFixes: #5854\nContext: #5827, #5645, llvm/llvm-project#244137\nContext: Windows x64 source-build and benchmark run:\nhttps://github.com/mono/SkiaSharp/actions/runs/46496458374\n\nLLVM 22+ can place the CFG long-jump target one byte past the actual\nsetjmp return address when Windows EH padding emits a nop after the call.\nWindows then rejects the target and terminates the process during libjpeg\nor libpng error recovery, including malformed JPEG decoding and lazy PNG\nrendering to PDF.\n\nLink x64 clang builds with /guard:cf,nolongjmp. This retains indirect-call\nCFG while omitting the miscomputed long-jump table. The change is limited\nto x64 clang; other architectures and toolchains retain /guard:cf. The\nrelease branch's existing compiler flags are otherwise preserved. This\nworkaround can be removed once LLVM fixes the issue.\n\nAdd codec regressions for malformed JPEG and PNG headers, plus PDF tests\nfor drawing lazy PNG images directly and through shaders. The Windows x64\nsource-build run passed the native build, managed build, and benchmark\nsteps; it did not run these new malformed-input regressions.\n\nCo-authored-by: Simon Cropp <simon.cropp@gmail.com>\nCo-authored-by: Alex Soto <alex@soto.dev>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "mixed",
+      "fixes": [
+        5854
+      ]
+    },
+    "5871": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5871",
+      "title": "Bump to the next version (4.157.2) after release",
+      "body": "Co-authored-by: SkiaSharp Release Bot <noreply@github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    }
+  }
+}

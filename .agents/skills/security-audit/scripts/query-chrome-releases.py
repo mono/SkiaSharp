@@ -57,7 +57,7 @@ DEFAULT_KEYWORDS = [
 
 # Components that are relevant to SkiaSharp
 RELEVANT_COMPONENTS = [
-    "Skia", "ANGLE", "Canvas", "Fonts", "GPU", "Graphics",
+    "Skia", "ANGLE", "Canvas", "Fonts", "GPU", "Graphics", "GFX",
     "Compositing", "WebGL", "Vulkan",
 ]
 
@@ -71,6 +71,16 @@ CVE_ENTRY_REGEX = re.compile(
     r"(?:Reported\s+by\s+(.+?)\s+on\s+"      # Reporter (optional)
     r"(\d{4}-\d{2}-\d{2}))?",                # Date (optional)
     re.IGNORECASE
+)
+
+# ChromeOS/LTS posts also use bare bug IDs or "Severity Fixes CVE..." lines.
+CVE_LINE_REGEX = re.compile(
+    r"^[^\S\r\n]*(?:(?:\[(?P<bounty>[^\]\r\n]*)\][^\S\r\n]*)?"
+    r"\[(?P<bracket_bug>\d+)\]|(?P<bare_bug>\d+))?[^\S\r\n]*"
+    r"(?P<severity>Critical|High|Medium|Low)[^\S\r\n]+"
+    r"(?:Fixes[^\S\r\n]+)?(?P<cve_id>CVE-\d{4}-\d{4,})"
+    r"[^\S\r\n]*:?[^\S\r\n]*(?P<description>[^\r\n]+)",
+    re.IGNORECASE | re.MULTILINE,
 )
 
 # Regex to extract Chrome version from post content
@@ -248,17 +258,43 @@ def is_relevant_component(description: str) -> bool:
     return any(comp.lower() in desc_lower for comp in RELEVANT_COMPONENTS)
 
 
+def clean_description(text: str) -> str:
+    """Drop reporter/date trailers and normalize the blog's non-breaking spacing."""
+    text = re.sub(r"\s+Reported\s+by\s+.*$", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s+on\s+\d{4}-\d{2}-\d{2}\b.*$", "", text)
+    if not re.search(r"\bin\b", text):
+        # Some posts lose the "in" of "<type> in <component>" to a link, leaving a
+        # wide gap ("overflow\xa0 GPU" or "overflow  GPU") before the component.
+        text = re.sub(r"(?:\xa0\s*|\s{2,})(?=[A-Z][\w/-]*\s*\.?\s*$)", " in ", text)
+    return re.sub(r"\s+", " ", text).strip().rstrip(".").strip()
+
+
 def extract_structured_cves(text: str, post_url: str, chrome_version: str, milestone: int) -> list:
     """Apply regex to extract structured CVE entries from post text."""
     cves = []
-    for match in CVE_ENTRY_REGEX.finditer(text):
-        bounty = match.group(1).strip()
-        bug_id = match.group(2).strip()
-        severity = match.group(3).strip()
-        cve_id = match.group(4).strip()
-        description = match.group(5).strip()
-        reporter = (match.group(6) or "").strip() or None
-        date_reported = (match.group(7) or "").strip() or None
+    regular = list(CVE_ENTRY_REGEX.finditer(text))
+    matches = [(match, False) for match in regular]
+    matches.extend(
+        (match, True) for match in CVE_LINE_REGEX.finditer(text)
+        if not any(match.start() < known.end() and known.start() < match.end() for known in regular)
+    )
+    for match, alternate in sorted(matches, key=lambda item: item[0].start()):
+        if alternate:
+            bounty = (match.group("bounty") or "").strip()
+            bug_id = match.group("bracket_bug") or match.group("bare_bug")
+            severity = match.group("severity")
+            cve_id = match.group("cve_id")
+            description = match.group("description").strip()
+            reporter = date_reported = None
+        else:
+            bounty = match.group(1).strip()
+            bug_id = match.group(2).strip()
+            severity = match.group(3).strip()
+            cve_id = match.group(4).strip()
+            description = match.group(5).strip()
+            reporter = (match.group(6) or "").strip() or None
+            date_reported = (match.group(7) or "").strip() or None
+        description = clean_description(description)
 
         # Determine component from description
         component = "Unknown"
@@ -273,10 +309,10 @@ def extract_structured_cves(text: str, post_url: str, chrome_version: str, miles
             "component": component,
             "description": description,
             "bug_id": bug_id,
-            "bug_url": f"https://issues.chromium.org/issues/{bug_id}",
+            "bug_url": f"https://issues.chromium.org/issues/{bug_id}" if bug_id else None,
             "chrome_version": chrome_version,
             "milestone": milestone,
-            "bounty": bounty if bounty != "N/A" else None,
+            "bounty": bounty if bounty and bounty.upper() != "N/A" else None,
             "reporter": reporter,
             "date_reported": date_reported,
             "blog_post_url": post_url,

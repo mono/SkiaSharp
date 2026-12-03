@@ -37,7 +37,7 @@ All dependencies — Skia core and third-party — are listed together, sorted b
 | Min fix | chrome/m121 (for CRITICAL), chrome/m145 (for all) |
 | NVD query | `keywordSearch=Skia` — 111 total, 9 potentially affected |
 
-**Chrome-versioned CVEs (fix milestone > m119):**
+**Unresolved / affected CVEs (all milestones; ordering is only a hint):**
 
 | CVE | Fixed In | Severity | Description |
 |-----|----------|----------|-------------|
@@ -49,7 +49,7 @@ All dependencies — Skia core and third-party — are listed together, sorted b
 | CVE | Severity | Description | Assessment |
 |-----|----------|-------------|------------|
 | CVE-2025-32318 | HIGH 8.8 | Heap buffer overflow in Skia | ⚠️ Needs review |
-| CVE-2025-48630 | N/A | SkiaRenderEngine.cpp | ⚪ Android-only |
+| CVE-2025-48630 | N/A | SkiaRenderEngine.cpp | ⚠️ Needs review; verify equivalent Skia paths |
 
 **Action:** Merge newer upstream milestone (minimum m121 for CRITICAL fix)
 
@@ -114,13 +114,15 @@ All dependencies — Skia core and third-party — are listed together, sorted b
 
 ### Skia-Specific Formatting Notes
 
-Skia CVEs use the same entry format as other dependencies, with two additions:
-- **Chrome-versioned CVEs table** — Shows the milestone gap (fix milestone vs our fork milestone)
+Skia CVEs use the same entry format as other dependencies, with these additions:
+- **Per-line exposure** — Actual Skia pin and reviewed-fix ancestry for main and every supported release line
+- **Verified fixed (historical)** — Collapsed count and commit/pin evidence, without headline CVSS
+- **Unresolved / affected CVEs table** — Retains severity regardless of Chrome fix milestone
 - **Non-Chrome CVEs table** — Shows CVEs that need manual review for reachability
 - **Assessment guidance for each CVE:**
   - Check if the affected file/function exists in `externals/skia/` at the fork's commit
   - Check if the code path is reachable through SkiaSharp's C API
-  - Android `SkiaRenderEngine` CVEs are typically false positives for SkiaSharp
+  - Android/integration-layer names alone do not close a Skia CVE; retain unresolved without ancestry proof
 
 ---
 

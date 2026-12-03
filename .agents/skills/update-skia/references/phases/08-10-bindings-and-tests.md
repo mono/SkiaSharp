@@ -75,14 +75,18 @@ After the solution identifies a failure, filter only its owning host:
 | Direct3D | `tests/SkiaSharp.Direct3D.Tests.Console/SkiaSharp.Direct3D.Tests.Console.csproj` |
 
 ```bash
+TEST_TFM=$(dotnet msbuild source/SkiaSharp.Build.props -getProperty:TFMCurrent)
 dotnet test <owning-project> \
-  -p:TargetFramework=net10.0 \
-  -p:TargetFrameworks=net10.0 \
+  -p:TargetFramework="$TEST_TFM" \
+  -p:TargetFrameworks="$TEST_TFM" \
   -- --filter-method "*SpecificTest*"
 ```
 
 Microsoft.Testing.Platform fails solution projects with zero filter matches, so never append a
 single-test filter to the `.slnx`.
+Both the full-solution helper and focused diagnostics use the checked-out branch's
+unconditional shipping `TFMCurrent`; never enable `UsePreviewTFM` or edit project TFMs
+to compensate for a provisioning mismatch.
 
 Diagnose the failing behavior before editing:
 

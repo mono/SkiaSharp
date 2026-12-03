@@ -9,19 +9,26 @@
     tags, GitHub Releases, exact-tip internal package builds, and newer commits
     on the matching upstream Skia milestone branches. Check selects the task:
     Upstream, Prepare, Finish, NuGet, or All (default). Prepare checks all release
-    gates; other tasks skip unrelated checks. Version accepts A.B or an
-    inclusive same-major range such as 4.150-4.156 or 4.150..4.156. Detailed
-    release validation remains the responsibility of prepare-release.ps1 and
-    finish-release.ps1.
+    gates; other tasks skip unrelated checks. Version accepts A.B, an
+    inclusive same-major range such as 4.150-4.156 or 4.150..4.156, an
+    open-ended A.B+ (through current main and any pending skia-sync/mN -> main
+    transition), or an A.B* minor prefix such as 4.15*. Ranges, A.B+ and A.B*
+    skip lines missing from the scripts/infra/docs/versions.json support block
+    (current main and the pending line are always kept) and report them as
+    skipped; -IncludeUnsupported disables that filter. An exact A.B is always
+    audited. Detailed release validation remains the responsibility of
+    prepare-release.ps1 and finish-release.ps1.
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory, Position = 0)]
-    [ValidatePattern('^\d+\.\d+(?:(?:-|\.\.)\d+\.\d+)?$')]
+    [ValidatePattern('^\d+\.\d+(?:(?:-|\.\.)\d+\.\d+|\+|\*)?$')]
     [string] $Version,
 
     [ValidateSet('All', 'Upstream', 'Prepare', 'Finish', 'NuGet')]
     [string] $Check = 'All',
+
+    [switch] $IncludeUnsupported,
 
     [switch] $Json
 )
@@ -33,12 +40,35 @@ Import-Module (Join-Path $PSScriptRoot 'GitHub.Common.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'Publishing.Common.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'AzureDevOps.Common.psm1') -Force
 
-function Expand-ReleaseAuditVersions([string] $Selector) {
+# LastLine is the newest auditable line (pending main line, else current main); open-ended selectors need it.
+function Expand-ReleaseAuditVersions([string] $Selector, [string] $LastLine = '') {
     if ($Selector -match '^\d+\.\d+$') {
         return @($Selector)
     }
+    if ($Selector -match '^(?<major>\d+)\.(?<minor>\d+)(?<kind>[+*])$') {
+        $major = [int] $Matches.major
+        $prefix = $Matches.minor
+        $kind = $Matches.kind
+        if ($LastLine -notmatch '^(?<lastMajor>\d+)\.(?<lastMinor>\d+)$') {
+            throw 'An open-ended selector requires the current main line.'
+        }
+        $lastMajor = [int] $Matches.lastMajor
+        $lastMinor = [int] $Matches.lastMinor
+        if ($major -ne $lastMajor) {
+            throw "An open-ended selector must use the current main major version $lastMajor."
+        }
+        $lines = if ($kind -eq '+') {
+            if ([int] $prefix -gt $lastMinor) { @() } else { @([int] $prefix..$lastMinor) }
+        } else {
+            @(0..$lastMinor | Where-Object { "$_".StartsWith($prefix) })
+        }
+        if (!$lines.Count) {
+            throw "$Selector selects no line up to the current main line $LastLine."
+        }
+        return @($lines | ForEach-Object { "$major.$_" })
+    }
     if ($Selector -notmatch '^(?<major>\d+)\.(?<first>\d+)(?:-|\.\.)(?<endMajor>\d+)\.(?<last>\d+)$') {
-        throw 'Version must be A.B or an inclusive A.B-A.C range.'
+        throw 'Version must be A.B, an inclusive A.B-A.C range, A.B+ or A.B*.'
     }
     $major = [int] $Matches.major
     $first = [int] $Matches.first
@@ -47,6 +77,58 @@ function Expand-ReleaseAuditVersions([string] $Selector) {
         throw 'A release range must be ascending and stay within one major version.'
     }
     return @($first..$last | ForEach-Object { "$major.$_" })
+}
+
+# Reads support.stable + support.preview; an empty result means the legacy "every 3.x+ line" rule.
+function Get-ReleaseAuditSupportedLines([string] $Root) {
+    $path = Join-Path $Root 'scripts/infra/docs/versions.json'
+    $support = (Get-Content -LiteralPath $path -Raw | ConvertFrom-Json).support
+    if ($null -eq $support) {
+        return @()
+    }
+    return @(@($support.stable) + @($support.preview) | Where-Object { $_ } | ForEach-Object { [string] $_ })
+}
+
+# Splits selected lines into audited and skipped-unsupported lines.
+function Select-ReleaseAuditSupportedLines(
+    [string[]] $Lines,
+    [string[]] $SupportedLines,
+    [string[]] $AlwaysKeep = @()
+) {
+    $audit = @()
+    $skipped = @()
+    foreach ($line in $Lines) {
+        $supported = if ($SupportedLines.Count) {
+            $line -in $SupportedLines
+        } else {
+            [int] ($line -split '\.')[0] -ge 3
+        }
+        if ($supported -or $line -in $AlwaysKeep) {
+            $audit += $line
+        } else {
+            $skipped += $line
+        }
+    }
+    return [pscustomobject] @{ Audit = $audit; Skipped = $skipped }
+}
+
+# Finds current main's line and the pending next line when origin has its skia-sync/mN branch.
+function Get-ReleaseAuditMainLines([string] $Root) {
+    $mainSha = Get-ResolvedGitCommit -Root $Root -Reference 'main'
+    $info = Get-SkiaSharpReleaseInfoAtCommit -Root $Root -Commit $mainSha
+    if ($info.Version -notmatch '^(?<major>\d+)\.(?<minor>\d+)\.') {
+        throw "Could not read the current main line from $($info.Version)."
+    }
+    $major = [int] $Matches.major
+    $minor = [int] $Matches.minor
+    $pending = $null
+    if ($minor -eq $info.SkiaMilestone) {
+        $next = $info.SkiaMilestone + 1
+        if (Get-RemoteBranchSha -Root $Root -Remote origin -Branch "skia-sync/m$next") {
+            $pending = "$major.$next"
+        }
+    }
+    return [pscustomobject] @{ Main = "$major.$minor"; Pending = $pending }
 }
 
 function Get-ReleaseAuditSections([string] $Check) {
@@ -1361,10 +1443,15 @@ function Write-ReleaseAuditCurrentReport([pscustomobject] $State) {
                 -MaintenanceVersion $State.Maintenance.Version
             Write-Output "   Release - Prepare (workflow ref=main): base=$($State.Maintenance.Branch); release=$next; push=false"
         } elseif ($action.Kind -eq 'publish') {
-            Write-Output '   AzDO dotnet-maui-release (MAUI main): ghOwner=mono; ghRepo=SkiaSharp'
-            Write-Output "   commitHash=$($State.LatestSpecificBranch.Sha)"
-            Write-Output '   pushPackages=true; pushNugetOrg=true; pushWorkloadSet=false'
-            Write-Output '   nugetIncludeFilters=skip; nugetExcludeFilters=skip'
+            Write-Output '   AzDO skiasharp-nuget-release (1715): verify live publisher/tooling production refs and SHAs.'
+            $producer = if ($State.PackageBuilds) { $State.PackageBuilds[$State.LatestSpecificBranch.Name] }
+            if ($producer -and $producer.BuildNumber) {
+                Write-Output "   resources.pipelines.skiaSharpBuild.version=$($producer.BuildNumber)"
+            } else {
+                Write-Output '   Producer Build number not checked; verify exact Build/Tests/BAR before selecting skiaSharpBuild.'
+            }
+            Write-Output '   Use the exact producing Build number, not numeric build ID; templateParameters.validateOnly=false.'
+            Write-Output '   Follow documentation/dev/releasing.md step 4 (Runs API); protected ESRP approval remains required.'
         } elseif ($action.Kind -ne 'finish' -and $action.Command) {
             Write-Output "   $($action.Command)"
         }
@@ -1376,7 +1463,8 @@ function Write-ReleaseAuditCurrentReport([pscustomobject] $State) {
         Write-Output '   Prepare/Finish: review push=false before confirming push=true.'
     }
     if ($releaseActions.Kind -contains 'publish') {
-        Write-Output '   Publish: verify producing Build/Tests and BAR; check for an existing MAUI run before queueing.'
+        Write-Output '   Publish: verify producing Build/Tests and BAR; check existing 1715 parents and resolved producer resources before queueing.'
+        Write-Output '   Missing packages may still be propagating. Monitor the existing publication; report failures with run/ESRP IDs, never auto-requeue or retry failed parent jobs.'
     }
 
     if ($public.Count) {
@@ -1873,18 +1961,58 @@ function Invoke-ReleaseLineAudit(
     }
 }
 
-function Invoke-ReleaseAudit([string] $Version, [string] $Check = 'All') {
-    foreach ($line in Expand-ReleaseAuditVersions $Version) {
-        try {
+function Invoke-ReleaseAudit(
+    [string] $Version,
+    [string] $Check = 'All',
+    [switch] $IncludeUnsupported
+) {
+    $lines = @($Version)
+    $skipped = @()
+    if ($Version -notmatch '^\d+\.\d+$') {
+        $root = Get-GitRepositoryRoot -Path $PSScriptRoot
+        $mainLines = if ($Version -match '[+*]$' -or !$IncludeUnsupported) {
+            Get-ReleaseAuditMainLines -Root $root
+        } else {
+            $null
+        }
+        $lastLine = if ($mainLines) {
+            if ($mainLines.Pending) { $mainLines.Pending } else { $mainLines.Main }
+        } else {
+            ''
+        }
+        $lines = @(Expand-ReleaseAuditVersions -Selector $Version -LastLine $lastLine)
+        if (!$IncludeUnsupported) {
+            $selection = Select-ReleaseAuditSupportedLines `
+                -Lines $lines `
+                -SupportedLines @(Get-ReleaseAuditSupportedLines -Root $root) `
+                -AlwaysKeep @($mainLines.Main, $mainLines.Pending | Where-Object { $_ })
+            $lines = @($selection.Audit)
+            $skipped = @($selection.Skipped)
+        }
+    }
+    $results = @{}
+    foreach ($line in $skipped) {
+        $results[$line] = [pscustomobject] [ordered] @{
+            line = $line
+            check = $Check
+            state = 'unsupported (skipped)'
+            exitCode = 0
+        }
+    }
+    foreach ($line in $lines) {
+        $results[$line] = try {
             Invoke-ReleaseLineAudit -Version $line -Check $Check
         } catch {
             [pscustomobject] @{ line = $line; check = $Check; error = $_.Exception.Message; exitCode = 2 }
         }
     }
+    foreach ($line in $results.Keys | Sort-Object { [version] "$_" }) {
+        $results[$line]
+    }
 }
 
 try {
-    $results = @(Invoke-ReleaseAudit -Version $Version -Check $Check)
+    $results = @(Invoke-ReleaseAudit -Version $Version -Check $Check -IncludeUnsupported:$IncludeUnsupported)
 } catch {
     $failure = [pscustomobject] @{
         line = $Version
@@ -1910,9 +2038,14 @@ if ($Json) {
     foreach ($result in $results) {
         if ($result.error) {
             Write-Error "Release-state audit unavailable: $($result.line): $($result.error)" -ErrorAction Continue
-        } else {
+        } elseif (!$result.state) {
             Write-ReleaseAuditReport $result
         }
+    }
+    $skippedLines = @($results | Where-Object { $_.state } | ForEach-Object { $_.line })
+    if ($skippedLines.Count) {
+        Write-Output ''
+        Write-Output "Skipped unsupported lines (not in versions.json support): $($skippedLines -join ', '). Use -IncludeUnsupported or an exact -Version to audit them."
     }
 }
 exit $exitCode

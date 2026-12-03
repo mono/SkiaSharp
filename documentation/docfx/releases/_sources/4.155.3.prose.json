@@ -1,0 +1,44 @@
+{
+  "theme": "Uno 6 servicing fixes",
+  "highlights_headline": "SkiaSharp 4.155.3 brings native hardening and restores Uno 6 WebAssembly linking on .NET 9 and later.",
+  "highlights_body": "Applications staying on Uno Platform 6 receive additional Skia fixes without moving to the Uno 7 package line. Public APIs remain unchanged.",
+  "breaking": [],
+  "categories": [
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Backported Skia hardening",
+          "detail": "Backports 25 additional CVE fixes and related hardening to the Uno 6-compatible line. The fixes cover shader and glyph bounds, GPU resource lifetimes, failed uploads, texture-subset sampling, Vulkan device loss and Graphite clipping.",
+          "prs": [5844]
+        }
+      ]
+    },
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "Restore Uno WebAssembly linking",
+          "detail": "Uno 6.x Skia-renderer applications on .NET 9 and later no longer receive the conflicting -sUSE_WEBGPU linker flag when using Dawn's WebGPU port. .NET 8 keeps the flag required by its built-in port.",
+          "prs": [5835]
+        },
+        {
+          "lead": "Correct filtered images and GPU drawing",
+          "detail": "Additional native fixes prevent scratch-texture mipmap contamination, reject overflowing Ganesh buffer allocations, preserve Graphite painter order after overwrites, and correct LCD glyph cropping and image-filter cache-key comparisons.",
+          "prs": [5844]
+        }
+      ]
+    }
+  ],
+  "contributor_summaries": {
+    "ramezgerges": "Skia hardening backports for the Uno 6 release line and the .NET 9+ Uno WebAssembly linker fix."
+  },
+  "preview_summaries": {},
+  "harfbuzz_summary": null,
+  "release_summaries": {
+    "v4.155.3": {
+      "headline": "SkiaSharp 4.155.3 backports native rendering fixes for applications staying on Uno Platform 6.",
+      "body": "It also restores Uno 6.x WebAssembly linking on .NET 9 and later while retaining the .NET 8 WebGPU link path. Public APIs are unchanged."
+    }
+  }
+}

@@ -1,30 +1,51 @@
 {
-  "theme": "Native rendering reliability",
-  "highlights_headline": "The upcoming 4.159.0 update improves glyph rendering, image-filter caching and Vulkan allocation failure handling.",
-  "highlights_body": "These Skia m159 corrections leave managed APIs and the native ABI unchanged.",
-  "breaking": [],
+  "theme": "Modern UWP and NET support",
+  "highlights_headline": "Upcoming changes add modern .NET UWP views and move the supported framework window to .NET 10 and 11.",
+  "highlights_body": "These changes are not part of the published 4.159.0 release. A Ganesh path-mask fix also prevents stale texture samples under large translations.",
+  "breaking": [
+    {
+      "title": "Move .NET 9 platform consumers to .NET 10 or 11",
+      "body": "The supported platform target window moves to .NET 10 and 11; .NET 9 targets are dropped. .NET 11 workload floors are Android 24, Mac Catalyst 17 and macOS 14. Upgrade affected applications and their workloads together. Tizen remains on net10.0-tizen10.0; net6.0, netstandard2.x, net462 and net48 are unchanged.",
+      "prs": [
+        5875
+      ]
+    }
+  ],
   "categories": [
+    {
+      "heading": "Platform",
+      "bullets": [
+        {
+          "lead": "Modern .NET UWP controls",
+          "detail": "SkiaSharp.Views.UWP adds CPU SKXamlCanvas and ANGLE-backed SKSwapChainPanel controls for the in-box Windows.UI.Xaml stack. It targets net10.0-windows10.0.26100.0 with a declared Windows 10 build 17763 minimum, not legacy uap10.0. NativeAssets.UWP supplies x86, x64 and ARM64 integration; use Visual Studio 2026 MSBuild for the documented build/deployment workflow.",
+          "prs": [
+            4540
+          ]
+        },
+        {
+          "lead": "Current SDK integration",
+          "detail": "Updates Uno integration to stable Uno 7 and keeps Blazor static-web-asset packaging readable by .NET 10 SDKs while building with .NET 11.",
+          "prs": [
+            5875
+          ]
+        }
+      ]
+    },
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Match image-filter cache equality to hashing",
-          "detail": "Cache keys use bytewise equality, consistently distinguishing signed zero and matrix type metadata regardless of runtime subnormal handling. This aligns lookups, LRU eviction and purge behavior with the existing hash.",
-          "prs": [5769]
-        },
-        {
-          "lead": "Handle divergent glyph reloads safely",
-          "detail": "Mask-filtered text rasterizes the reloaded glyph rather than stale outline state when font-scaler loads differ. Incompatible masks are cleared instead of overflowing sub-byte rows, and clipped embossed masks use full plane strides while overlapping SDF data is preserved.",
-          "prs": [5741]
-        },
-        {
-          "lead": "Avoid an Imagination Vulkan driver failure",
-          "detail": "When descriptor-set allocation reports host or device out-of-memory on Imagination drivers, Skia abandons the affected pool rather than destroying it, avoiding a driver failure. The workaround is limited to that vendor and those allocation errors.",
-          "prs": [5741]
+          "lead": "Translated path-mask clamping",
+          "detail": "Ganesh keeps software path masks within their initialized texture subset when large translations cancel path coordinates, preventing stale texels from affecting coverage.",
+          "prs": [
+            5879
+          ]
         }
       ]
     }
   ],
-  "contributor_summaries": {},
+  "contributor_summaries": {
+    "FoggyFinder": "Modern .NET UWP views, ANGLE/native integration and packaged drawing samples."
+  },
   "preview_summaries": {}
 }

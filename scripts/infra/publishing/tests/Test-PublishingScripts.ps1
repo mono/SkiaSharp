@@ -292,30 +292,220 @@ Assert-Equal @('SkiaSharp') @($unavailablePublication.UnavailablePackages.Id) `
     'The unavailable package was not identified.'
 
 $script:RegistryCalls = 0
+$script:RegistryFallbackCalls = 0
 function global:Invoke-RestMethod {
     $script:RegistryCalls++
     throw 'Registry temporarily unavailable (HTTP 503).'
+}
+function global:Invoke-WebRequest {
+    $script:RegistryFallbackCalls++
+    throw 'Fallback temporarily unavailable (HTTP 502).'
 }
 try {
     $failureCache = @{}
     $failedIndex = Get-NuGetVersionIndex 'SkiaSharp' $failureCache
     $null = Get-NuGetVersionIndex 'SkiaSharp' $failureCache
     Assert-Equal 1 $script:RegistryCalls 'Registry failures were not cached within an audit.'
-    Assert-True (!$failedIndex.Available -and $failedIndex.Message -match '503') `
-        'The registry service error was hidden.'
+    Assert-Equal 2 $script:RegistryFallbackCalls 'Fallback failures were not cached within an audit.'
+    Assert-True (!$failedIndex.Available -and $failedIndex.Message -match '503' -and
+        $failedIndex.Message -match 'v2 .*502' -and $failedIndex.Message -match 'website .*502') `
+        'The registry or fallback service errors were hidden.'
 } finally {
     Remove-Item Function:\Invoke-RestMethod
+    Remove-Item Function:\Invoke-WebRequest
 }
 function global:Invoke-RestMethod {
     $response = [Net.Http.HttpResponseMessage]::new([Net.HttpStatusCode]::NotFound)
     throw [Microsoft.PowerShell.Commands.HttpResponseException]::new('Not Found', $response)
 }
+function global:Invoke-WebRequest { throw 'A definitive v3 404 must not contact fallbacks.' }
 try {
     $absentId = Get-NuGetVersionIndex 'New.Shipping.Package' @{}
     Assert-True $absentId.Available 'A real HTTP 404 was classified as a service outage.'
     Assert-Equal 0 $absentId.Versions.Count 'An absent package ID acquired published versions.'
 } finally {
     Remove-Item Function:\Invoke-RestMethod
+    Remove-Item Function:\Invoke-WebRequest
+}
+
+$script:NuGetWebResponses = @{}
+$script:NuGetRequests = [Collections.Generic.List[string]]::new()
+$script:NuGetPrimary = { throw 'v3 TLS unavailable.' }
+function global:Invoke-RestMethod { & $script:NuGetPrimary }
+function global:Invoke-WebRequest {
+    param($Uri, $Method = 'Get', $SessionVariable, $WebSession, $Body, $TimeoutSec, $Headers)
+    $key = "$Method $Uri"
+    $script:NuGetRequests.Add($key)
+    if (!$script:NuGetWebResponses.ContainsKey($key)) { throw "No test response for $key." }
+    if ($SessionVariable) {
+        & (Get-Module Publishing.Common) {
+            param($Name)
+            Set-Variable -Name $Name -Value 'gallery-session' -Scope Script
+        } $SessionVariable
+    }
+    $response = $script:NuGetWebResponses[$key]
+    if ($response -is [scriptblock]) { return & $response }
+    return $response
+}
+try {
+    $script:NuGetPrimary = { [pscustomobject] @{ versions = @('4.155.3') } }
+    Assert-Equal @('4.155.3') @(Get-NuGetPackageVersions 'SkiaSharp') `
+        'A healthy v3 catalogue changed its versions.'
+    Assert-Equal 0 $script:NuGetRequests.Count 'A healthy v3 catalogue contacted fallback sources.'
+    $script:NuGetPrimary = { throw 'v3 TLS unavailable.' }
+    $v2Uri = 'https://www.nuget.org/api/v2/package-versions/SkiaSharp?includePrerelease=true&semVerLevel=2.0.0'
+    $script:NuGetWebResponses["Get $v2Uri"] = [pscustomobject] @{ Content = '["4.155.0.0","4.155.3"]' }
+    $v2Index = Get-NuGetVersionIndex 'SkiaSharp' @{}
+    Assert-Equal @('4.155.0', '4.155.3') $v2Index.Versions `
+        'The compact v2 fallback lost versions or used non-normalized versions.'
+    Assert-True ($v2Index.Available -and $v2Index.Source -eq 'v2' -and
+        $v2Index.Url -eq $v2Uri -and $v2Index.Message -match 'v3 TLS unavailable') `
+        'The v2 fallback hid its source or the primary failure.'
+
+    Assert-Throws { Resolve-NuGetPackageVersion 'SkiaSharp' '4.155.0-rc.1' } `
+        'supply the exact' 'The listed-only v2 catalogue claimed an exhaustive prerelease identity.'
+    $script:NuGetWebResponses["Get $v2Uri"] = { throw 'v2 catalogue unavailable (HTTP 502).' }
+    $websiteUri = 'https://www.nuget.org/packages/SkiaSharp'
+    $script:NuGetWebResponses["Get $websiteUri"] = [pscustomobject] @{
+        InputFields = @([pscustomobject] @{ name = '__RequestVerificationToken'; value = 'gallery-token' })
+        Content = @'
+<html><head><meta property="og:title" content="SkiaSharp 4.155.3" /></head>
+<a href="/packages/SkiaSharp/99.0.0">Unrelated readme link</a>
+<table aria-label="Version History of SkiaSharp"><tbody>
+<tr><td><a href="/packages/SkiaSharp/4.155.3">4.155.3</a></td></tr>
+</tbody></table><button id="load-more-versions"></button></html>
+'@
+    }
+    $script:NuGetWebResponses["Post $websiteUri/4.155.3/versiontable"] = {
+        if ($WebSession -ne 'gallery-session' -or $Body.__RequestVerificationToken -ne 'gallery-token') {
+            throw 'Full website history requires its session and antiforgery token.'
+        }
+        [pscustomobject] @{ Content = @'
+<thead><tr><th>Version</th></tr></thead><tbody>
+<tr><td><a href="/packages/SkiaSharp/4.155.3">4.155.3</a></td></tr>
+<tr><td><a href="/packages/SkiaSharp/4.154.0">4.154.0</a></td></tr>
+</tbody>
+'@ }
+    }
+    $websiteIndex = Get-NuGetVersionIndex 'SkiaSharp' @{}
+    Assert-True ($websiteIndex.Available -and $websiteIndex.Source -eq 'website' -and
+        $websiteIndex.Message -match 'v3 TLS unavailable' -and $websiteIndex.Message -match '502') `
+        "The website fallback hid the preceding service failures: $($websiteIndex | ConvertTo-Json -Compress -Depth 4)"
+    Assert-Equal @('4.154.0', '4.155.3') $websiteIndex.Versions `
+        'Website discovery retained unrelated versions, readme links, or only the shortened history.'
+    Assert-Throws { Resolve-NuGetPackageVersion 'SkiaSharp' '4.155.0-rc.1' } `
+        'supply the exact' 'Website-only discovery claimed an exhaustive prerelease identity.'
+
+    $exactPackage = @([pscustomobject] @{ Id = 'SkiaSharp'; Version = '4.152.0-rc.1.123.4' })
+    $exactUri = "$websiteUri/$($exactPackage[0].Version)"
+    $script:NuGetWebResponses["Get $exactUri"] = [pscustomobject] @{ Content = @'
+<head><meta property="og:title" content="SkiaSharp 4.152.0-rc.1.123.4" /></head>
+'@ }
+    $unlisted = Get-NuGetPublication $exactPackage @{ SkiaSharp = $websiteIndex }
+    Assert-True ($unlisted.State -eq 'complete' -and $unlisted.Packages[0].Url -eq $exactUri) `
+        'An exact unlisted package was incorrectly marked missing from gallery history.'
+    $script:NuGetWebResponses["Get $exactUri"] = [pscustomobject] @{ Content = @'
+<head><meta property="og:title" content="SkiaSharp 4.155.3" /></head>
+The specified version 4.152.0-rc.1.123.4 was not found. You have been taken to version 4.155.3.
+'@ }
+    Assert-Equal 'missing' (Get-NuGetPublication $exactPackage @{ SkiaSharp = $v2Index }).State `
+        'A website HTTP 200 version-not-found page was accepted as an exact public package.'
+    $script:NuGetWebResponses["Get $exactUri"] = { throw 'Website temporarily unavailable (HTTP 503).' }
+    Assert-Equal 'unavailable' (Get-NuGetPublication $exactPackage @{ SkiaSharp = $websiteIndex }).State `
+        'An exact-version website outage was treated as package absence.'
+    $script:NuGetWebResponses["Get $exactUri"] = [pscustomobject] @{ Content = @'
+<head><meta property="og:title" content="Other.Package 4.152.0-rc.1.123.4" /></head>
+'@ }
+    Assert-Equal 'unavailable' (Get-NuGetPublication $exactPackage @{ SkiaSharp = $websiteIndex }).State `
+        'A website page for another package was accepted as publication evidence.'
+
+    $script:NuGetWebResponses["Get $websiteUri"] = [pscustomobject] @{ Content = '<html>Service unavailable</html>' }
+    $brokenWebsite = Get-NuGetVersionIndex 'SkiaSharp' @{}
+    Assert-True (!$brokenWebsite.Available -and $brokenWebsite.Message -match 'did not identify SkiaSharp') `
+        'An unrecognized website page was treated as an empty catalogue.'
+    $script:NuGetWebResponses["Get $v2Uri"] = [pscustomobject] @{
+        Content = '{"versions":["4.155.3"]}'
+    }
+    Assert-True (!(Get-NuGetVersionIndex 'SkiaSharp' @{}).Available) `
+        'A malformed compact v2 catalogue was accepted.'
+    $script:NuGetWebResponses["Get $v2Uri"] = [pscustomobject] @{ Content = '[]' }
+    $emptyIndex = Get-NuGetVersionIndex 'SkiaSharp' @{}
+    Assert-True ($emptyIndex.Available -and $emptyIndex.Versions.Count -eq 0) `
+        'An empty v2 version list was incorrectly classified as an outage.'
+
+    $sourceUri = 'https://api.nuget.org/v3-flatcontainer/skiasharp/4.155.3/skiasharp.nuspec'
+    $downloadUri = 'https://www.nuget.org/api/v2/package/SkiaSharp/4.155.3'
+    $sourceNuspec = '<package><metadata><id>SkiaSharp</id><version>4.155.3</version><repository branch="release/4.155.3" commit="' + ('a' * 40) + '" /></metadata></package>'
+    $script:NuGetWebResponses["Get $sourceUri"] = { throw 'v3 nuspec TLS unavailable.' }
+    $script:NuGetRangeMode = 'normal'
+    $script:NuGetWebResponses["Get $downloadUri"] = {
+        if (!$Headers.Range) { throw 'Do not download the full package to read its nuspec.' }
+        $range = $Headers.Range.Substring(6).Split('-')
+        $start = if (!$range[0]) { [Math]::Max(0, $script:NuGetZipBytes.Length - [int] $range[1]) } else {
+            [int] $range[0]
+        }
+        $end = if (!$range[0]) { $script:NuGetZipBytes.Length - 1 } else { [int] $range[1] }
+        $bytes = [byte[]] $script:NuGetZipBytes[$start..$end]
+        $script:NuGetRangeBytes += $bytes.Length
+        $tag = if ($script:NuGetRangeMode -eq 'changed' -and $Headers['If-Match']) { '"changed"' } else {
+            'package-etag'
+        }
+        if ($Headers.Range -ne 'bytes=-65557' -and $Headers['If-Match'] -ne '"package-etag"') {
+            throw 'Subsequent nuspec ranges must be conditional on the original package ETag.'
+        }
+        if ($script:NuGetRangeMode -eq 'truncated') { $bytes = [byte[]] $bytes[0..($bytes.Length - 2)] }
+        [pscustomobject] @{
+            StatusCode = if ($script:NuGetRangeMode -eq 'ignored') { 200 } else { 206 }
+            Headers = @{ 'Content-Range' = "bytes $start-$end/$($script:NuGetZipBytes.Length)"; ETag = $tag }
+            Content = $bytes
+            RawContentStream = [IO.MemoryStream]::new($bytes, $false)
+        }
+    }
+    foreach ($compression in @([IO.Compression.CompressionLevel]::Optimal, [IO.Compression.CompressionLevel]::NoCompression)) {
+        $stream = [IO.MemoryStream]::new()
+        $zip = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create, $true)
+        $padding = $zip.CreateEntry('native/library.bin', [IO.Compression.CompressionLevel]::NoCompression).Open()
+        $padding.Write([byte[]]::new(131072))
+        $padding.Dispose()
+        $writer = [IO.StreamWriter]::new($zip.CreateEntry('SkiaSharp.nuspec', $compression).Open())
+        $writer.Write($sourceNuspec)
+        $writer.Dispose()
+        $zip.Dispose()
+        $script:NuGetZipBytes = $stream.ToArray()
+        $stream.Dispose()
+        $script:NuGetRangeBytes = 0
+        $fallbackSource = Get-NuGetPackageSource 'SkiaSharp' '4.155.3'
+        Assert-Equal 'release/4.155.3' $fallbackSource.Branch 'The ranged nuspec read lost the source branch.'
+        Assert-Equal ('a' * 40) $fallbackSource.Commit 'The ranged nuspec read lost the source commit.'
+        Assert-True ($script:NuGetRangeBytes -lt 70000) `
+            'Reading the nuspec transferred the package payload instead of only ZIP metadata and the entry.'
+    }
+    foreach ($mode in @('ignored', 'changed', 'truncated')) {
+        $script:NuGetRangeMode = $mode
+        Assert-Throws { Get-NuGetPackageSource 'SkiaSharp' '4.155.3' } 'consistent byte range|incorrect byte range' `
+            "The ranged nuspec reader accepted a $mode response."
+    }
+    $script:NuGetWebResponses["Get $downloadUri"] = { throw 'Package CDN unavailable.' }
+    Assert-Throws { Get-NuGetPackageSource 'SkiaSharp' '4.155.3' } `
+        'v3 nuspec TLS unavailable.*Package CDN unavailable.*website cannot verify' `
+        'Unavailable nuspec provenance was replaced by website availability.'
+    $script:NuGetWebResponses["Get $sourceUri"] = [pscustomobject] @{
+        Content = $sourceNuspec.Replace('<id>SkiaSharp</id>', '<id>Other.Package</id>')
+    }
+    $script:NuGetRequests.Clear()
+    Assert-Throws { Get-NuGetPackageSource 'SkiaSharp' '4.155.3' } 'does not identify SkiaSharp' `
+        'A nuspec for another package was accepted.'
+    Assert-Equal @("Get $sourceUri") @($script:NuGetRequests) `
+        'A provenance mismatch was hidden by retrying another source.'
+    $script:NuGetWebResponses["Get $sourceUri"] = [pscustomobject] @{
+        Content = $sourceNuspec.Replace('<version>4.155.3</version>', '<version>4.155.3.0</version>')
+    }
+    Assert-Equal ('a' * 40) (Get-NuGetPackageSource 'SkiaSharp' '4.155.3').Commit `
+        'A NuGet-normalized zero revision was rejected in the exact package nuspec.'
+} finally {
+    Remove-Item Function:\Invoke-RestMethod
+    Remove-Item Function:\Invoke-WebRequest
+    & (Get-Module Publishing.Common) { Remove-Variable -Name session -Scope Script -ErrorAction SilentlyContinue }
 }
 
 # The current Windows product pack inputs and shipping rows enumerate the same IDs.
@@ -1407,8 +1597,8 @@ $auditParameters = @($auditCommand.Parameters.Keys | Where-Object {
         'ProgressAction', 'ErrorVariable', 'WarningVariable', 'InformationVariable',
         'OutVariable', 'OutBuffer', 'PipelineVariable')
 })
-Assert-Equal @('Check', 'Json', 'Version') @($auditParameters | Sort-Object) `
-    'The release-line audit must expose Version, Check, and Json.'
+Assert-Equal @('Check', 'IncludeUnsupported', 'Json', 'Version') @($auditParameters | Sort-Object) `
+    'The release-line audit must expose Version, Check, IncludeUnsupported, and Json.'
 Assert-Equal 'System.String' $auditCommand.Parameters['Version'].ParameterType.FullName `
     'The release-line audit Version parameter must be a string.'
 $auditScript = Get-Content $auditPath -Raw
@@ -1432,6 +1622,36 @@ Assert-Equal @('4.150', '4.151', '4.152') @(Expand-ReleaseAuditVersions '4.150..
     'The dotted range form was not expanded.'
 Assert-Throws { Expand-ReleaseAuditVersions '4.152-4.150' } 'ascending' 'A descending range was accepted.'
 Assert-Throws { Expand-ReleaseAuditVersions '3.119-4.150' } 'one major' 'A cross-major range was accepted.'
+Assert-Equal @('4.155', '4.156', '4.157') @(Expand-ReleaseAuditVersions '4.155+' -LastLine '4.157') `
+    'An open-ended selector did not run through the newest main line.'
+Assert-Equal @('4.15', '4.150', '4.151') @(Expand-ReleaseAuditVersions '4.15*' -LastLine '4.151') `
+    'A minor-prefix selector did not match through the newest main line.'
+Assert-Throws { Expand-ReleaseAuditVersions '4.155+' } 'current main line' `
+    'An open-ended selector was expanded without the main line.'
+Assert-Throws { Expand-ReleaseAuditVersions '4.162+' -LastLine '4.161' } 'selects no line' `
+    'An open-ended selector beyond main was accepted.'
+$auditSelection = Select-ReleaseAuditSupportedLines `
+    -Lines @('4.155', '4.156', '4.157', '4.160', '4.161') `
+    -SupportedLines @('4.156', '4.158') `
+    -AlwaysKeep @('4.160', '4.161')
+Assert-Equal @('4.156', '4.160', '4.161') $auditSelection.Audit `
+    'Supported, current main, or pending lines were not audited.'
+Assert-Equal @('4.155', '4.157') $auditSelection.Skipped 'Unsupported lines were not reported as skipped.'
+$auditSelection = Select-ReleaseAuditSupportedLines -Lines @('2.88', '3.119', '4.150') -SupportedLines @()
+Assert-Equal @('3.119', '4.150') $auditSelection.Audit 'An empty support block did not keep every 3.x+ line.'
+Assert-Equal @('2.88') $auditSelection.Skipped 'An empty support block kept an obsolete line.'
+$supportRoot = Join-Path ([IO.Path]::GetTempPath()) "audit-support-$([guid]::NewGuid())"
+New-Item -ItemType Directory -Path (Join-Path $supportRoot 'scripts/infra/docs') -Force | Out-Null
+try {
+    Set-Content -LiteralPath (Join-Path $supportRoot 'scripts/infra/docs/versions.json') `
+        -Value '{"support":{"stable":["4.156","4.158"],"preview":"4.160"}}'
+    Assert-Equal @('4.156', '4.158', '4.160') @(Get-ReleaseAuditSupportedLines $supportRoot) `
+        'Stable and preview support lines were not read from versions.json.'
+    Set-Content -LiteralPath (Join-Path $supportRoot 'scripts/infra/docs/versions.json') -Value '{}'
+    Assert-Equal @() @(Get-ReleaseAuditSupportedLines $supportRoot) 'An absent support block was not empty.'
+} finally {
+    Remove-Item -LiteralPath $supportRoot -Recurse -Force
+}
 Assert-Equal @('Upstream') @(Get-ReleaseAuditSections 'Upstream') 'Upstream requested unrelated sections.'
 Assert-Equal @('Release') @(Get-ReleaseAuditSections 'NuGet') 'NuGet requested branch readiness or upstream.'
 Assert-Equal @('Release') @(Get-ReleaseAuditSections 'Finish') 'Finish requested unrelated sections.'
@@ -2294,11 +2514,11 @@ $failedReleaseBuildState.PackageBuilds['main'] = New-AuditPackageBuild `
 $failedReport = @(Write-ReleaseAuditReport $failedReleaseBuildState) -join "`n"
 Assert-True ($failedReport -match '(?m)^Release CI / BAR:\s+#201 failed$' -and
     $failedReport -match '(?m)^Base CI \(exact SHA\):\s+#204 succeeded / BAR 330715$' -and
-    $failedReport.Substring(0, $failedReport.IndexOf('2. Branch readiness')) -notmatch '330715|commitHash=') `
+    $failedReport.Substring(0, $failedReport.IndexOf('2. Branch readiness')) -notmatch '330715|resources\.pipelines\.skiaSharpBuild\.version=') `
     'The report confused a green base build/BAR with a failed release publication candidate.'
 $partialReport = @(Write-ReleaseAuditReport $partialReleaseBuildState) -join "`n"
 Assert-True ($partialReport -match '#201 partially succeeded - review required / BAR 330713' -and
-    $partialReport -notmatch 'commitHash=') `
+    $partialReport -notmatch 'resources\.pipelines\.skiaSharpBuild\.version=') `
     'The report presented a partial BAR as ready to publish.'
 $unavailableReportState = $partialReleaseBuildState.PSObject.Copy()
 $unavailableReportState.PackageBuilds = @{ main = $unavailableBuild }
@@ -2313,12 +2533,25 @@ Assert-True ($unavailableReport -match 'Release CI unavailable:' -and
     $unavailableReport.Contains($unavailableBuild.Message)) `
     'The report hid why a required CI check was unavailable.'
 $greenReleaseBuildState.UpstreamSync = $blockedByUpstream.UpstreamSync
+$greenReleaseBuild.BuildNumber = '4.153.0-rc.1.26453.1+20261030.1'
 $greenReport = @(Write-ReleaseAuditReport $greenReleaseBuildState) -join "`n"
-Assert-True ($greenReport -match "commitHash=$($latestRc.Sha)" -and
+Assert-True ($greenReport.Contains("resources.pipelines.skiaSharpBuild.version=$($greenReleaseBuild.BuildNumber)") -and
     $greenReport -match '#202 succeeded / BAR 330714 \(newer #203 canceled\)' -and
-    $greenReport -match 'check for an existing MAUI run before queueing') `
+    $greenReport -match 'check existing 1715 parents and resolved producer resources before queueing') `
     'The report lost exact publication inputs or confused upstream work with existing publication.'
-Assert-True ($greenReport.IndexOf('commitHash=') -lt $greenReport.IndexOf('3. Upstream / sync')) `
+Assert-True ($greenReport -match 'skiasharp-nuget-release \(1715\)' -and
+    $greenReport -match 'templateParameters.validateOnly=false' -and
+    $greenReport -match 'Missing packages may still be propagating' -and
+    $greenReport -match 'never auto-requeue or retry failed parent jobs' -and
+    $greenReport -notmatch 'dotnet-maui-release|commitHash=|pushPackages=|nugetIncludeFilters=') `
+    'The report must use the dedicated publisher contract without retired MAUI dispatch inputs.'
+$greenReleaseBuild.BuildNumber = ''
+$uncheckedProducerReport = @(Write-ReleaseAuditReport $greenReleaseBuildState) -join "`n"
+Assert-True ($uncheckedProducerReport -match 'Producer Build number not checked' -and
+    $uncheckedProducerReport -notmatch 'resources\.pipelines\.skiaSharpBuild\.version=') `
+    'The report must not emit a publication resource version without a verified Build number.'
+$greenReleaseBuild.BuildNumber = '4.153.0-rc.1.26453.1+20261030.1'
+Assert-True ($greenReport.IndexOf('resources.pipelines.skiaSharpBuild.version=') -lt $greenReport.IndexOf('3. Upstream / sync')) `
     'Publication instructions were buried under future upstream work.'
 Assert-True ($greenReport -match 'Verify\s+CI/BAR,\s+then\s+Publish' -and
     $failedReport -match 'Fix\s+release\s+build' -and
@@ -2567,12 +2800,28 @@ Assert-Equal '4.154.0-stable' (Get-NextReleaseIdentity '4.154' (New-AuditBranch 
         if ($Version -eq '4.151') { throw 'NuGet service unavailable for this line.' }
         [pscustomobject] @{ line = $Version; check = $Check; exitCode = 0 }
     }
-    $rangeResults = @(Invoke-ReleaseAudit -Version '4.150-4.152' -Check NuGet)
+    $rangeResults = @(Invoke-ReleaseAudit -Version '4.150-4.152' -Check NuGet -IncludeUnsupported)
     Assert-Equal @('4.150', '4.151', '4.152') @($rangeResults.line) `
         'An unavailable line prevented later range checks from running.'
     Assert-Equal @(0, 2, 0) @($rangeResults.exitCode) 'Per-line unavailable results were lost.'
     Assert-Equal 'NuGet' $rangeResults[1].check 'A failed line lost the requested check identity.'
     Assert-True ($rangeResults[1].error -match 'service unavailable') 'A failed line hid its original service error.'
+    function Get-ReleaseAuditMainLines { [pscustomobject] @{ Main = '4.160'; Pending = '4.161' } }
+    function Get-ReleaseAuditSupportedLines { @('4.156', '4.158', '4.159') }
+    $openResults = @(Invoke-ReleaseAudit -Version '4.155+' -Check Upstream)
+    Assert-Equal @('4.155', '4.156', '4.157', '4.158', '4.159', '4.160', '4.161') @($openResults.line) `
+        'An open-ended selector lost supported, skipped, main, or pending lines.'
+    Assert-Equal @('unsupported (skipped)', 'unsupported (skipped)') `
+        @($openResults | Where-Object { $_.state } | ForEach-Object { $_.state }) `
+        'Unsupported lines were not reported as skipped.'
+    Assert-Equal @('4.155', '4.157') @($openResults | Where-Object { $_.state } | ForEach-Object { $_.line }) `
+        'The wrong lines were skipped.'
+    Assert-Equal 0 ([int] ($openResults | Measure-Object exitCode -Maximum).Maximum) `
+        'Skipped unsupported lines counted as work or unavailable.'
+    Assert-Equal 7 @(Invoke-ReleaseAudit -Version '4.155+' -Check Upstream -IncludeUnsupported |
+        Where-Object { !$_.state }).Count 'IncludeUnsupported did not audit every selected line.'
+    Assert-Equal @('4.155') @((Invoke-ReleaseAudit -Version '4.155' -Check Upstream).line) `
+        'An exact unsupported line was not audited.'
 }
 
 Write-Output "All $script:TestsRun publishing script tests passed."

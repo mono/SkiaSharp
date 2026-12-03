@@ -20,11 +20,13 @@ description: >
   - Determine if a release branch is shippable
   - Check GitHub Actions workflow health
   - See what automation is failing
+  - Show CI progress for one PR, branch, commit or build (focused dashboard)
 
   Triggers: "CI status", "build health", "is main green", "CI dashboard",
   "daily build status", "check builds", "are builds passing", "CI overview",
   "pipeline health", "branch build status", "CI report", "why is CI red",
-  "what automation is failing", "GitHub Actions status".
+  "what automation is failing", "GitHub Actions status", "/ci-status 5909",
+  "/ci-status release/4.123.x", "CI progress for PR", "how far along is build".
 ---
 
 # CI Status Skill
@@ -103,6 +105,59 @@ standard Darc/Maestro stages.
 > External API documentation regeneration is intentionally not tracked. Its workflow in
 > `mono/SkiaSharp-API-docs` is maintained independently and its name is currently in flux;
 > add it to the registry only after a stable workflow name is established.
+
+---
+
+## Focused Progress: One PR, Branch, Commit or Build
+
+When the user names a **single target** (`/ci-status 5909`, `/ci-status release/4.123.x`),
+skip the broad-health steps below and run the focused collector. It is read-only: it never
+queues, retries, cancels, merges or changes pipeline configuration.
+
+```bash
+python3 .agents/skills/ci-status/scripts/ci-progress.py <target> [--watch SECONDS] [--scan N]
+```
+
+| Target syntax | Meaning |
+|---------------|---------|
+| `5909`, `#5909`, `pr:5909` | GitHub PR (bare integers are always PRs) |
+| `release/4.123.x`, `main`, `branch:<name>` | Branch; `origin/` and `refs/heads/` are stripped. Use `branch:` for an all-hex branch name |
+| `commit:<sha>` or a 7–40 char hex SHA | Builds of that commit (source, PR head or CI SHA) |
+| `build:<id>` or an AzDO build results URL | That exact build; its pipeline is detected |
+
+It resolves three units: **Public** (dnceng-public 345), **Package / Build** (dnceng 1642)
+and **Tests** (dnceng 1630). Association uses evidence, never "latest on the branch":
+
+- **PR public run:** newest run with `triggerInfo.pr.number` = PR; flagged *not current head*
+  when `pr.sourceSha` differs from the PR head (PR merge and head refs differ).
+- **PR package run:** a recent 1642 run whose `sourceVersion` is the PR head or merge SHA
+  (manual runs on `dev/*` branches count).
+- **Tests run:** the 1630 run whose `resources.pipelines.SkiaSharp` is exactly that package run.
+  A tests `build:` target resolves its producing package the same way.
+- **Public `build:` targets** do not infer internal units (shown as *not inferred*).
+
+Each unit reports `found`, `missing`, `error` or `skipped` plus its evidence. Tests reports
+`waiting` when no run consumes the package yet and that package is still running or
+pending, because Tests is resource-triggered by it. Missing or
+lookup-error units are shown as such, and nothing is substituted; historical public CI is
+never presented as current PR success. If pipeline 345's queue status is not `enabled`,
+a note says so.
+
+Output goes to `output/ai/ci-progress/<slug>.json` and `.html` (e.g. `pr-5909.html`,
+`branch-release-4.123.x.html`), plus a console summary. Open the HTML in the browser canvas
+with a `file://` URL. The compact page aims to fit on one screen. Each unit header and
+stage has a light background fill whose coloured segments are the job states: green
+succeeded, amber succeeded-with-issues, red failed, blue running, grey pending, and slate
+canceled, light skipped and hatched unknown, all distinct from success. Stages are in a
+responsive grid. Failed or running stages open by default and show wrapping job tiles,
+where running tiles fill by finished steps, plus inline error lines. Percentages count
+finished jobs out of those created so far. They are **not time estimates**, and stages
+that have not started have no jobs yet. `--watch 60` re-collects
+while any unit is running, and the HTML auto-refreshes. When re-navigating the canvas after
+a manual re-run, append a changing query (`?v=2`) because the canvas may cache the file.
+
+Report the console summary to the user, link the dashboard, and call out missing units,
+not-current runs and failed jobs (with their error issues) explicitly.
 
 ---
 
@@ -415,6 +470,7 @@ If asked to dig deeper:
 | "Why is CI red?" | **ci-status** (with analysis) |
 | "Is release/X shippable?" | **ci-status** (risk assessment) |
 | "GitHub Actions status?" | **ci-status** |
+| "Show progress for PR #5909 / build X / commit Y" | **ci-status** focused progress (`ci-progress.py`) |
 
 ---
 

@@ -13,6 +13,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from skia_cve_evidence import prepare_presentation
 
 
 def main():
@@ -44,6 +45,7 @@ def main():
         if key not in data:
             print(f"❌ Missing required key: {key}")
             sys.exit(1)
+    prepare_presentation(data)
 
     # Load HTML template
     template_path = Path(__file__).parent / "viewer.html"
@@ -86,8 +88,8 @@ def main():
     size_kb = os.path.getsize(output_path) / 1024
     summary = data.get("summary", {})
     print(f"✅ {output_path.name} ({size_kb:.0f} KB)")
-    print(f"   m{milestone} • {date} • {summary.get('totalCves', '?')} CVEs • Highest: {summary.get('highestSeverity', '?')}")
-    print(f"   🔴 {summary.get('needsAttention', 0)} attention · 🆕 {summary.get('undiscovered', 0)} undiscovered · ⚪ {summary.get('falsePositive', 0)} FP · ✅ {summary.get('clean', 0)} clean")
+    print(f"   m{milestone} • {date} • {summary.get('uniqueCves', '?')} unique CVEs • {summary.get('openCves', '?')} open (+{summary.get('platformScoped', {}).get('openCves', 0)} platform-scoped) • {summary.get('closedCves', 0)} closed • Highest open: {summary.get('highestSeverity', '?')}")
+    print(f"   Components: 🔴 {summary.get('needsAttention', 0)} attention · 🆕 {summary.get('undiscovered', 0)} undiscovered · ⚪ {summary.get('falsePositive', 0)} FP · ✅ {summary.get('clean', 0)} clean")
     print(f"   Output: {output_path}")
 
 

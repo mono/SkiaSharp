@@ -246,15 +246,63 @@ function Get-ReleaseIdentity([string] $PublicVersion) {
     throw "Version must be stable X.Y.Z[.F] or an exact public X.Y.Z[.F]-(preview|rc).N.BUILD version."
 }
 
-# Lists all public versions of one package from NuGet's immutable catalogue.
+# Lists public versions using the same evidence sources as publication checks.
 function Get-NuGetPackageVersions([string] $PackageId) {
-    $lowerId = $PackageId.ToLowerInvariant()
-    $uri = "https://api.nuget.org/v3-flatcontainer/$lowerId/index.json"
-    $response = Invoke-RestMethod -Uri $uri -TimeoutSec 30
-    if ($null -eq $response.versions) {
-        throw "NuGet catalogue for $PackageId does not contain a versions array."
+    $index = Get-NuGetVersionIndex -PackageId $PackageId -Cache @{}
+    if (!$index.Available) {
+        throw $index.Message
     }
-    return @($response.versions | ForEach-Object { [string] $_ })
+    return @($index.Versions)
+}
+
+# The gallery's initial history is shortened; load its full table before discovery.
+function Get-NuGetWebsiteVersions([string] $PackageId, [string] $PackageVersion = '') {
+    $uri = "https://www.nuget.org/packages/$([uri]::EscapeDataString($PackageId))"
+    if ($PackageVersion) { $uri += "/$([uri]::EscapeDataString($PackageVersion))" }
+    try {
+        $page = Invoke-WebRequest -Uri $uri -SessionVariable session -TimeoutSec 30
+    } catch {
+        if ($_.Exception.Response -and [int] $_.Exception.Response.StatusCode -eq 404) {
+            return @()
+        }
+        throw
+    }
+    $html = [Net.WebUtility]::HtmlDecode($page.Content)
+    $head = [regex]::Match($html, '(?is)<head\b[^>]*>(.*?)</head>').Groups[1].Value
+    $title = [regex]::Match(
+        $head, '(?is)<meta\b[^>]*property=["'']og:title["'']\s+content=["'']([^"'']+)["'']').Groups[1].Value
+    $identity = [regex]::Match($title, '(?i)^' + [regex]::Escape($PackageId) + ' (\S+)$')
+    if (!$identity.Success) {
+        throw "NuGet website did not identify $PackageId."
+    }
+    $version = $identity.Groups[1].Value
+    if ($PackageVersion) {
+        if ($version -ieq $PackageVersion) { return @($version) }
+        # A nonexistent version returns HTTP 200 with the latest version's page.
+        if ($html.Contains("The specified version $PackageVersion was not found.")) { return @() }
+        throw "NuGet website returned $PackageId $version instead of $PackageVersion."
+    }
+    $table = [regex]::Match(
+        $html,
+        '(?is)<table\b[^>]*aria-label=["'']Version History of ' +
+            [regex]::Escape($PackageId) + '["''][^>]*>(.*?)</table>').Groups[1].Value
+    if (!$table) {
+        throw "NuGet website did not provide version history for $PackageId."
+    }
+    if ($html -match 'id=["'']load-more-versions["'']') {
+        $token = ($page.InputFields | Where-Object name -eq '__RequestVerificationToken').value
+        if (!$token) { throw 'NuGet website did not provide its version-history request token.' }
+        $table = (Invoke-WebRequest -Uri "$uri/$version/versiontable" -Method Post `
+            -WebSession $session -Body @{ __RequestVerificationToken = $token } -TimeoutSec 30).Content
+        if ($table -notmatch '(?is)<tbody\b.*</tbody>') {
+            throw "NuGet website returned incomplete version history for $PackageId."
+        }
+    }
+    $versions = @([regex]::Matches(
+        $table, '(?i)href=["'']/packages/' + [regex]::Escape($PackageId) + '/([^/"''?#]+)["'']') |
+        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+    if (!$versions.Count) { throw "NuGet website version history for $PackageId was empty." }
+    return $versions
 }
 
 # Reads only the shipping NuGet rows, at the shipment's source revision.
@@ -309,18 +357,48 @@ function Get-ReleaseExpectedPackages([string] $Root, [string] $Commit, [string] 
 # Cache catalogue successes and failures for one audit, rather than downloading packages.
 function Get-NuGetVersionIndex([string] $PackageId, [hashtable] $Cache) {
     if (!$Cache.ContainsKey($PackageId)) {
-        try {
-            $Cache[$PackageId] = [pscustomobject] @{
-                Available = $true
-                Versions = @(Get-NuGetPackageVersions -PackageId $PackageId)
-                Message = ''
+        $failures = [Collections.Generic.List[string]]::new()
+        foreach ($source in @('v3', 'v2', 'website')) {
+            $uri = switch ($source) {
+                'v3' { "https://api.nuget.org/v3-flatcontainer/$($PackageId.ToLowerInvariant())/index.json" }
+                'v2' { "https://www.nuget.org/api/v2/package-versions/$([uri]::EscapeDataString($PackageId))?includePrerelease=true&semVerLevel=2.0.0" }
+                'website' { "https://www.nuget.org/packages/$([uri]::EscapeDataString($PackageId))" }
             }
-        } catch {
-            $notFound = $_.Exception.Response -and [int] $_.Exception.Response.StatusCode -eq 404
+            try {
+                $versions = @(switch ($source) {
+                    'v3' {
+                        $response = Invoke-RestMethod -Uri $uri -TimeoutSec 30
+                        if ($null -eq $response.versions) {
+                            throw "NuGet catalogue for $PackageId does not contain a versions array."
+                        }
+                        $response.versions | ForEach-Object { [string] $_ }
+                    }
+                    'v2' {
+                        $response = ConvertFrom-Json -InputObject (Invoke-WebRequest -Uri $uri -TimeoutSec 30).Content -NoEnumerate
+                        if ($response -isnot [array] -or @($response | Where-Object { $_ -isnot [string] }).Count) {
+                            throw "NuGet v2 catalogue for $PackageId is not a version array."
+                        }
+                        $response | ForEach-Object { $_ -replace '^(\d+\.\d+\.\d+)\.0(?=-|$)', '$1' }
+                    }
+                    'website' { Get-NuGetWebsiteVersions -PackageId $PackageId }
+                })
+            } catch {
+                if ($source -ne 'v3' -or !$_.Exception.Response -or [int] $_.Exception.Response.StatusCode -ne 404) {
+                    $failures.Add("$source ($uri): $($_.Exception.Message)")
+                    continue
+                }
+                $versions = @()
+            }
             $Cache[$PackageId] = [pscustomobject] @{
-                Available = [bool] $notFound
-                Versions = @()
-                Message = if ($notFound) { '' } else { $_.Exception.Message }
+                Available = $true; Versions = $versions
+                Source = $source; Url = $uri; Message = $failures -join '; '
+            }
+            break
+        }
+        if (!$Cache.ContainsKey($PackageId)) {
+            $Cache[$PackageId] = [pscustomobject] @{
+                Available = $false; Versions = @()
+                Source = $null; Url = $uri; Message = $failures -join '; '
             }
         }
     }
@@ -336,12 +414,28 @@ function Get-NuGetPublication([object[]] $ExpectedPackages, [hashtable] $Cache =
         $status = if (!$index.Available) { 'unavailable' } elseif ($package.Version -in $index.Versions) {
             'present'
         } else { 'missing' }
+        $url = "https://api.nuget.org/v3-flatcontainer/$($package.Id.ToLowerInvariant())/$($package.Version.ToLowerInvariant())/$($package.Id.ToLowerInvariant()).nuspec"
+        $message = $index.Message
+        if ($index.Source -in @('v2', 'website')) {
+            $url = $index.Url
+            # Gallery history omits unlisted versions; absence needs an exact check.
+            if ($status -eq 'missing') {
+                $url = "https://www.nuget.org/packages/$($package.Id)/$($package.Version)"
+                try {
+                    $found = @(Get-NuGetWebsiteVersions -PackageId $package.Id -PackageVersion $package.Version)
+                    if ($package.Version -in $found) { $status = 'present' }
+                } catch {
+                    $status = 'unavailable'
+                    $message += "; website ($url): $($_.Exception.Message)"
+                }
+            }
+        }
         [pscustomobject] @{
             Id = $package.Id
             Version = $package.Version
             State = $status
-            Url = "https://api.nuget.org/v3-flatcontainer/$($package.Id.ToLowerInvariant())/$($package.Version.ToLowerInvariant())/$($package.Id.ToLowerInvariant()).nuspec"
-            Message = $index.Message
+            Url = $url
+            Message = $message
         }
     })
     $present = @($checks | Where-Object State -eq 'present')
@@ -367,8 +461,13 @@ function Resolve-NuGetPackageVersion([string] $PackageId, [string] $Version) {
         return $Version
     }
 
+    $index = Get-NuGetVersionIndex -PackageId $PackageId -Cache @{}
+    if (!$index.Available) { throw $index.Message }
+    if ($index.Source -in @('v2', 'website')) {
+        throw 'Fallback catalogues omit unlisted versions; supply the exact public NuGet version.'
+    }
     $versionsFound = @(
-        (Get-NuGetPackageVersions -PackageId $PackageId) |
+        $index.Versions |
             Where-Object { $_ -match "^$([regex]::Escape($Version))\.\d+(?:\.\d+)?$" }
     )
     if ($versionsFound.Count -ne 1) {
@@ -378,13 +477,154 @@ function Resolve-NuGetPackageVersion([string] $PackageId, [string] $Version) {
     return $versionsFound[0]
 }
 
+# Read only the ZIP directory and nuspec, never the multi-megabyte package payload.
+function Get-NuGetPackageRange([string] $Uri, [string] $Range, [string] $ETag = '') {
+    $headers = @{ Range = $Range }
+    if ($ETag) {
+        $headers['If-Match'] = if ($ETag.StartsWith('"')) { $ETag } else { '"' + $ETag + '"' }
+    }
+    $response = Invoke-WebRequest -Uri $Uri -Headers $headers -TimeoutSec 30
+    try {
+        $contentRange = [regex]::Match(
+            [string] $response.Headers['Content-Range'], '^bytes (\d+)-(\d+)/(\d+)$')
+        $actualTag = [string] $response.Headers['ETag']
+        if ([int] $response.StatusCode -ne 206 -or !$contentRange.Success -or !$actualTag -or
+            ($ETag -and $actualTag -ne $ETag)) {
+            throw 'NuGet package server did not return a consistent byte range.'
+        }
+        $start = [long] $contentRange.Groups[1].Value
+        $end = [long] $contentRange.Groups[2].Value
+        $length = [long] $contentRange.Groups[3].Value
+        $requested = $Range.Substring('bytes='.Length).Split('-')
+        $expectedStart = if (!$requested[0]) { [Math]::Max(0, $length - [long] $requested[1]) } else {
+            [long] $requested[0]
+        }
+        $expectedEnd = if (!$requested[0]) { $length - 1 } else { [long] $requested[1] }
+        if ($start -ne $expectedStart -or $end -ne $expectedEnd -or $end -ge $length -or
+            $response.Content.LongLength -ne $end - $start + 1) {
+            throw 'NuGet package server returned an incomplete or incorrect byte range.'
+        }
+        return [pscustomobject] @{
+            Content = [byte[]] $response.Content; Start = $start; Length = $length; ETag = $actualTag
+        }
+    } finally {
+        $response.RawContentStream.Dispose()
+    }
+}
+
+function Get-NuGetV2Nuspec([string] $Uri) {
+    # ZIP's end record is at most 22 bytes plus a 65535-byte comment.
+    $tail = Get-NuGetPackageRange -Uri $Uri -Range 'bytes=-65557'
+    $end = -1
+    for ($i = $tail.Content.Length - 22; $i -ge 0; $i--) {
+        if ([BitConverter]::ToUInt32($tail.Content, $i) -eq 0x06054b50 -and
+            $i + 22 + [BitConverter]::ToUInt16($tail.Content, $i + 20) -eq $tail.Content.Length) {
+            $end = $i
+            break
+        }
+    }
+    if ($end -lt 0) { throw 'NuGet package has no ZIP end record.' }
+    $entries = [BitConverter]::ToUInt16($tail.Content, $end + 10)
+    $directorySize = [long] [BitConverter]::ToUInt32($tail.Content, $end + 12)
+    $directoryStart = [long] [BitConverter]::ToUInt32($tail.Content, $end + 16)
+    if ([BitConverter]::ToUInt32($tail.Content, $end + 4) -ne 0 -or
+        [BitConverter]::ToUInt16($tail.Content, $end + 8) -ne $entries -or
+        $entries -eq [uint16]::MaxValue -or $directorySize -eq [uint32]::MaxValue -or
+        $directoryStart -eq [uint32]::MaxValue) {
+        throw 'ZIP64 or multi-disk NuGet packages are not supported for ranged nuspec reads.'
+    }
+    if ($directoryStart + $directorySize -gt $tail.Start + $end) {
+        throw 'NuGet package ZIP directory is out of bounds.'
+    }
+    $directory = if ($directoryStart -ge $tail.Start) { $tail } else {
+        Get-NuGetPackageRange -Uri $Uri -Range "bytes=$directoryStart-$($directoryStart + $directorySize - 1)" -ETag $tail.ETag
+    }
+    $offset = [int] ($directoryStart - $directory.Start)
+    $directoryEnd = $offset + $directorySize
+    $nuspecs = @(for ($i = 0; $i -lt $entries; $i++) {
+        if ($offset + 46 -gt $directoryEnd -or
+            [BitConverter]::ToUInt32($directory.Content, $offset) -ne 0x02014b50) {
+            throw 'NuGet package has an invalid ZIP directory entry.'
+        }
+        $nameLength = [BitConverter]::ToUInt16($directory.Content, $offset + 28)
+        $entryLength = 46 + $nameLength +
+            [BitConverter]::ToUInt16($directory.Content, $offset + 30) +
+            [BitConverter]::ToUInt16($directory.Content, $offset + 32)
+        if ($offset + $entryLength -gt $directoryEnd) { throw 'NuGet package ZIP directory is truncated.' }
+        $name = [Text.Encoding]::UTF8.GetString($directory.Content, $offset + 46, $nameLength)
+        if ($name -match '^[^/]+\.nuspec$') {
+            [pscustomobject] @{
+                Name = $name
+                Flags = [BitConverter]::ToUInt16($directory.Content, $offset + 8)
+                Method = [BitConverter]::ToUInt16($directory.Content, $offset + 10)
+                CompressedSize = [long] [BitConverter]::ToUInt32($directory.Content, $offset + 20)
+                Size = [long] [BitConverter]::ToUInt32($directory.Content, $offset + 24)
+                Offset = [long] [BitConverter]::ToUInt32($directory.Content, $offset + 42)
+            }
+        }
+        $offset += $entryLength
+    })
+    if ($nuspecs.Count -ne 1) { throw 'Package must contain exactly one root nuspec.' }
+    $nuspec = $nuspecs[0]
+    if (($nuspec.Flags -band 1) -or $nuspec.Method -notin @(0, 8) -or !$nuspec.CompressedSize -or
+        $nuspec.CompressedSize -ge [int]::MaxValue -or $nuspec.Size -ge [int]::MaxValue) {
+        throw 'NuGet package nuspec uses an unsupported ZIP encoding or size.'
+    }
+    $header = Get-NuGetPackageRange -Uri $Uri -Range "bytes=$($nuspec.Offset)-$($nuspec.Offset + 29)" -ETag $tail.ETag
+    if ([BitConverter]::ToUInt32($header.Content, 0) -ne 0x04034b50 -or
+        [BitConverter]::ToUInt16($header.Content, 6) -ne $nuspec.Flags -or
+        [BitConverter]::ToUInt16($header.Content, 8) -ne $nuspec.Method) {
+        throw 'NuGet package nuspec local header does not match its directory.'
+    }
+    $nameLength = [BitConverter]::ToUInt16($header.Content, 26)
+    $prefixSize = $nameLength + [BitConverter]::ToUInt16($header.Content, 28)
+    $start = $nuspec.Offset + 30
+    $payload = Get-NuGetPackageRange -Uri $Uri -Range "bytes=$start-$($start + $prefixSize + $nuspec.CompressedSize - 1)" -ETag $tail.ETag
+    if ([Text.Encoding]::UTF8.GetString($payload.Content, 0, $nameLength) -ne $nuspec.Name) {
+        throw 'NuGet package nuspec name does not match its directory.'
+    }
+    $compressed = [IO.MemoryStream]::new($payload.Content, $prefixSize, $nuspec.CompressedSize, $false)
+    $input = if ($nuspec.Method -eq 8) {
+        [IO.Compression.DeflateStream]::new($compressed, [IO.Compression.CompressionMode]::Decompress)
+    } else { $compressed }
+    $output = [IO.MemoryStream]::new()
+    try {
+        $input.CopyTo($output)
+        if ($output.Length -ne $nuspec.Size) { throw 'NuGet package nuspec is truncated.' }
+        $output.Position = 0
+        $reader = [IO.StreamReader]::new($output, [Text.Encoding]::UTF8, $true, 1024, $true)
+        try { return $reader.ReadToEnd() } finally { $reader.Dispose() }
+    } finally {
+        $output.Dispose()
+        $input.Dispose()
+        $compressed.Dispose()
+    }
+}
+
 # Reads the repository branch and commit from one public NuGet nuspec.
 function Get-NuGetPackageSource([string] $PackageId, [string] $PackageVersion) {
     $lowerId = $PackageId.ToLowerInvariant()
     $lowerVersion = $PackageVersion.ToLowerInvariant()
     $uri = "https://api.nuget.org/v3-flatcontainer/$lowerId/$lowerVersion/$lowerId.nuspec"
-    [xml] $xml = (Invoke-WebRequest -Uri $uri).Content
+    try {
+        $content = (Invoke-WebRequest -Uri $uri -TimeoutSec 30).Content
+    } catch {
+        $primaryFailure = $_.Exception.Message
+        $uri = "https://www.nuget.org/api/v2/package/$([uri]::EscapeDataString($PackageId))/$([uri]::EscapeDataString($PackageVersion))"
+        try {
+            $content = Get-NuGetV2Nuspec -Uri $uri
+        } catch {
+            throw "Cannot read $PackageId $PackageVersion source provenance. v3: $primaryFailure; v2: $($_.Exception.Message). The website cannot verify a repository branch and commit."
+        }
+    }
+    [xml] $xml = $content
     $metadata = $xml.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']")
+    $nuspecVersion = if ($metadata) { $metadata.SelectSingleNode("*[local-name()='version']").InnerText }
+    $normalizedVersion = $nuspecVersion -replace '^(\d+\.\d+\.\d+)\.0(?=-|$)', '$1'
+    if (!$metadata -or $metadata.SelectSingleNode("*[local-name()='id']").InnerText -ine $PackageId -or
+        $normalizedVersion -ine ($PackageVersion -replace '^(\d+\.\d+\.\d+)\.0(?=-|$)', '$1')) {
+        throw "NuGet nuspec does not identify $PackageId $PackageVersion."
+    }
     $repository = $metadata.SelectSingleNode("*[local-name()='repository']")
     if (!$repository.branch -or $repository.commit -notmatch '^[0-9a-f]{40}$') {
         throw "$PackageId $PackageVersion does not identify a repository branch and commit."

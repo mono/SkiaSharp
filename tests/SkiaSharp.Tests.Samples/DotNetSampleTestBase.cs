@@ -60,6 +60,42 @@ public abstract class DotNetSampleTestBase : IDisposable
         await DotNet.Run(workspace, project, arguments, app => test(app, project), options);
     }
 
+    // Samples do not opt into AOT themselves; these tests enable NativeAOT and make
+    // every trimming and AOT warning an error so regressions fail the build.
+    private protected static readonly IReadOnlyDictionary<string, string> NativeAotProperties = new Dictionary<string, string>
+    {
+        ["PublishAot"] = "true",
+        ["ILLinkTreatWarningsAsErrors"] = "true",
+        ["IlcTreatWarningsAsErrors"] = "true",
+        ["TrimmerSingleWarn"] = "false",
+    };
+
+    // Publishes the sample with NativeAOT and runs the native executable directly.
+    private protected async Task RunNativeAotSample(string folder, IEnumerable<string> arguments, Func<DotNetRunningApp, string, Task> test)
+    {
+        folder = folder.Replace('\\', '/').Replace('/', Path.DirectorySeparatorChar);
+        var options = new DotNetOptions { Properties = NativeAotProperties };
+        var workspace = PrepareSample(folder);
+        var project = Path.Combine(workspace.Root, "samples", folder, "SkiaSharpSample", "SkiaSharpSample.csproj");
+        var diagnostics = Path.Combine(workspace.DiagnosticsRoot, "publish", folder, options.Configuration);
+        var output = Path.Combine(workspace.Root, "publish");
+
+        await DotNet.GetVersion(workspace);
+        await DotNet.Publish(workspace, project, diagnostics, output, options);
+
+        var executable = Path.Combine(output, OperatingSystem.IsWindows() ? "SkiaSharpSample.exe" : "SkiaSharpSample");
+        if (!File.Exists(executable))
+            throw new FileNotFoundException("The published sample has no native executable", executable);
+        if (File.Exists(Path.Combine(output, "SkiaSharpSample.dll")))
+            throw new InvalidOperationException($"The published sample contains a managed assembly, so it was not compiled with NativeAOT: {output}");
+
+        var runDiagnostics = Path.Combine(workspace.DiagnosticsRoot, "run");
+        Directory.CreateDirectory(runDiagnostics);
+        using var process = ProcessRunner.Start(executable, arguments, output, start => DotNet.ConfigureProcess(start, workspace));
+        var app = new DotNetRunningApp(process, runDiagnostics, options.Timeout);
+        await app.Run(() => test(app, output));
+    }
+
     private protected Task RunBrowserSample(string folder, IEnumerable<string> arguments, Func<BrowserRunningApp, Task> test) =>
         RunSample(folder, arguments, (app, _) => BrowserRunningApp.Run(app, test));
 
