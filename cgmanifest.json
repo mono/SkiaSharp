@@ -174,12 +174,12 @@
           "downloadUrl": "https://github.com/KhronosGroup/SPIRV-Cross"
         }
       },
-      "comment": "SPIRV-Cross has no in-source semantic version; version is the upstream Vulkan SDK tag at the pinned commit.",
+      "comment": "SPIRV-Cross has no in-source semantic version; version is the nearest upstream Vulkan SDK tag preceding the pinned commit.",
       "skia_dependency": {
         "name": "spirv-cross",
         "revision": "b8fcf307f1f347089e3c46eb4451d27f32ebc8d3",
         "version_reviewed_identity": "https://chromium.googlesource.com/external/github.com/KhronosGroup/SPIRV-Cross@b8fcf307f1f347089e3c46eb4451d27f32ebc8d3",
-        "version_source": "upstream git tag vulkan-sdk-1.3.275.0 at b8fcf307f1f347089e3c46eb4451d27f32ebc8d3 (no in-source version)"
+        "version_source": "git describe --tags: vulkan-sdk-1.3.275.0-35-gb8fcf307 (35 commits after tag vulkan-sdk-1.3.275.0 at 117161dd, before vulkan-sdk-1.3.280.0; no in-source version)"
       }
     },
     {
@@ -221,7 +221,7 @@
         "type": "git",
         "git": {
           "repositoryUrl": "https://github.com/google/angle.git",
-          "commitHash": "d39da9a2abc47fc5fee3711b18b461feab80d34c"
+          "commitHash": "bd9c87d854be23a09d804460b1346f0c6a3ee0c7"
         }
       }
     },
@@ -230,26 +230,26 @@
         "type": "other",
         "other": {
           "name": "angle",
-          "version": "chromium/8118",
+          "version": "chromium/8195",
           "downloadUrl": "https://github.com/google/angle"
         }
       }
     },
     {
-      "comment": "ANGLE-only: zlib pinned by ANGLE's DEPS (separate from Skia's zlib). The fork header reports 1.3.2.1-motley; the component version remains canonical upstream 1.3.2 for CVE matching.",
+      "comment": "ANGLE-only: zlib pinned by ANGLE's DEPS (separate from Skia's zlib). CVEs are filed against upstream madler/zlib. The component version is the canonical upstream release reported by the fork header, for CVE matching.",
       "component": {
         "type": "other",
         "other": {
           "name": "zlib",
-          "version": "1.3.2",
+          "version": "1.4",
           "downloadUrl": "https://github.com/madler/zlib"
         }
       },
       "angle_dependency": {
         "name": "zlib",
-        "revision": "456ae730017b9b4bd3371927abc82627fd51feef",
-        "version_reviewed_identity": "https://chromium.googlesource.com/chromium/src/third_party/zlib@456ae730017b9b4bd3371927abc82627fd51feef",
-        "version_source": "zlib.h: ZLIB_VERSION \"1.3.2.1-motley\" (Chromium fork of canonical upstream 1.3.2), pinned by ANGLE chromium/8118 DEPS"
+        "revision": "d3dca4b5a736756273972a460d6c249bc5aa006b",
+        "version_reviewed_identity": "https://chromium.googlesource.com/chromium/src/third_party/zlib@d3dca4b5a736756273972a460d6c249bc5aa006b",
+        "version_source": "zlib.h: ZLIB_VERSION \"1.4\" (Chromium fork of canonical upstream 1.4), pinned by ANGLE chromium/8195 DEPS"
       }
     },
     {
@@ -269,9 +269,15 @@
         "type": "other",
         "other": {
           "name": "astc-encoder",
-          "version": "2319d9c4d4af53a7fc7c52985e264ce6e8a02a9b",
+          "version": "5.2.0",
           "downloadUrl": "https://github.com/ARM-software/astc-encoder"
         }
+      },
+      "angle_dependency": {
+        "name": "astc-encoder",
+        "revision": "2319d9c4d4af53a7fc7c52985e264ce6e8a02a9b",
+        "version_reviewed_identity": "https://chromium.googlesource.com/external/github.com/ARM-software/astc-encoder@2319d9c4d4af53a7fc7c52985e264ce6e8a02a9b",
+        "version_source": "upstream git tag 5.2.0 points at 2319d9c4d4af53a7fc7c52985e264ce6e8a02a9b, pinned by ANGLE chromium/8195 DEPS"
       }
     },
     {
@@ -280,7 +286,7 @@
         "type": "git",
         "git": {
           "repositoryUrl": "https://github.com/KhronosGroup/SPIRV-Headers.git",
-          "commitHash": "86f980c731e62ae4eaf383d320449d71687936bf"
+          "commitHash": "f6f78c717057ac7f5f3ea021f3f962aaf9d4da7e"
         }
       }
     },
@@ -290,7 +296,7 @@
         "type": "git",
         "git": {
           "repositoryUrl": "https://github.com/KhronosGroup/SPIRV-Tools.git",
-          "commitHash": "71f287f18ed78d496e724fbfb1c3feae3a2af75a"
+          "commitHash": "b1d2dc272aee6e6c9454d202fe88cbcbbeaab72c"
         }
       }
     },
