@@ -52,6 +52,17 @@
     <Error Text="SkiaSharp WebAssembly native assets require .NET 9.0 or later. Please update your project to target net9.0 or newer." />
   </Target>
 
+  <!--
+    Workaround for https://github.com/dotnet/runtime/issues/136351: strip
+    [UnmanagedCallConv] during trimming so the browser-wasm AOT compiler does not
+    abort on the generated bindings. Set SkiaSharpWasmAotRemoveUnmanagedCallConv
+    to false to opt out once the runtime pack contains the fix.
+  -->
+  <PropertyGroup Condition="('$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true' or '$(UsingMicrosoftNETSdkWebAssembly)' == 'true') and '$(RunAOTCompilation)' == 'true' and '$(SkiaSharpWasmAotRemoveUnmanagedCallConv)' != 'false' and '$(_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes)' == ''">
+    <_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes>$(MSBuildThisFileDirectory)SkiaSharp.LinkAttributes.xml</_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes>
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --link-attributes &quot;$(_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes)&quot;</_ExtraTrimmerArgs>
+  </PropertyGroup>
+
   <!-- Workaround for https://github.com/dotnet/runtime/issues/109289 -->
   <Target Name="_SkiaSharpRuntimeIssue109289Workaround" AfterTargets="_BrowserWasmWriteRspForLinking">
     <ItemGroup>
