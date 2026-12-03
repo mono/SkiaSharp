@@ -463,7 +463,7 @@ Here's the program running:
 
 The Graphics Interchange Format (GIF) specification includes a feature that allows a single GIF file to contain multiple sequential frames of a scene that can be displayed in succession, often in a loop. These files are known as _animated GIFs_. Web browsers can play animated GIFs, and SkiaSharp allows an application to extract the frames from an animated GIF file and to display them sequentially.
 
-The sample includes an animated GIF resource named **Newtons_cradle_animation_book_2.gif** created by DemonDeLuxe and downloaded from the [Newton's Cradle](https://en.wikipedia.org/wiki/Newton%27s_cradle) page in Wikipedia. The **Animated GIF** page includes a XAML file that provides that information and instantiates an `SKCanvasView`:
+The sample includes an animated GIF resource named **newtons_cradle.gif** that shows a Newton's cradle drawn for the sample. The **Animated GIF** page includes a XAML file that provides that information and instantiates an `SKCanvasView`:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -482,7 +482,7 @@ The sample includes an animated GIF resource named **Newtons_cradle_animation_bo
                            Grid.Row="0"
                            PaintSurface="OnCanvasViewPaintSurface" />
 
-        <Label Text="GIF file by DemonDeLuxe from Wikipedia Newton's Cradle page"
+        <Label Text="A Newton's cradle, drawn for this sample"
                Grid.Row="1"
                Margin="0, 5"
                HorizontalTextAlignment="Center" />
@@ -523,7 +523,7 @@ public partial class AnimatedGifPage : ContentPage
     async Task LoadAnimatedGifAsync()
     {
         // Load the animated GIF from Resources/Raw folder
-        using Stream stream = await FileSystem.OpenAppPackageFileAsync("Newtons_cradle_animation_book_2.gif");
+        using Stream stream = await FileSystem.OpenAppPackageFileAsync("newtons_cradle.gif");
         using SKManagedStream skStream = new SKManagedStream(stream);
         using SKCodec codec = SKCodec.Create(skStream);
 
