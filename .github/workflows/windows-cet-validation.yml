@@ -1,0 +1,229 @@
+name: Validate - Windows CET
+
+on:
+  workflow_dispatch:
+    inputs:
+      device_tests:
+        description: Run Windows MAUI device tests under strict CET
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/windows-cet-validation.yml
+      - native/windows/build.cake
+      - native/windows/libHarfBuzzSharp/libHarfBuzzSharp.vcxproj
+      - native/uwp/**
+      - native/uwp-angle/**
+      - native/winui/**
+      - native/winui-angle/**
+      - scripts/infra/native/windows/angle-gn/BUILD.gn
+      - scripts/infra/shared/msbuild.cake
+      - tests/CetPolicyFixture.cs
+      - tests/CetRuntimeTests.cs
+      - tests/Directory.Build.targets
+      - tests/SkiaSharp.Tests.Devices/MauiProgram.cs
+      - tests/SkiaSharp.Tests.Native/Cases/WindowsCetCompatibility.ps1
+
+permissions:
+  contents: read
+
+jobs:
+  windows-cet:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 150
+    env:
+      GIT_SYNC_DEPS_SKIP_EMSDK: "1"
+      SKIASHARP_TEST_CET_MODE: strict
+      GALLIUM_DRIVER: softpipe
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Initialize native sources
+        run: git submodule update --init --recursive externals/skia
+      - name: Provision software OpenGL and Vulkan
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./scripts/infra/tests/windows/install-mesa-gl.ps1
+          ./scripts/infra/tests/windows/install-vulkan-icd.ps1
+      - name: Build Windows x64 natives from source
+        id: native_build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet tool restore
+          ./scripts/infra/native/windows/select-vs.ps1
+          ./scripts/infra/native/windows/install-components.ps1
+          ./scripts/infra/native/windows/select-llvm.ps1
+          ./scripts/infra/native/shared/install-ninja.ps1
+          $env:PYTHON_EXE = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+          dotnet cake native/windows/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+      - name: Verify native DLL CET markers and hashes
+        id: native_verify
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $readobj = Join-Path $env:LLVM_HOME 'bin/llvm-readobj.exe'
+          if (!(Test-Path -LiteralPath $readobj -PathType Leaf)) { throw "Missing $readobj" }
+          $nativeDir = (Resolve-Path output/native/windows/x64).Path
+          foreach ($name in 'libSkiaSharp.dll', 'libHarfBuzzSharp.dll') {
+            $path = Join-Path $nativeDir $name
+            $headers = (& $readobj --file-headers --coff-debug-directory $path) -join "`n"
+            if ($headers -notmatch '(?m)^Format: COFF-x86-64$' -or
+                $headers -notmatch '(?m)^\s*IMAGE_DLL_CHARACTERISTICS_EX_CET_COMPAT\s+\(0x1\)') {
+              throw "Missing x64 CET compatibility marker: $path"
+            }
+            Get-FileHash -Algorithm SHA256 $path | Format-List Path, Hash
+          }
+          "SKIASHARP_TEST_CET_NATIVE_DIR=$nativeDir" | Add-Content $env:GITHUB_ENV
+      - name: Run unit tests under strict CET
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 `
+            -p:TestingPlatformCaptureOutput=false -- --show-live-output on --report-trx
+      - name: Prepare Windows MAUI device tests
+        id: device_prepare
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' && steps.native_verify.outcome == 'success' && (github.event_name == 'pull_request' || inputs.device_tests) }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet workload install maui-windows --version 10.0.401
+          dotnet cake native/winui/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+          dotnet cake native/winui-angle/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+          $readobj = Join-Path $env:LLVM_HOME 'bin/llvm-readobj.exe'
+          foreach ($name in 'SkiaSharp.Views.WinUI.Native.dll', 'libEGL.dll', 'libGLESv2.dll') {
+            $path = Join-Path 'output/native/winui/x64' $name
+            $headers = (& $readobj --file-headers --coff-debug-directory $path) -join "`n"
+            if ($headers -notmatch '(?m)^Format: COFF-x86-64$' -or
+                $headers -notmatch '(?m)^\s*IMAGE_DLL_CHARACTERISTICS_EX_CET_COMPAT\s+\(0x1\)') {
+              throw "Missing x64 CET compatibility marker: $path"
+            }
+            Get-FileHash -Algorithm SHA256 $path | Format-List Path, Hash
+          }
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name AllowDevelopmentWithoutDevLicense -PropertyType DWord -Value 1 -Force | Out-Null
+      - name: Run Windows MAUI device tests under strict CET
+        if: ${{ !cancelled() && steps.device_prepare.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet cake --target=tests-windows --skipExternals=all --arch=x64 --cetMode=strict
+          $results = @(Get-ChildItem output/logs/testlogs/SkiaSharp.Tests.Devices.windows -Filter '*.trx' -Recurse)
+          if ($results.Count -eq 0) { throw 'No Windows MAUI test results were produced.' }
+          $evidence = @(foreach ($result in $results) {
+            [xml] $trx = Get-Content -LiteralPath $result.FullName -Raw
+            $trx.SelectNodes("//*[local-name()='UnitTestResult' and contains(@testName, 'RecordsPolicyAndLoadedNativeLibraries')]")
+          })
+          if ($evidence.Count -ne 1 -or $evidence[0].outcome -ne 'Passed') {
+            throw 'The CET runtime evidence test did not pass exactly once in the Windows MAUI process.'
+          }
+          $output = $evidence[0].InnerText
+          if ($output -notmatch 'enabled=True, strict=True, audit=False') {
+            throw 'The Windows MAUI process did not report strict CET enforcement.'
+          }
+          foreach ($name in 'libSkiaSharp.dll', 'libHarfBuzzSharp.dll') {
+            $hash = (Get-FileHash -Algorithm SHA256 (Join-Path $env:SKIASHARP_TEST_CET_NATIVE_DIR $name)).Hash
+            if ($output -notmatch ("(?m)^" + [regex]::Escape("$name`: path=") + "[^\r\n]*SHA256=$hash")) {
+              throw "The loaded $name did not report the source-built DLL hash $hash."
+            }
+          }
+          Write-Host $output
+      - name: Upload CET evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-cet-evidence
+          path: |
+            output/native/windows/x64/libSkiaSharp.dll
+            output/native/windows/x64/libHarfBuzzSharp.dll
+            output/native/winui/x64/*.dll
+            tests/**/TestResults/*.trx
+            output/logs/testlogs/SkiaSharp.Tests.Devices.windows/**/*.trx
+          if-no-files-found: warn
+
+  windows-variants:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [msvc, nanoserver, uwp]
+    env:
+      GIT_SYNC_DEPS_SKIP_EMSDK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Initialize native sources
+        run: git submodule update --init --recursive externals/skia
+      - name: Configure Windows native toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet tool restore
+          ./scripts/infra/native/windows/select-vs.ps1
+          ./scripts/infra/native/windows/install-components.ps1
+          ./scripts/infra/native/windows/select-llvm.ps1
+          ./scripts/infra/native/shared/install-ninja.ps1
+          $python = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+          "PYTHON_EXE=$python" | Add-Content $env:GITHUB_ENV
+      - name: Build and verify x64 native variant
+        shell: pwsh
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          switch ($env:VARIANT) {
+            'msvc' {
+              dotnet cake native/windows/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL" --llvm=msvc --variant=msvc/windows
+              $paths = 'output/native/msvc/windows/x64/libSkiaSharp.dll', 'output/native/msvc/windows/x64/libHarfBuzzSharp.dll'
+            }
+            'nanoserver' {
+              dotnet cake native/nanoserver/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+              $paths = 'output/native/nanoserver/x64/libSkiaSharp.dll', 'output/native/nanoserver/x64/libHarfBuzzSharp.dll'
+            }
+            'uwp' {
+              dotnet cake native/uwp/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+              dotnet cake native/uwp-angle/build.cake --configuration=Release --arch=x64 --vsinstall="$env:VS_INSTALL"
+              $paths = 'output/native/uwp/x64/SkiaSharp.Views.UWP.Native.dll', 'output/native/uwp/x64/libEGL.dll', 'output/native/uwp/x64/libGLESv2.dll'
+            }
+            default { throw "Unknown native variant: $env:VARIANT" }
+          }
+          $readobj = Join-Path $env:LLVM_HOME 'bin/llvm-readobj.exe'
+          foreach ($path in $paths) {
+            $headers = (& $readobj --file-headers --coff-debug-directory $path) -join "`n"
+            if ($headers -notmatch '(?m)^Format: COFF-x86-64$' -or
+                $headers -notmatch '(?m)^\s*IMAGE_DLL_CHARACTERISTICS_EX_CET_COMPAT\s+\(0x1\)') {
+              throw "Missing x64 CET compatibility marker: $path"
+            }
+            Get-FileHash -Algorithm SHA256 $path | Format-List Path, Hash
+          }
+      - name: Upload native variant evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-cet-${{ matrix.variant }}
+          path: |
+            output/native/msvc/windows/x64/*.dll
+            output/native/nanoserver/x64/*.dll
+            output/native/uwp/x64/*.dll
+          if-no-files-found: warn

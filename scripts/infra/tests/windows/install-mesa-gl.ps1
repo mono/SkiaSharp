@@ -98,7 +98,8 @@ foreach ($extractor in $extractors) {
     }
 
     Write-Host "  $($extractor.Name) could not read the archive (exit $LASTEXITCODE); trying the next extractor."
-    Remove-Item (Join-Path $extractDir '*') -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $extractDir -Recurse -Force
+    New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
 }
 
 if (-not $extracted) {
