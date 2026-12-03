@@ -62,6 +62,13 @@ jobs:
       ${{ if ne(length(parameters.variables), 0) }}:
         ${{ parameters.variables }}
     templateContext:
+      # The build runs in `docker run`, outside the process tree that CodeQL traces, so an
+      # injected scan can only produce an empty database that fails to finalize.
+      ${{ if ne(parameters.docker, '') }}:
+        sdl:
+          codeql:
+            compiled:
+              enabled: false
       outputParentDirectory: 'output'
       outputs:
         - ${{ if eq(parameters.shouldPublish, 'true') }}:
