@@ -22,8 +22,8 @@ stages:
         variables:
           DOTNET_NOLOGO: true
           DEVSKIM_VERSION: 1.0.100
-          # DevSkim 1.0.100 is built for .NET 8 to 10 and does not run on a newer runtime, so the
-          # stage installs its own SDK instead of the repository's DOTNET_VERSION.
+          # DevSkim 1.0.100 is built for .NET 8 to 10 and does not roll forward to a newer runtime, so
+          # the stage installs its own SDK instead of the repository's DOTNET_VERSION.
           DEVSKIM_DOTNET_VERSION: 10.0.x
           DEVSKIM_TOOL: $(Agent.TempDirectory)/devskim-tool
           DEVSKIM_REPORTS: $(Build.ArtifactStagingDirectory)/devskim

@@ -17,8 +17,8 @@ repository's own `nuget.config`, runs [`run_devskim.py`](../../scripts/infra/dev
 SARIF reports and logs as the `devskim` artifact (`devskim_failed_<attempt>` when it fails).
 
 The stage installs its own .NET 10 SDK (`DEVSKIM_DOTNET_VERSION`) rather than the repository's `DOTNET_VERSION`.
-DevSkim 1.0.100 is built for .NET 8 to 10 and does not run on a newer runtime, so it could not start on the .NET 11 SDK
-that the rest of the pipeline uses.
+DevSkim 1.0.100 is built for .NET 8 to 10 and does not roll forward to a newer runtime, so it cannot start on an agent
+that has only the .NET 11 runtime of the rest of the pipeline.
 
 ## What is scanned
 
