@@ -12,23 +12,33 @@ public class DockerSampleRunTests(DockerSampleFixture docker) : DockerSampleTest
     [Fact]
     [Trait("Category", "SampleRun")]
     public Task ConsoleSampleRuns() =>
-        RunSample("Basic/DockerConsole", ["SkiaSharp", "--output", "output.png"], async app =>
-        {
-            var result = await app.WaitForExit();
-            Assert.Equal(0, result.ExitCode);
-            Assert.Contains("Rendering \"SkiaSharp\" to output.png", result.Output);
-            Assert.Contains("Saved ", result.Output);
+        RunSample("Basic/DockerConsole", ["SkiaSharp", "--output", "output.png"], VerifyConsoleOutput);
 
-            var image = Path.Combine(app.Diagnostics, "output.png");
-            Directory.CreateDirectory(app.Diagnostics);
+    [Fact]
+    [Trait("Category", "SampleRun")]
+    public Task ConsoleSampleRunsWithNativeAot()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "There is no Windows NativeAOT Dockerfile; Windows Docker hosts run Windows containers.");
+        return RunSample("Basic/DockerConsole", "linux-aot.Dockerfile", ["SkiaSharp", "--output", "output.png"], VerifyConsoleOutput);
+    }
 
-            var output = OperatingSystem.IsWindows() ? @"C:\app\output.png" : "/app/output.png";
-            await app.DownloadFile(output, image);
+    private static async Task VerifyConsoleOutput(DockerRunningApp app)
+    {
+        var result = await app.WaitForExit();
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("Rendering \"SkiaSharp\" to output.png", result.Output);
+        Assert.Contains("Saved ", result.Output);
 
-            SampleImage.Container("Console/output").Verify(
-                GoldenInput.Path(image),
-                new(expectedSize: new(800, 600)));
-        });
+        var image = Path.Combine(app.Diagnostics, "output.png");
+        Directory.CreateDirectory(app.Diagnostics);
+
+        var output = OperatingSystem.IsWindows() ? @"C:\app\output.png" : "/app/output.png";
+        await app.DownloadFile(output, image);
+
+        SampleImage.Container("Console/output").Verify(
+            GoldenInput.Path(image),
+            new(expectedSize: new(800, 600)));
+    }
 
     [Fact]
     [Trait("Category", "SampleRun")]

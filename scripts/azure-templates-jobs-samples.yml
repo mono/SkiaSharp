@@ -24,7 +24,7 @@ jobs:
                 displayName: Install the tvOS simulator platform
                 retryCountOnTaskFailure: 3
           ${{ if eq(parameters.platform, 'linux') }}:
-            packages: $(MANAGED_LINUX_PACKAGES)
+            packages: $(MANAGED_LINUX_PACKAGES) clang zlib1g-dev
             installEmsdk: true
             initScript: source ~/emsdk/emsdk_env.sh
           target: samples

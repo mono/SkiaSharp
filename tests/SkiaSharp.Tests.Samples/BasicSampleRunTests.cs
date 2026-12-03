@@ -11,19 +11,29 @@ public class BasicSampleRunTests : DotNetSampleTestBase
     [Trait("Category", "SampleRun")]
     [Trait("Category", "Host")]
     public Task ConsoleSampleRuns() =>
-        RunSample("Basic/Console", ["SkiaSharp", "--output", "output.png"], async (app, project) =>
-        {
-            var result = await app.WaitForExit();
-            Assert.Equal(0, result.ExitCode);
-            Assert.Contains("Rendering \"SkiaSharp\" to output.png", result.Output);
-            Assert.Contains("Saved ", result.Output);
+        RunSample("Basic/Console", ["SkiaSharp", "--output", "output.png"],
+            (app, project) => VerifyConsoleOutput(app, Path.GetDirectoryName(project)!));
 
-            var image = Path.Combine(app.Diagnostics, "output.png");
-            File.Copy(Path.Combine(Path.GetDirectoryName(project)!, "output.png"), image);
-            SampleImage.Host("Console/output").Verify(
-                GoldenInput.Path(image),
-                new(expectedSize: new(800, 600)));
-        });
+    [Fact]
+    [RunGroup(SampleRunGroup.Host)]
+    [Trait("Category", "SampleRun")]
+    [Trait("Category", "Host")]
+    public Task ConsoleSampleRunsWithNativeAot() =>
+        RunNativeAotSample("Basic/Console", ["SkiaSharp", "--output", "output.png"], VerifyConsoleOutput);
+
+    private static async Task VerifyConsoleOutput(DotNetRunningApp app, string directory)
+    {
+        var result = await app.WaitForExit();
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("Rendering \"SkiaSharp\" to output.png", result.Output);
+        Assert.Contains("Saved ", result.Output);
+
+        var image = Path.Combine(app.Diagnostics, "output.png");
+        File.Copy(Path.Combine(directory, "output.png"), image);
+        SampleImage.Host("Console/output").Verify(
+            GoldenInput.Path(image),
+            new(expectedSize: new(800, 600)));
+    }
 
     [Fact]
     [RunGroup(SampleRunGroup.Host)]
