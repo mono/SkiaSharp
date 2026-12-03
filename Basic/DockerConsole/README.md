@@ -2,7 +2,7 @@
 
 Demonstrates SkiaSharp rendering inside a Docker container. Renders a radial gradient background with semi-transparent circles and centered text, then saves it as a PNG — the same visual as the other SkiaSharp samples.
 
-Includes Dockerfiles for both Linux and Windows (Nano Server) containers.
+Includes Dockerfiles for both Linux and Windows (Nano Server) containers, and a Linux Dockerfile that compiles the app with NativeAOT.
 
 **Features:**
 
@@ -42,6 +42,17 @@ With custom text:
 docker run --rm skiasharpsample/console "Hello World!"
 ```
 
+### Linux (NativeAOT)
+
+Compiles the app to a native executable with the `sdk:11.0-aot` image and runs it on the chiseled `runtime-deps` image, which has no .NET runtime:
+
+```bash
+docker build --tag skiasharpsample/console-aot --file linux-aot.Dockerfile .
+docker run --rm skiasharpsample/console-aot
+```
+
+There is no Windows NativeAOT Dockerfile yet: the .NET SDK images for Windows do not include the C++ build tools NativeAOT needs (see [dotnet/dotnet-docker#6874](https://github.com/dotnet/dotnet-docker/issues/6874)).
+
 ### Windows (Nano Server)
 
 ```powershell
@@ -58,4 +69,7 @@ docker run --rm skiasharpsample/console
 # Or specify explicitly
 ./run.ps1 -Platform linux
 ./run.ps1 -Platform windows
+
+# NativeAOT (Linux only)
+./run.ps1 -Aot
 ```
