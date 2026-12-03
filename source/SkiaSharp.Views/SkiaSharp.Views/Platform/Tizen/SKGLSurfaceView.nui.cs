@@ -1,3 +1,5 @@
+#nullable enable annotations
+
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -73,7 +75,7 @@ namespace SkiaSharp.Views.Tizen.NUI
 					surface.Canvas.Flush();
 				}
 				_nativeImageSource.EnqueueBuffer(buffer);
-				Window.Instance.KeepRendering(0);
+				Window.Default.KeepRendering(0);
 			}
 			else
 			{
