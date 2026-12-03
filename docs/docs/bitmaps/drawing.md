@@ -260,11 +260,11 @@ The following bitmap included with the sample application is 360 pixels wide and
 
 ![Mountain Climbers](drawing-images/MountainClimbers.jpg "Mountain Climbers")
 
-Suppose you haven't received permission from the monkey on the left to publish this photograph. One solution is to obscure the monkey's face using a technique called _pixelization_. The pixels of the face are replaced with blocks of color so you can't make out the features. The blocks of color are usually derived from the original image by averaging the colors of the pixels corresponding to these blocks. But you don't need to perform this averaging yourself. It happens automatically when you copy a bitmap into a smaller pixel dimension.
+Suppose you haven't received permission from the climber to publish this picture. One solution is to obscure the climber's face using a technique called _pixelization_. The pixels of the face are replaced with blocks of color so you can't make out the features. The blocks of color are usually derived from the original image by averaging the colors of the pixels corresponding to these blocks. But you don't need to perform this averaging yourself. It happens automatically when you copy a bitmap into a smaller pixel dimension.
 
-The left monkey's face occupies approximately a 72-pixel square area with an upper-left corner at the point (112, 238). Let's replace that 72-pixel square area with a 9-by-9 array of colored blocks, each of which is 8-by-8 pixels square.
+The climber's face occupies approximately a 72-pixel square area with an upper-left corner at the point (112, 238). Let's replace that 72-pixel square area with a 9-by-9 array of colored blocks, each of which is 8-by-8 pixels square.
 
-The **Pixelize Image** page loads in that bitmap and first creates a tiny 9-pixel square bitmap called `faceBitmap`. This is a destination for copying just the monkey's face. The destination rectangle is just 9-pixels square but the source rectangle is 72-pixels square. Every 8-by-8 block of source pixels is consolidated down to just one pixel by averaging the colors.
+The **Pixelize Image** page loads in that bitmap and first creates a tiny 9-pixel square bitmap called `faceBitmap`. This is a destination for copying just the climber's face. The destination rectangle is just 9-pixels square but the source rectangle is 72-pixels square. Every 8-by-8 block of source pixels is consolidated down to just one pixel by averaging the colors.
 
 The next step is to copy the original bitmap into a new bitmap of the same size called `pixelizedBitmap`. The tiny `faceBitmap` is then copied on top of that with a 72-pixel square destination rectangle so that each pixel of `faceBitmap` is expanded to 8 times its size:
 
@@ -577,7 +577,7 @@ public partial class BitmapFlipperPage : ContentPage
 
 The vertical flip is accomplished by a scaling transform with a horizontal scaling factor of &ndash;1. The scaling center is the vertical center of the bitmap. The horizontal flip is a scaling transform with a vertical scaling factor of &ndash;1.
 
-As you can see from the reversed lettering on the monkey's shirt, flipping is not the same as rotation. But as the UWP screenshot on the right demonstrates, flipping both horizontally and vertically is the same as rotating 180 degrees:
+As you can see from the mirrored images, flipping is not the same as rotation. But as the UWP screenshot on the right demonstrates, flipping both horizontally and vertically is the same as rotating 180 degrees:
 
 [![Bitmap Flipper](drawing-images/BitmapFlipper.png "Bitmap Flipper")](drawing-images/BitmapFlipper-Large.png#lightbox)
 

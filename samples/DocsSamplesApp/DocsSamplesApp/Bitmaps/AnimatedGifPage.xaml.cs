@@ -35,7 +35,7 @@ namespace DocsSamplesApp.Bitmaps
 
         async Task LoadGifAsync()
         {
-            using Stream stream = await FileSystem.OpenAppPackageFileAsync("Newtons_cradle_animation_book_2.gif");
+            using Stream stream = await FileSystem.OpenAppPackageFileAsync("newtons_cradle.gif");
             using SKManagedStream skStream = new SKManagedStream(stream);
             using SKCodec codec = SKCodec.Create(skStream);
 
