@@ -20,6 +20,14 @@ JSON schema for the security audit report. The AI generates this JSON as structu
     "falsePositive": 4,
     "clean": 5,
     "totalCves": 12,
+    "uniqueCves": 11,
+    "closedCves": 4,
+    "openCves": 6,
+    "openBySeverity": {"CRITICAL": 0, "HIGH": 4, "MEDIUM": 2, "LOW": 0, "NONE": 0},
+    "openByTier": {"current": 5, "legacy": 1, "unresolvable": 0},
+    "platformScoped": {"openCves": 1, "openBySeverity": {...}, "openByTier": {...}},
+    "highestCveSeverity": "HIGH",
+    "highestCgSeverity": "MEDIUM",
     "highestSeverity": "HIGH"
   },
   "versionVerification": [ ... ],
@@ -94,8 +102,8 @@ Array of finding objects, sorted by priority then severity.
       "fixedIn": "m146",
       "description": "Heap buffer overflow in Skia",
       "source": "NVD (Chrome CPE)",
-      "assessment": "affected",
-      "evidence": "Fix milestone m146 > our m132"
+      "assessment": "needs_review",
+      "evidence": "Chrome fix milestone m146 is a triage hint; reviewed fix ancestry at supported pins is pending"
     }
   ],
   "nonChromeCves": [
@@ -134,9 +142,53 @@ Array of finding objects, sorted by priority then severity.
 |-------|---------|
 | `affected` | CVE applies to our version |
 | `already_fixed` | Fix is in our version |
-| `false_positive` | Does not affect SkiaSharp (reason in `evidence`) |
+| `false_positive` | Does not affect SkiaSharp (reason in `evidence`; Skia additionally requires reviewed fix ancestry) |
 | `needs_review` | Cannot determine without manual analysis |
 | `nvd_range_error` | NVD version range is wrong; fix commit already in our tree |
+
+### Skia per-line evidence
+
+`resolve-skia-cves.py` adds `meta.skiaLines`: the assessed main and supported release
+snapshots, each with `branch`, `sourceRef`, `parentCommit`, `skiaCommit`, and `milestone`.
+An unavailable ref/pin/header is retained with a `note`, never omitted. Explicit
+`--line BRANCH=REF` arguments replace the default scope and must be identified as such.
+
+Each Skia CVE (including `nonChromeCves[]`) has:
+
+- `candidateFixes`: bug-message matches (`commit`, `title`), **not closure evidence**.
+- `bugIds`, `chromeFixVersions`, `fixMilestoneHints`: all extracted metadata; hints only.
+- `fixVerification`: `{ "method": "reviewed" | "chrome_build", "commits": ["full SHA", "..."], "evidence": "..." }`,
+  plus optional `cherryPicks` and, for `chrome_build`, `chromeBuilds: [{ "version", "commit" }]`.
+  Required for closed verdicts; `fixCommit` equals the first commit in this complete fix set.
+- `lines`: matching snapshots plus `assessment`, `fixAncestry` (one
+  `{ "commit": "full SHA", "isAncestor": true/false }` per required fix), and an explicit
+  `note` for unresolved evidence.
+
+`already_fixed`, `false_positive`, and `nvd_range_error` require every reviewed fix to be
+an ancestor of every assessed line's exact Skia pin. The validator checks line coverage
+and pin consistency, even for `clean` findings. Missing evidence is `needs_review`; a
+milestone comparison or an unreviewed candidate cannot close a CVE. See
+[Skia CVE resolution](skia-cve-resolution.md) for reviewing equivalent cherry-picks and
+non-applicability cases under this intentionally false-positive-biased policy.
+
+`summary.totalCves` counts CVE entries across findings, so the same CVE affecting
+multiple dependencies can be counted more than once. `uniqueCves`, `closedCves`,
+`openCves`, `openBySeverity`, `openByTier`, `platformScoped`, `highestCveSeverity` and
+`highestCgSeverity` are computed by `skia_cve_evidence.summarize()` over unique CVE IDs;
+the validator rejects values that differ. A CVE is closed only if every finding listing
+it closes it. Findings with `platforms` (e.g. `["winui-angle", "uwp-angle"]`) count in
+`platformScoped`, not the all-platform headline. Each CVE may carry `priorityTier`
+(`current` / `legacy` / `unresolvable`), a review-ordering hint that never closes it.
+`chromeReleases.notAssessed` (`count`, `components`, `cveIds`) records Chrome
+disclosures in components SkiaSharp does not ship (bug ID absent from Skia and ANGLE
+history); they are counted, not listed as findings.
+
+`summary.highestSeverity` includes unresolved/affected all-platform CVEs and CG alerts,
+excluding verified historical Skia fixes, closed third-party CVEs and platform-scoped
+findings. Keep original CVSS
+in JSON. HTML/Markdown collapse verified historical Skia fixes and closed third-party
+disclosures without prominent severity, while retaining their assessments and evidence.
+Unresolved CVEs retain their severity and per-line exposure.
 
 ### CVE Fields — "Value OR Note" Principle
 

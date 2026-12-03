@@ -847,6 +847,7 @@ Extended/Stable/Beta and `stable*`/`preview*` = our newest stable/preview milest
 | `stable* = E` (E<S) **and** `preview* < S` | 🔴 drift — stuck on extended, nothing promoting |
 | `stable* < E`, between `E` and `S`, or any stable entry off `{E,S}` | 🔴 drift — out of date / off-channel |
 | `stable* > S` | 🟡 warn — ahead of Chrome stable, verify |
+| any stable entry not `E`, `S`, or `S-1` (early-stable rollout) | 🟡 warn — Google no longer patches it; remove manually |
 | `preview* = B` or `preview* > B` | 🟢 ok — tracks beta / ahead in Dev/Canary |
 | `S < preview* < B` | 🟡 warn — trails beta, update soon |
 | `preview* ≤ S` | 🔴 drift — not a real preview |

@@ -51,6 +51,13 @@
         },
         "notes": {
           "type": "string"
+        },
+        "skiaLines": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/skiaLine"
+          }
         }
       },
       "additionalProperties": false
@@ -84,7 +91,8 @@
         },
         "totalCves": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "CVE entries across findings (a CVE listed in two findings counts twice); see uniqueCves."
         },
         "highestSeverity": {
           "type": "string",
@@ -94,7 +102,170 @@
             "MEDIUM",
             "LOW",
             "NONE"
-          ]
+          ],
+          "description": "max(highestCveSeverity, highestCgSeverity); excludes closed and platform-scoped CVEs."
+        },
+        "uniqueCves": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unique CVE IDs across findings."
+        },
+        "closedCves": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unique CVE IDs closed with evidence in every finding that lists them."
+        },
+        "openCves": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unique unresolved CVE IDs affecting all platforms."
+        },
+        "openBySeverity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "NONE"
+          ],
+          "properties": {
+            "CRITICAL": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "HIGH": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "MEDIUM": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "LOW": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "NONE": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Unresolved all-platform CVEs by highest severity; closed CVEs never counted."
+        },
+        "openByTier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "current",
+            "legacy",
+            "unresolvable"
+          ],
+          "properties": {
+            "current": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "legacy": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unresolvable": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Unresolved all-platform CVEs by triage tier (priority only, never closure)."
+        },
+        "platformScoped": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Unresolved CVEs only in platform-scoped findings (e.g. WinUI/UWP ANGLE).",
+          "properties": {
+            "openCves": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "openBySeverity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM",
+                "LOW",
+                "NONE"
+              ],
+              "properties": {
+                "CRITICAL": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "HIGH": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "MEDIUM": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "LOW": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "NONE": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "openByTier": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "current",
+                "legacy",
+                "unresolvable"
+              ],
+              "properties": {
+                "current": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "legacy": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unresolvable": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "highestCveSeverity": {
+          "type": "string",
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "NONE"
+          ],
+          "description": "Highest unresolved all-platform CVE severity."
+        },
+        "highestCgSeverity": {
+          "type": "string",
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "NONE"
+          ],
+          "description": "Highest Component Governance alert severity."
         }
       },
       "additionalProperties": false
@@ -189,7 +360,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "description": "CVE finding. Pattern: every essential field either has a concrete value OR a *Note field explaining why it's missing. Silent nulls are not allowed — the Python validator enforces 'value OR note' for fields marked (V|N) below.",
+              "description": "CVE finding. Pattern: every essential field either has a concrete value OR a *Note field explaining why it's missing. Silent nulls are not allowed \u2014 the Python validator enforces 'value OR note' for fields marked (V|N) below.",
               "required": [
                 "id",
                 "severity",
@@ -204,7 +375,12 @@
                 },
                 "severity": {
                   "type": "string",
-                  "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"],
+                  "enum": [
+                    "CRITICAL",
+                    "HIGH",
+                    "MEDIUM",
+                    "LOW"
+                  ],
                   "description": "Always required. Use Chromium severity rating if NVD CVSS is not yet assigned."
                 },
                 "description": {
@@ -226,7 +402,10 @@
                   ]
                 },
                 "cvss": {
-                  "type": ["number", "null"],
+                  "type": [
+                    "number",
+                    "null"
+                  ],
                   "description": "CVSS score (V|N). If null, severityNote must explain why."
                 },
                 "severityNote": {
@@ -234,7 +413,10 @@
                   "description": "Required when cvss is null. Explains the severity source (e.g., 'CVSS not yet assigned by NVD; using Chromium High rating')."
                 },
                 "bugId": {
-                  "type": ["string", "null"],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "description": "Chromium bug ID (V|N). If null, bugIdNote must explain why."
                 },
                 "bugIdNote": {
@@ -242,11 +424,17 @@
                   "description": "Required when bugId is null. Explains why no bug ID is available."
                 },
                 "bugUrl": {
-                  "type": ["string", "null"],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "description": "https://issues.chromium.org/issues/{bugId}. May be null only when bugId is null."
                 },
                 "fixCommit": {
-                  "type": ["string", "null"],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "description": "Upstream Skia commit SHA that fixes this CVE (V|N). If null, fixCommitNote must explain why."
                 },
                 "fixCommitNote": {
@@ -254,20 +442,34 @@
                   "description": "Required when fixCommit is null. Explains why the fix commit could not be located."
                 },
                 "fixCommitTitle": {
-                  "type": ["string", "null"],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "description": "Subject of the fix commit"
                 },
                 "fixMilestone": {
-                  "type": ["string", "null"],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "description": "Chrome milestone containing the fix, e.g., 'm148'"
                 },
                 "filesModified": {
-                  "type": ["array", "null"],
-                  "items": { "type": "string" },
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
                   "description": "Files changed by the fix commit (from git diff-tree --name-only)"
                 },
                 "onUpstreamMilestone": {
-                  "type": ["boolean", "null"],
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
                   "description": "Is the fix commit on upstream/chrome/m{OUR} (V|N). If null, branchNote must explain."
                 },
                 "branchNote": {
@@ -275,11 +477,17 @@
                   "description": "Required when onUpstreamMilestone is null. Explains the branch ancestry investigation."
                 },
                 "inOurTree": {
-                  "type": ["boolean", "null"],
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
                   "description": "Is the fix commit an ancestor of HEAD in our fork. Always required (must be non-null)."
                 },
                 "cherryPicksCleanly": {
-                  "type": ["boolean", "null"],
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
                   "description": "Did `git cherry-pick --no-commit` succeed (V|N). If null, cherryPickNote must explain (e.g., already fixed)."
                 },
                 "cherryPickNote": {
@@ -287,8 +495,16 @@
                   "description": "Required when cherryPicksCleanly is null. Explains why the cherry-pick test wasn't run or wasn't needed."
                 },
                 "reachability": {
-                  "type": ["string", "null"],
-                  "enum": ["REACHABLE", "COMPILED_NOT_EXPOSED", "NOT_REACHABLE", null],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "REACHABLE",
+                    "COMPILED_NOT_EXPOSED",
+                    "NOT_REACHABLE",
+                    null
+                  ],
                   "description": "Whether the vulnerable code is reachable via the SkiaSharp C API (V|N). If null, reachabilityNote must explain."
                 },
                 "reachabilityNote": {
@@ -296,12 +512,146 @@
                   "description": "Required when reachability is null. Explains why reachability could not be determined."
                 },
                 "fixedIn": {
-                  "type": ["string", "null"],
-                  "description": "Legacy field — prefer fixMilestone"
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Legacy field \u2014 prefer fixMilestone"
                 },
                 "evidence": {
                   "type": "string",
                   "description": "Freeform evidence/summary text"
+                },
+                "fixVerification": {
+                  "type": "object",
+                  "required": [
+                    "commits",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "commits": {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "$ref": "#/$defs/sha"
+                      }
+                    },
+                    "cherryPicks": {
+                      "type": "object",
+                      "description": "Reviewed equivalent commits (cherry-picks with different SHAs) keyed by fix commit.",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/sha"
+                        }
+                      }
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "method": {
+                      "enum": ["reviewed", "chrome_build"],
+                      "description": "reviewed = human-reviewed mapping (ledger or --verified-fixes); chrome_build = bug-tagged commits contained in the exact Skia commit of the fixed Chrome build."
+                    },
+                    "chromeBuilds": {
+                      "type": "array",
+                      "description": "Fixed Chrome versions and the Skia commit each shipped (Chromium Dash).",
+                      "items": {
+                        "type": "object",
+                        "required": ["version", "commit"],
+                        "properties": {
+                          "version": {"type": "string"},
+                          "commit": {"$ref": "#/$defs/sha"}
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "candidateFixes": {
+                  "type": "array",
+                  "description": "Bug-message matches, not proof that the CVE is fixed.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "commit",
+                      "title"
+                    ],
+                    "properties": {
+                      "commit": {
+                        "$ref": "#/$defs/sha"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "lines": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "#/$defs/skiaLine"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "assessment",
+                          "fixAncestry"
+                        ],
+                        "properties": {
+                          "assessment": {
+                            "enum": [
+                              "affected",
+                              "needs_review",
+                              "already_fixed",
+                              "false_positive",
+                              "nvd_range_error"
+                            ]
+                          },
+                          "fixAncestry": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "commit",
+                                "isAncestor"
+                              ],
+                              "properties": {
+                                "commit": {
+                                  "$ref": "#/$defs/sha"
+                                },
+                                "isAncestor": {
+                                  "type": "boolean"
+                                },
+                                "cherryPick": {
+                                  "$ref": "#/$defs/sha"
+                                },
+                                "cherryPickIsAncestor": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "priorityTier": {
+                  "type": "string",
+                  "enum": [
+                    "current",
+                    "legacy",
+                    "unresolvable"
+                  ],
+                  "description": "Triage priority for unresolved CVEs. legacy = fix milestone at least --legacy-gap below the oldest pin or CVE year before 2020; unresolvable = no Chromium bug ID or fix milestone. Never changes assessment."
                 }
               },
               "additionalProperties": true
@@ -310,19 +660,26 @@
           "nonChromeCves": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": true
+              "$ref": "#/properties/findings/items/properties/cves/items"
             }
           },
           "issues": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["number"],
+              "required": [
+                "number"
+              ],
               "properties": {
-                "number": { "type": "integer" },
-                "url": { "type": "string" },
-                "title": { "type": "string" }
+                "number": {
+                  "type": "integer"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
               },
               "additionalProperties": true
             }
@@ -331,11 +688,19 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["number"],
+              "required": [
+                "number"
+              ],
               "properties": {
-                "number": { "type": "integer" },
-                "url": { "type": "string" },
-                "title": { "type": "string" }
+                "number": {
+                  "type": "integer"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
               },
               "additionalProperties": true
             }
@@ -354,6 +719,14 @@
           },
           "falsePositiveReason": {
             "type": "string"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Set when the dependency ships only in these native packages (e.g. winui-angle, uwp-angle). Excluded from the headline severity."
           }
         },
         "additionalProperties": true
@@ -428,7 +801,12 @@
               },
               "severity": {
                 "type": "string",
-                "enum": ["Critical", "High", "Medium", "Low"]
+                "enum": [
+                  "Critical",
+                  "High",
+                  "Medium",
+                  "Low"
+                ]
               },
               "paths": {
                 "type": "array",
@@ -473,10 +851,16 @@
       ],
       "properties": {
         "queriedAt": {
-          "type": ["string", "null"]
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "monthsQueried": {
-          "type": ["integer", "null"]
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "postsReviewed": {
           "type": "integer"
@@ -503,6 +887,28 @@
         },
         "cacheFile": {
           "type": "string"
+        },
+        "notAssessed": {
+          "type": "object",
+          "description": "Chrome Releases CVEs in Chrome/Blink components SkiaSharp does not ship (bug ID absent from Skia and ANGLE history). Counted, not assessed.",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "components": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "cveIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         }
       },
       "additionalProperties": true
@@ -540,6 +946,57 @@
         },
         "additionalProperties": true
       }
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "skiaLine": {
+      "type": "object",
+      "required": [
+        "branch",
+        "sourceRef"
+      ],
+      "properties": {
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentCommit": {
+          "$ref": "#/$defs/sha"
+        },
+        "skiaCommit": {
+          "$ref": "#/$defs/sha"
+        },
+        "milestone": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "parentCommit",
+            "skiaCommit",
+            "milestone"
+          ]
+        },
+        {
+          "required": [
+            "note"
+          ]
+        }
+      ]
     }
   }
 }
