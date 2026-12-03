@@ -73,15 +73,15 @@
         "type": "other",
         "other": {
           "name": "freetype",
-          "version": "2.14.3",
+          "version": "2.15.0",
           "downloadUrl": "https://gitlab.freedesktop.org/freetype/freetype"
         }
       },
       "skia_dependency": {
         "name": "freetype",
-        "revision": "0a0221a1347e2f1e07c395263540026e9a0aa7c7",
-        "version_reviewed_identity": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git@0a0221a1347e2f1e07c395263540026e9a0aa7c7",
-        "version_source": "include/freetype/freetype.h: FREETYPE_MAJOR/MINOR/PATCH = 2/14/3"
+        "revision": "37515cf56ba3349656049edbed89ffc6f6466f2d",
+        "version_reviewed_identity": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git@37515cf56ba3349656049edbed89ffc6f6466f2d",
+        "version_source": "include/freetype/freetype.h: FREETYPE_MAJOR/MINOR/PATCH = 2/15/0"
       }
     },
     {
@@ -174,12 +174,12 @@
           "downloadUrl": "https://github.com/KhronosGroup/SPIRV-Cross"
         }
       },
-      "comment": "SPIRV-Cross has no in-source semantic version; version is the upstream Vulkan SDK tag at the pinned commit.",
+      "comment": "SPIRV-Cross has no in-source semantic version; version is the nearest preceding upstream Vulkan SDK tag, not an exact tag at the pinned commit.",
       "skia_dependency": {
         "name": "spirv-cross",
         "revision": "b8fcf307f1f347089e3c46eb4451d27f32ebc8d3",
         "version_reviewed_identity": "https://chromium.googlesource.com/external/github.com/KhronosGroup/SPIRV-Cross@b8fcf307f1f347089e3c46eb4451d27f32ebc8d3",
-        "version_source": "upstream git tag vulkan-sdk-1.3.275.0 at b8fcf307f1f347089e3c46eb4451d27f32ebc8d3 (no in-source version)"
+        "version_source": "git describe --tags --match 'vulkan-sdk-*' b8fcf307f1f347089e3c46eb4451d27f32ebc8d3: vulkan-sdk-1.3.275.0-35-gb8fcf307 (nearest preceding tag; no in-source version)"
       }
     },
     {
@@ -269,9 +269,15 @@
         "type": "other",
         "other": {
           "name": "astc-encoder",
-          "version": "2319d9c4d4af53a7fc7c52985e264ce6e8a02a9b",
+          "version": "5.2.0",
           "downloadUrl": "https://github.com/ARM-software/astc-encoder"
         }
+      },
+      "angle_dependency": {
+        "name": "astc-encoder",
+        "revision": "2319d9c4d4af53a7fc7c52985e264ce6e8a02a9b",
+        "version_reviewed_identity": "https://chromium.googlesource.com/external/github.com/ARM-software/astc-encoder@2319d9c4d4af53a7fc7c52985e264ce6e8a02a9b",
+        "version_source": "upstream tag 5.2.0 (Chromium mirror refs/tags/upstream/5.2.0) points exactly at 2319d9c4d4af53a7fc7c52985e264ce6e8a02a9b, ANGLE chromium/8118 third_party/astc-encoder/src gitlink"
       }
     },
     {
@@ -300,7 +306,7 @@
         "type": "git",
         "git": {
           "repositoryUrl": "https://github.com/mono/skia.git",
-          "commitHash": "ea645484ad890af18e1a8a46ff63fb4dc423e4d4"
+          "commitHash": "89ef8edd2a2d1b08822b99154a0b7098ab4b49b5"
         }
       }
     },
