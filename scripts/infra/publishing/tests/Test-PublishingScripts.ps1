@@ -1597,8 +1597,8 @@ $auditParameters = @($auditCommand.Parameters.Keys | Where-Object {
         'ProgressAction', 'ErrorVariable', 'WarningVariable', 'InformationVariable',
         'OutVariable', 'OutBuffer', 'PipelineVariable')
 })
-Assert-Equal @('Check', 'Json', 'Version') @($auditParameters | Sort-Object) `
-    'The release-line audit must expose Version, Check, and Json.'
+Assert-Equal @('Check', 'IncludeUnsupported', 'Json', 'Version') @($auditParameters | Sort-Object) `
+    'The release-line audit must expose Version, Check, IncludeUnsupported, and Json.'
 Assert-Equal 'System.String' $auditCommand.Parameters['Version'].ParameterType.FullName `
     'The release-line audit Version parameter must be a string.'
 $auditScript = Get-Content $auditPath -Raw
@@ -1622,6 +1622,36 @@ Assert-Equal @('4.150', '4.151', '4.152') @(Expand-ReleaseAuditVersions '4.150..
     'The dotted range form was not expanded.'
 Assert-Throws { Expand-ReleaseAuditVersions '4.152-4.150' } 'ascending' 'A descending range was accepted.'
 Assert-Throws { Expand-ReleaseAuditVersions '3.119-4.150' } 'one major' 'A cross-major range was accepted.'
+Assert-Equal @('4.155', '4.156', '4.157') @(Expand-ReleaseAuditVersions '4.155+' -LastLine '4.157') `
+    'An open-ended selector did not run through the newest main line.'
+Assert-Equal @('4.15', '4.150', '4.151') @(Expand-ReleaseAuditVersions '4.15*' -LastLine '4.151') `
+    'A minor-prefix selector did not match through the newest main line.'
+Assert-Throws { Expand-ReleaseAuditVersions '4.155+' } 'current main line' `
+    'An open-ended selector was expanded without the main line.'
+Assert-Throws { Expand-ReleaseAuditVersions '4.162+' -LastLine '4.161' } 'selects no line' `
+    'An open-ended selector beyond main was accepted.'
+$auditSelection = Select-ReleaseAuditSupportedLines `
+    -Lines @('4.155', '4.156', '4.157', '4.160', '4.161') `
+    -SupportedLines @('4.156', '4.158') `
+    -AlwaysKeep @('4.160', '4.161')
+Assert-Equal @('4.156', '4.160', '4.161') $auditSelection.Audit `
+    'Supported, current main, or pending lines were not audited.'
+Assert-Equal @('4.155', '4.157') $auditSelection.Skipped 'Unsupported lines were not reported as skipped.'
+$auditSelection = Select-ReleaseAuditSupportedLines -Lines @('2.88', '3.119', '4.150') -SupportedLines @()
+Assert-Equal @('3.119', '4.150') $auditSelection.Audit 'An empty support block did not keep every 3.x+ line.'
+Assert-Equal @('2.88') $auditSelection.Skipped 'An empty support block kept an obsolete line.'
+$supportRoot = Join-Path ([IO.Path]::GetTempPath()) "audit-support-$([guid]::NewGuid())"
+New-Item -ItemType Directory -Path (Join-Path $supportRoot 'scripts/infra/docs') -Force | Out-Null
+try {
+    Set-Content -LiteralPath (Join-Path $supportRoot 'scripts/infra/docs/versions.json') `
+        -Value '{"support":{"stable":["4.156","4.158"],"preview":"4.160"}}'
+    Assert-Equal @('4.156', '4.158', '4.160') @(Get-ReleaseAuditSupportedLines $supportRoot) `
+        'Stable and preview support lines were not read from versions.json.'
+    Set-Content -LiteralPath (Join-Path $supportRoot 'scripts/infra/docs/versions.json') -Value '{}'
+    Assert-Equal @() @(Get-ReleaseAuditSupportedLines $supportRoot) 'An absent support block was not empty.'
+} finally {
+    Remove-Item -LiteralPath $supportRoot -Recurse -Force
+}
 Assert-Equal @('Upstream') @(Get-ReleaseAuditSections 'Upstream') 'Upstream requested unrelated sections.'
 Assert-Equal @('Release') @(Get-ReleaseAuditSections 'NuGet') 'NuGet requested branch readiness or upstream.'
 Assert-Equal @('Release') @(Get-ReleaseAuditSections 'Finish') 'Finish requested unrelated sections.'
@@ -2770,12 +2800,28 @@ Assert-Equal '4.154.0-stable' (Get-NextReleaseIdentity '4.154' (New-AuditBranch 
         if ($Version -eq '4.151') { throw 'NuGet service unavailable for this line.' }
         [pscustomobject] @{ line = $Version; check = $Check; exitCode = 0 }
     }
-    $rangeResults = @(Invoke-ReleaseAudit -Version '4.150-4.152' -Check NuGet)
+    $rangeResults = @(Invoke-ReleaseAudit -Version '4.150-4.152' -Check NuGet -IncludeUnsupported)
     Assert-Equal @('4.150', '4.151', '4.152') @($rangeResults.line) `
         'An unavailable line prevented later range checks from running.'
     Assert-Equal @(0, 2, 0) @($rangeResults.exitCode) 'Per-line unavailable results were lost.'
     Assert-Equal 'NuGet' $rangeResults[1].check 'A failed line lost the requested check identity.'
     Assert-True ($rangeResults[1].error -match 'service unavailable') 'A failed line hid its original service error.'
+    function Get-ReleaseAuditMainLines { [pscustomobject] @{ Main = '4.160'; Pending = '4.161' } }
+    function Get-ReleaseAuditSupportedLines { @('4.156', '4.158', '4.159') }
+    $openResults = @(Invoke-ReleaseAudit -Version '4.155+' -Check Upstream)
+    Assert-Equal @('4.155', '4.156', '4.157', '4.158', '4.159', '4.160', '4.161') @($openResults.line) `
+        'An open-ended selector lost supported, skipped, main, or pending lines.'
+    Assert-Equal @('unsupported (skipped)', 'unsupported (skipped)') `
+        @($openResults | Where-Object { $_.state } | ForEach-Object { $_.state }) `
+        'Unsupported lines were not reported as skipped.'
+    Assert-Equal @('4.155', '4.157') @($openResults | Where-Object { $_.state } | ForEach-Object { $_.line }) `
+        'The wrong lines were skipped.'
+    Assert-Equal 0 ([int] ($openResults | Measure-Object exitCode -Maximum).Maximum) `
+        'Skipped unsupported lines counted as work or unavailable.'
+    Assert-Equal 7 @(Invoke-ReleaseAudit -Version '4.155+' -Check Upstream -IncludeUnsupported |
+        Where-Object { !$_.state }).Count 'IncludeUnsupported did not audit every selected line.'
+    Assert-Equal @('4.155') @((Invoke-ReleaseAudit -Version '4.155' -Check Upstream).line) `
+        'An exact unsupported line was not audited.'
 }
 
 Write-Output "All $script:TestsRun publishing script tests passed."
