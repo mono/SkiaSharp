@@ -1227,7 +1227,14 @@ namespace SkiaSharp
 		/// <param name="x">The destination x-coordinate for the picture.</param>
 		/// <param name="y">The destination y-coordinate for the picture.</param>
 		/// <param name="paint">The paint to use when drawing the picture, or <see langword="null" />.</param>
-		/// <remarks />
+		/// <remarks><format type="text/markdown"><![CDATA[
+		/// > [!WARNING]
+		/// > Any non-null paint, even a default `SKPaint`, draws the picture into a
+		/// > temporary layer before compositing it onto the canvas. This can add
+		/// > significant rendering cost, especially on GPU-backed surfaces, and can
+		/// > change the appearance of picture elements using non-associative blend modes.
+		/// > Omit the paint or pass `null` when picture-wide paint effects are not needed.
+		/// ]]></format></remarks>
 		public void DrawPicture (SKPicture picture, float x, float y, SKPaint paint = null)
 		{
 			var matrix = SKMatrix.CreateTranslation (x, y);
@@ -1238,7 +1245,14 @@ namespace SkiaSharp
 		/// <param name="picture">The picture to draw.</param>
 		/// <param name="p">The destination coordinates for the picture.</param>
 		/// <param name="paint">The paint to use when drawing the picture, or <see langword="null" />.</param>
-		/// <remarks />
+		/// <remarks><format type="text/markdown"><![CDATA[
+		/// > [!WARNING]
+		/// > Any non-null paint, even a default `SKPaint`, draws the picture into a
+		/// > temporary layer before compositing it onto the canvas. This can add
+		/// > significant rendering cost, especially on GPU-backed surfaces, and can
+		/// > change the appearance of picture elements using non-associative blend modes.
+		/// > Omit the paint or pass `null` when picture-wide paint effects are not needed.
+		/// ]]></format></remarks>
 		public void DrawPicture (SKPicture picture, SKPoint p, SKPaint paint = null)
 		{
 			DrawPicture (picture, p.X, p.Y, paint);
@@ -1259,6 +1273,13 @@ namespace SkiaSharp
 		/// If paint is non-null, the picture is drawn into a temporary buffer, and then
 		/// the paint's alpha, color filter, image filter, blend mode are applied to that
 		/// buffer as it is drawn to the canvas.
+		///
+		/// > [!WARNING]
+		/// > Any non-null paint, even a default `SKPaint`, draws the picture into a
+		/// > temporary layer before compositing it onto the canvas. This can add
+		/// > significant rendering cost, especially on GPU-backed surfaces, and can
+		/// > change the appearance of picture elements using non-associative blend modes.
+		/// > Omit the paint or pass `null` when picture-wide paint effects are not needed.
 		/// ]]></format></remarks>
 		public void DrawPicture (SKPicture picture, in SKMatrix matrix, SKPaint paint = null)
 		{
@@ -1274,7 +1295,14 @@ namespace SkiaSharp
 		/// <summary>Draws a picture on the canvas.</summary>
 		/// <param name="picture">The picture to draw.</param>
 		/// <param name="paint">The paint to use when drawing the picture, or <see langword="null" />.</param>
-		/// <remarks />
+		/// <remarks><format type="text/markdown"><![CDATA[
+		/// > [!WARNING]
+		/// > Any non-null paint, even a default `SKPaint`, draws the picture into a
+		/// > temporary layer before compositing it onto the canvas. This can add
+		/// > significant rendering cost, especially on GPU-backed surfaces, and can
+		/// > change the appearance of picture elements using non-associative blend modes.
+		/// > Omit the paint or pass `null` when picture-wide paint effects are not needed.
+		/// ]]></format></remarks>
 		public void DrawPicture (SKPicture picture, SKPaint paint = null)
 		{
 			if (picture == null)
