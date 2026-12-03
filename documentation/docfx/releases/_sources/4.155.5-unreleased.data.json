@@ -17,13 +17,21 @@
   "tallies": {
     "product": 0,
     "mixed": 0,
-    "internal": 1
+    "internal": 2
   },
   "breaking_candidates": [],
   "contributors": [],
   "previews": [],
   "shipments": [],
   "prs": {
+    "5954": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5954",
+      "title": "Skip ANGLE registrations in update-skia version sync (4.155.x backport)",
+      "body": "Backport of the update_versions.py fix from #5909. cgmanifest.json carries\nboth Skia's zlib (skia_dependency) and ANGLE's own zlib (angle_dependency)\nunder the same component name, and other_registrations() indexed by name,\nso the ANGLE entry shadowed Skia's and could be rewritten by the sync.\nSkip angle_dependency registrations and add the regression test.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
     "5928": {
       "url": "https://github.com/mono/SkiaSharp/pull/5928",
       "title": "Bump to the next version (4.155.5) after release",

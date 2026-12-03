@@ -1,0 +1,83 @@
+{
+  "theme": "Modern rendering and deployment",
+  "highlights_headline": "SkiaSharp 4.160.0 brings the Skia m160 engine to the next release line.",
+  "highlights_body": "Modern .NET UWP gains CPU and GPU views, while managed libraries declare AOT compatibility. The supported framework window advances to .NET 10 and .NET 11, with higher platform minimums.",
+  "breaking": [
+    {
+      "title": "Retarget .NET 9 apps and review platform minimums",
+      "body": "Dedicated .NET 9 targets are dropped in favor of .NET 10 and .NET 11. Retarget affected apps and check the raised minimum OS versions: Android 24, Mac Catalyst 17 and macOS 14. Tizen remains on net10.0-tizen10.0. The net6.0, netstandard2.x, net462 and net48 targets are unchanged.",
+      "prs": [5875]
+    }
+  ],
+  "categories": [
+    {
+      "heading": "Engine",
+      "bullets": [
+        {
+          "lead": "Skia m160 and opaque BGR pixels",
+          "detail": "Updates the renderer and adds SKColorType.Bgr888x, a four-byte opaque BGR format with an ignored fourth byte. Retains the m159 servicing behavior that abandons GPU contexts after most low-level flush failures; check GRContext.IsAbandoned and recreate abandoned contexts.",
+          "prs": [5909]
+        }
+      ]
+    },
+    {
+      "heading": "Platform",
+      "bullets": [
+        {
+          "lead": "Modern .NET UWP views",
+          "detail": "SkiaSharp.Views.UWP adds SKXamlCanvas for CPU drawing and SKSwapChainPanel for ANGLE-backed GPU drawing on Windows.UI.Xaml. Pair it with SkiaSharp.NativeAssets.UWP for x86, x64 or ARM64. This supports modern .NET UWP, not legacy uap10.0; the packaged sample documents Visual Studio 2026 MSBuild and deployment requirements.",
+          "prs": [4540]
+        }
+      ]
+    },
+    {
+      "heading": "Lifecycle & Internals",
+      "bullets": [
+        {
+          "lead": "AOT-compatible managed libraries",
+          "detail": "SkiaSharp and HarfBuzzSharp managed libraries declare IsAotCompatible on .NET 7 and later. Views and integrations become trimmable too; the bindings already carried trimming metadata. The MAUI Windows swap-chain panel supports generated AOT interop, and a Linux NativeAOT Docker sample demonstrates deployment without a .NET runtime.",
+          "prs": [5864]
+        }
+      ]
+    },
+    {
+      "heading": "API Surface",
+      "bullets": [
+        {
+          "lead": "Tizen ElmSharp views deprecated",
+          "detail": "ElmSharp-based CustomRenderingView, SKCanvasView, SKGLSurfaceView and the ElmSharp TizenExtensions overloads are marked obsolete following the platform's API 12 deprecation. Migrate to the corresponding SkiaSharp.Views.Tizen.NUI types; the ElmSharp APIs remain available.",
+          "prs": [5950]
+        }
+      ]
+    },
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "GPU path-mask clamping",
+          "detail": "Fixes Ganesh software-rendered path masks sampling stale texels from reused textures under large translations and non-unit scales. Mask subsets retain clamping when they do not fill the backing texture.",
+          "prs": [5879]
+        },
+        {
+          "lead": "Signed WPF dependencies on .NET Framework",
+          "detail": "The strong-named net462 and net48 WPF assemblies use signed OpenTK.GLWpfControl 3.3.1 with matching OpenTK 3.3.3, resolving the unsigned dependency. Modern .NET WPF assemblies retain their existing unsigned identity.",
+          "prs": [5950]
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Bundled native dependency refresh",
+          "detail": "Updates Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, zlib to 1.4 and FreeType to 2.15.0. Native HarfBuzz remains at 15.0.0; the HarfBuzzSharp package revision change does not represent an engine upgrade.",
+          "prs": [5909]
+        }
+      ]
+    }
+  ],
+  "contributor_summaries": {
+    "FoggyFinder": "Modern .NET UWP views, native integration and a packaged CPU/GPU drawing sample."
+  },
+  "preview_summaries": {}
+}
