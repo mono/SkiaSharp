@@ -56,21 +56,27 @@ Accept these natural selectors:
 
 | Input | Meaning |
 |---|---|
-| `4.152` | One exact major/minor line |
+| `4.152` | One exact major/minor line, always audited even when unsupported |
 | `4.150-4.155` or `4.150..4.155` | Inclusive numeric range |
-| `4.15*` | Matching discovered release lines plus current/pending `main` |
+| `4.155+` | That line through current `main` and any pending `skia-sync/mN -> main` line |
+| `4.15*` | Lines whose minor starts with `15`, up to current/pending `main` |
 
-Pass a numeric range directly to the script. It checks every included line,
+Pass every selector directly to the script. It checks each included line,
 returns a JSON array, preserves per-line failures, and exits with the highest
-per-line code. For a wildcard, discover unique lines
-from release branches, exact public NuGet versions, exact tags, current
-`main`, and the immediately following `skia-sync/mN -> main` transition.
-Do not invent empty lines beyond current or pending evidence.
+per-line code. The pending line is included only when `origin` has its
+`skia-sync/mN` branch.
+
+Ranges, `+` and `*` skip lines missing from `support.stable`/`support.preview`
+in `scripts/infra/docs/versions.json` (an empty or absent block keeps every 3.x+
+line). Current `main` and the pending line are always kept. Skipped lines appear
+in JSON as `{ "line": "4.155", "state": "unsupported (skipped)", "exitCode": 0 }`
+and as one closing note in text output; they never raise exit `1` or `2`.
+Mention them in the report as skipped, not as healthy. Add
+`-IncludeUnsupported` to audit them, or use an exact `-Version` for one line.
 
 ## Run and aggregate
 
-For an exact line or numeric range, use one invocation. Run independently
-discovered wildcard lines in parallel:
+Use one invocation per request; run an exact line as:
 
 ```powershell
 pwsh ./scripts/infra/publishing/audit-release-state.ps1 `
