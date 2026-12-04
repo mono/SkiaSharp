@@ -8,7 +8,8 @@ using SkiaSharp.Views.Gtk;
 
 namespace SkiaSharpSample;
 
-public class DrawingPage : Box
+[GObject.Subclass<Gtk.Box>]
+public partial class DrawingPage
 {
 	private static readonly (string Name, SKColor Color)[] ColorOptions = new[]
 	{
@@ -35,8 +36,12 @@ public class DrawingPage : Box
 	private bool isCursorOver;
 	private double dragStartX, dragStartY;
 
-	public DrawingPage()
-		: base(new GObject.ConstructArgument[] { })
+	public static DrawingPage New()
+	{
+		return NewWithProperties([]);
+	}
+
+	partial void Initialize()
 	{
 		Hexpand = true;
 		Vexpand = true;
@@ -45,7 +50,7 @@ public class DrawingPage : Box
 		var overlay = (Overlay)builder.GetObject("drawingOverlay");
 
 		var drawingContainer = (Box)builder.GetObject("drawingContainer");
-		drawingSkiaView = new SKDrawingArea();
+		drawingSkiaView = SKDrawingArea.New();
 		drawingSkiaView.Hexpand = true;
 		drawingSkiaView.Vexpand = true;
 		drawingSkiaView.PaintSurface += OnDrawingPaintSurface;
@@ -72,7 +77,7 @@ public class DrawingPage : Box
 			var btn = Button.New();
 			btn.Valign = Align.Center;
 			btn.SetTooltipText(ColorOptions[i].Name);
-			var provider = new CssProvider();
+			var provider = CssProvider.New();
 			btn.GetStyleContext().AddProvider(provider, 600);
 			swatches.Add((btn, provider));
 			var index = i;
@@ -94,7 +99,7 @@ public class DrawingPage : Box
 		brushScale.SetValue(brushSize);
 		brushScale.DrawValue = false;
 		brushScale.SetSizeRequest(140, -1);
-		var scaleProvider = new CssProvider();
+		var scaleProvider = CssProvider.New();
 		scaleProvider.LoadFromData(
 			"scale { min-height: 20px; } " +
 			"scale trough { background: rgba(255,255,255,0.3); border-radius: 4px; min-height: 4px; } " +
@@ -113,7 +118,7 @@ public class DrawingPage : Box
 		// Brush size label
 		brushSizeLabel = Label.New($"{brushSize:0}");
 		brushSizeLabel.SetSizeRequest(24, -1);
-		var labelProvider = new CssProvider();
+		var labelProvider = CssProvider.New();
 		labelProvider.LoadFromData("label { color: white; font-size: 13px; }", -1);
 		brushSizeLabel.GetStyleContext().AddProvider(labelProvider, 600);
 		brushControls.Append(brushSizeLabel);
@@ -121,14 +126,14 @@ public class DrawingPage : Box
 		// Floating clear button (top-right overlay)
 		var clearBtn = (Button)builder.GetObject("btnClear");
 		clearBtn.OnClicked += OnClearClicked;
-		var clearCss = new CssProvider();
+		var clearCss = CssProvider.New();
 		clearCss.LoadFromData(
 			"button { background: rgba(30, 30, 30, 0.8); border-radius: 16px; padding: 6px 16px; color: white; border: none; font-size: 13px; }",
 			-1);
 		clearBtn.GetStyleContext().AddProvider(clearCss, 600);
 
 		// Translucent dark background for the floating toolbox
-		var toolboxCss = new CssProvider();
+		var toolboxCss = CssProvider.New();
 		toolboxCss.LoadFromData(
 			"box.drawing-toolbox { background-color: rgba(30, 30, 30, 0.8); border: 1px solid rgba(255,255,255,0.267); border-radius: 24px; padding: 12px 16px; }",
 			-1);

@@ -7,7 +7,8 @@ using SkiaSharp.Views.Gtk;
 
 namespace SkiaSharpSample;
 
-public class CpuPage : Box
+[GObject.Subclass<Gtk.Box>]
+public partial class CpuPage
 {
 	static readonly (float X, float Y, float R, SKColor Color)[] circles =
 	{
@@ -25,8 +26,12 @@ public class CpuPage : Box
 		new SKColor(0x88, 0x33, 0xCC),
 	};
 
-	public CpuPage()
-		: base(new GObject.ConstructArgument[] { })
+	public static CpuPage New()
+	{
+		return NewWithProperties([]);
+	}
+	
+	partial void Initialize()
 	{
 		Hexpand = true;
 		Vexpand = true;
@@ -34,7 +39,7 @@ public class CpuPage : Box
 		var builder = MainWindow.LoadBuilder("CpuPage.ui");
 		var container = (Box)builder.GetObject("cpuContainer");
 
-		var skiaView = new SKDrawingArea();
+		var skiaView = SKDrawingArea.New();
 		skiaView.Hexpand = true;
 		skiaView.Vexpand = true;
 		skiaView.PaintSurface += OnPaintSurface;
