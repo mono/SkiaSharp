@@ -5,6 +5,7 @@ parameters:
   target: tests-netcore
   additionalArgs: --skipExternals="all" --coverage=$(ENABLE_CODE_COVERAGE)
   packages: ''
+  docker: ''
   env: {}
   preBuildSteps: []
   resultLabel: .NET Core
@@ -21,12 +22,17 @@ jobs:
       packages: ${{ parameters.packages }}
       env: ${{ parameters.env }}
       preBuildSteps: ${{ parameters.preBuildSteps }}
-      dotnetSdks:
-        - sdkVersion: $(DOTNET_VERSION)
-          workloadSetVersion: $(DOTNET_WORKLOAD_VERSION)
-          tizen:
-            manifestBand: $(DOTNET_TIZEN_MANIFEST_BAND)
-            manifestVersion: $(DOTNET_TIZEN_MANIFEST_VERSION)
+      # A `docker` image carries its own SDK, so nothing is installed on the agent.
+      ${{ if ne(parameters.docker, '') }}:
+        docker: ${{ parameters.docker }}
+        dotnetSdks: []
+      ${{ else }}:
+        dotnetSdks:
+          - sdkVersion: $(DOTNET_VERSION)
+            workloadSetVersion: $(DOTNET_WORKLOAD_VERSION)
+            tizen:
+              manifestBand: $(DOTNET_TIZEN_MANIFEST_BAND)
+              manifestVersion: $(DOTNET_TIZEN_MANIFEST_VERSION)
       installAndroidSdk: false
       shouldPublish: false
       requiredArtifacts:

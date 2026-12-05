@@ -107,6 +107,13 @@ jobs:
               & $python --version
               Write-Host "##vso[task.setvariable variable=PYTHON_EXE]$python"
             displayName: Configure 1ES Python
+        # Azure Linux images have no hosted tool cache for UsePythonVersion; every Linux image ships python3.
+        - ${{ elseif eq(parameters.buildAgent.pool.os, 'linux') }}:
+          - pwsh: |
+              $python = (Get-Command python3 -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+              & $python --version
+              Write-Host "##vso[task.setvariable variable=PYTHON_EXE]$python"
+            displayName: Configure system Python
         - ${{ else }}:
           - pwsh: |
               $architecture = $env:AGENT_OSARCHITECTURE.ToLowerInvariant()
@@ -214,9 +221,16 @@ jobs:
 
       # install any packages on linux
       - ${{ if and(eq(parameters.docker, ''), eq(parameters.buildAgent.pool.os, 'linux'), ne(parameters.skipInstall, 'true')) }}:
+        # Package names are distro-specific: dnceng Linux agents run Azure Linux (tdnf),
+        # while hosted Azure Pipelines agents are Ubuntu (apt).
         - bash: |
-            sudo apt update
-            sudo apt install -y ${{ parameters.packages }}
+            set -e
+            if command -v tdnf >/dev/null 2>&1; then
+              sudo tdnf install -y ${{ parameters.packages }}
+            else
+              sudo apt update
+              sudo apt install -y ${{ parameters.packages }}
+            fi
           displayName: Install additional package dependencies
           retryCountOnTaskFailure: 3
           condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'), ne('${{ parameters.packages }}', ''))
@@ -384,6 +398,9 @@ jobs:
               displayName: Run the bootstrapper for ${{ parameters.target }}
               retryCountOnTaskFailure: ${{ parameters.retryCount }}
               condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
+        # Azure Linux hosts give containers an effectively unlimited nofile limit, which makes
+        # older JVMs (e.g. the Tizen SDK installer) abort while sizing their fd table, so every
+        # Linux image build and run caps it. Windows containers do not support --ulimit.
         - ${{ if ne(parameters.docker, '') }}:
           - ${{ if eq(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: 1ES.BuildContainerImage@1
@@ -393,7 +410,7 @@ jobs:
                 dockerfile: ${{ parameters.docker }}/Dockerfile
                 context: ${{ parameters.docker }}
                 image: skiasharp:skiasharp
-                buildArguments: --tag skiasharp ${{ parameters.dockerArgs }}
+                buildArguments: --tag skiasharp ${{ iif(ne(parameters.buildAgent.pool.os, 'windows'), '--ulimit nofile=1048576:1048576', '') }} ${{ parameters.dockerArgs }}
                 enableNetwork: true
           - ${{ if ne(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: Docker@2
@@ -403,7 +420,7 @@ jobs:
                 command: build
                 buildContext: ${{ parameters.docker }}
                 dockerfile: ${{ parameters.docker }}/Dockerfile
-                arguments: --tag skiasharp ${{ parameters.dockerArgs }}
+                arguments: --tag skiasharp ${{ iif(ne(parameters.buildAgent.pool.os, 'windows'), '--ulimit nofile=1048576:1048576', '') }} ${{ parameters.dockerArgs }}
           # Run the target inside the image against the mounted repo. Linux and Windows containers
           # differ in shell and mount path, so the run step is branched by agent OS.
           #
@@ -430,7 +447,7 @@ jobs:
                 displayName: Forward ${{ pair.key }} into the Docker image
                 condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
             - bash: |
-                docker run --rm --name skiasharp --env-file docker.env --volume $(pwd):/work skiasharp /bin/sh /work/cmd.sh
+                docker run --rm --name skiasharp --ulimit nofile=1048576:1048576 --env-file docker.env --volume $(pwd):/work skiasharp /bin/sh /work/cmd.sh
               displayName: Run the bootstrapper for ${{ parameters.target }} using the Docker image
               retryCountOnTaskFailure: ${{ parameters.retryCount }}
               condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))

@@ -70,6 +70,11 @@ dotnet test tests/SkiaSharp.Tests.Samples/SkiaSharp.Tests.Samples.csproj \
 Use the Release script path for Release builds. CI installs Chromium for Host
 and unfiltered runs. Filtered runs do not replace the full suite.
 
+When `CHROME_PATH` is set, the runner launches that Chrome and CI skips the
+Playwright install. The Azure Linux Host job uses this with the pinned Chrome
+from `scripts/infra/tests/install-chrome.sh`, because Playwright's dependency
+installer only supports apt.
+
 ## Test groups and diagnostics
 
 | Group | Coverage | CI hosts |

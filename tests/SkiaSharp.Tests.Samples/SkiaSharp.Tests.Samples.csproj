@@ -50,8 +50,9 @@
 
   <Import Project="..\..\binding\IncludeNativeAssets.SkiaSharp.targets" />
 
+  <!-- Skipped when CI provides a pinned Chrome through CHROME_PATH: the Playwright dependency installer is apt-only. -->
   <Target Name="InstallSampleBrowser" BeforeTargets="InvokeTestingPlatform"
-    Condition="'$(IsCI)' == 'true' and '$(TargetFramework)' != '' and '$(DesignTimeBuild)' != 'true' and ('$(SampleRunGroup)' == '' or '$(SampleRunGroup)' == 'Host')">
+    Condition="'$(IsCI)' == 'true' and '$(CHROME_PATH)' == '' and '$(TargetFramework)' != '' and '$(DesignTimeBuild)' != 'true' and ('$(SampleRunGroup)' == '' or '$(SampleRunGroup)' == 'Host')">
     <Error Condition="!Exists('$(TargetDir)playwright.ps1')"
       Text="Build the sample test runner before installing its Playwright browser: $(TargetDir)playwright.ps1." />
     <Message Importance="high" Text="Installing Chromium for CI sample tests." />
