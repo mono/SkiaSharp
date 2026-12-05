@@ -429,8 +429,10 @@ jobs:
                   PAIR_VALUE: ${{ pair.value }}
                 displayName: Forward ${{ pair.key }} into the Docker image
                 condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
+            # Azure Linux hosts give containers an effectively unlimited nofile limit, which makes
+            # older JVMs (e.g. the Tizen SDK installer) abort while sizing their fd table.
             - bash: |
-                docker run --rm --name skiasharp --env-file docker.env --volume $(pwd):/work skiasharp /bin/sh /work/cmd.sh
+                docker run --rm --name skiasharp --ulimit nofile=1048576:1048576 --env-file docker.env --volume $(pwd):/work skiasharp /bin/sh /work/cmd.sh
               displayName: Run the bootstrapper for ${{ parameters.target }} using the Docker image
               retryCountOnTaskFailure: ${{ parameters.retryCount }}
               condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
