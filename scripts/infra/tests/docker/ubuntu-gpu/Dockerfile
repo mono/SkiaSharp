@@ -15,7 +15,7 @@
 # is mounted at /work at run time, so there is intentionally no COPY of the repo here.
 #
 # The entrypoint starts Xvfb before running the command, and the GPU environment below forces Mesa
-# software rendering so the output is deterministic (see scripts/infra/tests/start-xvfb.sh).
+# software rendering so the output is deterministic.
 
 # The official .NET 11 Ubuntu SDK image (Ubuntu 26.04 "resolute"); it already provides ICU,
 # ca-certificates, git and curl.

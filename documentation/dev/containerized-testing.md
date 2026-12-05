@@ -17,8 +17,9 @@ Pieces:
   using the shared [`container job template`](../../scripts/azure-templates-jobs-tests-container.yml).
 
 The desktop `Linux` leg (`tests_netcore_linux`) also uses this feature: the Linux agents run Azure
-Linux (package pipeline) or hosted Ubuntu (tests pipeline), so the **full** desktop suite (`--suite=full`: console, singleton-init, testing, Vulkan,
-Direct3D and GTK4) runs in the `ubuntu-gpu` image — the official .NET SDK Ubuntu 26.04 image with Xvfb, Mesa softpipe (GL) and
+Linux (package pipeline) or hosted Ubuntu (tests pipeline), so the **full** desktop suite
+(`--suite=full`: console, singleton-init, testing, Vulkan, Direct3D and GTK4) runs in the
+`ubuntu-gpu` image — the official .NET SDK Ubuntu 26.04 image with Xvfb, Mesa softpipe (GL),
 lavapipe (Vulkan), and GTK4. The minimal glibc container leg uses **Azure Linux** — a different
 distro rather than a second Ubuntu run.
 
@@ -35,8 +36,8 @@ so the bare No Dependencies images need no shell package); Windows mounts `C:\wo
 
 The **env images** provide only what each scenario needs. The two fontconfig images add `fontconfig`
 + fonts (see [Fonts](#fonts)); the **No Dependencies** and **Nano Server** images install **nothing**
-beyond the base .NET SDK — that is the point of those legs. There is no `COPY` in these Dockerfiles;
-the repo is mounted at run time.
+beyond the base .NET SDK — that is the point of those legs. The `ubuntu-gpu` image copies only its
+Xvfb entrypoint; the repository is mounted at run time rather than copied into any image.
 
 ## What `tests-container` does
 
