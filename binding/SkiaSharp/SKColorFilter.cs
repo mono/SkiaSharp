@@ -41,7 +41,7 @@ namespace SkiaSharp
 		public static SKColorFilter CreateSrgbToLinearGamma () =>
 			LazyInitializer.EnsureInitialized (
 				ref srgbToLinear, ref srgbToLinearInitialized, ref srgbToLinearLock,
-				() => GetDisposeProtectedObject (SkiaApi.sk_colorfilter_new_srgb_to_linear_gamma (), owns: false, unrefExisting: false));
+				() => GetImmortalSingletonObject (SkiaApi.sk_colorfilter_new_srgb_to_linear_gamma (), owns: false, unrefExisting: false, (h, o) => new SKColorFilter (h, o)));
 
 		/// <summary>Creates a new color filter that converts linear RGB colors to sRGB gamma-encoded colors.</summary>
 		/// <returns>Returns the new <see cref="T:SkiaSharp.SKColorFilter" />.</returns>
@@ -49,7 +49,7 @@ namespace SkiaSharp
 		public static SKColorFilter CreateLinearToSrgbGamma () =>
 			LazyInitializer.EnsureInitialized (
 				ref linearToSrgb, ref linearToSrgbInitialized, ref linearToSrgbLock,
-				() => GetDisposeProtectedObject (SkiaApi.sk_colorfilter_new_linear_to_srgb_gamma (), owns: false, unrefExisting: false));
+				() => GetImmortalSingletonObject (SkiaApi.sk_colorfilter_new_linear_to_srgb_gamma (), owns: false, unrefExisting: false, (h, o) => new SKColorFilter (h, o)));
 
 		/// <summary>Creates a new color filter that uses the specified color and mode.</summary>
 		/// <param name="c">The source color used with the specified mode.</param>

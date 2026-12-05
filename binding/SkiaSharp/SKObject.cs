@@ -142,6 +142,15 @@ namespace SkiaSharp
 			return HandleDictionary.GetOrAddObject (handle, owns, unrefExisting, disposeProtected: true, objectFactory);
 		}
 
+		internal static TSkiaObject GetImmortalSingletonObject<TSkiaObject> (IntPtr handle, bool owns, bool unrefExisting, Func<IntPtr, bool, TSkiaObject> objectFactory)
+			where TSkiaObject : SKObject
+		{
+			if (handle == IntPtr.Zero)
+				return null;
+
+			return HandleDictionary.GetOrAddImmortalSingleton (handle, owns, unrefExisting, objectFactory);
+		}
+
 		internal static void RegisterHandle (IntPtr handle, SKObject instance)
 		{
 			if (handle == IntPtr.Zero || instance == null)
@@ -260,6 +269,8 @@ namespace SkiaSharp
 		~SKNativeObject ()
 		{
 			fromFinalizer = true;
+			if (IsImmortalSingleton)
+				return;
 
 			// The public Dispose path additionally holds a HandleDictionary lock to check IgnorePublicDispose
 			// but this is an internal Dispose, racing with a PreventPublicDisposal is not a concern.
@@ -315,6 +326,14 @@ namespace SkiaSharp
 					$"H: {Handle.ToString ("x")} Type: {GetType ()}");
 #endif
 			IgnorePublicDispose = true;
+		}
+
+		internal bool IsImmortalSingleton { get; private set; }
+
+		internal void MakeImmortalSingleton ()
+		{
+			IgnorePublicDispose = true;
+			IsImmortalSingleton = true;
 		}
 
 		// Volatile.Read for acquire semantics on weak memory models (ARM/ARM64). The
@@ -376,6 +395,9 @@ namespace SkiaSharp
 		/// <remarks>Always dispose the object before you release your last reference to the <see cref="T:SkiaSharp.SKNativeObject" />. Otherwise, the resources it is using will not be freed until the garbage collector calls the finalizer.</remarks>
 		public void Dispose ()
 		{
+			if (IsImmortalSingleton)
+				return;
+
 			// Hold the HandleDictionary write lock only across the flag check + the isDisposed CAS.
 			// This pairs the read of IgnorePublicDispose with the disposal claim
 			// atomically: a concurrent PreventPublicDisposal (which takes the same
@@ -432,6 +454,9 @@ namespace SkiaSharp
 		/// <remarks />
 		protected internal void DisposeInternal ()
 		{
+			if (IsImmortalSingleton)
+				return;
+
 			// Claim disposal via the CAS; if already claimed, no-op. No outer HandleDictionary lock —
 			// DisposeInternal doesn't read IgnorePublicDispose, so there's no flag
 			// check that needs to be paired with the CAS.
