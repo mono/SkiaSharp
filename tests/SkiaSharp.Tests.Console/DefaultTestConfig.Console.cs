@@ -34,8 +34,8 @@ namespace SkiaSharp.Tests
 			DefaultFontFamily = IsLinux ? "DejaVu Sans" : "Arial";
 			UnicodeFontFamilies =
 				IsLinux ? (SkiaSharp.Internals.PlatformConfiguration.IsGlibc
-					// glibc images resolve emoji via "Symbola" (ttf-ancient-fonts, on the desktop
-					// Ubuntu agent), "Noto Emoji" (downloaded into the Azure Linux container image),
+					// glibc images resolve emoji via "Symbola" (fonts-ancient-scripts, in the
+					// Ubuntu GPU container image), "Noto Emoji" (downloaded into the Azure Linux container image),
 					// or "Noto Color Emoji" when the color font package is installed;
 					// Alpine/musl images install font-noto-emoji, matching "Noto Color Emoji".
 					? new[] { "Symbola", "Noto Emoji", "Noto Color Emoji" }

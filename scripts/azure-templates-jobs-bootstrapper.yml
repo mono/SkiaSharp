@@ -214,9 +214,16 @@ jobs:
 
       # install any packages on linux
       - ${{ if and(eq(parameters.docker, ''), eq(parameters.buildAgent.pool.os, 'linux'), ne(parameters.skipInstall, 'true')) }}:
+        # Package names are distro-specific: Linux agents run Azure Linux (tdnf),
+        # while some hosted pools (e.g. the Android emulator agent) are Ubuntu (apt).
         - bash: |
-            sudo apt update
-            sudo apt install -y ${{ parameters.packages }}
+            set -e
+            if command -v tdnf >/dev/null 2>&1; then
+              sudo tdnf install -y ${{ parameters.packages }}
+            else
+              sudo apt update
+              sudo apt install -y ${{ parameters.packages }}
+            fi
           displayName: Install additional package dependencies
           retryCountOnTaskFailure: 3
           condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'), ne('${{ parameters.packages }}', ''))

@@ -105,13 +105,13 @@ stages:
             displayName: Linux
             buildAgent: ${{ parameters.buildAgentLinux }}
             publishCoverage: true
-            # Software Vulkan (Mesa lavapipe) plus a virtual X server give the
-            # headless agent deterministic GPU output. ganesh-gl, ganesh-vulkan and
+            # The full desktop suite runs in an Ubuntu 24.04 container on the (Azure
+            # Linux) agent. Software Vulkan (Mesa lavapipe) plus a virtual X server in
+            # the image give deterministic GPU output. ganesh-gl, ganesh-vulkan and
             # graphite-vulkan are required here, so missing provisioning fails.
-            packages: $(MANAGED_LINUX_PACKAGES) xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers vulkan-tools
-            preBuildSteps:
-              - bash: bash ./scripts/infra/tests/start-xvfb.sh
-                displayName: Start Xvfb and select software GPU (visual tests)
+            docker: scripts/infra/tests/docker/ubuntu-gpu
+            target: tests-container
+            additionalArgs: --nativePlatform=linux --suite=full --coverage=$(ENABLE_CODE_COVERAGE)
 
         - ${{ each android in parameters.androidDevices }}:
           - template: /scripts/azure-templates-jobs-tests-device.yml@self
@@ -211,7 +211,7 @@ stages:
             buildAgent: ${{ parameters.buildAgentLinux }}
             target: tests-wasm
             additionalArgs: --skipExternals="all" --coverage=false
-            packages: $(MANAGED_LINUX_PACKAGES) ninja-build
+            packages: $(MANAGED_LINUX_PACKAGES)
             installEmsdk: true
             initScript: source ~/emsdk/emsdk_env.sh
             logArtifact: testlogs_wasm

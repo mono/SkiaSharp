@@ -32,8 +32,8 @@ parameters:
     type: object
     default:
       pool:
-        name: Azure Pipelines
-        vmImage: ubuntu-24.04
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals build.azurelinux.3.amd64
         os: linux
   - name: buildAgentAndroidTests
     displayName: 'The build agent configuration for building the Android tests:'
@@ -46,6 +46,7 @@ parameters:
 
 variables:
   - template: /scripts/azure-templates-variables.yml@self
+  - template: /eng/common/templates/variables/pool-providers.yml@self
 
 resources:
   repositories:
