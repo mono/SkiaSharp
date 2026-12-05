@@ -221,8 +221,8 @@ jobs:
 
       # install any packages on linux
       - ${{ if and(eq(parameters.docker, ''), eq(parameters.buildAgent.pool.os, 'linux'), ne(parameters.skipInstall, 'true')) }}:
-        # Package names are distro-specific: Linux agents run Azure Linux (tdnf),
-        # while some hosted pools (e.g. the Android emulator agent) are Ubuntu (apt).
+        # Package names are distro-specific: dnceng Linux agents run Azure Linux (tdnf),
+        # while hosted Azure Pipelines agents are Ubuntu (apt).
         - bash: |
             set -e
             if command -v tdnf >/dev/null 2>&1; then

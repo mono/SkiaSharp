@@ -105,9 +105,9 @@ stages:
             displayName: Linux
             buildAgent: ${{ parameters.buildAgentLinux }}
             publishCoverage: true
-            # The full desktop suite runs in an Ubuntu 26.04 container on the (Azure
-            # Linux) agent. Software Vulkan (Mesa lavapipe) plus a virtual X server in
-            # the image give deterministic GPU output. ganesh-gl, ganesh-vulkan and
+            # The full desktop suite runs in an Ubuntu 26.04 container on the Linux
+            # agent (Azure Linux or hosted Ubuntu). Software Vulkan (Mesa lavapipe) plus
+            # a virtual X server in the image give deterministic GPU output. ganesh-gl, ganesh-vulkan and
             # graphite-vulkan are required here, so missing provisioning fails.
             docker: scripts/infra/tests/docker/ubuntu-gpu
             target: tests-container

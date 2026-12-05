@@ -25,9 +25,19 @@ jobs:
                 retryCountOnTaskFailure: 3
           # The Linux Host group publishes a NativeAOT sample (clang + zlib) and drives the
           # browser samples with a pinned system Chrome instead of Playwright's apt-only installer.
+          # The agent is Azure Linux (tdnf) or hosted Ubuntu (apt), whose zlib package names differ.
           ${{ if and(eq(parameters.platform, 'linux'), eq(group, 'Host')) }}:
-            packages: clang zlib-devel
             preBuildSteps:
+              - bash: |
+                  set -e
+                  if command -v tdnf >/dev/null 2>&1; then
+                    sudo tdnf install -y clang zlib-devel
+                  else
+                    sudo apt-get update
+                    sudo apt-get install -y clang zlib1g-dev
+                  fi
+                displayName: Install the NativeAOT toolchain
+                retryCountOnTaskFailure: 3
               - bash: bash ./scripts/infra/tests/install-chrome.sh
                 displayName: Install Chrome for the browser samples
           target: samples
