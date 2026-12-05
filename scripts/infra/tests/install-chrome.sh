@@ -8,6 +8,28 @@ CHROME_PACKAGE_URL="https://dl.google.com/linux/chrome/deb/pool/main/g/google-ch
 CHROME_RPM_SHA256="918565ec80808f179b9b768f173af200d9c97f0a424700a510084a8a593d2796"
 CHROME_RPM_URL="https://dl.google.com/linux/chrome/rpm/stable/x86_64/google-chrome-stable-${CHROME_VERSION}.x86_64.rpm"
 
+install_azure_linux_browser_dependencies() {
+    sudo tdnf install -y \
+        gtk3 alsa-lib cups-libs nss nspr at-spi2-atk atk \
+        libXcomposite libXdamage libXrandr libXext libXfixes libxkbcommon \
+        mesa-libgbm vulkan-loader xdg-utils wget dbus curl-libs \
+        fontconfig dejavu-sans-fonts
+}
+
+if [[ "${1:-}" == "--dependencies-only" ]]; then
+    if ! command -v tdnf >/dev/null 2>&1; then
+        echo "--dependencies-only is supported only on Azure Linux." >&2
+        exit 1
+    fi
+
+    install_azure_linux_browser_dependencies
+    echo "##vso[task.setvariable variable=PLAYWRIGHT_INSTALL_WITH_DEPS]false"
+    exit 0
+elif [[ "$#" -gt 0 ]]; then
+    echo "Usage: $0 [--dependencies-only]" >&2
+    exit 2
+fi
+
 download_package() {
     local url="$1" sha256="$2" output="$3"
     curl --fail --location --retry 5 --output "$output" "$url"
@@ -37,11 +59,7 @@ elif command -v tdnf >/dev/null 2>&1; then
         exit 1
     fi
 
-    sudo tdnf install -y \
-        gtk3 alsa-lib cups-libs nss nspr at-spi2-atk atk \
-        libXcomposite libXdamage libXrandr libXext libXfixes libxkbcommon \
-        mesa-libgbm vulkan-loader xdg-utils wget dbus curl-libs \
-        fontconfig dejavu-sans-fonts
+    install_azure_linux_browser_dependencies
     sudo rpm -i --nodeps --noscripts "$package"
 
     chrome_path="/opt/google/chrome/google-chrome"

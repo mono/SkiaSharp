@@ -17,5 +17,10 @@ echo "Started Xvfb on :99"
 echo "##vso[task.setvariable variable=DISPLAY]:99"
 echo "##vso[task.setvariable variable=LIBGL_ALWAYS_SOFTWARE]1"
 echo "##vso[task.setvariable variable=GALLIUM_DRIVER]softpipe"
-echo "##vso[task.setvariable variable=VK_ICD_FILENAMES]/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
-echo "##vso[task.setvariable variable=VK_DRIVER_FILES]/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
+LAVAPIPE_ICD=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp_icd(\.x86_64)?\.json$' | head -n 1)
+if [ -z "$LAVAPIPE_ICD" ]; then
+    echo "mesa-vulkan-drivers did not install a lavapipe ICD manifest." >&2
+    exit 1
+fi
+echo "##vso[task.setvariable variable=VK_ICD_FILENAMES]$LAVAPIPE_ICD"
+echo "##vso[task.setvariable variable=VK_DRIVER_FILES]$LAVAPIPE_ICD"

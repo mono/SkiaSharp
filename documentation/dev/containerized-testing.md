@@ -139,9 +139,9 @@ just on the image:
   default typeface (`SKTypeface.FromFamilyName`, `SKFontManager.Default`, a default `SKFont`) have
   nothing to bind to.
 
-The Linux test config chooses `UnicodeFontFamilies` per libc — `Symbola` (Ubuntu GPU container) or
-`Noto Emoji` (Azure Linux container) on glibc, and `Noto Color Emoji` on musl — keyed off
-`PlatformConfiguration.IsGlibc`.
+The Linux test config chooses `UnicodeFontFamilies` per libc — `Noto Color Emoji` (Ubuntu GPU
+container) or `Noto Emoji` (Azure Linux container) on glibc, and `Noto Color Emoji` on musl — keyed
+off `PlatformConfiguration.IsGlibc`.
 
 Tests that need system fonts detect the environment at runtime and self-skip, so the same suite
 runs unmodified everywhere:

@@ -67,13 +67,15 @@ dotnet test tests/SkiaSharp.Tests.Samples/SkiaSharp.Tests.Samples.csproj \
   -- --filter-trait Category=Browser --report-trx
 ```
 
-Use the Release script path for Release builds. CI installs Chromium for Host
-and unfiltered runs. Filtered runs do not replace the full suite.
+Use the Release script path for Release builds. CI installs Playwright's matching
+Chromium for Host and unfiltered runs. Filtered runs do not replace the full suite.
 
-When `CHROME_PATH` is set, the runner launches that Chrome and CI skips the
-Playwright install. The Azure Linux Host job uses this with the pinned Chrome
-from `scripts/infra/tests/install-chrome.sh`, because Playwright's dependency
-installer only supports apt.
+Browser sample tests use Playwright's bundled Chromium so the browser revision
+matches the Playwright package and screenshot goldens. On Azure Linux, the Host
+job installs the browser's system libraries with
+`scripts/infra/tests/install-chrome.sh --dependencies-only` and skips only the
+apt-based dependency step; Playwright still installs Chromium. The WASM test job
+uses the pinned system Chrome from `scripts/infra/tests/install-chrome.sh`.
 
 ## Test groups and diagnostics
 

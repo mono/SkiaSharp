@@ -21,14 +21,14 @@
 # ca-certificates, git and curl.
 FROM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute
 
-# - fonts: fontconfig, DejaVu ("DejaVu Sans" is DefaultFontFamily on Linux) and the ancient
-#   scripts fonts ("Symbola", one of the Linux UnicodeFontFamilies)
+# - fonts: fontconfig, DejaVu ("DejaVu Sans" is DefaultFontFamily on Linux) and Noto Color Emoji
+#   (one of the Linux UnicodeFontFamilies)
 # - X/GL: Xvfb plus Mesa GLX/DRI for the Ganesh GL tests (GlxContext)
 # - Vulkan: the loader plus Mesa lavapipe for the Ganesh and Graphite Vulkan tests
 # - GTK4: for SkiaSharp.Views.Gtk4.Tests
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        fontconfig fonts-dejavu-core fonts-ancient-scripts \
+        fontconfig fonts-dejavu-core fonts-noto-color-emoji \
         xvfb xauth mesa-utils libgl1 libgl1-mesa-dri libglx-mesa0 libegl1 \
         libvulkan1 mesa-vulkan-drivers vulkan-tools \
         libgtk-4-1 \
@@ -40,8 +40,8 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DISPLAY=:99 \
     LIBGL_ALWAYS_SOFTWARE=1 \
     GALLIUM_DRIVER=softpipe \
-    VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json \
-    VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+    VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json \
+    VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

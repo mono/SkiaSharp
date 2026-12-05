@@ -23,9 +23,8 @@ jobs:
               - pwsh: ./scripts/infra/managed/install-apple-platform.ps1 -Platform tvOS
                 displayName: Install the tvOS simulator platform
                 retryCountOnTaskFailure: 3
-          # The Linux Host group publishes a NativeAOT sample (clang + zlib) and drives the
-          # browser samples with a pinned system Chrome instead of Playwright's apt-only installer.
-          # The agent is Azure Linux (tdnf) or hosted Ubuntu (apt), whose zlib package names differ.
+          # The Linux Host group publishes a NativeAOT sample (clang + zlib) and runs browser samples.
+          # Azure Linux needs tdnf-provisioned browser libraries; Ubuntu uses Playwright's apt installer.
           ${{ if and(eq(parameters.platform, 'linux'), eq(group, 'Host')) }}:
             preBuildSteps:
               - bash: |
@@ -38,8 +37,11 @@ jobs:
                   fi
                 displayName: Install the NativeAOT toolchain
                 retryCountOnTaskFailure: 3
-              - bash: bash ./scripts/infra/tests/install-chrome.sh
-                displayName: Install Chrome for the browser samples
+              - bash: |
+                  if command -v tdnf >/dev/null 2>&1; then
+                    bash ./scripts/infra/tests/install-chrome.sh --dependencies-only
+                  fi
+                displayName: Install browser dependencies for Playwright
           target: samples
           additionalArgs: --runGroup=${{ group }} --sampleRunId=${{ parameters.platform }}_${{ lower(group) }}
           retryCount: 0
