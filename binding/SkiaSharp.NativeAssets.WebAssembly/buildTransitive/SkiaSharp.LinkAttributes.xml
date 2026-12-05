@@ -1,0 +1,12 @@
+<linker>
+  <!--
+    Workaround for https://github.com/dotnet/runtime/issues/136351: the browser-wasm
+    AOT compiler aborts on P/Invokes with [UnmanagedCallConv(CallConvs = ...)].
+    WebAssembly has a single calling convention, so the attribute has no effect there.
+  -->
+  <assembly fullname="System.Private.CoreLib">
+    <type fullname="System.Runtime.InteropServices.UnmanagedCallConvAttribute">
+      <attribute internal="RemoveAttributeInstances" />
+    </type>
+  </assembly>
+</linker>

@@ -22,6 +22,18 @@
     <NativeFileReference Include="$(HarfBuzzSharpStaticLibraryPath)\6.0.2\$(_HarfBuzzSharpNativeBinaryType)\*.a" Condition="$([MSBuild]::VersionGreaterThanOrEquals($(TargetFrameworkVersion), '11.0'))" />
   </ItemGroup>
 
+  <!--
+    Workaround for https://github.com/dotnet/runtime/issues/136351: strip
+    [UnmanagedCallConv] during trimming so the browser-wasm AOT compiler does not
+    abort on the generated bindings. Set SkiaSharpWasmAotRemoveUnmanagedCallConv
+    to false to opt out once the runtime pack contains the fix. The property is
+    shared with SkiaSharp so the attributes file is only passed once.
+  -->
+  <PropertyGroup Condition="('$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true' or '$(UsingMicrosoftNETSdkWebAssembly)' == 'true') and '$(RunAOTCompilation)' == 'true' and '$(SkiaSharpWasmAotRemoveUnmanagedCallConv)' != 'false' and '$(_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes)' == ''">
+    <_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes>$(MSBuildThisFileDirectory)HarfBuzzSharp.LinkAttributes.xml</_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes>
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --link-attributes &quot;$(_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes)&quot;</_ExtraTrimmerArgs>
+  </PropertyGroup>
+
   <!-- Error when targeting unsupported WASM TFMs -->
   <Target Name="_HarfBuzzSharpCheckWasmTfm" BeforeTargets="PrepareForBuild"
           Condition="('$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true' or '$(UsingMicrosoftNETSdkWebAssembly)' == 'true') and '$(TargetFrameworkVersion)' != '' and '$(ShouldIncludeNativeHarfBuzzSharp)' == 'True' and $([MSBuild]::VersionLessThan($(TargetFrameworkVersion), '9.0'))">
