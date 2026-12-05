@@ -129,6 +129,8 @@ namespace SkiaSharp.Tests
 			Assert.False(bitmap.IsEmpty);
 			Assert.Equal(6, bitmap.Pixels.Length);
 			Assert.Equal(4, bitmap.GetPixelSpan(2, 1).Length);
+			bitmap.SetPixel(0, 0, SKColors.Red);
+			bitmap.Pixels = new SKColor[6];
 
 			Assert.Equal(3, pixmap.Width);
 			Assert.Equal(2, pixmap.Height);
@@ -137,6 +139,10 @@ namespace SkiaSharp.Tests
 			Assert.Equal(SKAlphaType.Premul, pixmap.AlphaType);
 			Assert.Equal(4, pixmap.BytesPerPixel);
 			Assert.Equal(24, pixmap.BytesSize);
+			Assert.Equal(24L, pixmap.BytesSize64);
+			Assert.Equal(2, pixmap.BitShiftPerPixel);
+			Assert.Equal(24, pixmap.GetPixelSpan().Length);
+			Assert.Equal(6, pixmap.GetPixelSpan<uint>().Length);
 
 			Assert.False(SKObject.GetInstance<SKColorSpace>(handle, out _));
 			Assert.Equal(refs, handle.GetReferenceCount(false));

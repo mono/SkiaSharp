@@ -252,7 +252,7 @@ namespace SkiaSharp
 		public unsafe Span<T> GetPixelSpan<T> (int x, int y)
 			where T : unmanaged
 		{
-			var info = Info;
+			var info = InfoWithoutColorSpace;
 			if (info.IsEmpty)
 				return null;
 
