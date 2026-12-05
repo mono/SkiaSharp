@@ -1,0 +1,103 @@
+{
+  "theme": "Modern UWP and Skia m160",
+  "highlights_headline": "SkiaSharp 4.160.0 brings Skia m160 and modern .NET UWP views.",
+  "highlights_body": "The upcoming line adds an opaque BGR pixel format, advances platform targets to .NET 11 and .NET 10, and makes views and integrations trimmable on .NET 7 and later. Review the updated platform minimums and GPU context recovery behavior before upgrading.",
+  "breaking": [
+    {
+      "title": "Move platform projects to supported .NET targets",
+      "body": "Platform targets move from .NET 9/10 to .NET 10/11; retarget .NET 9 projects to a supported target. Minimums rise to Android 24, Mac Catalyst 17 and macOS 14. .NET 11 Apple builds require Xcode 27.2. Tizen remains on .NET 10, and net6.0, netstandard2.x, net462 and net48 are unchanged. Blazor packaging remains readable by .NET 10 SDKs.",
+      "prs": [5875]
+    },
+    {
+      "title": "Recover abandoned GPU contexts after flush failures",
+      "body": "A low-level Ganesh flush failure now abandons the context, except for promise-image fulfill failures and unsupported semaphores. Flush still reports failure and invokes callbacks. Check GRContext.IsAbandoned and recreate an abandoned context before rendering again. This behavior was already carried in m159 servicing and is now upstream in m160.",
+      "prs": [5909]
+    },
+    {
+      "title": "Replace deprecated Tizen ElmSharp views",
+      "body": "The ElmSharp CustomRenderingView, SKCanvasView, SKGLSurfaceView and TizenExtensions overloads are now marked obsolete following Tizen API12's ElmSharp deprecation. Migrate to SkiaSharp.Views.Tizen.NUI and its corresponding types; the legacy APIs remain available but produce deprecation warnings.",
+      "prs": [5950]
+    }
+  ],
+  "categories": [
+    {
+      "heading": "Engine",
+      "bullets": [
+        {
+          "lead": "Skia m160 renderer",
+          "detail": "Updates the bundled engine with edge-clip and LCD glyph bounds guards, FreeType font-matrix hardening, and APNG, ICC and Ganesh correctness fixes.",
+          "prs": [5909]
+        }
+      ]
+    },
+    {
+      "heading": "API Surface",
+      "bullets": [
+        {
+          "lead": "Opaque BGR pixels",
+          "detail": "SKColorType.Bgr888x adds a four-byte BGR format whose fourth byte is ignored. Its helpers report four bytes per pixel and opaque alpha, with GL_BGRA8 mapping for OpenGL.",
+          "prs": [5909]
+        }
+      ]
+    },
+    {
+      "heading": "Platform",
+      "bullets": [
+        {
+          "lead": "Modern .NET UWP drawing controls",
+          "detail": "SkiaSharp.Views.UWP adds CPU SKXamlCanvas and ANGLE-backed SKSwapChainPanel controls for Windows.UI.Xaml, with a declared Windows 10 build 17763 minimum. Pair it with SkiaSharp.NativeAssets.UWP for x86, x64 or ARM64. This supports modern .NET UWP, not legacy uap10.0; packaged sample deployment uses Visual Studio 2026 MSBuild.",
+          "prs": [4540]
+        },
+        {
+          "lead": "Trimming and NativeAOT integration",
+          "detail": "Managed libraries declare AOT compatibility on .NET 7 and later, making views and integrations trimmable alongside the already-trimmable bindings. MAUI Windows swap-chain interop supports generated AOT code. A Linux NativeAOT console container sample runs without a .NET runtime.",
+          "prs": [5864]
+        }
+      ]
+    },
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "Correct software path mask sampling",
+          "detail": "Ganesh software-rendered path masks retain texture clamping when a reused backing texture is larger than the initialized mask. This avoids sampling stale coverage under large translations and non-unit scales.",
+          "prs": [5879]
+        },
+        {
+          "lead": "Signed WPF OpenGL dependencies",
+          "detail": "The strong-named net462 and net48 WPF assemblies now reference signed GLWpfControl 3.3.1 with matching OpenTK 3.3.3. Modern .NET WPF assemblies retain their existing unsigned identity.",
+          "prs": [5950]
+        },
+        {
+          "lead": "Guard Android stylus API availability",
+          "detail": "The MAUI touch handler checks for Android API 23 before reading StylusSecondary, rather than accessing the platform member unconditionally.",
+          "prs": [5950]
+        }
+      ]
+    },
+    {
+      "heading": "Lifecycle & Internals",
+      "bullets": [
+        {
+          "lead": "UWP controls own drawing surfaces",
+          "detail": "PaintSurface callbacks receive control-managed surfaces. The CPU surface is disposed after the callback, so do not retain it for later drawing; GPU resources are released when the context is destroyed. UWP GPU controls explicitly select the ANGLE interface while WinUI keeps its existing interface selection.",
+          "prs": [4540]
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Bundled dependency refresh",
+          "detail": "Updates Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, zlib to 1.4 and FreeType to 2.15.0. Native HarfBuzz remains at 15.0.0; the HarfBuzzSharp 15.0.0.200 package revision distinguishes the m160 package line rather than upgrading that engine.",
+          "prs": [5909]
+        }
+      ]
+    }
+  ],
+  "contributor_summaries": {
+    "FoggyFinder": "Modern .NET UWP CPU and ANGLE-backed GPU views, native integration, and packaged drawing samples."
+  },
+  "preview_summaries": {}
+}
