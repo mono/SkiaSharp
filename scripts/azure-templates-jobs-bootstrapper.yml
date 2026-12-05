@@ -398,6 +398,9 @@ jobs:
               displayName: Run the bootstrapper for ${{ parameters.target }}
               retryCountOnTaskFailure: ${{ parameters.retryCount }}
               condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
+        # Azure Linux hosts give containers an effectively unlimited nofile limit, which makes
+        # older JVMs (e.g. the Tizen SDK installer) abort while sizing their fd table, so every
+        # Linux image build and run caps it. Windows containers do not support --ulimit.
         - ${{ if ne(parameters.docker, '') }}:
           - ${{ if eq(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: 1ES.BuildContainerImage@1
@@ -407,7 +410,7 @@ jobs:
                 dockerfile: ${{ parameters.docker }}/Dockerfile
                 context: ${{ parameters.docker }}
                 image: skiasharp:skiasharp
-                buildArguments: --tag skiasharp ${{ parameters.dockerArgs }}
+                buildArguments: --tag skiasharp ${{ iif(ne(parameters.buildAgent.pool.os, 'windows'), '--ulimit nofile=1048576:1048576', '') }} ${{ parameters.dockerArgs }}
                 enableNetwork: true
           - ${{ if ne(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: Docker@2
@@ -417,7 +420,7 @@ jobs:
                 command: build
                 buildContext: ${{ parameters.docker }}
                 dockerfile: ${{ parameters.docker }}/Dockerfile
-                arguments: --tag skiasharp ${{ parameters.dockerArgs }}
+                arguments: --tag skiasharp ${{ iif(ne(parameters.buildAgent.pool.os, 'windows'), '--ulimit nofile=1048576:1048576', '') }} ${{ parameters.dockerArgs }}
           # Run the target inside the image against the mounted repo. Linux and Windows containers
           # differ in shell and mount path, so the run step is branched by agent OS.
           #
@@ -443,8 +446,6 @@ jobs:
                   PAIR_VALUE: ${{ pair.value }}
                 displayName: Forward ${{ pair.key }} into the Docker image
                 condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
-            # Azure Linux hosts give containers an effectively unlimited nofile limit, which makes
-            # older JVMs (e.g. the Tizen SDK installer) abort while sizing their fd table.
             - bash: |
                 docker run --rm --name skiasharp --ulimit nofile=1048576:1048576 --env-file docker.env --volume $(pwd):/work skiasharp /bin/sh /work/cmd.sh
               displayName: Run the bootstrapper for ${{ parameters.target }} using the Docker image
