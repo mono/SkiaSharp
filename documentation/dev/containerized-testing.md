@@ -18,7 +18,7 @@ Pieces:
 
 The desktop `Linux` leg (`tests_netcore_linux`) also uses this feature: the Linux agents run Azure
 Linux, so the **full** desktop suite (`--suite=full`: console, singleton-init, testing, Vulkan,
-Direct3D and GTK4) runs in the `ubuntu-gpu` image — Ubuntu 24.04 with Xvfb, Mesa softpipe (GL) and
+Direct3D and GTK4) runs in the `ubuntu-gpu` image — the official .NET SDK Ubuntu 26.04 image with Xvfb, Mesa softpipe (GL) and
 lavapipe (Vulkan), and GTK4. The minimal glibc container leg uses **Azure Linux** — a different
 distro rather than a second Ubuntu run.
 
