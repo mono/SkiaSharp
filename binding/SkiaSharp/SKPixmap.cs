@@ -109,22 +109,31 @@ namespace SkiaSharp
 			}
 		}
 
+		private SKImageInfo InfoWithoutColorSpace {
+			get {
+				SKImageInfoNative cinfo;
+				SkiaApi.sk_pixmap_get_info (Handle, &cinfo);
+				GC.KeepAlive (this);
+				return SKImageInfoNative.ToManagedWithoutColorSpace (ref cinfo);
+			}
+		}
+
 		/// <summary>Gets the image width.</summary>
 		/// <value>The image width.</value>
 		/// <remarks />
-		public int Width => Info.Width;
+		public int Width => InfoWithoutColorSpace.Width;
 
 		/// <summary>Gets the image height.</summary>
 		/// <value>The image height.</value>
 		/// <remarks />
-		public int Height => Info.Height;
+		public int Height => InfoWithoutColorSpace.Height;
 
 		/// <summary>Gets the current size of the pixmap.</summary>
 		/// <value>The current size of the pixmap.</value>
 		/// <remarks />
 		public SKSizeI Size {
 			get {
-				var info = Info;
+				var info = InfoWithoutColorSpace;
 				return new SKSizeI (info.Width, info.Height);
 			}
 		}
@@ -137,12 +146,12 @@ namespace SkiaSharp
 		/// <summary>Gets the color type.</summary>
 		/// <value>One of the enumeration values that specifies the color type.</value>
 		/// <remarks />
-		public SKColorType ColorType => Info.ColorType;
+		public SKColorType ColorType => InfoWithoutColorSpace.ColorType;
 
 		/// <summary>Gets the alpha type.</summary>
 		/// <value>One of the enumeration values that specifies the alpha type.</value>
 		/// <remarks />
-		public SKAlphaType AlphaType => Info.AlphaType;
+		public SKAlphaType AlphaType => InfoWithoutColorSpace.AlphaType;
 
 		/// <summary>Gets the color space.</summary>
 		/// <value>The color space, or <see langword="null" /> if the pixmap has no color space.</value>
@@ -158,12 +167,12 @@ namespace SkiaSharp
 		/// <summary>Gets the number of bytes per pixel.</summary>
 		/// <value>The number of bytes per pixel.</value>
 		/// <remarks />
-		public int BytesPerPixel => Info.BytesPerPixel;
+		public int BytesPerPixel => InfoWithoutColorSpace.BytesPerPixel;
 
 		/// <summary>Gets the bit shift value per pixel.</summary>
 		/// <value>The bit shift value.</value>
 		/// <remarks />
-		public int BitShiftPerPixel => Info.BitShiftPerPixel;
+		public int BitShiftPerPixel => InfoWithoutColorSpace.BitShiftPerPixel;
 
 		/// <summary>Gets the number of bytes per row.</summary>
 		/// <value>The number of bytes per row.</value>
@@ -179,12 +188,12 @@ namespace SkiaSharp
 		/// <summary>Gets the total number of bytes needed to store the pixel data.</summary>
 		/// <value>The total number of bytes needed to store the pixel data.</value>
 		/// <remarks />
-		public int BytesSize => Info.BytesSize;
+		public int BytesSize => InfoWithoutColorSpace.BytesSize;
 
 		/// <summary>Gets the total byte size as a 64-bit integer.</summary>
 		/// <value>The total byte size.</value>
 		/// <remarks />
-		public long BytesSize64 => Info.BytesSize64;
+		public long BytesSize64 => InfoWithoutColorSpace.BytesSize64;
 
 		// pixels
 
