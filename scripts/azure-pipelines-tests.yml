@@ -8,8 +8,8 @@ parameters:
     type: object
     default:
       pool:
-        name: Azure Pipelines
-        vmImage: ubuntu-24.04
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals build.azurelinux.3.amd64
         os: linux
   - name: buildAgentWindows
     displayName: 'The Windows build agent configuration:'
