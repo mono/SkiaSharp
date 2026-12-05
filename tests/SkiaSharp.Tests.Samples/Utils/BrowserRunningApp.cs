@@ -71,7 +71,13 @@ internal sealed class BrowserRunningApp(RunningApp hostApp, IPage page, Concurre
 
             // Keep the browser context consistent with the reviewed screenshots.
             using var playwright = await Playwright.CreateAsync();
-            await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+            // CI hosts without Playwright browser support (Azure Linux) provide a pinned Chrome instead.
+            var chromePath = Environment.GetEnvironmentVariable("CHROME_PATH");
+            await using var browser = await playwright.Chromium.LaunchAsync(new()
+            {
+                Headless = true,
+                ExecutablePath = string.IsNullOrEmpty(chromePath) ? null : chromePath,
+            });
             await using var context = await browser.NewContextAsync(new()
             {
                 ViewportSize = new() { Width = 1280, Height = 900 },

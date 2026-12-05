@@ -107,6 +107,13 @@ jobs:
               & $python --version
               Write-Host "##vso[task.setvariable variable=PYTHON_EXE]$python"
             displayName: Configure 1ES Python
+        # Azure Linux images have no hosted tool cache for UsePythonVersion; every Linux image ships python3.
+        - ${{ elseif eq(parameters.buildAgent.pool.os, 'linux') }}:
+          - pwsh: |
+              $python = (Get-Command python3 -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+              & $python --version
+              Write-Host "##vso[task.setvariable variable=PYTHON_EXE]$python"
+            displayName: Configure system Python
         - ${{ else }}:
           - pwsh: |
               $architecture = $env:AGENT_OSARCHITECTURE.ToLowerInvariant()
