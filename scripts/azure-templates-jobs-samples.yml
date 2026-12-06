@@ -24,7 +24,7 @@ jobs:
                 displayName: Install the tvOS simulator platform
                 retryCountOnTaskFailure: 3
           # The Linux Host group publishes a NativeAOT sample (clang + zlib) and runs browser samples.
-          # Azure Linux needs tdnf-provisioned browser libraries; Ubuntu uses Playwright's apt installer.
+          # Provision browser libraries directly; Playwright's dependency installer does not support Ubuntu 26.04.
           ${{ if and(eq(parameters.platform, 'linux'), eq(group, 'Host')) }}:
             preBuildSteps:
               - bash: |
@@ -38,9 +38,7 @@ jobs:
                 displayName: Install the NativeAOT toolchain
                 retryCountOnTaskFailure: 3
               - bash: |
-                  if command -v tdnf >/dev/null 2>&1; then
-                    bash ./scripts/infra/tests/install-chrome.sh --dependencies-only
-                  fi
+                  bash ./scripts/infra/tests/install-chrome.sh --dependencies-only
                 displayName: Install browser dependencies for Playwright
           target: samples
           additionalArgs: --runGroup=${{ group }} --sampleRunId=${{ parameters.platform }}_${{ lower(group) }}

@@ -61,8 +61,10 @@ Build the runner and install its matching Chromium:
 
 ```sh
 dotnet build tests/SkiaSharp.Tests.Samples/SkiaSharp.Tests.Samples.csproj
+# Linux only: provision the browser's system libraries
+bash scripts/infra/tests/install-chrome.sh --dependencies-only
 pwsh tests/SkiaSharp.Tests.Samples/bin/Debug/net11.0/playwright.ps1 \
-  install --with-deps chromium
+  install chromium
 dotnet test tests/SkiaSharp.Tests.Samples/SkiaSharp.Tests.Samples.csproj \
   -- --filter-trait Category=Browser --report-trx
 ```
@@ -71,11 +73,13 @@ Use the Release script path for Release builds. CI installs Playwright's matchin
 Chromium for Host and unfiltered runs. Filtered runs do not replace the full suite.
 
 Browser sample tests use Playwright's bundled Chromium so the browser revision
-matches the Playwright package and screenshot goldens. On Azure Linux, the Host
-job installs the browser's system libraries with
-`scripts/infra/tests/install-chrome.sh --dependencies-only` and skips only the
-apt-based dependency step; Playwright still installs Chromium. The WASM test job
-uses the pinned system Chrome from `scripts/infra/tests/install-chrome.sh`.
+matches the Playwright package and screenshot goldens. On Ubuntu 24.04/26.04 or
+Azure Linux, install the browser's system libraries with
+`scripts/infra/tests/install-chrome.sh --dependencies-only`, then install
+Chromium without Playwright's `--with-deps` option. The pinned Playwright version
+does not support Ubuntu 26.04's dependency installer. Windows and macOS do not
+need the Linux dependency step. The WASM test job uses the pinned system Chrome
+from `scripts/infra/tests/install-chrome.sh`.
 
 ## Test groups and diagnostics
 

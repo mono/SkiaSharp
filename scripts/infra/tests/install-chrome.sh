@@ -16,13 +16,47 @@ install_azure_linux_browser_dependencies() {
         fontconfig dejavu-sans-fonts
 }
 
-if [[ "${1:-}" == "--dependencies-only" ]]; then
-    if ! command -v tdnf >/dev/null 2>&1; then
-        echo "--dependencies-only is supported only on Azure Linux." >&2
+install_ubuntu_browser_dependencies() {
+    if [[ ! -r /etc/os-release ]]; then
+        echo "Cannot identify Ubuntu version for browser dependencies." >&2
         exit 1
     fi
 
-    install_azure_linux_browser_dependencies
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    if [[ "${ID:-}" != "ubuntu" ]]; then
+        echo "Ubuntu browser dependencies are supported only on Ubuntu 24.04 and 26.04." >&2
+        exit 1
+    fi
+
+    case "${VERSION_ID:-}" in
+        24.04|26.04) ;;
+        *)
+            echo "Ubuntu browser dependencies are supported only on Ubuntu 24.04 and 26.04." >&2
+            exit 1
+            ;;
+    esac
+
+    sudo apt-get update
+    sudo apt-get install -y --no-install-recommends \
+        fonts-dejavu-core fonts-liberation fonts-noto-color-emoji \
+        libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 \
+        libcairo2 libcups2t64 libdbus-1-3 libdrm2 libfontconfig1 libfreetype6 \
+        libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 \
+        libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 \
+        libxkbcommon0 libxrandr2
+}
+
+if [[ "${1:-}" == "--dependencies-only" ]]; then
+    if command -v tdnf >/dev/null 2>&1; then
+        install_azure_linux_browser_dependencies
+    elif command -v apt-get >/dev/null 2>&1; then
+        install_ubuntu_browser_dependencies
+    else
+        echo "--dependencies-only requires tdnf or apt-get." >&2
+        exit 1
+    fi
+
     echo "##vso[task.setvariable variable=PLAYWRIGHT_INSTALL_WITH_DEPS]false"
     exit 0
 elif [[ "$#" -gt 0 ]]; then
