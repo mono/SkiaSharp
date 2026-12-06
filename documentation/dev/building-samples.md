@@ -63,6 +63,8 @@ Build the runner and install its matching Chromium:
 dotnet build tests/SkiaSharp.Tests.Samples/SkiaSharp.Tests.Samples.csproj
 # Linux only: provision the browser's system libraries
 bash scripts/infra/tests/install-chrome.sh --dependencies-only
+# Ubuntu 26.04 only: Playwright 1.55 has no Ubuntu 26 browser manifest
+export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64
 pwsh tests/SkiaSharp.Tests.Samples/bin/Debug/net11.0/playwright.ps1 \
   install chromium
 dotnet test tests/SkiaSharp.Tests.Samples/SkiaSharp.Tests.Samples.csproj \
@@ -77,9 +79,12 @@ matches the Playwright package and screenshot goldens. On Ubuntu 24.04/26.04 or
 Azure Linux, install the browser's system libraries with
 `scripts/infra/tests/install-chrome.sh --dependencies-only`, then install
 Chromium without Playwright's `--with-deps` option. The pinned Playwright version
-does not support Ubuntu 26.04's dependency installer. Windows and macOS do not
-need the Linux dependency step. The WASM test job uses the pinned system Chrome
-from `scripts/infra/tests/install-chrome.sh`.
+does not support Ubuntu 26.04's dependency installer or native browser manifest.
+For Ubuntu 26.04, Playwright uses its Ubuntu 24.04 Chromium build via
+`PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64`; the installed `t64`
+libraries provide its runtime dependencies. CI sets the override automatically.
+Windows and macOS do not need the Linux dependency step. The WASM test job uses
+the pinned system Chrome from `scripts/infra/tests/install-chrome.sh`.
 
 ## Test groups and diagnostics
 
