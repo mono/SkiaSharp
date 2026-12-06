@@ -38,6 +38,13 @@ jobs:
       requiredArtifacts:
         - name: native
       postBuildSteps:
+        - ${{ if and(ne(parameters.docker, ''), eq(parameters.buildAgent.pool.os, 'linux')) }}:
+          - bash: |
+              if [ -d output/logs/testlogs ]; then
+                sudo chown -R "$(id -u):$(id -g)" output/logs/testlogs
+              fi
+            displayName: Restore test log ownership after Docker
+            condition: always()
         - pwsh: '& "$(PYTHON_EXE)" scripts/infra/tests/extract-visual-goldens.py output/logs/testlogs --images-out output/logs/testlogs/visual-images'
           displayName: Extract visual-regression images for triage
           condition: always()
