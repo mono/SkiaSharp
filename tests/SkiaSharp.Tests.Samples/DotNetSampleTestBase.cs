@@ -80,12 +80,12 @@ public abstract class DotNetSampleTestBase : IDisposable
     };
 
     private async Task<(SampleWorkspace Workspace, string Output, string Diagnostics, DotNetOptions Options)> PublishSample(
-        string folder, IReadOnlyDictionary<string, string> properties)
+        string folder, IReadOnlyDictionary<string, string> properties, string name = "publish")
     {
         var options = new DotNetOptions { Properties = properties };
         var workspace = PrepareSample(folder);
         var project = Path.Combine(workspace.Root, "samples", folder, "SkiaSharpSample", "SkiaSharpSample.csproj");
-        var diagnostics = Path.Combine(workspace.DiagnosticsRoot, "publish", folder, options.Configuration);
+        var diagnostics = Path.Combine(workspace.DiagnosticsRoot, name, folder, options.Configuration);
         var output = Path.Combine(workspace.Root, "publish");
 
         await DotNet.GetVersion(workspace);
@@ -119,6 +119,11 @@ public abstract class DotNetSampleTestBase : IDisposable
     private protected async Task RunWasmAotBrowserSample(string folder, Func<BrowserRunningApp, Task> test)
     {
         folder = folder.Replace('\\', '/').Replace('/', Path.DirectorySeparatorChar);
+
+        // Publish without AOT first: switching an existing app to AOT must still apply
+        // the trimming changes that the AOT compiler depends on.
+        var interpreted = WasmAotProperties.Where(p => p.Key != "RunAOTCompilation").ToDictionary();
+        await PublishSample(folder, interpreted, "publish-interpreted");
         var (workspace, output, diagnostics, _) = await PublishSample(folder, WasmAotProperties);
 
         // Prove the regression surface ran: SkiaSharp itself must be AOT-compiled, not interpreted.
