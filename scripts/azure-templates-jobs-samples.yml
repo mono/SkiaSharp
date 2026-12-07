@@ -18,6 +18,10 @@ jobs:
                 manifestVersion: $(DOTNET_TIZEN_MANIFEST_VERSION)
           ${{ if eq(parameters.platform, 'macos') }}:
             installNinja: true
+          # Host-side screenshot verification loads SkiaSharp, which needs libfontconfig.
+          # Azure Linux agents do not preinstall it.
+          ${{ if eq(parameters.platform, 'linux') }}:
+            packages: fontconfig
           ${{ if and(eq(parameters.platform, 'macos'), eq(group, 'Build')) }}:
             preBuildSteps:
               - pwsh: ./scripts/infra/managed/install-apple-platform.ps1 -Platform tvOS
