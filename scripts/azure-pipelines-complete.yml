@@ -71,6 +71,7 @@ parameters:
     displayName: 'The build agent configuration for building the Android tests:'
     type: object
     default:
+      # Azure Linux agents expose no nested virtualization or /dev/kvm (probe 3154754).
       pool:
         name: Azure Pipelines
         vmImage: ubuntu-26.04
