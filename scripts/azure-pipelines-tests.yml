@@ -1,26 +1,75 @@
 trigger: none
+
 pr: none
 
-pool:
-  name: NetCore1ESPool-Internal
-  demands: ImageOverride -equals build.azurelinux.3.amd64
+parameters:
+  - name: buildAgentHost
+    displayName: 'The generic host build agent configuration:'
+    type: object
+    default:
+      pool:
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals build.azurelinux.3.amd64
+        os: linux
+  - name: buildAgentWindows
+    displayName: 'The Windows build agent configuration:'
+    type: object
+    default:
+      pool:
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals windows.vs2026.amd64
+        os: windows
+  - name: buildAgentMac
+    displayName: 'The macOS build agent configuration:'
+    type: object
+    default:
+      pool:
+        name: AcesShared
+        demands: ImageOverride -equals ACES_VM_SharedPool_GoldenGate
+        os: macos
+  - name: buildAgentLinux
+    displayName: 'The Linux build agent configuration:'
+    type: object
+    default:
+      pool:
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals build.azurelinux.3.amd64
+        os: linux
+  - name: buildAgentAndroidTests
+    displayName: 'The build agent configuration for building the Android tests:'
+    type: object
+    default:
+      pool:
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals build.azurelinux.3.amd64
+        os: linux
 
-steps:
-  - checkout: none
-  - bash: |
-      set -ux
-      cat /etc/os-release
-      uname -a
-      lscpu
-      ls -l /dev/kvm
-      cat /proc/modules
-      command -v udevadm modprobe
-      sudo -n true
-      sudo modprobe -v kvm
-      sudo modprobe -v kvm_intel
-      sudo modprobe -v kvm_amd
-      ls -l /dev/kvm
-      sudo dmesg | tail -80
-      sudo tdnf list available xdg-utils nodejs systemd-udev
-      cat /etc/yum.repos.d/azurelinux-extended.repo
-    displayName: Measure KVM hardware, modules and package availability
+variables:
+  - template: /eng/common/templates-official/variables/pool-providers.yml@self
+  - template: /scripts/azure-templates-variables.yml@self
+
+resources:
+  repositories:
+    - repository: skiaMirror
+      type: git
+      name: internal/mono-skia
+      ref: refs/heads/skiasharp
+  pipelines:
+    - pipeline: SkiaSharp
+      # Azure DevOps requires the full path for pipelines stored in folders.
+      source: '\dotnet\skiasharp\skiasharp-package'
+      trigger: true
+
+extends:
+  template: /scripts/azure-template-fake-1es.yml@self
+  parameters:
+    pool: ${{ parameters.buildAgentHost.pool }}
+    stages:
+      - template: /scripts/azure-templates-stages.yml@self
+        parameters:
+          buildPipelineType: 'test'
+          buildAgentHost: ${{ parameters.buildAgentHost }}
+          buildAgentWindows: ${{ parameters.buildAgentWindows }}
+          buildAgentMac: ${{ parameters.buildAgentMac }}
+          buildAgentLinux: ${{ parameters.buildAgentLinux }}
+          buildAgentAndroidTests: ${{ parameters.buildAgentAndroidTests }}
