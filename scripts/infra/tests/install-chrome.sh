@@ -12,7 +12,7 @@ install_azure_linux_browser_dependencies() {
     sudo tdnf install -y \
         gtk3 alsa-lib cups-libs nss nspr at-spi2-atk atk \
         libXcomposite libXdamage libXrandr libXext libXfixes libxkbcommon \
-        mesa-libgbm vulkan-loader xdg-utils wget dbus curl-libs \
+        mesa-libgbm vulkan-loader wget dbus curl-libs \
         fontconfig dejavu-sans-fonts
 }
 

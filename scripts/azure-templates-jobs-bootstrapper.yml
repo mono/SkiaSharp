@@ -279,7 +279,7 @@ jobs:
 
       # install extra bits for the managed builds
       - ${{ if and(not(startsWith(parameters.name, 'native_')), ne(parameters.skipInstall, 'true')) }}:
-        - ${{ if and(eq(parameters.installNode, 'true'), eq(parameters.buildAgent.pool.os, 'windows')) }}:
+        - ${{ if and(eq(parameters.installNode, 'true'), in(parameters.buildAgent.pool.os, 'windows', 'linux')) }}:
           - task: UseNode@1
             displayName: Install Node.js
             retryCountOnTaskFailure: 3
