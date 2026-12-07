@@ -19,7 +19,7 @@ echo "##vso[task.setvariable variable=LIBGL_ALWAYS_SOFTWARE]1"
 echo "##vso[task.setvariable variable=GALLIUM_DRIVER]softpipe"
 LAVAPIPE_ICD=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp_icd(\.x86_64)?\.json$' | head -n 1)
 if [ -z "$LAVAPIPE_ICD" ]; then
-    echo "mesa-vulkan-drivers did not install a lavapipe ICD manifest." >&2
+    echo "No matching lavapipe ICD manifest was found in the installed mesa-vulkan-drivers package files." >&2
     exit 1
 fi
 echo "##vso[task.setvariable variable=VK_ICD_FILENAMES]$LAVAPIPE_ICD"
