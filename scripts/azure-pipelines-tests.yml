@@ -8,16 +8,16 @@ parameters:
     type: object
     default:
       pool:
-        name: Azure Pipelines
-        vmImage: ubuntu-26.04
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals build.azurelinux.3.amd64
         os: linux
   - name: buildAgentWindows
     displayName: 'The Windows build agent configuration:'
     type: object
     default:
       pool:
-        name: Azure Pipelines
-        vmImage: windows-2025-vs2026
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals windows.vs2026.amd64
         os: windows
   - name: buildAgentMac
     displayName: 'The macOS build agent configuration:'
@@ -32,19 +32,20 @@ parameters:
     type: object
     default:
       pool:
-        name: Azure Pipelines
-        vmImage: ubuntu-26.04
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals build.azurelinux.3.amd64
         os: linux
   - name: buildAgentAndroidTests
     displayName: 'The build agent configuration for building the Android tests:'
     type: object
     default:
       pool:
-        name: Azure Pipelines
-        vmImage: ubuntu-26.04
+        name: $(DncEngInternalBuildPool)
+        demands: ImageOverride -equals build.azurelinux.3.amd64
         os: linux
 
 variables:
+  - template: /eng/common/templates-official/variables/pool-providers.yml@self
   - template: /scripts/azure-templates-variables.yml@self
 
 resources:
