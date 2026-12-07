@@ -70,12 +70,7 @@ Task("Default")
         properties["DeviceRunnersDevice"] = OWNED_ANDROID_SERIAL;
         properties["AdbTarget"] = "-s " + OWNED_ANDROID_SERIAL;
     }
-    var testTimer = System.Diagnostics.Stopwatch.StartNew();
-    try {
-        RunDeviceRunnersTest(csproj, (DirectoryPath)TEST_RESULTS, configuration: "Release", framework: "net11.0-android", noBuild: true, properties: properties);
-    } finally {
-        Information("Android test execution finished: {0:O}, duration {1:F3} seconds.", DateTime.UtcNow, testTimer.Elapsed.TotalSeconds);
-    }
+    RunDeviceRunnersTest(csproj, (DirectoryPath)TEST_RESULTS, configuration: "Release", framework: "net11.0-android", noBuild: true, properties: properties);
 });
 
 RunTarget(TARGET);

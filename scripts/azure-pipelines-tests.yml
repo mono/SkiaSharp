@@ -39,9 +39,10 @@ parameters:
     displayName: 'The build agent configuration for building the Android tests:'
     type: object
     default:
+      # Azure Linux agents expose no nested virtualization or /dev/kvm (probe 3154754).
       pool:
-        name: $(DncEngInternalBuildPool)
-        demands: ImageOverride -equals build.azurelinux.3.amd64
+        name: Azure Pipelines
+        vmImage: ubuntu-26.04
         os: linux
 
 variables:

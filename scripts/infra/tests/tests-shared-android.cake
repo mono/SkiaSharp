@@ -41,8 +41,6 @@ void SetupAndroidEmulator(ref string ownedAvd, ref string ownedSerial)
         "--sdk", $"system-images;{TEST_ANDROID_IMAGE};{abi}",
         "--device", TEST_ANDROID_MODEL,
         "--force");
-    var startTimer = System.Diagnostics.Stopwatch.StartNew();
-    Information("Android emulator boot starting: {0:O}, image {1}.", DateTime.UtcNow, TEST_ANDROID_IMAGE);
     RunAndroidCli(logs.CombineWithFilePath("android-start.log"), "avd", "start",
         "--name", ownedAvd,
         "--port", port.ToString(),
@@ -52,7 +50,6 @@ void SetupAndroidEmulator(ref string ownedAvd, ref string ownedSerial)
         "--cpu-threshold", "3", "--response-threshold", "5",
         "--partition-size", "4096",
         "--camera-back", "none", "--camera-front", "none");
-    Information("Android emulator start command completed: {0:O}, start-and-wait {1:F3} seconds.", DateTime.UtcNow, startTimer.Elapsed.TotalSeconds);
 }
 
 void RunAndroidCli(FilePath logFile, params string[] arguments)
