@@ -32,19 +32,29 @@ public class BrowserSampleRunTests : DotNetSampleTestBase
     [Trait("Category", "Host")]
     [Trait("Category", "Browser")]
     public Task BrowserWebAssemblySampleRuns() =>
-        RunBrowserSample("Basic/BrowserWebAssembly", ["--urls", "http://127.0.0.1:0"], async app =>
-        {
-            await app.Navigate("/");
-            await app.WaitForElement("#output");
-            await app.Page.WaitForFunctionAsync("""
-                () => {
-                    const image = document.querySelector('#output');
-                    return image?.complete && image.naturalWidth > 0;
-                }
-                """);
-            var screenshot = await app.Screenshot();
-            SampleImage.Browser("Browser/wasm-page").Verify(GoldenInput.Path(screenshot));
-        });
+        RunBrowserSample("Basic/BrowserWebAssembly", ["--urls", "http://127.0.0.1:0"], VerifyBrowserWebAssemblyPage);
+
+    [Fact]
+    [RunGroup(SampleRunGroup.Host)]
+    [Trait("Category", "SampleRun")]
+    [Trait("Category", "Host")]
+    [Trait("Category", "Browser")]
+    public Task BrowserWebAssemblySampleRunsWithAot() =>
+        RunWasmAotBrowserSample("Basic/BrowserWebAssembly", VerifyBrowserWebAssemblyPage);
+
+    private static async Task VerifyBrowserWebAssemblyPage(BrowserRunningApp app)
+    {
+        await app.Navigate("/");
+        await app.WaitForElement("#output");
+        await app.Page.WaitForFunctionAsync("""
+            () => {
+                const image = document.querySelector('#output');
+                return image?.complete && image.naturalWidth > 0;
+            }
+            """);
+        var screenshot = await app.Screenshot();
+        SampleImage.Browser("Browser/wasm-page").Verify(GoldenInput.Path(screenshot));
+    }
 
     [Fact]
     [RunGroup(SampleRunGroup.Host)]

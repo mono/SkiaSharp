@@ -70,18 +70,34 @@ public abstract class DotNetSampleTestBase : IDisposable
         ["TrimmerSingleWarn"] = "false",
     };
 
-    // Publishes the sample with NativeAOT and runs the native executable directly.
-    private protected async Task RunNativeAotSample(string folder, IEnumerable<string> arguments, Func<DotNetRunningApp, string, Task> test)
+    // Browser WebAssembly cannot use NativeAOT, so these tests enable Mono AOT
+    // instead, again making every trimming warning an error.
+    private protected static readonly IReadOnlyDictionary<string, string> WasmAotProperties = new Dictionary<string, string>
     {
-        folder = folder.Replace('\\', '/').Replace('/', Path.DirectorySeparatorChar);
-        var options = new DotNetOptions { Properties = NativeAotProperties };
+        ["RunAOTCompilation"] = "true",
+        ["ILLinkTreatWarningsAsErrors"] = "true",
+        ["TrimmerSingleWarn"] = "false",
+    };
+
+    private async Task<(SampleWorkspace Workspace, string Output, string Diagnostics, DotNetOptions Options)> PublishSample(
+        string folder, IReadOnlyDictionary<string, string> properties, string name = "publish")
+    {
+        var options = new DotNetOptions { Properties = properties };
         var workspace = PrepareSample(folder);
         var project = Path.Combine(workspace.Root, "samples", folder, "SkiaSharpSample", "SkiaSharpSample.csproj");
-        var diagnostics = Path.Combine(workspace.DiagnosticsRoot, "publish", folder, options.Configuration);
+        var diagnostics = Path.Combine(workspace.DiagnosticsRoot, name, folder, options.Configuration);
         var output = Path.Combine(workspace.Root, "publish");
 
         await DotNet.GetVersion(workspace);
         await DotNet.Publish(workspace, project, diagnostics, output, options);
+        return (workspace, output, diagnostics, options);
+    }
+
+    // Publishes the sample with NativeAOT and runs the native executable directly.
+    private protected async Task RunNativeAotSample(string folder, IEnumerable<string> arguments, Func<DotNetRunningApp, string, Task> test)
+    {
+        folder = folder.Replace('\\', '/').Replace('/', Path.DirectorySeparatorChar);
+        var (workspace, output, _, options) = await PublishSample(folder, NativeAotProperties);
 
         var executable = Path.Combine(output, OperatingSystem.IsWindows() ? "SkiaSharpSample.exe" : "SkiaSharpSample");
         if (!File.Exists(executable))
@@ -98,6 +114,28 @@ public abstract class DotNetSampleTestBase : IDisposable
 
     private protected Task RunBrowserSample(string folder, IEnumerable<string> arguments, Func<BrowserRunningApp, Task> test) =>
         RunSample(folder, arguments, (app, _) => BrowserRunningApp.Run(app, test));
+
+    // Publishes the browser sample with Mono AOT and serves its static output.
+    private protected async Task RunWasmAotBrowserSample(string folder, Func<BrowserRunningApp, Task> test)
+    {
+        folder = folder.Replace('\\', '/').Replace('/', Path.DirectorySeparatorChar);
+
+        // Publish without AOT first: switching an existing app to AOT must still apply
+        // the trimming changes that the AOT compiler depends on.
+        var interpreted = WasmAotProperties.Where(p => p.Key != "RunAOTCompilation").ToDictionary();
+        await PublishSample(folder, interpreted, "publish-interpreted");
+        var (workspace, output, diagnostics, _) = await PublishSample(folder, WasmAotProperties);
+
+        // Prove the regression surface ran: SkiaSharp itself must be AOT-compiled, not interpreted.
+        var log = await File.ReadAllTextAsync(Path.Combine(diagnostics, "publish.stdout.log"));
+        if (!log.Contains("SkiaSharp.dll -> SkiaSharp.dll.bc", StringComparison.Ordinal))
+            throw new InvalidOperationException($"The published sample did not AOT-compile SkiaSharp.dll; see {diagnostics}");
+
+        var runDiagnostics = Path.Combine(workspace.DiagnosticsRoot, "run");
+        Directory.CreateDirectory(runDiagnostics);
+        var app = await StaticFileRunningApp.Start(Path.Combine(output, "wwwroot"), runDiagnostics);
+        await app.Run(() => BrowserRunningApp.Run(app, test));
+    }
 
     public void Dispose() =>
         workspace?.Dispose();
