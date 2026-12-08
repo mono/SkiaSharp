@@ -112,6 +112,13 @@ References live under `tests/Goldens/Samples/{profile}/`. Host profiles are
 Cases use paths such as `Console/output`, `Web/page` and
 `Blazor/drawing-drawn`.
 
+The Linux Host references are captured by `Samples linux (Host)` on Azure Linux
+3. Font shaping and browser text rasterization depend on the host's fonts and
+font configuration, so do not regenerate these references from a generic
+Ubuntu host. The full Linux desktop test suite runs in the Ubuntu GPU Docker
+image; Docker sample tests use their separate `docker-linux` references. Use
+the Linux Host CI output to review or refresh the `linux` sample references.
+
 Use the sample helpers to select the profile:
 
 ```csharp
