@@ -22,6 +22,9 @@ config("skiasharp") {
       cflags_cc = cflags_c + [ "/wd4334" ]
     }
     ldflags = [ "/guard:cf" ]
+    if (current_cpu == "x64") {
+      ldflags += [ "/CETCOMPAT" ]
+    }
 
     # The Spectre libraries are desktop CRT libraries. UWP must link the store
     # (_APP) CRT that vcvarsall selects for winuwp.

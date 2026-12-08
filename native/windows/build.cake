@@ -68,6 +68,7 @@ Task("libSkiaSharp")
         // table. https://github.com/mono/SkiaSharp/issues/5645
         // Remove once LLVM is fixed: https://github.com/llvm/llvm-project/issues/244137
         var guardLdflag = !string.IsNullOrEmpty(LLVM_PATH.FullPath) && skiaArch == "x64" ? "/guard:cf,nolongjmp" : "/guard:cf";
+        var cetLdflag = skiaArch == "x64" ? ", '/CETCOMPAT'" : "";
 
         GenerateGnBuild(nativeOutDir,
             $"target_os='win'" +
@@ -94,7 +95,7 @@ Task("libSkiaSharp")
             win_vcvars_version +
             win_sdk_version +
             $"extra_cflags=[ '-DSKIA_C_DLL', '-DSK_AVOID_SLOW_RASTER_PIPELINE_BLURS', '-DSK_ENABLE_LEGACY_SHADERCONTEXT', '-DSK_USE_SAFE_INSET_FOR_TEXTURE_SAMPLING', '/MT{d}', '/EHsc', '/Z7', '/guard:cf', '-D_HAS_AUTO_PTR_ETC=1' ] " +
-            $"extra_ldflags=[ '/DEBUG:FULL', '/DEBUGTYPE:CV,FIXUP', '{guardLdflag}', '/LIBPATH:{spectreLibPath}', '/DELAYLOAD:d3d12.dll', '/DELAYLOAD:dxgi.dll', '/DELAYLOAD:D3DCOMPILER_47.dll', '/DEFAULTLIB:delayimp' ] " +
+            $"extra_ldflags=[ '/DEBUG:FULL', '/DEBUGTYPE:CV,FIXUP', '{guardLdflag}', '/LIBPATH:{spectreLibPath}', '/DELAYLOAD:d3d12.dll', '/DELAYLOAD:dxgi.dll', '/DELAYLOAD:D3DCOMPILER_47.dll', '/DEFAULTLIB:delayimp'{cetLdflag} ] " +
             ADDITIONAL_GN_ARGS);
 
         RunNinjaWithVcVars(SKIA_PATH, $"out/{nativeOutDir}", "SkiaSharp", vcVarsArchitecture);
