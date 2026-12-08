@@ -13,18 +13,18 @@ SkiaSharp 4.x follows Chrome's release cycle. Each SkiaSharp minor version corre
 | Stable Cut | RC 1 | Critical bug fixes only, no new features |
 | Stable Date | Stable | Ship to NuGet.org, tag and create GitHub Release |
 
-**Schedule for the two milestones currently in flight (m159 and m160), from the [Chromium release schedule](https://chromiumdash.appspot.com/schedule):**
+**Schedule for the two milestones currently in flight (m160 and m161), from the [Chromium release schedule](https://chromiumdash.appspot.com/schedule):**
 
 | Date | Chromium marker | SkiaSharp release | Package |
 |---|---|---|---|
-| Nov 11 | m159 Earliest Beta | Preview 1 | `4.159.0-preview.1` |
-| Nov 17 | m159 Early Stable Cut | Preview 2 | `4.159.0-preview.2` |
-| Dec 1 | m159 Stable Cut | RC 1 | `4.159.0-rc.1` |
 | Dec 2 | m160 Earliest Beta | Preview 1 | `4.160.0-preview.1` |
-| Dec 8 | m159 Stable Date | Stable | `4.159.0` |
 | Dec 8 | m160 Early Stable Cut | Preview 2 | `4.160.0-preview.2` |
 | Dec 15 | m160 Stable Cut | RC 1 | `4.160.0-rc.1` |
+| Dec 16 | m161 Earliest Beta | Preview 1 | `4.161.0-preview.1` |
 | Jan 5 | m160 Stable Date | Stable | `4.160.0` |
+| Jan 5 | m161 Early Stable Cut | Preview 2 | `4.161.0-preview.2` |
+| Jan 12 | m161 Stable Cut | RC 1 | `4.161.0-rc.1` |
+| Jan 19 | m161 Stable Date | Stable | `4.161.0` |
 
 Two milestones are always in flight. Stable for one milestone and Preview 2 for the next intentionally share the same release date.
 
@@ -33,11 +33,11 @@ Two milestones are always in flight. Stable for one milestone and Preview 2 for 
 
 ### Versioning
 
-Packages follow the scheme `4.{chrome_milestone}.{patch}` — the middle number **is** the Chrome milestone number. For example, `4.160.0` ships alongside Chrome 160's stable release.
+Packages follow the scheme `4.{chrome_milestone}.{patch}` — the middle number **is** the Chrome milestone number. For example, `4.161.0` ships alongside Chrome 161's stable release.
 
-- Preview: `4.160.0-preview.1`, `4.160.0-preview.2`
-- Release candidate: `4.160.0-rc.1`
-- Stable: `4.160.0`
+- Preview: `4.161.0-preview.1`, `4.161.0-preview.2`
+- Release candidate: `4.161.0-rc.1`
+- Stable: `4.161.0`
 
 Prerelease suffixes follow [NuGet semver conventions](https://learn.microsoft.com/nuget/concepts/package-versioning#pre-release-versions).
 
@@ -54,27 +54,19 @@ The full Chrome release calendar is published at [Chromium's release schedule](h
 
 | Path | Version line | Latest release |
 |------|--------------|----------------|
+| Stable | 4.159.x | [4.159.0](4.159.0.md) |
 | Stable | 4.158.x | [4.158.1](4.158.1.md) |
-| Stable | 4.157.x | [4.157.2](4.157.2.md) |
 | Stable | 4.156.x | [4.156.4](4.156.4.md) |
-| Stable | 4.155.x | [4.155.4](4.155.4.md) |
-| Preview | 4.159.x | [4.159.0](4.159.0.md) |
 
 ## Supported versions
 
-- **Version 4.159.x** — Preview
+- **Version 4.159.x** — Stable
   - [Version 4.159.1 (Unreleased)](4.159.1-unreleased.md)
-  - [Version 4.159.0 (Unreleased)](4.159.0-unreleased.md)
   - [Version 4.159.0](4.159.0.md)
 - **Version 4.158.x** — Stable
   - [Version 4.158.2 (Unreleased)](4.158.2-unreleased.md)
   - [Version 4.158.1](4.158.1.md)
   - [Version 4.158.0](4.158.0.md)
-- **Version 4.157.x** — Stable
-  - [Version 4.157.3 (Unreleased)](4.157.3-unreleased.md)
-  - [Version 4.157.2](4.157.2.md)
-  - [Version 4.157.1](4.157.1.md)
-  - [Version 4.157.0](4.157.0.md)
 - **Version 4.156.x** — Stable
   - [Version 4.156.5 (Unreleased)](4.156.5-unreleased.md)
   - [Version 4.156.4](4.156.4.md)
@@ -82,13 +74,6 @@ The full Chrome release calendar is published at [Chromium's release schedule](h
   - [Version 4.156.2](4.156.2.md)
   - [Version 4.156.1](4.156.1.md)
   - [Version 4.156.0](4.156.0.md)
-- **Version 4.155.x** — Stable
-  - [Version 4.155.5 (Unreleased)](4.155.5-unreleased.md)
-  - [Version 4.155.4](4.155.4.md)
-  - [Version 4.155.3](4.155.3.md)
-  - [Version 4.155.2](4.155.2.md)
-  - [Version 4.155.1](4.155.1.md)
-  - [Version 4.155.0](4.155.0.md)
 
 ## Out of support
 
@@ -97,6 +82,20 @@ These SkiaSharp 3.x and 4.x lines are no longer supported. They remain available
 <details>
 <summary>Show out-of-support releases</summary>
 
+- **Version 4.160.x**
+  - [Version 4.160.0 (Unreleased)](4.160.0-unreleased.md)
+- **Version 4.157.x**
+  - [Version 4.157.3 (Unreleased)](4.157.3-unreleased.md)
+  - [Version 4.157.2](4.157.2.md)
+  - [Version 4.157.1](4.157.1.md)
+  - [Version 4.157.0](4.157.0.md)
+- **Version 4.155.x**
+  - [Version 4.155.5 (Unreleased)](4.155.5-unreleased.md)
+  - [Version 4.155.4](4.155.4.md)
+  - [Version 4.155.3](4.155.3.md)
+  - [Version 4.155.2](4.155.2.md)
+  - [Version 4.155.1](4.155.1.md)
+  - [Version 4.155.0](4.155.0.md)
 - **Version 4.154.x**
   - [Version 4.154.2 (Unreleased)](4.154.2-unreleased.md)
   - [Version 4.154.1](4.154.1.md)
