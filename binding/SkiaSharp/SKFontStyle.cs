@@ -23,7 +23,7 @@ namespace SkiaSharp
 			// The PreventPublicDisposal call here doesn't suffer from the case of skia
 			// giving us the same handle as a return value of another pinvoke call,
 			// because these are created by us and not returned by skia.
-			style.PreventPublicDisposal ();
+			style.MakeImmortalSingleton ();
 			return style;
 		}
 

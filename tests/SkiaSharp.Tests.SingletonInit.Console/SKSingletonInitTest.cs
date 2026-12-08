@@ -29,5 +29,19 @@ namespace SkiaSharp.Tests.SingletonInit
 			Assert.NotEqual (IntPtr.Zero, SKFontStyle.Normal.Handle);
 			Assert.NotEqual (IntPtr.Zero, SKTypeface.Default.Handle);
 		}
+
+		[Fact]
+		public void InternalDisposeDoesNotDestroyProcessSingleton ()
+		{
+			var fontManager = SKFontManager.Default;
+			var disposeInternal = typeof (SKFontManager).GetMethod (
+				"DisposeInternal",
+				System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+			disposeInternal.Invoke (fontManager, null);
+
+			Assert.NotEqual (IntPtr.Zero, fontManager.Handle);
+			Assert.Same (fontManager, SKFontManager.Default);
+		}
 	}
 }

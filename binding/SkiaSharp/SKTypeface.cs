@@ -58,7 +58,7 @@ namespace SkiaSharp
 					// on Android/NDK/Custom because onMatchFamily(null) returns null.
 					var matched = SkiaApi.sk_fontmgr_legacy_create_typeface (
 						SKFontManager.Default.Handle, IntPtr.Zero, SKFontStyle.Normal.Handle);
-					return matched == IntPtr.Zero ? Empty : GetDisposeProtectedObject (matched);
+					return matched == IntPtr.Zero ? Empty : GetImmortalSingletonObject (matched, owns: true, unrefExisting: true, (h, o) => new SKTypeface (h, o));
 				});
 
 		/// <summary>Gets a shared empty <see cref="T:SkiaSharp.SKTypeface" /> instance.</summary>
@@ -69,7 +69,7 @@ namespace SkiaSharp
 				ref empty, ref emptyInitialized, ref emptyLock,
 				// Immortal Skia singleton (SkNoDestructor<SkEmptyTypeface>) — never unref it.
 				// See SKColorFilter.GetDisposeProtectedObject for the full teardown-crash rationale.
-				() => GetDisposeProtectedObject (SkiaApi.sk_typeface_create_empty (), owns: false, unrefExisting: false));
+				() => GetImmortalSingletonObject (SkiaApi.sk_typeface_create_empty (), owns: false, unrefExisting: false, (h, o) => new SKTypeface (h, o)));
 
 		/// <summary>Gets a value indicating whether this typeface is the empty typeface.</summary>
 		/// <value><see langword="true" /> if this typeface is the empty typeface; otherwise, <see langword="false" />.</value>

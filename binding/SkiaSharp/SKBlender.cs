@@ -48,7 +48,7 @@ public unsafe class SKBlender : SKObject, ISKReferenceCounted
 		foreach (SKBlendMode mode in modes) {
 			// Immortal Skia singletons (SkNoDestructor<SkBlendModeBlender> per mode) — never unref them.
 			// See SKColorFilter.GetDisposeProtectedObject for the full teardown-crash rationale.
-			blendModeBlenders[mode] = GetDisposeProtectedObject (SkiaApi.sk_blender_new_mode (mode), owns: false, unrefExisting: false);
+			blendModeBlenders[mode] = GetImmortalSingletonObject (SkiaApi.sk_blender_new_mode (mode), owns: false, unrefExisting: false, (h, o) => new SKBlender (h, o));
 		}
 	}
 
