@@ -317,7 +317,7 @@ pre-agent-steps:
       sudo apt-get install -y clang libc++-dev libc++abi-dev fontconfig libfontconfig1-dev ninja-build fonts-dejavu-core ttf-ancient-fonts xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers vulkan-tools
       LAVAPIPE_ICD=$(dpkg -L mesa-vulkan-drivers | grep -E '/lvp_icd(\.x86_64)?\.json$' | head -n 1)
       if [ -z "$LAVAPIPE_ICD" ]; then
-        echo "::error::mesa-vulkan-drivers did not install a lavapipe ICD manifest."
+        echo "::error::No matching lavapipe ICD manifest was found in the installed mesa-vulkan-drivers package files."
         exit 1
       fi
       export VK_ICD_FILENAMES="$LAVAPIPE_ICD"
