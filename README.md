@@ -38,6 +38,12 @@ SkiaSharp provides cross-platform bindings for:
 The [API Documentation](https://docs.microsoft.com/en-us/dotnet/api/SkiaSharp/) is
 available on the web to browse.
 
+## Support
+
+See the [SkiaSharp Support Policy](support.md) for the support scope and release-channel
+model. The [release notes](https://mono.github.io/SkiaSharp/docs/releases) list current
+supported versions.
+
 ## Using SkiaSharp
 
 SkiaSharp is available as a convenient NuGet package, to use install the package like this:
