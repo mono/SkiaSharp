@@ -7,7 +7,8 @@ using SkiaSharp.Views.Desktop;
 namespace SkiaSharp.Views.Gtk
 {
 	/// <summary>A GTK4 OpenGL drawing area that can be drawn on using SkiaSharp GPU commands.</summary>
-	public class SKGLArea : global::Gtk.GLArea
+	[GObject.Subclass<global::Gtk.GLArea>]
+	public partial class SKGLArea
 	{
 		private GRContext? context;
 		private GRBackendRenderTarget? renderTarget;
@@ -23,7 +24,22 @@ namespace SkiaSharp.Views.Gtk
 
 		/// <summary>Creates a GTK4 OpenGL drawing area.</summary>
 		/// <remarks>Lets GTK choose an available desktop OpenGL or OpenGL ES context. No software canvas fallback is provided.</remarks>
+		[Obsolete($"Use static factory method {nameof(New)} instead.")]
+		#pragma warning disable GirCore1002 // GObject subclass constructor without parameters must use partial 'Initialize' method
 		public SKGLArea() : base(new GObject.ConstructArgument[] { })
+		#pragma warning restore GirCore1002 //GObject subclass constructor without parameters must use partial 'Initialize' method
+		{
+			Initialize();
+		}
+
+		/// <summary>Creates a GTK4 OpenGL drawing area.</summary>
+		/// <remarks>Lets GTK choose an available desktop OpenGL or OpenGL ES context. No software canvas fallback is provided.</remarks>
+		public static new SKGLArea New()
+		{
+			return NewWithProperties([]);
+		}
+		
+		partial void Initialize()
 		{
 			SetAutoRender(false);
 			SetHasStencilBuffer(true);

@@ -7,7 +7,8 @@ using SkiaSharp.Views.Gtk;
 
 namespace SkiaSharpSample;
 
-public class GpuPage : Box
+[GObject.Subclass<Gtk.Box>]
+public partial class GpuPage
 {
 	private const string SkslSource = @"
 uniform float iTime;
@@ -70,11 +71,11 @@ half4 main(float2 fragCoord) {
 		1.0f, 0.9f, 0.2f,
 	};
 
-	private readonly SKGLArea skiaView;
-	private readonly Label fpsLabel;
+	private SKGLArea skiaView;
+	private Label fpsLabel;
 	private readonly Stopwatch stopwatch = new();
-	private readonly GestureClick click;
-	private readonly EventControllerMotion motion;
+	private GestureClick click;
+	private EventControllerMotion motion;
 	private readonly SKPaint shaderPaint = new();
 	private SKRuntimeShaderBuilder shaderBuilder;
 	private SKPoint touchPos;
@@ -83,8 +84,12 @@ half4 main(float2 fragCoord) {
 	private double lastSampleTime;
 	private uint fpsCallback;
 
-	public GpuPage()
-		: base(new GObject.ConstructArgument[] { })
+	public static GpuPage New()
+	{
+		return NewWithProperties([]);
+	}
+
+	partial void Initialize()
 	{
 		Hexpand = true;
 		Vexpand = true;
@@ -94,14 +99,16 @@ half4 main(float2 fragCoord) {
 		var container = (Box)builder.GetObject("gpuContainer");
 		var fpsPill = (Box)builder.GetObject("fpsPill");
 		fpsLabel = (Label)builder.GetObject("fpsLabel");
-		var fpsStyle = new CssProvider();
+		var fpsStyle = CssProvider.New();
 		fpsStyle.LoadFromData(
 			"box { background-color: rgba(0, 0, 0, 0.667); border: 1px solid rgba(255, 255, 255, 0.267); " +
 			"border-radius: 12px; padding: 6px 12px; font-size: 14px; }",
 			-1);
 		fpsPill.GetStyleContext().AddProvider(fpsStyle, 600);
 
-		skiaView = new SKGLArea { Hexpand = true, Vexpand = true };
+		skiaView = SKGLArea.New();
+		skiaView.Hexpand = true;
+		skiaView.Vexpand = true;
 		skiaView.PaintSurface += OnPaintSurface;
 		container.Append(skiaView);
 

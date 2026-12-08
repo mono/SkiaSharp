@@ -10,7 +10,7 @@ class Program
 
 		app.OnActivate += (sender, e) =>
 		{
-			var win = new MainWindow((Application)sender);
+			var win = MainWindow.New((Application)sender);
 			win.Show();
 		};
 
