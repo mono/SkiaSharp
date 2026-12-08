@@ -61,14 +61,30 @@ Build the runner and install its matching Chromium:
 
 ```sh
 dotnet build tests/SkiaSharp.Tests.Samples/SkiaSharp.Tests.Samples.csproj
+# Linux only: provision the browser's system libraries
+bash scripts/infra/tests/install-chrome.sh --dependencies-only
+# Ubuntu 26.04 only: Playwright 1.55 has no Ubuntu 26 browser manifest
+export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64
 pwsh tests/SkiaSharp.Tests.Samples/bin/Debug/net10.0/playwright.ps1 \
-  install --with-deps chromium
+  install chromium
 dotnet test tests/SkiaSharp.Tests.Samples/SkiaSharp.Tests.Samples.csproj \
   -- --filter-trait Category=Browser --report-trx
 ```
 
-Use the Release script path for Release builds. CI installs Chromium for Host
-and unfiltered runs. Filtered runs do not replace the full suite.
+Use the Release script path for Release builds. CI installs Playwright's matching
+Chromium for Host and unfiltered runs. Filtered runs do not replace the full suite.
+
+Browser sample tests use Playwright's bundled Chromium so the browser revision
+matches the Playwright package and screenshot goldens. On Ubuntu 24.04/26.04 or
+Azure Linux, install the browser's system libraries with
+`scripts/infra/tests/install-chrome.sh --dependencies-only`, then install
+Chromium without Playwright's `--with-deps` option. The pinned Playwright version
+does not support Ubuntu 26.04's dependency installer or native browser manifest.
+For Ubuntu 26.04, Playwright uses its Ubuntu 24.04 Chromium build via
+`PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64`; the installed `t64`
+libraries provide its runtime dependencies. CI sets the override automatically.
+Windows and macOS do not need the Linux dependency step. The WASM test job uses
+the pinned system Chrome from `scripts/infra/tests/install-chrome.sh`.
 
 ## Test groups and diagnostics
 
@@ -95,6 +111,13 @@ References live under `tests/Goldens/Samples/{profile}/`. Host profiles are
 `mac`, `linux` and `windows`; Docker uses `docker-linux` and `docker-windows`.
 Cases use paths such as `Console/output`, `Web/page` and
 `Blazor/drawing-drawn`.
+
+The Linux Host references are captured by `Samples linux (Host)` on Azure Linux
+3. Font shaping and browser text rasterization depend on the host's fonts and
+font configuration, so do not regenerate these references from a generic
+Ubuntu host. The full Linux desktop test suite runs in the Ubuntu GPU Docker
+image; Docker sample tests use their separate `docker-linux` references. Use
+the Linux Host CI output to review or refresh the `linux` sample references.
 
 Use the sample helpers to select the profile:
 
