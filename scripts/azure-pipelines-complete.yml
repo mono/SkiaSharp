@@ -17,7 +17,7 @@ parameters:
     default:
       pool:
         name: $(DncEngPublicBuildPool)
-        demands: ImageOverride -equals build.ubuntu.2204.amd64.open
+        demands: ImageOverride -equals build.azurelinux.3.amd64.open
         os: linux
   - name: buildAgentWindows
     displayName: 'The Windows build agent configuration:'
@@ -57,7 +57,7 @@ parameters:
     default:
       pool:
         name: $(DncEngPublicBuildPool)
-        demands: ImageOverride -equals build.ubuntu.2204.amd64.open
+        demands: ImageOverride -equals build.azurelinux.3.amd64.open
         os: linux
   - name: buildAgentLinuxNative
     displayName: 'The Linux build agent configuration for building the native assets:'
@@ -65,15 +65,16 @@ parameters:
     default:
       pool:
         name: $(DncEngPublicBuildPool)
-        demands: ImageOverride -equals build.ubuntu.2204.amd64.open
+        demands: ImageOverride -equals build.azurelinux.3.amd64.open
         os: linux
   - name: buildAgentAndroidTests
     displayName: 'The build agent configuration for building the Android tests:'
     type: object
     default:
+      # Azure Linux agents expose no nested virtualization or /dev/kvm (probe 3154754).
       pool:
         name: Azure Pipelines
-        vmImage: ubuntu-24.04
+        vmImage: ubuntu-26.04
         os: linux
 
 variables:

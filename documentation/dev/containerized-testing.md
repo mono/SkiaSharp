@@ -1,23 +1,27 @@
 # Containerized testing (Docker)
 
-The console test suite (`SkiaSharp.Tests.Console`) can be run **inside a Docker container** against a
-chosen native build. This covers container runtimes that the agent-based test legs don't — **Linux
-(Azure Linux, glibc)**, **Linux (Alpine, musl)**, their **No Dependencies** variants, and **Windows
-Nano Server**.
+The console test suite (`SkiaSharp.Tests.Console`) and, where required, the full tests-netcore suite
+can run **inside a Docker container** against a chosen native build. This covers container runtimes
+that the agent-based test legs don't — **Linux (Azure Linux, glibc)**, **Linux (Alpine, musl)**,
+their **No Dependencies** variants, and **Windows Nano Server**.
 
 Pieces:
 
 - **Cake target** [`tests-container`](../../scripts/infra/tests/tests-container.cake) — runs the
   console suite against a prebuilt native library. Builds no externals.
 - **Env images** [`scripts/infra/tests/docker/`](../../scripts/infra/tests/docker) —
-  `azurelinux/`, `azurelinux-nodeps/`, `alpine/`, `alpine-nodeps/`, `nanoserver/`.
+  `ubuntu-gpu/`, `azurelinux/`, `azurelinux-nodeps/`, `alpine/`, `alpine-nodeps/`, `nanoserver/`.
 - **CI legs** `tests_container_linux`, `tests_container_linux_nodeps`, `tests_container_alpine_linux`,
   `tests_container_alpine_nodeps`, `tests_container_nanoserver_windows` are configured in
   [`scripts/azure-templates-stages-tests.yml`](../../scripts/azure-templates-stages-tests.yml)
   using the shared [`container job template`](../../scripts/azure-templates-jobs-tests-container.yml).
 
-The desktop `Linux` leg already runs on an Ubuntu agent, so the glibc container leg uses **Azure
-Linux** instead — a different, minimal glibc distro rather than a second Ubuntu run.
+The desktop `Linux` leg (`tests_netcore_linux`) also uses this feature: the Linux agents run Azure
+Linux in both the package and internal tests pipelines, so the **full** desktop suite
+(`--suite=full`: console, singleton-init, Vulkan, Direct3D and GTK4) runs in the
+`ubuntu-gpu` image — the official .NET 10 SDK Ubuntu 26.04 image with Xvfb, Mesa softpipe (GL),
+lavapipe (Vulkan), and GTK4. The minimal glibc container leg uses **Azure Linux** — a different
+distro rather than a second Ubuntu run.
 
 ## How a leg runs
 
@@ -32,14 +36,16 @@ so the bare No Dependencies images need no shell package); Windows mounts `C:\wo
 
 The **env images** provide only what each scenario needs. The two fontconfig images add `fontconfig`
 + fonts (see [Fonts](#fonts)); the **No Dependencies** and **Nano Server** images install **nothing**
-beyond the base .NET SDK — that is the point of those legs. There is no `COPY` in these Dockerfiles;
-the repo is mounted at run time.
+beyond the base .NET SDK — that is the point of those legs. The `ubuntu-gpu` image copies only its
+Xvfb entrypoint; the repository is mounted at run time rather than copied into any image.
 
 ## What `tests-container` does
 
-1. builds `tests/SkiaSharp.Tests.Console` with `-p:TargetFrameworks=net10.0`, collapsing the
-   multi-targeted binding projects to a single TFM so no Android/iOS workloads are needed;
-2. runs the suite via `dotnet test`, writing `output/logs/testlogs/**/TestResults.trx`.
+1. builds `tests/SkiaSharp.Tests.Console` (or, with `--suite=full`, each tests-netcore project) with
+   `-p:TargetFrameworks=net10.0`, collapsing the multi-targeted binding projects to a single TFM so
+   no Android/iOS workloads are needed;
+2. runs the suite via `dotnet test`, writing `output/logs/testlogs/**/TestResults.trx` (and, with
+   `--coverage=true`, merging Cobertura coverage into `output/coverage`).
 
 It builds no externals — the prebuilt `libSkiaSharp` comes from `output/native/<platform>/<arch>/`
 in the mounted repo (in CI, the merged `native` artifact; locally, `externals-download`).
@@ -133,9 +139,9 @@ just on the image:
   default typeface (`SKTypeface.FromFamilyName`, `SKFontManager.Default`, a default `SKFont`) have
   nothing to bind to.
 
-The Linux test config chooses `UnicodeFontFamilies` per libc — `Symbola` (Ubuntu desktop) or
-`Noto Emoji` (Azure Linux container) on glibc, and `Noto Color Emoji` on musl — keyed off
-`PlatformConfiguration.IsGlibc`.
+The Linux test config chooses `UnicodeFontFamilies` per libc — `Noto Color Emoji` (Ubuntu GPU
+container) or `Noto Emoji` (Azure Linux container) on glibc, and `Noto Color Emoji` on musl — keyed
+off `PlatformConfiguration.IsGlibc`.
 
 Tests that need system fonts detect the environment at runtime and self-skip, so the same suite
 runs unmodified everywhere:
