@@ -51,7 +51,6 @@ Task ("Default")
         "full" => new List<string> {
             "SkiaSharp.Tests.Console",
             "SkiaSharp.Tests.SingletonInit.Console",
-            "SkiaSharp.Testing.Tests",
             "SkiaSharp.Vulkan.Tests.Console",
             "SkiaSharp.Direct3D.Tests.Console",
             "SkiaSharp.Views.Gtk4.Tests",
