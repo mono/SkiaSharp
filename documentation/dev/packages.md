@@ -219,6 +219,44 @@ For containers, use `SkiaSharp.NativeAssets.Linux.NoDependencies` unless you spe
 | Self-contained | Binaries copied to publish output for the specified RID |
 | Single-file | Binaries extracted alongside the executable at runtime |
 
+### Native Assets in Build and Publish Output
+
+The desktop native asset packages (`SkiaSharp.NativeAssets.Win32`, `.NanoServer`,
+`.macOS`, `.Linux`, `.Linux.NoDependencies` and the matching HarfBuzzSharp packages)
+ship `buildTransitive` targets that choose which `runtimes/{rid}/native` folders a
+.NET (`.NETCoreApp`) consumer copies when no `RuntimeIdentifier` is set:
+
+| Scenario | Native assets in the output |
+|----------|-----------------------------|
+| `dotnet build` / `dotnet run` without a RID | Only the SDK host RID and its fallback chain (for example `osx` on macOS, `win-x64` on 64-bit Windows, `linux-musl-x64` plus `linux-x64` on Alpine x64). An architecture `PlatformTarget` (`x86`, `x64`, `arm64`) replaces the host architecture. |
+| `dotnet publish` without a RID | Every variant (portable output), unless the properties below are set. |
+| `dotnet publish` with `SkiaSharpNativeRuntimeIdentifiers` | The listed RIDs and their fallback chains, in one output folder. |
+| `RuntimeIdentifier` set (`-r`, or in the project) | Unchanged: the SDK selects the single matching variant. |
+| .NET Framework, Android, iOS, Mac Catalyst, tvOS, WebAssembly | Unchanged. |
+
+```xml
+<PropertyGroup>
+  <!-- Publish only the Linux glibc and musl x64 natives. -->
+  <SkiaSharpNativeRuntimeIdentifiers>linux-x64;linux-musl-x64</SkiaSharpNativeRuntimeIdentifiers>
+  <!-- Optional; defaults to SkiaSharpNativeRuntimeIdentifiers. -->
+  <HarfBuzzSharpNativeRuntimeIdentifiers>linux-x64;linux-musl-x64</HarfBuzzSharpNativeRuntimeIdentifiers>
+</PropertyGroup>
+```
+
+On the command line, escape the list separator:
+`dotnet publish -p:SkiaSharpNativeRuntimeIdentifiers=linux-x64%3Blinux-musl-x64`.
+
+- RIDs are case-insensitive. A RID is matched together with its fallback chain, so
+  `linux-musl-x64` also keeps `linux-x64`, and `osx-arm64` keeps the universal `osx` folder.
+- If any listed RID is not recognized, every asset of that library is kept rather
+  than risking a missing native library.
+- The properties only apply to `dotnet publish` (detected with `_IsPublishing`, which
+  Visual Studio also sets). A build ignores them, and `msbuild -t:Publish` behaves like
+  a build.
+- Only SkiaSharp and HarfBuzzSharp native assets are filtered; other packages are not
+  affected. Package precedence (for example `Linux.NoDependencies` over `Linux`) is
+  unchanged.
+
 ---
 
 ## Obsolete Packages

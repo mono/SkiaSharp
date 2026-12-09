@@ -49,12 +49,13 @@ public sealed class DotNet : IDisposable
         return directory;
     }
 
-    public Task Build(string directory, string? framework = null, string? outputDirectory = "output") =>
-        Run(directory, "build", framework: framework, outputDirectory: outputDirectory);
+    public Task Build(string directory, string? framework = null, string? outputDirectory = "output",
+        IReadOnlyList<string>? properties = null) =>
+        Run(directory, "build", framework: framework, outputDirectory: outputDirectory, properties: properties);
 
     public Task Publish(string directory, string? rid = null, string? framework = null,
-        string? outputDirectory = "output", string? diagnosticLabel = null) =>
-        Run(directory, "publish", rid, framework, outputDirectory, diagnosticLabel);
+        string? outputDirectory = "output", string? diagnosticLabel = null, IReadOnlyList<string>? properties = null) =>
+        Run(directory, "publish", rid, framework, outputDirectory, diagnosticLabel, properties);
 
     public Task<string> EvaluateNativeFileReferences(string directory) =>
         RunCommand(directory, ["msbuild", "Consumer.csproj", "--nologo", "-getItem:NativeFileReference"],
@@ -71,7 +72,7 @@ public sealed class DotNet : IDisposable
             "-target:PrepareForBuild", "-nodeReuse:false"], TimeSpan.FromMinutes(1));
 
     private Task<string> Run(string directory, string command, string? rid = null, string? framework = null,
-        string? outputDirectory = "output", string? diagnosticLabel = null)
+        string? outputDirectory = "output", string? diagnosticLabel = null, IReadOnlyList<string>? properties = null)
     {
         var diagnostics = diagnosticLabel is null ? directory : Path.Combine(directory, diagnosticLabel);
         var arguments = new List<string> { command, "Consumer.csproj", "-c", "Release",
@@ -92,6 +93,8 @@ public sealed class DotNet : IDisposable
             arguments.Add("-r");
             arguments.Add(rid);
         }
+        foreach (var property in properties ?? [])
+            arguments.Add("-p:" + property);
         return RunCommand(directory, arguments, TimeSpan.FromMinutes(5), diagnosticLabel);
     }
 
