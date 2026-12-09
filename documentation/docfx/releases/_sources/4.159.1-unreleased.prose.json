@@ -1,9 +1,20 @@
 {
-  "theme": "Servicing line maintenance",
-  "highlights_headline": "The 4.159.1 unreleased line currently contains only maintenance changes, with no consumer-facing updates.",
+  "theme": "Browser AOT publishing fix",
+  "highlights_headline": "SkiaSharp 4.159.1 fixes browser WebAssembly AOT publishing failures on .NET 11.",
   "highlights_body": null,
   "breaking": [],
-  "categories": [],
+  "categories": [
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "Browser WebAssembly AOT publishing",
+          "detail": "SkiaSharp and HarfBuzzSharp WASM native-assets packages work around the .NET 11 Mono AOT compiler crash for RunAOTCompilation=true, including republishing after non-AOT builds. Windows x86 calling conventions are preserved. With a fixed runtime pack, opt out using SkiaSharpWasmAotRemoveUnmanagedCallConv=false. RunAOTCompilationAfterBuild is not covered.",
+          "prs": [6001]
+        }
+      ]
+    }
+  ],
   "contributor_summaries": {},
   "preview_summaries": {}
 }
