@@ -31,6 +31,16 @@ $(PackageNotes)</PackageReadmeAdditionalDetails>
     </ItemGroup>
   </Target>
 
+  <!-- Desktop native asset packages trim RID-less .NET output to the relevant runtimes (see NativeAssets.RuntimeIdentifiers.targets). -->
+  <Target Name="_IncludeNativeAssetsRuntimeIdentifierFilter"
+          AfterTargets="_IncludeAdditionalTfmSpecificPackageFilesPrepare"
+          Condition="'$(PackNativeAssetsRuntimeIdentifierFilter)' == 'true' and !$(TargetFramework.StartsWith('net4')) and !$(TargetFramework.Contains('-'))">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(MSBuildThisFileDirectory)NativeAssets.RuntimeIdentifiers.Package.targets" PackagePath="buildTransitive\$(NuGetShortFolderName)\$(PackageId).targets" />
+      <TfmSpecificPackageFile Include="$(MSBuildThisFileDirectory)NativeAssets.RuntimeIdentifiers.targets" PackagePath="buildTransitive\$(NuGetShortFolderName)\SkiaSharp.NativeAssets.RuntimeIdentifiers.targets" />
+    </ItemGroup>
+  </Target>
+
   <PropertyGroup Condition="'$(IsNativeAssetsProject)' == 'true'">
     <IncludeBuildOutput>true</IncludeBuildOutput>
     <IncludeSymbols>true</IncludeSymbols>

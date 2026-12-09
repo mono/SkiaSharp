@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Entry point packed as buildTransitive/<tfm>/<PackageId>.targets in the desktop native asset packages.
+    It registers this package with the shared runtime identifier filter and imports that filter once.
+  -->
+  <ItemGroup>
+    <SkiaSharpNativeAssetPackage Include="$(MSBuildThisFileName)" Family="SkiaSharp" Condition="!$(MSBuildThisFileName.StartsWith('HarfBuzzSharp.'))" />
+    <SkiaSharpNativeAssetPackage Include="$(MSBuildThisFileName)" Family="HarfBuzzSharp" Condition="$(MSBuildThisFileName.StartsWith('HarfBuzzSharp.'))" />
+  </ItemGroup>
+  <Import Project="$(MSBuildThisFileDirectory)SkiaSharp.NativeAssets.RuntimeIdentifiers.targets" Condition="'$(_SkiaSharpNativeAssetsRuntimeIdentifiersImported)' != 'true'" />
+</Project>
