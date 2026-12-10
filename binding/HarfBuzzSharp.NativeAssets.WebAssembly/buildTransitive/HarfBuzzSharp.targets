@@ -22,6 +22,41 @@
     <NativeFileReference Include="$(HarfBuzzSharpStaticLibraryPath)\6.0.2\$(_HarfBuzzSharpNativeBinaryType)\*.a" Condition="$([MSBuild]::VersionGreaterThanOrEquals($(TargetFrameworkVersion), '11.0'))" />
   </ItemGroup>
 
+  <!--
+    Workaround for https://github.com/dotnet/runtime/issues/136351: strip
+    [UnmanagedCallConv] during trimming so the browser-wasm AOT compiler does not
+    abort on the generated bindings. Set SkiaSharpWasmAotRemoveUnmanagedCallConv
+    to false to opt out once the runtime pack contains the fix. The property is
+    shared with SkiaSharp so the attributes file is only passed once.
+  -->
+  <PropertyGroup Condition="('$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true' or '$(UsingMicrosoftNETSdkWebAssembly)' == 'true') and '$(RunAOTCompilation)' == 'true' and '$(SkiaSharpWasmAotRemoveUnmanagedCallConv)' != 'false' and '$(_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes)' == ''">
+    <_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes>$(MSBuildThisFileDirectory)HarfBuzzSharp.LinkAttributes.xml</_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes>
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --link-attributes &quot;$(_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes)&quot;</_ExtraTrimmerArgs>
+  </PropertyGroup>
+
+  <!--
+    ILLink reruns only when one of its input files is newer than its last output,
+    so changing RunAOTCompilation or the opt-out on the command line would reuse
+    assemblies trimmed without the attributes file. Record the effective setting
+    in a file and make it an ILLink input so a change relinks. The same target is
+    defined by SkiaSharp and HarfBuzzSharp; MSBuild keeps one definition.
+  -->
+  <Target Name="_SkiaSharpWasmAotUnmanagedCallConvStamp" BeforeTargets="_RunILLink"
+          Condition="'$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true' or '$(UsingMicrosoftNETSdkWebAssembly)' == 'true'">
+    <PropertyGroup>
+      <_SkiaSharpWasmAotUnmanagedCallConvStampFile>$(IntermediateOutputPath)SkiaSharp.WasmAotUnmanagedCallConv.stamp</_SkiaSharpWasmAotUnmanagedCallConvStampFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_SkiaSharpWasmAotUnmanagedCallConvStampFile)"
+                      Lines="LinkAttributes=$(_SkiaSharpWasmAotUnmanagedCallConvLinkAttributes)"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <FileWrites Include="$(_SkiaSharpWasmAotUnmanagedCallConvStampFile)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <MSBuildAllProjects>$(MSBuildAllProjects);$(_SkiaSharpWasmAotUnmanagedCallConvStampFile)</MSBuildAllProjects>
+    </PropertyGroup>
+  </Target>
+
   <!-- Error when targeting unsupported WASM TFMs -->
   <Target Name="_HarfBuzzSharpCheckWasmTfm" BeforeTargets="PrepareForBuild"
           Condition="('$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true' or '$(UsingMicrosoftNETSdkWebAssembly)' == 'true') and '$(TargetFrameworkVersion)' != '' and '$(ShouldIncludeNativeHarfBuzzSharp)' == 'True' and $([MSBuild]::VersionLessThan($(TargetFrameworkVersion), '9.0'))">

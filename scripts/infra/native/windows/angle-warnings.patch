@@ -1,24 +1,24 @@
 diff --git a/scripts/code_generation_hashes/Static_builtins.json b/scripts/code_generation_hashes/Static_builtins.json
-index 937a7892cd..4efa88be7d 100644
+index 57edd756bc..c2b8ae66eb 100644
 --- a/scripts/code_generation_hashes/Static_builtins.json
 +++ b/scripts/code_generation_hashes/Static_builtins.json
 @@ -4,7 +4,7 @@
    "src/compiler/translator/Operator_autogen.h":
      "ad7feffe539c46c0527249776c4cb1a7",
    "src/compiler/translator/SymbolTable_autogen.cpp":
--    "8a80e4865b683c589ae06dd0694f1f45",
-+    "f9ce2d0697a32fa3f2534a9704576e26",
+-    "bc3b65b2717acaa6b1dde3042d184990",
++    "84ffac126807d5bc13b86839a787fb6a",
    "src/compiler/translator/SymbolTable_autogen.h":
      "e8ad6382d05f71593d12b9f3b18a3fe9",
    "src/compiler/translator/builtin_function_declarations.txt":
 @@ -12,7 +12,7 @@
    "src/compiler/translator/builtin_variables.json":
-     "2eb97570952f7f077076ee53f28736b0",
+     "0a8ef060e6af751892ffce7fcbcfbe1b",
    "src/compiler/translator/gen_builtin_symbols.py":
--    "8fb0c41413df635c408259e2c29141f8",
-+    "437b431844e9849b453ea64c2059f7dc",
+-    "159074e0cf11b57d424e9d79bdb651a6",
++    "e63d081341a44aba7dfc12c3212b81ca",
    "src/compiler/translator/tree_util/BuiltIn_autogen.h":
-     "75295e2c833ce136f35ea1df47fef1c4",
+     "2515e3c4e9eabe8b67c0052506d7e963",
    "src/tests/compiler_tests/ImmutableString_test_autogen.cpp":
 diff --git a/src/common/system_utils_win.cpp b/src/common/system_utils_win.cpp
 index 74e9ed8f0a..daa6c4c42c 100644
@@ -69,10 +69,10 @@ index c69eb82511..701eff8915 100644
  {}
  
 diff --git a/src/compiler/translator/SymbolTable_autogen.cpp b/src/compiler/translator/SymbolTable_autogen.cpp
-index 1b18dd98e1..a6c0befdca 100644
+index f80883f7c1..6bddfcdcf3 100644
 --- a/src/compiler/translator/SymbolTable_autogen.cpp
 +++ b/src/compiler/translator/SymbolTable_autogen.cpp
-@@ -24270,7 +24270,7 @@ uint16_t GetNextRuleIndex(uint32_t nameHash)
+@@ -24425,7 +24425,7 @@ uint16_t GetNextRuleIndex(uint32_t nameHash)
  {
      if (nameHash == 1424 - 1)
      {
@@ -95,7 +95,7 @@ index 5f873eaf19..042158f0c9 100644
      }
  
 diff --git a/src/compiler/translator/gen_builtin_symbols.py b/src/compiler/translator/gen_builtin_symbols.py
-index 71a602e9ca..903936893e 100755
+index ad9205a212..2da4243720 100755
 --- a/src/compiler/translator/gen_builtin_symbols.py
 +++ b/src/compiler/translator/gen_builtin_symbols.py
 @@ -353,7 +353,7 @@ namespace
@@ -108,10 +108,10 @@ index 71a602e9ca..903936893e 100755
  }}
  }}  // namespace
 diff --git a/src/libANGLE/Context.cpp b/src/libANGLE/Context.cpp
-index 5c0f686891..5f55df5d06 100644
+index 53641ed9fb..bc9186f0c4 100644
 --- a/src/libANGLE/Context.cpp
 +++ b/src/libANGLE/Context.cpp
-@@ -6546,7 +6546,7 @@ void Context::getFragmentShadingRates(GLsizei samples,
+@@ -6534,7 +6534,7 @@ void Context::getFragmentShadingRates(GLsizei samples,
      uint32_t shadingRatesCounts = 0;
      angle::ShadingRateMap SupportedFragmentShadingRateSampleCounts =
          mImplementation->getSupportedFragmentShadingRateEXTSampleCounts();
@@ -120,7 +120,7 @@ index 5c0f686891..5f55df5d06 100644
  
      for (uint32_t i = 1; i < supportedShadingRateCounts; i++)
      {
-@@ -9925,12 +9925,12 @@ void Context::getPerfMonitorCounterData(GLuint monitor,
+@@ -9913,12 +9913,12 @@ void Context::getPerfMonitorCounterData(GLuint monitor,
          {
              const PerfMonitorCounterGroupsInfo &perfMonitorGroups =
                  mImplementation->getPerfMonitorCountersInfo();
@@ -136,7 +136,7 @@ index 5c0f686891..5f55df5d06 100644
              break;
          }
 diff --git a/src/libANGLE/ProgramExecutable.cpp b/src/libANGLE/ProgramExecutable.cpp
-index c99c21375e..4e55f94efe 100644
+index 3fc4c81549..acfd2a8f1c 100644
 --- a/src/libANGLE/ProgramExecutable.cpp
 +++ b/src/libANGLE/ProgramExecutable.cpp
 @@ -392,18 +392,19 @@ GLuint GetResourceLocation(const GLchar *name, const T &variable, GLint location
@@ -162,7 +162,7 @@ index c99c21375e..4e55f94efe 100644
  }
  
  template <typename T>
-@@ -2075,7 +2076,7 @@ void ProgramExecutable::copySamplerBindingsFromProgram(const ProgramExecutable &
+@@ -2079,7 +2080,7 @@ void ProgramExecutable::copySamplerBindingsFromProgram(const ProgramExecutable &
  {
      const std::vector<SamplerBinding> &bindings = executable.getSamplerBindings();
      const std::vector<GLuint> &textureUnits     = executable.getSamplerBoundTextureUnits();
@@ -172,10 +172,10 @@ index c99c21375e..4e55f94efe 100644
                                       textureUnits.end());
      for (const SamplerBinding &binding : bindings)
 diff --git a/src/libANGLE/angletypes.cpp b/src/libANGLE/angletypes.cpp
-index f48d666cb7..06979013fb 100644
+index d7cdfcb56c..3d976c96a3 100644
 --- a/src/libANGLE/angletypes.cpp
 +++ b/src/libANGLE/angletypes.cpp
-@@ -492,7 +492,7 @@ BlendStateExt::BlendStateExt(const size_t drawBufferCount)
+@@ -494,7 +494,7 @@ BlendStateExt::BlendStateExt(const size_t drawBufferCount)
                                                 ColorMaskStorage::GetMask(drawBufferCount))),
        mColorMask(mAllColorMask),
        mAllEnabledMask(0xFF >> (8 - drawBufferCount)),
@@ -185,7 +185,7 @@ index f48d666cb7..06979013fb 100644
  
  BlendStateExt::BlendStateExt(const BlendStateExt &other) = default;
 diff --git a/src/libANGLE/angletypes.h b/src/libANGLE/angletypes.h
-index 1ec96d0c5e..78ab9da1d5 100644
+index f4fd1dbdd6..413a00e998 100644
 --- a/src/libANGLE/angletypes.h
 +++ b/src/libANGLE/angletypes.h
 @@ -786,10 +786,10 @@ class BlendStateExt final
@@ -219,10 +219,10 @@ index 53d8432e44..f132bd538e 100644
      }
  
 diff --git a/src/libANGLE/renderer/gl/StateManagerGL.cpp b/src/libANGLE/renderer/gl/StateManagerGL.cpp
-index 38103f2d81..c276c939cb 100644
+index f20a17b1dc..14f6489a9c 100644
 --- a/src/libANGLE/renderer/gl/StateManagerGL.cpp
 +++ b/src/libANGLE/renderer/gl/StateManagerGL.cpp
-@@ -2913,7 +2913,7 @@ void StateManagerGL::setBlendFuncs(const gl::BlendStateExt &blendState)
+@@ -2947,7 +2947,7 @@ void StateManagerGL::setBlendFuncs(const gl::BlendStateExt &blendState)
              gl::BlendStateExt::FactorStorage::Type commonDstColor = 0;
              gl::BlendStateExt::FactorStorage::Type commonSrcAlpha = 0;
              gl::BlendStateExt::FactorStorage::Type commonDstAlpha = 0;
@@ -231,7 +231,7 @@ index 38103f2d81..c276c939cb 100644
              {
                  const gl::BlendStateExt::FactorStorage::Type tempCommonSrcColor =
                      blendState.expandSrcColorIndexed(i);
-@@ -2996,7 +2996,7 @@ void StateManagerGL::setBlendEquations(const gl::BlendStateExt &blendState)
+@@ -3030,7 +3030,7 @@ void StateManagerGL::setBlendEquations(const gl::BlendStateExt &blendState)
              bool found                                                   = false;
              gl::BlendStateExt::EquationStorage::Type commonEquationColor = 0;
              gl::BlendStateExt::EquationStorage::Type commonEquationAlpha = 0;
@@ -240,7 +240,7 @@ index 38103f2d81..c276c939cb 100644
              {
                  const gl::BlendStateExt::EquationStorage::Type tempCommonEquationColor =
                      blendState.expandEquationColorIndexed(i);
-@@ -4094,7 +4094,7 @@ void StateManagerGL::setColorMaskForFramebuffer(const gl::BlendStateExt &blendSt
+@@ -4128,7 +4128,7 @@ void StateManagerGL::setColorMaskForFramebuffer(const gl::BlendStateExt &blendSt
      {
          bool found                                                = false;
          gl::BlendStateExt::ColorMaskStorage::Type commonColorMask = 0;
