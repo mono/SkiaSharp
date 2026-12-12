@@ -1,12 +1,17 @@
 {
-  "theme": "New engine and platform support",
-  "highlights_headline": "The 4.160 unreleased line moves SkiaSharp to the Skia m160 engine.",
-  "highlights_body": "Modern .NET UWP views add CPU and GPU drawing for Windows.UI.Xaml apps. The line also adds NativeAOT compatibility metadata, an opaque BGR pixel format, and .NET 11 targets, while dropping .NET 9 targets and raising several platform minimums.",
+  "theme": "Modern rendering and deployment",
+  "highlights_headline": "SkiaSharp 4.160 brings Skia m160, modern UWP views, and improved AOT deployment.",
+  "highlights_body": "The unreleased line adds an opaque BGR pixel format and fixes browser WebAssembly AOT publishing. Review the .NET target and operating-system minimum changes before upgrading.",
   "breaking": [
     {
-      "title": "Move from .NET 9 targets and check platform minimums",
-      "body": "The supported modern .NET targets move to .NET 11 and .NET 10; .NET 9 targets are dropped. Retarget .NET 9 apps to a supported framework. Minimum OS versions rise to Android 24, Mac Catalyst 17 and macOS 14; update deployment targets accordingly. The .NET 11 Apple workload requires Xcode 27.2 for builds. Tizen stays on net10.0-tizen10.0. The net6.0, netstandard2.x, net462 and net48 targets are unchanged.",
+      "title": "Move from .NET 9 platform targets",
+      "body": "The supported modern .NET targets move to .NET 11 and .NET 10; .NET 9 targets are dropped. Retarget affected apps and check the new minimums: Android 24, Mac Catalyst 17, and macOS 14. The .NET 11 Apple workload requires Xcode 27.2 for builds. Tizen stays on net10.0-tizen10.0 because no .NET 11 workload exists. The net6.0, netstandard2.x, net462, and net48 targets are unchanged.",
       "prs": [5875]
+    },
+    {
+      "title": "Migrate deprecated Tizen ElmSharp views to NUI",
+      "body": "The ElmSharp CustomRenderingView, SKCanvasView, SKGLSurfaceView, and ElmSharp TizenExtensions overloads are now marked obsolete, following Tizen API 12's deprecation. Move to SkiaSharp.Views.Tizen.NUI and its corresponding view types; the ElmSharp APIs remain available with deprecation warnings.",
+      "prs": [5950]
     }
   ],
   "categories": [
@@ -14,9 +19,14 @@
       "heading": "Engine",
       "bullets": [
         {
-          "lead": "Skia m160 and ANGLE refreshed",
-          "detail": "Updates Skia to m160 and ANGLE to chromium/8195, bringing codec, glyph-bounds and GPU correctness fixes. As in m159 servicing, most low-level Ganesh flush failures abandon the context; GPU apps should check GRContext.IsAbandoned and recreate it when needed.",
+          "lead": "Updated native renderers",
+          "detail": "Moves to Skia m160 with edge-clip and glyph-bounds guards, font-matrix hardening, and APNG, ICC, and GPU correctness fixes. ANGLE advances to chromium/8195, matching m160.",
           "prs": [5909, 5966]
+        },
+        {
+          "lead": "GPU flush failure recovery",
+          "detail": "Skia m160 makes the fork's existing m159 servicing behavior upstream: low-level Ganesh flush failures abandon the context, except promise-image fulfill failures and unsupported semaphores. Check GRContext.IsAbandoned and recreate an abandoned context.",
+          "prs": [5909]
         }
       ]
     },
@@ -25,13 +35,8 @@
       "bullets": [
         {
           "lead": "Opaque BGR pixel format",
-          "detail": "SKColorType.Bgr888x adds a four-byte BGR format whose fourth byte is ignored, with opaque alpha and matching pixel-size and GL-format helpers.",
+          "detail": "Adds SKColorType.Bgr888x for 32-bit BGR pixels with an ignored fourth byte. Color-type helpers report four bytes per pixel and opaque alpha, and OpenGL format mapping uses GL_BGRA8.",
           "prs": [5909]
-        },
-        {
-          "lead": "Tizen ElmSharp views deprecated",
-          "detail": "The ElmSharp CustomRenderingView, SKCanvasView, SKGLSurfaceView and related TizenExtensions overloads now carry Obsolete warnings. Migrate to the replacement views in SkiaSharp.Views.Tizen.NUI.",
-          "prs": [5950]
         }
       ]
     },
@@ -39,13 +44,13 @@
       "heading": "Platform",
       "bullets": [
         {
-          "lead": "Modern .NET UWP drawing controls",
-          "detail": "SkiaSharp.Views.UWP adds SKXamlCanvas for CPU drawing and SKSwapChainPanel for ANGLE-backed GPU drawing on Windows.UI.Xaml. SkiaSharp.NativeAssets.UWP supplies x86, x64 and ARM64 integration assets. This supports modern .NET UWP, not legacy uap10.0; the declared Windows minimum is 10.0.17763. The documented XAML build and deployment workflow requires Visual Studio 2026 MSBuild.",
+          "lead": "Modern UWP XAML controls",
+          "detail": "SkiaSharp.Views.UWP adds SKXamlCanvas for CPU drawing and SKSwapChainPanel for ANGLE-backed GPU drawing on modern .NET, not legacy uap10.0. SkiaSharp.NativeAssets.UWP supplies x86, x64, and ARM64 integration assets. The documented XAML build and deployment workflow requires Visual Studio 2026 MSBuild.",
           "prs": [4540]
         },
         {
-          "lead": "AOT-compatible managed libraries",
-          "detail": "SkiaSharp and HarfBuzzSharp managed libraries declare AOT compatibility on net7.0 and later. Views and integrations become trimmable on those targets, with trim and AOT analysis enabled. The MAUI Windows swap-chain panel also enables CsWinRT-generated AOT interop.",
+          "lead": "AOT-compatible views and integrations",
+          "detail": "Managed libraries targeting net7.0 or later declare AOT compatibility. Views and integrations now also advertise trimmability; the binding libraries already did. MAUI Windows swap-chain interop and Tizen reflection are adjusted for AOT analysis.",
           "prs": [5864]
         }
       ]
@@ -54,18 +59,18 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Software path masks retain texture clamping",
-          "detail": "Fixes Ganesh software-rendered path masks under large translations and non-unit scales, preventing sampling of stale texels outside the initialized mask region in a reused texture.",
+          "lead": "Browser WebAssembly AOT publishing",
+          "detail": "Fixes the .NET 11 Mono AOT compiler abort when RunAOTCompilation=true in Blazor and plain WebAssembly SDK apps using either SkiaSharp or HarfBuzzSharp WASM assets. Republishing relinks when the workaround changes. Fixed runtime packs can opt out with SkiaSharpWasmAotRemoveUnmanagedCallConv=false; RunAOTCompilationAfterBuild is not covered.",
+          "prs": [5967]
+        },
+        {
+          "lead": "Correct path-mask clamping",
+          "detail": "Fixes Ganesh software-rendered path masks sampling stale texels from reused textures when large translations and path coordinates cancel. Clamping is retained when the initialized mask does not fill its backing texture.",
           "prs": [5879]
         },
         {
-          "lead": "Signed WPF dependencies",
-          "detail": "The strong-named .NET Framework WPF targets now reference signed GLWpfControl 3.3.1 with OpenTK 3.3.3, resolving their unsigned dependency. Modern .NET WPF assemblies remain unsigned, preserving their assembly identity.",
-          "prs": [5950]
-        },
-        {
-          "lead": "Android stylus API availability checked",
-          "detail": "MAUI Android touch handling now checks API 23 availability before reading the secondary stylus-button state.",
+          "lead": "Signed WPF OpenGL dependencies",
+          "detail": "The strong-named net462 and net48 WPF assemblies now reference signed OpenTK.GLWpfControl 3.3.1 with matching OpenTK 3.3.3, resolving the unsigned dependency mismatch without changing modern WPF assembly identities.",
           "prs": [5950]
         }
       ]
@@ -74,15 +79,15 @@
       "heading": "Security",
       "bullets": [
         {
-          "lead": "Bundled native dependencies refreshed",
-          "detail": "Updates Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, zlib to 1.4 and FreeType to 2.15.0. ANGLE's separate zlib pin also advances to 1.4. Native HarfBuzz remains at 15.0.0; its new package revision does not represent an engine upgrade.",
+          "lead": "Refreshed bundled dependencies",
+          "detail": "Updates Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, zlib to 1.4, and FreeType to 2.15.0. ANGLE's separate zlib dependency also advances to 1.4. The bundled HarfBuzz engine remains at 15.0.0.",
           "prs": [5909, 5966]
         }
       ]
     }
   ],
   "contributor_summaries": {
-    "FoggyFinder": "Modern .NET UWP CPU and GPU drawing controls, native integration and packaged samples."
+    "FoggyFinder": "Modern .NET UWP views and native integration, including CPU and ANGLE-backed GPU controls and a packaged sample."
   },
   "preview_summaries": {}
 }
