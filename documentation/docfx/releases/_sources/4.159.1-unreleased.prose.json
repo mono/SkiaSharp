@@ -1,9 +1,20 @@
 {
-  "theme": "Servicing line maintenance",
-  "highlights_headline": "The 4.159.1 unreleased line currently contains only maintenance changes, with no consumer-facing updates.",
-  "highlights_body": null,
+  "theme": "Browser AOT publishing fix",
+  "highlights_headline": "SkiaSharp 4.159.1 addresses a Mono AOT compiler abort when publishing browser-WASM apps.",
+  "highlights_body": "The unreleased servicing fix applies through either SkiaSharp or HarfBuzzSharp WASM native assets and handles republishing with changed AOT settings.",
   "breaking": [],
-  "categories": [],
+  "categories": [
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "Browser-WASM Mono AOT publishing",
+          "detail": "WASM native-assets packages strip calling-convention attributes with RunAOTCompilation=true to avoid the Mono compiler abort, while retaining Windows x86 cdecl metadata. Changing the workaround setting triggers relinking. With a fixed runtime pack, set SkiaSharpWasmAotRemoveUnmanagedCallConv=false to opt out. RunAOTCompilationAfterBuild is not covered.",
+          "prs": [6001]
+        }
+      ]
+    }
+  ],
   "contributor_summaries": {},
   "preview_summaries": {}
 }

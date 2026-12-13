@@ -15,7 +15,7 @@
   "superseded_by": null,
   "api_links": [],
   "tallies": {
-    "product": 0,
+    "product": 1,
     "mixed": 0,
     "internal": 5
   },
@@ -24,6 +24,14 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "6001": {
+      "url": "https://github.com/mono/SkiaSharp/pull/6001",
+      "title": "Fix browser-WASM Mono AOT publishing and add regression coverage (#5967)",
+      "body": "Fix browser-WASM Mono AOT publishing and add regression coverage (#5967)\n\nFixes: https://github.com/mono/SkiaSharp/issues/5840\nContext: https://github.com/dotnet/runtime/issues/136351\nContext: https://github.com/mono/SkiaSharp/pull/5565\n\nKeep the cdecl metadata Windows x86 needs, strip it during browser-WASM AOT\npublish, and make the linker rerun when the workaround setting changes.\nExercise that transition with the existing browser sample.\n\n~~ Preserve Windows x86 cdecl without crashing Mono AOT ~~\n\nSkiaSharp 4.157.0 exposed a Mono cross-compiler bug on .NET 11.0.0:\ndecoding UnmanagedCallConv's CallConvs creates a managed Type[] using\nwasm32 target layouts on a 64-bit host. The compiler aborts at\nsgen-alloc.c:409 while processing the P/Invoke, before the app runs.\n\nWebAssembly has one calling convention. Ship an ILLink descriptor in each\nWASM native-assets package so either SkiaSharp or HarfBuzzSharp can enable\nattribute stripping in Blazor and plain WebAssembly SDK projects when\nRunAOTCompilation=true. A shared guard passes the descriptor once when\nboth packages are imported. Keep the generated bindings unchanged, and\nallow apps with a fixed runtime pack to opt out by setting\nSkiaSharpWasmAotRemoveUnmanagedCallConv=false. Build-time AOT via\nRunAOTCompilationAfterBuild skips trimming and is not covered.\n\n~~ Relink when the effective workaround changes ~~\n\nThe SDK's _RunILLink target tracks file inputs, not trimmer arguments.\nRepublishing the same workspace with AOT enabled could therefore feed\nMono the assemblies trimmed by an earlier non-AOT publish and hit the\nsame abort even with the descriptor configured.\n\nBefore _RunILLink, record the effective descriptor path (or an empty\nsetting) in SkiaSharp.WasmAotUnmanagedCallConv.stamp and add it to\nMSBuildAllProjects, a linker input. WriteOnlyWhenDifferent invalidates\nlinked output when AOT or the opt-out changes the effective setting,\nwithout forcing a relink on unchanged publishes.\n\n~~ Verify the published Mono AOT sample in Chromium ~~\n\nThe interpreted WASM tests and the Console sample's NativeAOT test do not\nexercise browser Mono AOT. Add BrowserWebAssemblySampleRunsWithAot to\npublish the existing Basic/BrowserWebAssembly sample without AOT, then\nrepublish it in the same workspace with AOT and trimming warnings treated\nas errors. Pass those settings from the harness so the sample keeps its\nnormal defaults. Require the compiler log to show SkiaSharp.dll compiling\nto bitcode, then serve the published wwwroot with an in-process ASP.NET\nCore static-file host and compare the loaded page with the existing\ngolden in Chromium. This checks publish output rather than dotnet run's\nbuild output.\n\nThe test-only revision 7175ed1a failed at publish in internal run 3151583.\nRun 3154900 on 6a0dbe52 passed the updated test with the relink fix on\nmacOS, Linux, and Windows.\n\n\n\n\n(cherry picked from commit 27be100076f9d7422bb2641a8541780086e676e9)\n\nCo-authored-by: Alex Soto <alex@soto.dev>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
     "5996": {
       "url": "https://github.com/mono/SkiaSharp/pull/5996",
       "title": "[4.159.x] Run internal macOS tests on AcesShared",
