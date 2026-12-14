@@ -1,9 +1,20 @@
 {
-  "theme": "Servicing line maintenance",
-  "highlights_headline": "The 4.158.2 unreleased line currently contains only maintenance changes, with no consumer-facing updates.",
-  "highlights_body": null,
+  "theme": "Browser AOT publishing fix",
+  "highlights_headline": "The upcoming 4.158.2 update fixes browser WebAssembly Mono AOT publishing on .NET 11.0.0.",
+  "highlights_body": "SkiaSharp and HarfBuzzSharp WASM native-assets packages apply the publishing workaround automatically, including when switching an existing workspace from non-AOT to AOT publishing.",
   "breaking": [],
-  "categories": [],
+  "categories": [
+    {
+      "heading": "Bug Fixes",
+      "bullets": [
+        {
+          "lead": "Browser WebAssembly AOT publishing",
+          "detail": "Prevents the .NET 11.0.0 Mono AOT compiler abort in Blazor and plain WebAssembly SDK publishes with RunAOTCompilation=true, including republishing after non-AOT. Windows x86 cdecl metadata is preserved. With a fixed runtime pack, opt out using SkiaSharpWasmAotRemoveUnmanagedCallConv=false. RunAOTCompilationAfterBuild is not covered.",
+          "prs": [5999]
+        }
+      ]
+    }
+  ],
   "contributor_summaries": {},
   "preview_summaries": {}
 }
