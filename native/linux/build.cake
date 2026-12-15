@@ -45,11 +45,9 @@ Task("libSkiaSharp")
         var map = MakeAbsolute((FilePath)"libSkiaSharp/libSkiaSharp.map");
 
         // Architecture-specific Spectre mitigation flags
-        // -mretpoline requires Clang; -mharden-sls=all works with both GCC and Clang
         var spectreFlags = arch switch {
-            "x64" => ", '-mretpoline'",
             "arm" or "arm64" => ", '-mharden-sls=all'",
-            _ => ""  // RISC-V, LoongArch - no standard flags yet
+            _ => ""  // x64: retpoline is too costly for rendering; RISC-V, LoongArch: no standard flags yet
         };
 
         // Bionic (Android NDK) builds need SK_BUILD_FOR_UNIX to prevent the
