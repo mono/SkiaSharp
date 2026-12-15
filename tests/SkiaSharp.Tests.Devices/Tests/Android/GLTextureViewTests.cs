@@ -199,6 +199,10 @@ public class GLTextureViewTests : SKUITests
 		SKGLTextureView? platformView = null;
 		try
 		{
+			// these tests cover the OpenGL ES SKGLViewHandler, which apps get by registering it after UseSkiaSharp
+			var legacy = new SkiaSharp.Views.Maui.Handlers.SKGLViewHandler();
+			legacy.SetMauiContext(MauiContext);
+			view.Handler = legacy;
 			CurrentPage.Content = view;
 			await view.WaitForLoaded();
 			await view.WaitForLayout();

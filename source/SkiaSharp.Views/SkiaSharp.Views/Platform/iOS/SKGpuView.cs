@@ -155,14 +155,21 @@ namespace SkiaSharp.Views.iOS
 
 		private static bool? canUseMetal;
 
-		// a Metal device with a command queue and a Skia context made on it
+		// chosen when the surface is made: a Metal device with a command queue and a Skia context made on it.
+		// A Metal failure after drawing started does not switch to OpenGL ES.
 		private static bool CanUseMetal()
 		{
 			if (canUseMetal is { } known)
 				return known;
+			canUseMetal = false;
 			var device = MTLDevice.SystemDefault;
-			using var queue = device?.CreateCommandQueue();
-			using var context = device != null && queue != null ? GRContext.CreateMetal(new GRMtlBackendContext { Device = device, Queue = queue }) : null;
+			if (device == null)
+				return false;
+			using var queue = device.CreateCommandQueue();
+			if (queue == null)
+				return false;
+			using var backendContext = new GRMtlBackendContext { Device = device, Queue = queue };
+			using var context = GRContext.CreateMetal(backendContext);
 			canUseMetal = context != null;
 			return canUseMetal.Value;
 		}

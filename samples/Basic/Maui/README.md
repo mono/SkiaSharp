@@ -22,7 +22,7 @@ A static scene rendered on the CPU — a radial gradient background overlaid wit
 
 A real-time animated shader running at full frame rate on the GPU, with touch interaction that adds a white-hot blob to the metaball field.
 
-The FPS label also shows the GPU backend in use (`GRContext.Backend`). By default `SKGLView` draws with Vulkan on Android, and with OpenGL ES on devices without Vulkan. To draw with OpenGL ES, set `Backend` in `GpuPage.xaml`:
+The FPS label also shows the GPU backend in use (`GRContext.Backend`). By default `SKGLView` draws with Vulkan on Android (OpenGL ES on devices without Vulkan) and with Metal on iOS. To draw with OpenGL ES, set `Backend` in `GpuPage.xaml`:
 
 ```xml
 <skia:SKGLView x:Name="skiaView"
@@ -39,7 +39,7 @@ The FPS label also shows the GPU backend in use (`GRContext.Backend`). By defaul
 
 **Features:**
 
-- **`SKGLView`** — Hardware-accelerated canvas that maps per-platform: `SKGpuView` on Android (Vulkan, or OpenGL ES with `Backend="OpenGL"` or without Vulkan), `SKGLView` on iOS, `SKMetalView` on Mac Catalyst, `SKSwapChainPanel` on Windows.
+- **`SKGLView`** — Hardware-accelerated canvas that maps per-platform: `SKGpuView` on Android (Vulkan, or OpenGL ES with `Backend="OpenGL"` or without Vulkan), `SKGpuView` on iOS (Metal, or OpenGL ES with `Backend="OpenGL"`), `SKMetalView` on Mac Catalyst, `SKSwapChainPanel` on Windows.
 - **`SKRuntimeEffect`** — SkSL metaball "lava lamp" shader compiled at runtime with `SKRuntimeEffect.BuildShader`.
 - **`EnableRenderLoop`** — Continuous animation driven by the platform's render loop.
 - **Touch interaction** — Touch position is passed as a shader uniform via MAUI's `Touch` event.
