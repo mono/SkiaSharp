@@ -19,8 +19,8 @@ namespace SkiaSharp.Views.Maui.Controls.Hosting
 				.ConfigureMauiHandlers(handlers =>
 				{
 					handlers.AddHandler<SKCanvasView, SKCanvasViewHandler>();
-#if ANDROID
-					// Vulkan where the device offers it, OpenGL ES otherwise (SKGLView.Backend); registering
+#if ANDROID || (IOS && !MACCATALYST)
+					// Android: Vulkan, OpenGL ES without it; iOS: Metal; OpenGL ES with SKGLView.Backend. Registering
 					// SKGLViewHandler after UseSkiaSharp keeps the OpenGL ES handler
 					handlers.AddHandler<SKGLView, SKGLViewBackendHandler>();
 #else
