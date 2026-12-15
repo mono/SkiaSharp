@@ -11,7 +11,7 @@ namespace SkiaSharpSample;
 
 public class GpuTextureFragment : Fragment
 {
-	private const string SkslSource = @"
+	internal const string SkslSource = @"
 uniform float iTime;
 uniform float2 iResolution;
 uniform float2 iTouchPos;
@@ -61,7 +61,7 @@ half4 main(float2 fragCoord) {
 	return half4(clamp(result, 0.0, 1.0), 1.0);
 }";
 
-	static readonly float[] blobColors =
+	internal static readonly float[] blobColors =
 	{
 		1.0f, 0.3f, 0.4f,   // rose
 		0.3f, 0.7f, 1.0f,   // sky blue

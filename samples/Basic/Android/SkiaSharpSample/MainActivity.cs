@@ -1,4 +1,4 @@
-﻿using Android.App;
+using Android.App;
 using Android.OS;
 using Android.Views;
 using AndroidX.AppCompat.App;
@@ -35,8 +35,11 @@ public class MainActivity : AppCompatActivity, BottomNavigationView.IOnItemSelec
 
 		if (savedInstanceState == null)
 		{
-			bottomNav.SelectedItemId = DefaultPage switch
+			// adb shell am start ... --es page GpuView
+			var page = System.Enum.TryParse<SamplePage>(Intent?.GetStringExtra("page"), true, out var fromIntent) ? fromIntent : DefaultPage;
+			bottomNav.SelectedItemId = page switch
 			{
+				SamplePage.GpuView => Resource.Id.nav_gpu_view,
 				SamplePage.GpuSurface => Resource.Id.nav_gpu_surface,
 				SamplePage.GpuTexture => Resource.Id.nav_gpu_texture,
 				SamplePage.Drawing => Resource.Id.nav_drawing,
@@ -59,6 +62,7 @@ public class MainActivity : AppCompatActivity, BottomNavigationView.IOnItemSelec
 			Resource.Id.nav_cpu => new CpuFragment(),
 			Resource.Id.nav_gpu_surface => new GpuSurfaceFragment(),
 			Resource.Id.nav_gpu_texture => new GpuTextureFragment(),
+			Resource.Id.nav_gpu_view => new GpuViewFragment(),
 			Resource.Id.nav_drawing => new DrawingFragment(),
 			_ => new CpuFragment()
 		};
