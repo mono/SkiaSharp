@@ -75,3 +75,11 @@ Tips:
 
 Pixel comparison, mask, diagnostic-image, and mismatch-budget benchmarks are included in source tracking.
 Allocation figures cover managed memory only, not native pixel buffers.
+
+## Scalar image metadata
+
+`ScalarImageInfoBenchmark` compares the bitmap and pixmap scalar getters against the previous
+full native info call followed by immediate color-space unref. Both paths use the same native
+library and are measured with and without a retained custom color space. Run it with
+`--filter '*ScalarImageInfoBenchmark*'`. For changes to the native shim, build the library from
+source with the matching `externals-{platform}` Cake target; do not download pre-built natives.
