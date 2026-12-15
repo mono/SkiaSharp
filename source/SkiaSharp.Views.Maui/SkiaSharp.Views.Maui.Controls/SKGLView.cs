@@ -25,6 +25,11 @@ namespace SkiaSharp.Views.Maui.Controls
 		public static readonly BindableProperty HasRenderLoopProperty =
 			BindableProperty.Create(nameof(HasRenderLoop), typeof(bool), typeof(SKGLView), false);
 
+		/// <summary>Identifies the <see cref="P:SkiaSharp.Views.Maui.Controls.SKGLView.Backend" /> bindable property.</summary>
+		/// <remarks />
+		public static readonly BindableProperty BackendProperty =
+			BindableProperty.Create(nameof(Backend), typeof(GRBackend?), typeof(SKGLView), null);
+
 		/// <summary>Identifies the <see cref="P:SkiaSharp.Views.Maui.Controls.SKGLView.EnableTouchEvents" /> bindable property.</summary>
 		/// <remarks />
 		public static readonly BindableProperty EnableTouchEventsProperty =
@@ -48,6 +53,15 @@ namespace SkiaSharp.Views.Maui.Controls
 		{
 			get => (bool)GetValue(IgnorePixelScalingProperty);
 			set => SetValue(IgnorePixelScalingProperty, value);
+		}
+
+		/// <summary>Gets or sets the GPU backend the view draws with.</summary>
+		/// <value><see langword="null" /> (the default) for the platform default: Vulkan on Android and Metal on iOS, each falling back to OpenGL ES where it is not available. Set <see cref="F:SkiaSharp.GRBackend.OpenGL" /> to draw with OpenGL ES.</value>
+		/// <remarks>A backend the platform cannot use falls back to the platform default. The backend in use is <see cref="P:SkiaSharp.GRContext.Backend" /> of <see cref="P:SkiaSharp.Views.Maui.Controls.SKGLView.GRContext" />.</remarks>
+		public GRBackend? Backend
+		{
+			get => (GRBackend?)GetValue(BackendProperty);
+			set => SetValue(BackendProperty, value);
 		}
 
 		/// <summary>Gets or sets a value indicating whether the view should continuously render frames.</summary>

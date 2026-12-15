@@ -21,6 +21,11 @@ namespace SkiaSharp.Views.Maui
 		/// <remarks>When <see langword="true" />, <see cref="M:SkiaSharp.Views.Maui.ISKGLView.OnPaintSurface(SkiaSharp.Views.Maui.SKPaintGLSurfaceEventArgs)" /> is called continuously for animations. When <see langword="false" />, call <see cref="M:SkiaSharp.Views.Maui.ISKGLView.InvalidateSurface" /> to trigger redraws.</remarks>
 		bool HasRenderLoop { get; }
 
+		/// <summary>Gets the GPU backend the view should draw with.</summary>
+		/// <value><see langword="null" /> for the platform default; otherwise the requested <see cref="T:SkiaSharp.GRBackend" />.</value>
+		/// <remarks>A backend the platform cannot use falls back to the platform default. The backend in use is <see cref="P:SkiaSharp.GRContext.Backend" /> of <see cref="P:SkiaSharp.Views.Maui.ISKGLView.GRContext" />.</remarks>
+		GRBackend? Backend => null;
+
 		/// <summary>Gets a value indicating whether the drawing canvas should ignore the physical pixel density.</summary>
 		/// <value><see langword="true" /> to use logical pixels; <see langword="false" /> to use physical pixels.</value>
 		/// <remarks>When <see langword="false" /> (the default), the canvas size is scaled to match the physical pixel density, resulting in sharper rendering on high-DPI displays. When <see langword="true" />, the canvas uses logical pixels matching the view's layout size.</remarks>
