@@ -18,8 +18,9 @@ the math allows — a **single bulk operation**, or the batch can be done with m
   `SKPathMeasure.GetPositionAndTangent` per point, `SKRuntimeEffect` uniform/child enumeration,
   `SKFontManager.FontFamilies`/`SKFontStyleSet` per-item calls have **no managed-only bulk
   alternative** — removing the per-element transition needs a *new bulk C API* under
-  `externals/skia/**`, which is out of scope. **File the finding as an issue; do not open a managed
-  PR that can't remove the loop.**
+  `externals/skia/**`, which is out of scope for fixes here. Do not open a managed PR that can't
+  remove the loop. File an unmeasured issue only if the evidence and de-dup gates in
+  [../native-boundary.md](../native-boundary.md) are met.
 
 ### Where to look
 ```bash

@@ -4,8 +4,8 @@ The techniques specific to a P/Invoke binding — reducing the marshalling the *
 around a native call. The generated `SkiaApi` P/Invoke declarations in `*.generated.cs` are
 **off-limits to hand-edit**; the lever you control is the managed wrapper. Prove byte-for-byte
 parity for anything that reaches native ([../measuring.md](../measuring.md)). The cost of a call also
-includes what the C shim does on the other side — trace it with
-[../native-boundary.md](../native-boundary.md) when the wrapper looks cheap but the call is hot.
+includes what the C shim does on the other side — trace the full data flow with
+[../native-boundary.md](../native-boundary.md) before choosing an optimization.
 
 ## Keep managed signatures blittable and exact
 - **Do:** keep wrapper signatures blittable (structs/spans passed directly), match the native C

@@ -3,8 +3,9 @@
 Use this to decide whether a candidate optimization is worth applying **before** you spend effort
 proving it. The goal is not maximum micro-optimization everywhere — it is to spend complexity
 budget where it buys the most, and leave simple code simple where perf does not matter. In
-SkiaSharp specifically, the wins worth chasing are the managed layer's *own* overhead between the
-caller and Skia, not Skia's C++ rasterizer (that is upstream).
+SkiaSharp specifically, investigate work across the managed wrapper and our C shim between the
+caller and Skia, not Skia's upstream C++ rasterizer. Trace data first; choose the optimization
+technique and rank it only after examining the path.
 
 ## The two axes
 
@@ -113,7 +114,8 @@ hardened surface is the **expected** outcome, not a failure. It is **not** a fin
   without correct per-runtime gating.
 - **Correctness can't be preserved** — if the only way faster changes what the method returns
   (rounding, an edge case, validation), stand down. A faster wrong answer is a bug.
-- **The real fix is in our C shim** — file the finding as an issue (unvalidated hypothesis, see
-  [native-boundary.md](native-boundary.md)); don't open a PR you can't validate.
+- **The only plausible fix is in our C shim** — do not open a PR you cannot validate. An issue
+  requires the cited hot caller, complete source and ownership evidence, and de-dup in
+  [native-boundary.md](native-boundary.md); otherwise report incomplete evidence.
 
 Never manufacture a 2% micro-win on a synthetic loop no real caller hits.

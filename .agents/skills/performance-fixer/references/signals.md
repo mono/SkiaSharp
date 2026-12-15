@@ -1,10 +1,11 @@
 # Detection signals: which reference to consult
 
-Route from **what the managed code is doing** to the reference that covers it. The point is
+Route from **what the call path does** to the reference that covers it. The point is
 progressive disclosure — open a section only when the code under scan touches that area. Match on
 what the code *does*, not just a token; then apply [decision-framework.md](decision-framework.md)
 (hot vs cold path, complexity, the two-proof gate) before acting. A signal is a reason to look,
-**not a verdict** — a match on a cold path is recorded briefly and dropped.
+**not a verdict** — a match on a cold path is recorded briefly and dropped. Trace plausible hot
+paths end-to-end before choosing a technique; a token match is a starting point, not a ranking.
 
 Grep starting points to sweep the managed binding (`binding/**`, `source/**`; never
 `*.generated.cs`) are in each hot-path/bcl-pattern reference. The C shim under `externals/skia/` is
@@ -37,7 +38,8 @@ Notes:
 - Confirm the code is on a hot path (the SkiaSharp hot list in [decision-framework.md](decision-framework.md))
   before proving a change. If it's cold, note it and move on.
 - Some per-element native loops have **no managed-only bulk alternative** (they'd need a new bulk
-  C API under `externals/skia/**`). Those are **issue-only** — see the split in
+  C API under `externals/skia/**`). Qualifying hypotheses are **issue-only**, subject to the source,
+  hot-caller and de-dup gates in [native-boundary.md](native-boundary.md) — see the split in
   [hot-paths/text-and-fonts.md](hot-paths/text-and-fonts.md).
 - Each hot-path file's "Already optimized (skip)" list covers only the technique it names. A spot
   hardened against one overhead can still carry another (e.g. unused work across the boundary).
