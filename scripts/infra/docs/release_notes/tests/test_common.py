@@ -121,6 +121,23 @@ class CoreTupleTests(unittest.TestCase):
         self.assertEqual(common.core_tuple("3.119.0.1"), (3, 119, 0, 1))
 
 
+class CompanionPrTests(unittest.TestCase):
+    def test_extracts_current_and_pre_transfer_skia_references(self):
+        module = _load_release_notes_data_module()
+        for owner in ("mono", "dotnet"):
+            for body in (
+                f"Companion Skia PR: https://github.com/{owner}/skia/pull/42",
+                f"See {owner}/skia#42",
+            ):
+                with self.subTest(body=body):
+                    git_log = f"{'a' * 40}\nuser@example.test\nUser\nUpdate Skia (#123)\n{body}"
+                    with mock.patch.object(module, "run", return_value=git_log):
+                        with mock.patch.object(module, "_files_by_commit", return_value={}):
+                            pr, = module.get_prs_from_diff("base", "head")
+                    self.assertEqual(pr["skiaPr"], 42)
+                    self.assertEqual(pr["url"], "https://github.com/dotnet/SkiaSharp/pull/123")
+
+
 class NotesSidecarTests(unittest.TestCase):
     def setUp(self):
         self.module = _load_release_notes_data_module()

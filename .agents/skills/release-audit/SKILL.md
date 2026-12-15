@@ -156,7 +156,7 @@ Always name and link every `incomingPullRequest` in the upstream section, includ
 draft PRs with `BlocksRelease: false`. Draft means not ready to merge, not
 absent: identify the review needed and do not describe the sync branch as
 already merged merely because its upstream comparison says `current`. For
-cross-repository sync, check the corresponding open `mono/skia` PR on the same
+cross-repository sync, check the corresponding open `dotnet/skia` PR on the same
 sync branch and link the native PR before the parent SkiaSharp PR. Distinguish
 PR review from a release-cut blocker and from a newer upstream commit.
 

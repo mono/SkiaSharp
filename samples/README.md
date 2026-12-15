@@ -47,5 +47,5 @@ The [Gallery](Gallery/README.md) shares its drawing samples between three hosts:
 All three use the same sample catalog in `Gallery/Shared`, including live controls,
 animations, typography, image effects, and document generation.
 
-[samples]: https://github.com/mono/SkiaSharp/releases
-[skip]: https://github.com/mono/SkiaSharp/wiki/Building-SkiaSharp#preparation-1
+[samples]: https://github.com/dotnet/SkiaSharp/releases
+[skip]: https://github.com/dotnet/SkiaSharp/wiki/Building-SkiaSharp#preparation-1

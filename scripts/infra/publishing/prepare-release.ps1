@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    Prepares matching SkiaSharp and mono/skia release branches.
+    Prepares matching SkiaSharp and dotnet/skia release branches.
 
 .DESCRIPTION
     SkiaSharp and HarfBuzzSharp package versions move together. Label-only
@@ -181,7 +181,7 @@ function Assert-VersionMetadata(
     }
     $actualSkiaSha = Get-GitTreeEntrySha -Root $root -Commit $Commit -Path $skiaPath
     if ($actualSkiaSha -ne $ExpectedSkiaSha) {
-        throw "$Branch at $Commit references mono/skia $actualSkiaSha, expected $ExpectedSkiaSha."
+        throw "$Branch at $Commit references dotnet/skia $actualSkiaSha, expected $ExpectedSkiaSha."
     }
 }
 
@@ -281,15 +281,15 @@ function Ensure-VersionBranch(
     return [pscustomobject] @{ Branch = $Branch; LocalSha = $localSha; RemoteSha = $remoteSha }
 }
 
-# Converges the local mono/skia branch to the parent repository's gitlink.
+# Converges the local dotnet/skia branch to the parent repository's gitlink.
 function Ensure-SkiaBranch([string] $Branch, [string] $ExpectedSha) {
     # A matching remote branch is complete, regardless of stale local checkout state.
     $remoteSha = Get-RemoteBranchSha -Root $root -Remote $skiaRemote -Branch $Branch
     if ($remoteSha -and $remoteSha -ne $ExpectedSha) {
-        throw "mono/skia $Branch exists at $remoteSha, expected $ExpectedSha."
+        throw "dotnet/skia $Branch exists at $remoteSha, expected $ExpectedSha."
     }
     if ($remoteSha) {
-        Write-ReleaseStatus ready "mono/skia $Branch exists at $remoteSha."
+        Write-ReleaseStatus ready "dotnet/skia $Branch exists at $remoteSha."
         return [pscustomobject] @{ Branch = $Branch; LocalSha = $null; RemoteSha = $remoteSha }
     }
 
@@ -298,16 +298,16 @@ function Ensure-SkiaBranch([string] $Branch, [string] $ExpectedSha) {
     if (Test-Path "$skiaRepository/.git") {
         $localSha = Get-LocalBranchSha -Root $skiaRepository -Branch $Branch
         if ($localSha -and $localSha -ne $ExpectedSha) {
-            throw "Local mono/skia $Branch is at $localSha, expected $ExpectedSha."
+            throw "Local dotnet/skia $Branch is at $localSha, expected $ExpectedSha."
         }
     }
 
     # Report the local branch action without initializing the submodule in dry-run mode.
     if (!$writeLocal) {
         if ($localSha) {
-            Write-ReleaseStatus ready "mono/skia $Branch is local at $localSha and would be pushed."
+            Write-ReleaseStatus ready "dotnet/skia $Branch is local at $localSha and would be pushed."
         } else {
-            Write-ReleaseStatus plan "Create mono/skia $Branch at $ExpectedSha."
+            Write-ReleaseStatus plan "Create dotnet/skia $Branch at $ExpectedSha."
         }
         return [pscustomobject] @{ Branch = $Branch; LocalSha = $localSha; RemoteSha = $remoteSha }
     }
@@ -318,7 +318,7 @@ function Ensure-SkiaBranch([string] $Branch, [string] $ExpectedSha) {
     $localSha = Get-LocalBranchSha -Root $skiaRepository -Branch $Branch
     if ($localSha) {
         if ($localSha -ne $ExpectedSha) {
-            throw "Local mono/skia $Branch is at $localSha, expected $ExpectedSha."
+            throw "Local dotnet/skia $Branch is at $localSha, expected $ExpectedSha."
         }
         $null = Invoke-Git -Root $skiaRepository -Arguments @('switch', $Branch) -WriteOutput
     } else {
@@ -326,7 +326,7 @@ function Ensure-SkiaBranch([string] $Branch, [string] $ExpectedSha) {
         $localSha = $ExpectedSha
     }
 
-    Write-ReleaseStatus applied "mono/skia $Branch is local at $localSha."
+    Write-ReleaseStatus applied "dotnet/skia $Branch is local at $localSha."
     return [pscustomobject] @{ Branch = $Branch; LocalSha = $localSha; RemoteSha = $remoteSha }
 }
 
@@ -499,7 +499,7 @@ $releaseState = Ensure-VersionBranch `
     -ExpectedSkiaSha $baseSkiaSha `
     -CommitMessage "Create release branch for $identity"
 
-# 2.5 Ensure mono/skia has the matching branch at the exact gitlink.
+# 2.5 Ensure dotnet/skia has the matching branch at the exact gitlink.
 $releaseCommit = if ($releaseState.LocalSha) {
     $releaseState.LocalSha
 } elseif ($releaseState.RemoteSha) {
@@ -566,14 +566,14 @@ if ($writeRemote) {
     Enable-GitHubGitAuthentication
 }
 
-# 4.1 Push mono/skia before the SkiaSharp branch that references it.
+# 4.1 Push dotnet/skia before the SkiaSharp branch that references it.
 Push-ReleaseBranch `
     -Root $skiaRepository `
     -Remote $skiaRemote `
     -Branch $skiaState.Branch `
     -LocalSha $skiaState.LocalSha `
     -RemoteSha $skiaState.RemoteSha `
-    -Description 'mono/skia' `
+    -Description 'dotnet/skia' `
     -Push:$writeRemote
 
 # 4.2 Push the exact SkiaSharp release branch.

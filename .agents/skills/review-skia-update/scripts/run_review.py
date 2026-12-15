@@ -137,7 +137,7 @@ def main():
     )
     parser.add_argument(
         "--skia-pr", type=int, required=True,
-        help="The mono/skia PR number to review.",
+        help="The dotnet/skia PR number to review.",
     )
     parser.add_argument(
         "--skiasharp-pr", type=int, required=True,
@@ -184,10 +184,10 @@ def main():
         eprint("▸ Initialising skia submodule (not yet present)...")
         run_git(["submodule", "update", "--init", "externals/skia"], cwd=repo_root)
 
-    # Verify submodule origin points at mono/skia (worktrees sometimes inherit
+    # Verify submodule origin points at dotnet/skia (worktrees sometimes inherit
     # the parent repo's remote instead).
     eprint("▸ Verifying submodule remote...")
-    ensure_remote(skia_root, "origin", "https://github.com/mono/skia.git")
+    ensure_remote(skia_root, "origin", "https://github.com/dotnet/skia.git")
 
     # Pre-fetch the skia PR ref so that later fetches in the parent repo
     # can resolve the submodule pointer (which references a SHA from the
@@ -218,11 +218,11 @@ def main():
     eprint("═══ Step 1 — Parse & Setup ═══")
 
     # 1a. Fetch skia PR metadata
-    eprint(f"▸ Fetching mono/skia PR #{skia_pr_number}...")
+    eprint(f"▸ Fetching dotnet/skia PR #{skia_pr_number}...")
     pr_result = subprocess.run(
         [
             "gh", "pr", "view", str(skia_pr_number),
-            "--repo", "mono/skia",
+            "--repo", "dotnet/skia",
             "--json", "title,headRefName,headRefOid,baseRefName,baseRefOid,state,author",
         ],
         capture_output=True, text=True,
@@ -240,7 +240,7 @@ def main():
     companion_pr_result = subprocess.run(
         [
             "gh", "pr", "view", str(skiasharp_pr_number),
-            "--repo", "mono/SkiaSharp",
+            "--repo", "dotnet/SkiaSharp",
             "--json", "title,headRefName,headRefOid,baseRefName,baseRefOid,state,author",
         ],
         capture_output=True, text=True,

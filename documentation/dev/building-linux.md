@@ -12,10 +12,10 @@ This guide covers building libSkiaSharp.so for Linux distributions.
 
 ## Downloading
 
-The first step is to clone the [**mono/SkiaSharp**](https://github.com/mono/SkiaSharp) repository:
+The first step is to clone the [**dotnet/SkiaSharp**](https://github.com/dotnet/SkiaSharp) repository:
 
 ```bash
-git clone https://github.com/mono/SkiaSharp.git
+git clone https://github.com/dotnet/SkiaSharp.git
 cd SkiaSharp
 ```
 
@@ -58,7 +58,7 @@ If you need more control, you can build manually:
        extra_cflags=[ "-DSKIA_C_DLL" ]'
    ```
 
-   > The latest arguments can be found in [`native/linux/build.cake`](https://github.com/mono/SkiaSharp/blob/main/native/linux/build.cake)
+   > The latest arguments can be found in [`native/linux/build.cake`](https://github.com/dotnet/SkiaSharp/blob/main/native/linux/build.cake)
 
 3. Build:
    ```bash

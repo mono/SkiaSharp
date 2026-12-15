@@ -1,12 +1,12 @@
 # Writing Documentation
 
-This guide covers the documentation that `mono/SkiaSharp` owns. For the system
+This guide covers the documentation that `dotnet/SkiaSharp` owns. For the system
 map, read [docs-overview.md](docs-overview.md) first.
 
 ## Conceptual documentation
 
 Conceptual tutorials and guides live in `documentation/docfx/guides/` and are
-published at <https://mono.github.io/SkiaSharp/docs/>. Build and preview them
+published at <https://dotnet.github.io/SkiaSharp/docs/>. Build and preview them
 with the instructions in [site.md](site.md).
 
 ## Public API prose and compiler XML

@@ -5,7 +5,7 @@ changes in a .NET major update, the snippets, and the failure modes seen so far.
 SkiaSharp ships full platform support for two .NET majors at a time. A .NET
 update moves that window forward one release: the new major becomes current,
 the current major becomes previous, and the old previous major is dropped.
-The .NET 10 → 11 update ([#5875](https://github.com/mono/SkiaSharp/pull/5875))
+The .NET 10 → 11 update ([#5875](https://github.com/dotnet/SkiaSharp/pull/5875))
 is the reference example for everything below.
 
 ## The version window

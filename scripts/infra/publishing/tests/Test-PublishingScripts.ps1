@@ -598,15 +598,15 @@ function global:gh {
     '{"message":"Forbidden"}'
 }
 try {
-    $fakeFailure = Invoke-GitHub -Arguments @('api', 'repos/mono/SkiaSharp/issues/42') -AllowFailure
+    $fakeFailure = Invoke-GitHub -Arguments @('api', 'repos/dotnet/SkiaSharp/issues/42') -AllowFailure
     Assert-Equal 23 $fakeFailure.ExitCode 'A fake gh global exit code was shadowed.'
     Assert-Equal '{"message":"Forbidden"}' $fakeFailure.Output 'Fake stderr contaminated stdout.'
     Assert-Equal 'original fake failure (HTTP 403)' $fakeFailure.Error 'Fake stderr was lost.'
-    Assert-Equal @('api', 'repos/mono/SkiaSharp/issues/42') $script:GhFailureArguments `
+    Assert-Equal @('api', 'repos/dotnet/SkiaSharp/issues/42') $script:GhFailureArguments `
         'The gh argument array was not preserved.'
     Assert-Throws {
-        Invoke-GitHub -Arguments @('api', 'repos/mono/SkiaSharp/issues/42')
-    } 'api repos/mono/SkiaSharp/issues/42.*original fake failure \(HTTP 403\)' `
+        Invoke-GitHub -Arguments @('api', 'repos/dotnet/SkiaSharp/issues/42')
+    } 'api repos/dotnet/SkiaSharp/issues/42.*original fake failure \(HTTP 403\)' `
         'A fake gh failure did not retain the API operation and original error.'
 } finally {
     Remove-Item Function:\gh
@@ -817,7 +817,7 @@ function global:gh {
 }
 try {
     Assert-Equal $null (Get-GitHubRelease `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Tag 'v4.153.0-rc.1.26456.2') `
         'A successful non-JSON missing-release response was not treated as absent.'
 } finally {
@@ -842,14 +842,14 @@ function global:gh {
     "baseRefOid": "1111111111111111111111111111111111111111",
     "isDraft": false,
     "mergeStateStatus": "BLOCKED",
-    "url": "https://github.com/mono/SkiaSharp/pull/5062"
+    "url": "https://github.com/dotnet/SkiaSharp/pull/5062"
   }
 ]
 '@
 }
 try {
     $openPullRequests = @(Get-GitHubOpenPullRequests `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Head 'skia-sync/release-4.153.x' `
         -Base 'release/4.153.x')
 } finally {
@@ -868,7 +868,7 @@ function global:gh {
 }
 try {
     $comparison = Get-GitHubComparison `
-        -Repository 'mono/skia' `
+        -Repository 'dotnet/skia' `
         -Base 'upstream-sha' `
         -Head 'release/4.153.x'
 } finally {
@@ -876,8 +876,8 @@ try {
 }
 Assert-Equal 3 $comparison.behind_by 'The GitHub comparison did not retain behind_by.'
 Assert-True (($script:ComparisonArguments -join ' ') -match
-    'repos/mono/skia/compare/upstream-sha\.\.\.release/4\.153\.x') `
-    'The upstream comparison did not use upstream as the base and mono/skia as the head.'
+    'repos/dotnet/skia/compare/upstream-sha\.\.\.release/4\.153\.x') `
+    'The upstream comparison did not use upstream as the base and dotnet/skia as the head.'
 $script:PullListArguments = @()
 function global:gh {
     $script:PullListArguments = @($args)
@@ -886,7 +886,7 @@ function global:gh {
 }
 try {
     Assert-Equal 0 @(Get-GitHubOpenPullRequests `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Head 'skia-sync/release-4.152.x' `
         -Base 'release/4.152.x').Count `
         'An empty pull request query produced a phantom result.'
@@ -900,7 +900,7 @@ function global:gh {
     throw 'Dry-run unexpectedly called gh.'
 }
 $dryMutation = @(Invoke-GitHubMutation `
-    -Arguments @('api', 'repos/mono/SkiaSharp/issues/1', '-X', 'PATCH') `
+    -Arguments @('api', 'repos/dotnet/SkiaSharp/issues/1', '-X', 'PATCH') `
     -Description 'Update issue' 6>&1) -join "`n"
 Assert-Equal 0 $script:FakeGhCalls 'A dry-run GitHub mutation invoked gh.'
 Assert-True ($dryMutation -match 'requires -Push') 'A dry-run GitHub mutation did not explain its guard.'
@@ -1296,7 +1296,7 @@ $script:FakePublishedRelease = [pscustomobject] @{
     isPrerelease = $true
     targetCommitish = '0'
     body = 'Generated notes'
-    url = "https://github.com/mono/SkiaSharp/releases/tag/$($preview.Tag)"
+    url = "https://github.com/dotnet/SkiaSharp/releases/tag/$($preview.Tag)"
 }
 function global:gh {
     $command = $args -join ' '
@@ -1471,7 +1471,7 @@ function global:gh {
 ]
 '@
 }
-$publishedVersions = @(Get-PublishedReleaseVersions 'mono/SkiaSharp')
+$publishedVersions = @(Get-PublishedReleaseVersions 'dotnet/SkiaSharp')
 Remove-Item Function:\gh
 Assert-Equal 4 $publishedVersions.Count 'Published release filtering or de-duplication was incorrect.'
 Assert-Equal 'v4.152.0-preview.1.26426.14' `
@@ -1542,7 +1542,7 @@ try {
     try {
         Publish-AutomationFilePullRequest `
             -Root $automationRoot `
-            -Repository 'mono/SkiaSharp' `
+            -Repository 'dotnet/SkiaSharp' `
             -Branch automation/apply `
             -BaseBranch main `
             -Files ([ordered] @{ 'template.yml' = "applied`n" }) `
@@ -1738,7 +1738,7 @@ function New-AuditPullRequest(
         baseRefOid = $BaseSha
         isDraft = $Draft
         mergeStateStatus = if ($Draft) { 'BEHIND' } else { 'BLOCKED' }
-        url = "https://github.com/mono/SkiaSharp/pull/$Number"
+        url = "https://github.com/dotnet/SkiaSharp/pull/$Number"
     }
 }
 
@@ -1826,12 +1826,12 @@ function Get-GitHubOpenPullRequests(
     [string] $Base
 ) {
     $script:LegacySyncQueries.Add("$Repository|$Head|$Base")
-    if ($Repository -eq 'mono/SkiaSharp' -and $Head -eq 'skia-sync/m154' -and $Base -eq 'main') {
+    if ($Repository -eq 'dotnet/SkiaSharp' -and $Head -eq 'skia-sync/m154' -and $Base -eq 'main') {
         return @(
             New-AuditPullRequest 5141 $Head $sha1 main $sha0 $true
         )
     }
-    if ($Repository -eq 'mono/skia' -and $Head -eq 'skia-sync/m154' -and $Base -eq 'skiasharp') {
+    if ($Repository -eq 'dotnet/skia' -and $Head -eq 'skia-sync/m154' -and $Base -eq 'skiasharp') {
         return @(
             New-AuditPullRequest 371 $Head $sha2 skiasharp $sha0 $true
         )
@@ -1848,10 +1848,10 @@ Assert-Equal 'skia-sync/m154' $legacySelection.Topology.SyncBranch `
 Assert-Equal @(5141) @($legacySelection.ParentPullRequests.number) `
     'The pre-transition SkiaSharp PR was not discovered.'
 Assert-Equal @(371) @($legacySelection.NativePullRequests.number) `
-    'The pre-transition mono/skia PR was not discovered.'
+    'The pre-transition dotnet/skia PR was not discovered.'
 Assert-True (
-    $script:LegacySyncQueries -contains 'mono/SkiaSharp|skia-sync/m154|main' -and
-    $script:LegacySyncQueries -contains 'mono/skia|skia-sync/m154|skiasharp'
+    $script:LegacySyncQueries -contains 'dotnet/SkiaSharp|skia-sync/m154|main' -and
+    $script:LegacySyncQueries -contains 'dotnet/skia|skia-sync/m154|skiasharp'
 ) 'The pre-transition audit did not query both old main-line PR bases.'
 $legacyIncoming = Get-LegacyTransitionIncomingPullRequest `
     -Maintenance $transitionMaintenance `
@@ -1866,7 +1866,7 @@ Assert-Equal $true $legacyIncoming.BlocksRelease `
     'A pre-transition sync pair did not block a servicing release cut.'
 Assert-True (
     $legacyIncoming.Message -match 'SkiaSharp PR #5141 targets main' -and
-    $legacyIncoming.Message -match 'mono/skia PR #371 targets skiasharp' -and
+    $legacyIncoming.Message -match 'dotnet/skia PR #371 targets skiasharp' -and
     $legacyIncoming.Message -match 'Retarget.*release/4\.154\.x'
 ) 'The pre-transition sync warning did not explain the required retarget or close action.'
 $expectedDraft = [pscustomobject] @{
@@ -1893,12 +1893,12 @@ $servicingSyncTopology = Get-SkiaSyncTopology -Maintenance $maintenance
 Assert-Equal 'chrome/m152' $servicingSyncTopology.UpstreamRef `
     'The servicing line did not derive its Chrome milestone branch.'
 Assert-Equal 'release/4.152.x' $servicingSyncTopology.SkiaBaseBranch `
-    'The servicing line did not use the matching mono/skia release branch.'
+    'The servicing line did not use the matching dotnet/skia release branch.'
 $mainSyncTopology = Get-SkiaSyncTopology -Maintenance $mainMaintenance
 Assert-Equal 'chrome/m154' $mainSyncTopology.UpstreamRef `
     'The current line did not derive its Chrome milestone branch.'
 Assert-Equal 'skiasharp' $mainSyncTopology.SkiaBaseBranch `
-    'The current line did not use the mono/skia integration branch.'
+    'The current line did not use the dotnet/skia integration branch.'
 $pendingMilestone = Get-PendingMainMilestone `
     -Line '4.155' `
     -MainSha $mainMaintenance.Sha `
@@ -1966,7 +1966,7 @@ try {
     Assert-Equal 1 $upstreamChanges.BehindBy `
         'New Chrome milestone commits were not reported.'
     Assert-Equal $maintenance.Branch $script:AuditCompareHead `
-        'The upstream check did not fall back to the mono/skia base branch.'
+        'The upstream check did not fall back to the dotnet/skia base branch.'
     Assert-Equal $true $upstreamChanges.BlocksRelease `
         'New upstream commits did not block a release cut.'
 
@@ -1976,7 +1976,7 @@ try {
     $script:AuditBehindBy = 0
     $upstreamCurrent = Get-SkiaUpstreamStatus -Root . -Maintenance $maintenance
     Assert-Equal $servicingSyncTopology.SyncBranch $script:AuditCompareHead `
-        'The existing mono/skia sync branch was not preferred for comparison.'
+        'The existing dotnet/skia sync branch was not preferred for comparison.'
     Assert-Equal 'current' $upstreamCurrent.State `
         'An up-to-date sync branch was reported as having upstream work.'
 } finally {
@@ -2007,7 +2007,7 @@ $staleParentSyncPullRequest = Get-IncomingReleasePullRequest `
     -SkiaSyncBranchSha $skiaSyncSha `
     -ParentSyncSkiaSha $parentSkiaSha
 Assert-Equal 'inconsistent' $staleParentSyncPullRequest.State `
-    'A parent sync PR with a stale mono/skia gitlink was reported as ready.'
+    'A parent sync PR with a stale dotnet/skia gitlink was reported as ready.'
 Assert-True ($staleParentSyncPullRequest.Message -match 'expected') `
     'A stale parent sync PR did not explain the expected native commit.'
 $mainSyncPullRequest = Get-IncomingReleasePullRequest `
@@ -2090,9 +2090,9 @@ $incompleteNativeSync = Get-IncomingReleasePullRequest `
     -SkiaSyncBranchSha $skiaSyncSha `
     -ParentSkiaSha $parentSkiaSha
 Assert-Equal 'inconsistent' $incompleteNativeSync.State `
-    'A mono/skia-only sync was not reported as incomplete.'
+    'A native-only sync was not reported as incomplete.'
 Assert-Equal $true $incompleteNativeSync.BlocksRelease `
-    'A mono/skia-only sync did not block a release cut.'
+    'A native-only sync did not block a release cut.'
 Assert-Equal $null (Get-IncomingReleasePullRequest `
     -Maintenance $maintenance `
     -SyncBranchSha '' `
@@ -2243,9 +2243,9 @@ $incompleteNativeSyncBlocksRelease = Get-ReleaseAuditState `
     -TagShas @{ $stableTag = $sha0 } -GitHubReleases @{ $stableTag = $stableRelease } `
     -Delta $realChanges -UpstreamSync $upstreamCurrent -IncomingPullRequest $incompleteNativeSync
 Assert-True (@($incompleteNativeSyncBlocksRelease.Actions.Kind) -contains 'investigate-sync') `
-    'A mono/skia-only sync did not produce an investigation action.'
+    'A native-only sync did not produce an investigation action.'
 Assert-True (@($incompleteNativeSyncBlocksRelease.Actions.Kind) -notcontains 'start') `
-    'A release was recommended while a mono/skia-only sync was incomplete.'
+    'A release was recommended while a native-only sync was incomplete.'
 $blockedBySync = Get-ReleaseAuditState `
     -Line '4.152' -Maintenance $maintenance -Branches @($stable) -Packages @($stablePackage) `
     -TagShas @{ $stableTag = $sha0 } -GitHubReleases @{ $stableTag = $stableRelease } `
@@ -2486,7 +2486,7 @@ $upstreamReport = [regex]::Replace(
     "$([char] 0x1b)\[[0-9;]*m",
     '')
 Assert-True ($upstreamReport -match
-    'Compared with mono/skia:release/4\.152\.x\.') `
+    'Compared with dotnet/skia:release/4\.152\.x\.') `
     'The report did not identify the branch used for the upstream comparison.'
 Assert-True ($upstreamReport -match
     '1 missing') `
@@ -2582,7 +2582,7 @@ Assert-True ($draftReport -match 'not proof it has landed in the release source'
     $draftReport.Contains('(draft,')) `
     'An up-to-date draft sync branch was presented as already merged.'
 $linePr = [pscustomobject] @{
-    Number = 9999; Title = 'Backport release fix'; Url = 'https://github.com/mono/SkiaSharp/pull/9999'
+    Number = 9999; Title = 'Backport release fix'; Url = 'https://github.com/dotnet/SkiaSharp/pull/9999'
     BaseBranch = $maintenance.Branch; HeadBranch = 'backport/test'; IsDraft = $false
 }
 $draftDoesNotBlock.OpenPullRequests = @($linePr, $draftSyncPullRequest)

@@ -4,7 +4,7 @@ description: >
   Check the CI build health and automation status of SkiaSharp across main and
   recent release branches. Collects the last N builds from the AzDO pipeline chain
   (Public plus the combined Build and connected Tests) and all GitHub Actions workflows from
-  mono/SkiaSharp plus the established API-docs publication workflow in
+  dotnet/SkiaSharp plus the established API-docs publication workflow in
   mono/SkiaSharp-API-docs,
   providing a daily dashboard view
   with AI-powered analysis of failures, regressions, and flakes.
@@ -43,7 +43,7 @@ including the current dnceng Build and Tests pipelines.
 
 The collector script requires:
 - **`az` CLI** — authenticated with access to `dnceng-public/public` and `dnceng/internal`
-- **`gh` CLI** — authenticated with read access to `mono/SkiaSharp` and
+- **`gh` CLI** — authenticated with read access to `dotnet/SkiaSharp` and
   `mono/SkiaSharp-API-docs`
 - **Git remotes** — fetched recently so `git branch -r` returns up-to-date release branches
 
@@ -69,32 +69,32 @@ standard Darc/Maestro stages.
 
 | Workflow | Repository | Trigger | Why Track |
 |----------|------------|---------|-----------|
-| Pages - Deploy | mono/SkiaSharp | Push/PR to main | Docs site broken if failing |
-| Pages - Go Live! | mono/SkiaSharp | Workflow dispatch | Docs don't publish if failing |
-| Pages - PR Staging - Cleanup | mono/SkiaSharp | PR close events | Stale staging deploys accumulate |
-| Pages - PR Staging - Sweep Stale | mono/SkiaSharp | Daily (06:00 UTC) | Stale staging deploys accumulate |
-| Sync - Samples | mono/SkiaSharp | Push/PR to `samples/` | Sample projects broken if failing |
-| Tests - Binding Generation Determinism | mono/SkiaSharp | Push/PR | Generated bindings drift undetected |
-| Sync - Skia Submodule | mono/SkiaSharp | Daily (10:30 UTC) | Skia submodule pin goes stale |
-| Sync - Release Notes & API Diffs | mono/SkiaSharp | Push to main + daily | Release notes stop auto-updating |
-| Sync - Skia Upstream | mono/SkiaSharp | Every 6h | Upstream tracking breaks |
-| Fixer - Memory Leak | mono/SkiaSharp | Every 12h | Leak-hunting automation stops |
-| Fixer - Performance | mono/SkiaSharp | Every 12h | Perf-hunting automation stops |
-| Sync - Issue Triage | mono/SkiaSharp | Daily | Triage automation stops |
-| Sync - Issue Template Versions | mono/SkiaSharp | Daily (09:00 UTC) | Bug template advertises stale versions |
-| Sync - Agentic Data | mono/SkiaSharp | Workflow run events | AI workflow data lost |
-| Track - Artifact Sizes | mono/SkiaSharp | Nightly + PR sweep | Package size tracking/PR reports stop |
-| Track - Benchmarks | mono/SkiaSharp | Every 6h | Benchmark trend tracking stops |
-| Release - Prepare | mono/SkiaSharp | Workflow dispatch | Release branches cannot be cut |
-| Release - Finish | mono/SkiaSharp | Workflow dispatch | Releases cannot be finalized |
-| Release - Milestones | mono/SkiaSharp | Workflow dispatch | Milestone reconciliation stops |
-| Update GitHub Release summaries | mono/SkiaSharp | Workflow dispatch | Release bodies go stale |
-| Release - Tooling Tests | mono/SkiaSharp | Push/PR to release tooling | Release scripts regress unnoticed |
-| Automation - Tooling Tests | mono/SkiaSharp | Push/PR to automation tooling | Automation scripts regress unnoticed |
-| PR - Backport | mono/SkiaSharp | PR label/comment | Cherry-picks to release branches fail |
-| PR - Rebase | mono/SkiaSharp | PR comment | PR rebase automation broken |
-| PR - Artifacts Comment | mono/SkiaSharp | Workflow run events | Build links not posted to PRs |
-| Merge Message | mono/SkiaSharp | PR comment events | Merge commit messages not drafted |
+| Pages - Deploy | dotnet/SkiaSharp | Push/PR to main | Docs site broken if failing |
+| Pages - Go Live! | dotnet/SkiaSharp | Workflow dispatch | Docs don't publish if failing |
+| Pages - PR Staging - Cleanup | dotnet/SkiaSharp | PR close events | Stale staging deploys accumulate |
+| Pages - PR Staging - Sweep Stale | dotnet/SkiaSharp | Daily (06:00 UTC) | Stale staging deploys accumulate |
+| Sync - Samples | dotnet/SkiaSharp | Push/PR to `samples/` | Sample projects broken if failing |
+| Tests - Binding Generation Determinism | dotnet/SkiaSharp | Push/PR | Generated bindings drift undetected |
+| Sync - Skia Submodule | dotnet/SkiaSharp | Daily (10:30 UTC) | Skia submodule pin goes stale |
+| Sync - Release Notes & API Diffs | dotnet/SkiaSharp | Push to main + daily | Release notes stop auto-updating |
+| Sync - Skia Upstream | dotnet/SkiaSharp | Every 6h | Upstream tracking breaks |
+| Fixer - Memory Leak | dotnet/SkiaSharp | Every 12h | Leak-hunting automation stops |
+| Fixer - Performance | dotnet/SkiaSharp | Every 12h | Perf-hunting automation stops |
+| Sync - Issue Triage | dotnet/SkiaSharp | Daily | Triage automation stops |
+| Sync - Issue Template Versions | dotnet/SkiaSharp | Daily (09:00 UTC) | Bug template advertises stale versions |
+| Sync - Agentic Data | dotnet/SkiaSharp | Workflow run events | AI workflow data lost |
+| Track - Artifact Sizes | dotnet/SkiaSharp | Nightly + PR sweep | Package size tracking/PR reports stop |
+| Track - Benchmarks | dotnet/SkiaSharp | Every 6h | Benchmark trend tracking stops |
+| Release - Prepare | dotnet/SkiaSharp | Workflow dispatch | Release branches cannot be cut |
+| Release - Finish | dotnet/SkiaSharp | Workflow dispatch | Releases cannot be finalized |
+| Release - Milestones | dotnet/SkiaSharp | Workflow dispatch | Milestone reconciliation stops |
+| Update GitHub Release summaries | dotnet/SkiaSharp | Workflow dispatch | Release bodies go stale |
+| Release - Tooling Tests | dotnet/SkiaSharp | Push/PR to release tooling | Release scripts regress unnoticed |
+| Automation - Tooling Tests | dotnet/SkiaSharp | Push/PR to automation tooling | Automation scripts regress unnoticed |
+| PR - Backport | dotnet/SkiaSharp | PR label/comment | Cherry-picks to release branches fail |
+| PR - Rebase | dotnet/SkiaSharp | PR comment | PR rebase automation broken |
+| PR - Artifacts Comment | dotnet/SkiaSharp | Workflow run events | Build links not posted to PRs |
+| Merge Message | dotnet/SkiaSharp | PR comment events | Merge commit messages not drafted |
 | Go Live | mono/SkiaSharp-API-docs | Workflow dispatch | API reference docs do not publish to Microsoft Learn |
 
 > Schedules above are deliberately imprecise for gh-aw generated `*.lock.yml` workflows

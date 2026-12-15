@@ -55,7 +55,7 @@ namespace SkiaSharp.Views.UWP
 		private bool ignorePixelScaling;
 		private bool isVisible = true;
 
-		// workaround for https://github.com/mono/SkiaSharp/issues/1118
+		// workaround for https://github.com/dotnet/SkiaSharp/issues/1118
 		private int loadUnloadCounter = 0;
 
 		/// <summary>Initializes a new instance of the <see cref="T:SkiaSharp.Views.Windows.SKXamlCanvas" /> class.</summary>

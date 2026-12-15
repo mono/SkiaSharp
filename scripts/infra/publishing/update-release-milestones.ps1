@@ -27,7 +27,7 @@ param(
     [int] $Count = 3,
 
     [ValidatePattern('^[^/]+/[^/]+$')]
-    [string] $Repository = 'mono/SkiaSharp',
+    [string] $Repository = 'dotnet/SkiaSharp',
 
     [string] $PlannedTag = '',
 

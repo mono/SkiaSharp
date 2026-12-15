@@ -12,6 +12,7 @@ Given this variety of users, we’re always careful with how we introduce update
 **Table of Contents**
 
 - [Responsibilities](#responsibilities)
+- [Repository locations](#repository-locations)
 - [Update Cadence](#update-cadence)
 - [Updating Native Skia](#updating-native-skia)
 - [Updating .NET SkiaSharp](#updating-net-skiasharp)
@@ -20,6 +21,28 @@ Given this variety of users, we’re always careful with how we introduce update
 
 
 ---
+
+## Repository locations
+
+The GitHub repositories are [`dotnet/SkiaSharp`](https://github.com/dotnet/SkiaSharp)
+and [`dotnet/skia`](https://github.com/dotnet/skia). After pulling the updated
+`.gitmodules`, users of existing checkouts can update the clone and submodule URLs:
+
+```bash
+git remote set-url origin https://github.com/dotnet/SkiaSharp.git
+git submodule sync --recursive
+```
+
+If `origin` points to your fork, update the upstream remote instead. Update any
+internal Azure Git remote to `https://dev.azure.com/dnceng/internal/_git/dotnet-SkiaSharp`.
+Release branches need the matching `.gitmodules`, `cgmanifest.json`, and internal
+pipeline changes backported together so native checkout and its credentials use
+`internal/dotnet-skia`.
+
+The public Azure pipeline `mono-SkiaSharp` (definition 345), the
+[SkiaSharp Backlog](https://github.com/orgs/mono/projects/1), and the issue cache
+keys retain their existing names. Changing those destinations requires separate
+service or data migration.
 
 ## Responsibilities
 
@@ -44,7 +67,7 @@ The process of triage is mostly a quick read and apply some labels. There is an 
 > An AI agent now assists with triage. The **Sync - Issue Triage** workflow
 > (source: `.github/workflows/auto-triage.md`) classifies new issues, applies
 > labels, and updates the backlog project board. It runs daily and on issue
-> events: https://github.com/mono/SkiaSharp/actions/workflows/auto-triage.lock.yml
+> events: https://github.com/dotnet/SkiaSharp/actions/workflows/auto-triage.lock.yml
 
 
 ### PR Reviews

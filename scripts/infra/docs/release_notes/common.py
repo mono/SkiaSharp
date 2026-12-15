@@ -13,7 +13,9 @@ from dataclasses import dataclass
 # summaries belong to. Matches ``scripts/infra/docs/release-notes-data.py``'s
 # ``REPO`` -- kept as a separate literal here so this package has no required
 # import-time dependency on that sibling.
-REPO = "mono/SkiaSharp"
+REPO = "dotnet/SkiaSharp"
+# Existing release-note facts contain the pre-transfer compare URLs.
+LEGACY_REPO = "mono/SkiaSharp"
 
 # Bump together with ``scripts/infra/docs/release-notes-data.py``'s
 # ``_DATA_JSON_FORMAT_VERSION`` -- a test in this package's ``tests/`` folder

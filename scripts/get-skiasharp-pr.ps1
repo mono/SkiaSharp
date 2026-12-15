@@ -52,7 +52,7 @@
 
 .EXAMPLE
     Piped execution
-    iex "& { $(irm https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 1234"
+    iex "& { $(irm https://raw.githubusercontent.com/dotnet/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 1234"
 
 .NOTES
     No authentication required - SkiaSharp builds are public.

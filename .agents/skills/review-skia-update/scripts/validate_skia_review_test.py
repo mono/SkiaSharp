@@ -16,7 +16,7 @@ def make_report(old_branch, new_branch):
             "schemaVersion": "1.0",
             "skiaPrNumber": 1,
             "skiasharpPrNumber": 2,
-            "repo": "mono/skia",
+            "repo": "dotnet/skia",
             "oldUpstreamBranch": old_branch,
             "upstreamBranch": new_branch,
             "analyzedAt": "2026-01-01T00:00:00Z",

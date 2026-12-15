@@ -200,7 +200,12 @@ def validate_shipment(shipment: object) -> list[str]:
         if previous is not None
         else None
     )
-    if changelog_url != expected_changelog:
+    legacy_changelog = (
+        "https://github.com/{}/compare/{}...{}".format(common.LEGACY_REPO, previous_tag, tag)
+        if previous is not None
+        else None
+    )
+    if changelog_url not in (expected_changelog, legacy_changelog):
         errors.append(
             "shipment {} changelog_url for previous_tag {!r} is {!r}; expected {!r}".format(
                 tag, previous_tag, changelog_url, expected_changelog

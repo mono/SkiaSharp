@@ -27,7 +27,7 @@ on:
         required: false
         type: string
       target_branch:
-        description: "Optional mono/SkiaSharp base branch override. A release/<major>.<milestone>.x value must match the target milestone and selects that release line with its paired mono/skia release base. Empty uses normal main/release detection."
+        description: "Optional dotnet/SkiaSharp base branch override. A release/<major>.<milestone>.x value must match the target milestone and selects that release line with its paired dotnet/skia release base. Empty uses normal main/release detection."
         required: false
         type: string
 
@@ -72,8 +72,8 @@ on:
       run: |
         {
           echo "### Skia sync: ${MODE} m${CURRENT} -> m${TARGET}"
-          echo "- mono/SkiaSharp base: \`${BASE}\`"
-          echo "- mono/skia base: \`${SKIA_BASE}\`"
+          echo "- dotnet/SkiaSharp base: \`${BASE}\`"
+          echo "- dotnet/skia base: \`${SKIA_BASE}\`"
           echo "- skip: ${SKIP}"
         } >>"$GITHUB_STEP_SUMMARY"
 
@@ -163,7 +163,7 @@ concurrency:
 tools:
   github:
     toolsets: [repos, pull_requests]
-    allowed-repos: ["mono/skia", "mono/skiasharp"]
+    allowed-repos: ["dotnet/skia", "dotnet/skiasharp"]
     min-integrity: none
   bash: ["*"]
   edit:
@@ -395,7 +395,7 @@ post-steps:
       python3 "$SKIA_SYNC_SKILL_DIR/scripts/update_versions.py" --repo-root "$GITHUB_WORKSPACE"
 
       if ! git -C externals/skia diff --quiet || ! git -C externals/skia diff --cached --quiet; then
-        echo "::error::The finalizer changed mono/skia; the agent did not commit its native work."
+        echo "::error::The finalizer changed dotnet/skia; the agent did not commit its native work."
         exit 1
       fi
 
@@ -462,7 +462,7 @@ engineering process. Load one numbered phase reference at a time from the same d
 | Target milestone | `${{ needs.pre_activation.outputs.target }}` |
 | Upstream ref | `${{ needs.pre_activation.outputs.upstream_ref }}` |
 | Parent base | `${{ needs.pre_activation.outputs.base_branch }}` |
-| mono/skia base | `${{ needs.pre_activation.outputs.skia_base_branch }}` |
+| dotnet/skia base | `${{ needs.pre_activation.outputs.skia_base_branch }}` |
 | Shared head branch | `${{ needs.pre_activation.outputs.head_branch }}` |
 | Release-line mode | `${{ needs.pre_activation.outputs.is_release }}` |
 | Build target | `linux / x64` |

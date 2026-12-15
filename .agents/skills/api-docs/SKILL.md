@@ -10,7 +10,7 @@ metadata:
 
 # API Documentation
 
-Write and review the public API prose that `mono/SkiaSharp` owns. C# `///`
+Write and review the public API prose that `dotnet/SkiaSharp` owns. C# `///`
 comments on public declarations are authoritative. Managed builds generate
 compiler XML from those comments and package it beside the managed assemblies.
 

@@ -54,7 +54,7 @@ jobs:
     variables:
       DOTNET_NOLOGO: true
       ${{ if eq(variables['System.TeamProject'], 'internal') }}:
-        SKIA_GIT_OPTIONS: --config-env=http.https://dev.azure.com/dnceng/internal/_git/mono-skia.extraheader=SKIA_MIRROR_AUTH_HEADER
+        SKIA_GIT_OPTIONS: --config-env=http.https://dev.azure.com/dnceng/internal/_git/dotnet-skia.extraheader=SKIA_MIRROR_AUTH_HEADER
       ${{ else }}:
         SKIA_GIT_OPTIONS: ''
       ${{ if ne(parameters.buildAgent.variables, '') }}:
@@ -90,7 +90,7 @@ jobs:
 
     steps:
       - ${{ if eq(variables['System.TeamProject'], 'internal') }}:
-        - pwsh: git config --global --replace-all url.https://dev.azure.com/dnceng/internal/_git/mono-skia.insteadOf https://github.com/mono/skia.git
+        - pwsh: git config --global --replace-all url.https://dev.azure.com/dnceng/internal/_git/dotnet-skia.insteadOf https://github.com/dotnet/skia.git
           displayName: Configure internal Skia mirror
 
       - pwsh: if ($IsLinux -or $IsMacOS) { df -h } else { Get-Volume }

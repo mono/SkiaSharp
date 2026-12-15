@@ -3,7 +3,7 @@ using BenchmarkDotNet.Attributes;
 namespace SkiaSharp.Benchmarks.Tracking;
 
 // Isolates the CPU raster-pipeline image-sampling slowdown from
-// https://github.com/mono/SkiaSharp/issues/4421 (PR #4428 re-enables the fix).
+// https://github.com/dotnet/SkiaSharp/issues/4421 (PR #4428 re-enables the fix).
 //
 // Since Skia milestone 146 removed the default SK_ENABLE_LEGACY_SHADERCONTEXT define,
 // SkShaderBase::makeContext() returns nullptr for every shader, so SkBlitter::Choose,

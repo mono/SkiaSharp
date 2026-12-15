@@ -121,7 +121,7 @@ T=$(az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 
 SHA=$(git rev-parse HEAD); REF=refs/heads/<branch>
 # 1. Mirror the branch (the internal repo is not updated from GitHub PR branches)
 git -c http.extraheader="AUTHORIZATION: bearer $T" push \
-  https://dev.azure.com/dnceng/internal/_git/mono-SkiaSharp $SHA:$REF
+  https://dev.azure.com/dnceng/internal/_git/dotnet-SkiaSharp $SHA:$REF
 # 2. Package build; its completion triggers a tests run with the fresh packages
 curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
   "https://dev.azure.com/dnceng/internal/_apis/pipelines/1642/runs?api-version=7.1" \

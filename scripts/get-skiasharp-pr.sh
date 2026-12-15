@@ -62,8 +62,9 @@ EXAMPLES:
     ./get-skiasharp-pr.sh 1234 --install-path ~/my-skiasharp
     ./get-skiasharp-pr.sh 1234 --list
 
-    # One-liner (no repo clone needed):
-    curl -fsSL https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.sh | bash -s -- 1234
+    # Without cloning the repository:
+    curl -fsSL -o get-skiasharp-pr.sh https://raw.githubusercontent.com/dotnet/SkiaSharp/main/scripts/get-skiasharp-pr.sh
+    bash get-skiasharp-pr.sh 1234
 
     # Then add as NuGet source:
     dotnet nuget add source ~/.skiasharp/hives/pr-1234/packages --name skiasharp-pr-1234

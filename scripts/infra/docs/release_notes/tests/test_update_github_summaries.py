@@ -23,7 +23,7 @@ def _release_info(tag, body):
         is_prerelease=False,
         target_commitish="main",
         body=body,
-        url="https://github.com/mono/SkiaSharp/releases/tag/{}".format(tag),
+        url="https://github.com/dotnet/SkiaSharp/releases/tag/{}".format(tag),
     )
 
 
@@ -68,7 +68,7 @@ def _shipment(**overrides):
         "previous_tag": "v4.150.2",
         "target_sha": "a" * 40,
         "date": "2026-01-01",
-        "changelog_url": "https://github.com/mono/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1",
+        "changelog_url": "https://github.com/dotnet/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1",
         "prs": [4294],
         "attributions": [
             {"display": "@contributor", "kind": "human", "first_time": True}
@@ -87,7 +87,7 @@ def _data(*, shipments=None, format_version=common.DATA_FORMAT, **overrides):
         "prs": {
             "4294": {
                 "title": "A shipped change",
-                "url": "https://github.com/mono/SkiaSharp/pull/4294",
+                "url": "https://github.com/dotnet/SkiaSharp/pull/4294",
                 "author": "contributor",
                 "community": True,
                 "first_time_contributor": True,
@@ -185,7 +185,7 @@ class SelectCandidatesTests(unittest.TestCase):
                     channel="stable",
                     label="Stable",
                     changelog_url=(
-                        "https://github.com/mono/SkiaSharp/compare/"
+                        "https://github.com/dotnet/SkiaSharp/compare/"
                         "v4.150.2...v4.151.0"
                     ),
                 ),
@@ -336,7 +336,7 @@ class UpdateReleasesTests(unittest.TestCase):
             label="Stable",
             previous_tag="v4.150.1",
             changelog_url=(
-                "https://github.com/mono/SkiaSharp/compare/v4.150.1...v4.150.2"
+                "https://github.com/dotnet/SkiaSharp/compare/v4.150.1...v4.150.2"
             ),
         )
         summary = updater.render_managed_summary(candidate)
@@ -441,8 +441,11 @@ class UpdateReleasesTests(unittest.TestCase):
 
 
 class RenderManagedSummaryTests(unittest.TestCase):
-    def test_expands_release_links_marker_into_deterministic_links(self):
-        shipment = _shipment()
+    def test_renders_canonical_links_from_pre_transfer_release_data(self):
+        shipment = _shipment(
+            changelog_url="https://github.com/mono/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1"
+        )
+        self.assertEqual(updater.shipments_module.validate_shipment(shipment), [])
         candidate = updater.Candidate(
             tag=shipment["tag"],
             prose_path=Path("prose.json"),
@@ -453,9 +456,9 @@ class RenderManagedSummaryTests(unittest.TestCase):
         )
         rendered = updater.render_managed_summary(candidate)
         self.assertIn("nuget.org/packages/SkiaSharp/4.151.0-preview.1", rendered)
-        self.assertIn("mono.github.io/SkiaSharp/docs/releases/4.151.0.html", rendered)
+        self.assertIn("dotnet.github.io/SkiaSharp/docs/releases/4.151.0.html", rendered)
         self.assertIn(
-            "github.com/mono/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1", rendered
+            "github.com/dotnet/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1", rendered
         )
         self.assertNotIn(updater.safety.RELEASE_LINKS_MARKER, rendered)
 
@@ -499,7 +502,7 @@ class MainEndToEndTests(unittest.TestCase):
         with mock.patch.object(GH, "RestGitHubClient", return_value=fake_client):
             exit_code = updater.main([
                 "--event", "push",
-                "--repository", "mono/SkiaSharp",
+                "--repository", "dotnet/SkiaSharp",
                 "--root", str(self.fixture.root),
             ])
         self.assertEqual(exit_code, 0)

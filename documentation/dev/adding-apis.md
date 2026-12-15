@@ -2,7 +2,7 @@
 
 This guide walks through the process of exposing new Skia C++ functionality in C#.
 
-The C API layer is maintained in the [mono/skia](https://github.com/mono/skia) fork. Changes are upstreamed to Google when appropriate.
+The C API layer is maintained in the [dotnet/skia](https://github.com/dotnet/skia) fork. Changes are upstreamed to Google when appropriate.
 
 ## Process Overview
 

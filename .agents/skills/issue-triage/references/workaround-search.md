@@ -75,7 +75,7 @@ for f in glob.glob('output/ai-triage/*/triage.json'):
 GitHub issue comments are available directly from `gh issue view --json comments` or GitHub MCP issue/PR tools.
 
 ```bash
-gh search issues "repo:mono/SkiaSharp state:closed KEYWORD1 KEYWORD2" --limit 20 \
+gh search issues "repo:dotnet/SkiaSharp state:closed KEYWORD1 KEYWORD2" --limit 20 \
   --json number,title,url
 ```
 
@@ -88,14 +88,14 @@ SIGNALS = ['workaround', 'solved', 'fixed it', 'i resolved', 'as a workaround',
 
 search = subprocess.check_output([
     'gh', 'search', 'issues',
-    f"repo:mono/SkiaSharp state:closed {' '.join(KEYWORDS)}",
+    f"repo:dotnet/SkiaSharp state:closed {' '.join(KEYWORDS)}",
     '--limit', '20', '--json', 'number,title'
 ], text=True)
 
 for d in json.loads(search):
     detail = subprocess.check_output([
         'gh', 'issue', 'view', str(d['number']),
-        '--repo', 'mono/SkiaSharp',
+        '--repo', 'dotnet/SkiaSharp',
         '--json', 'comments'
     ], text=True)
     comments = json.loads(detail).get('comments', [])
@@ -112,8 +112,8 @@ for d in json.loads(search):
 **Direct GitHub search**:
 
 ```bash
-gh search issues "SKImage FromEncoded crash" --repo mono/SkiaSharp --state closed --limit 10
-gh issue view {N} --repo mono/SkiaSharp --json comments \
+gh search issues "SKImage FromEncoded crash" --repo dotnet/SkiaSharp --state closed --limit 10
+gh issue view {N} --repo dotnet/SkiaSharp --json comments \
   --jq '.comments[] | select(.body | test("workaround|solved|fixed"; "i")) | {author: .author.login, body: .body[:300]}'
 ```
 

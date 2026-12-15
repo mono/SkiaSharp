@@ -11,7 +11,7 @@ on:
         default: main
         type: string
       skia_branch:
-        description: "mono/skia branch to sync from"
+        description: "dotnet/skia branch to sync from"
         required: false
         default: skiasharp
         type: string
@@ -66,28 +66,23 @@ jobs:
           SKIA_URL=$(git config -f .gitmodules --get submodule.externals/skia.url)
           EXPECTED_SKIA_SHA=$(git ls-remote --exit-code --heads "$SKIA_URL" "refs/heads/$SKIA_BRANCH" | awk '{print $1}')
           if [ "$SKIA_SHA" != "$EXPECTED_SKIA_SHA" ]; then
-            echo "Checked out $SKIA_SHA, but mono/skia branch $SKIA_BRANCH points to $EXPECTED_SKIA_SHA"
+            echo "Checked out $SKIA_SHA, but dotnet/skia branch $SKIA_BRANCH points to $EXPECTED_SKIA_SHA"
             exit 1
           fi
 
-          MANIFEST_MATCHES=$(jq '[.registrations[] | select(
-            .component.type == "git"
-            and .component.git.repositoryUrl == "https://github.com/mono/skia.git"
-          )] | length' cgmanifest.json)
-
-          if [ "$MANIFEST_MATCHES" -ne 1 ]; then
-            echo "Expected exactly one mono/skia git registration in cgmanifest.json, found $MANIFEST_MATCHES"
-            exit 1
-          fi
-
+          # Older target branches may still register the pre-transfer URL.
           TMP=$(mktemp)
-          jq --arg sha "$SKIA_SHA" '
-            (.registrations[]
-              | select(
-                .component.type == "git"
-                and .component.git.repositoryUrl == "https://github.com/mono/skia.git"
-              )
-              | .component.git.commitHash) = $sha
+          jq --arg sha "$SKIA_SHA" --arg url "https://github.com/dotnet/skia.git" '
+            def skia:
+              .component.type == "git"
+              and (.component.git.repositoryUrl == $url
+                   or .component.git.repositoryUrl == "https://github.com/mono/skia.git");
+            if ([.registrations[] | select(skia)] | length) != 1 then
+              error("Expected exactly one Skia git registration in cgmanifest.json")
+            else
+              (.registrations[] | select(skia) | .component.git) |=
+                (.repositoryUrl = $url | .commitHash = $sha)
+            end
           ' cgmanifest.json > "$TMP"
           mv "$TMP" cgmanifest.json
 
@@ -154,11 +149,11 @@ jobs:
           fi
 
           TITLE="Sync Skia submodule and cgmanifest into $TARGET_BRANCH"
-          BODY="Automated update of the \`externals/skia/\` submodule to track \`mono/skia\`'s \`$SKIA_BRANCH\` branch.
+          BODY="Automated update of the \`externals/skia/\` submodule to track \`dotnet/skia\`'s \`$SKIA_BRANCH\` branch.
 
           This pull request targets the \`$TARGET_BRANCH\` branch in \`${{ github.repository }}\`.
 
-          The \`mono/skia\` git registration in \`cgmanifest.json\` is derived from the checked-out submodule SHA. The workflow opens a PR when either the submodule pointer or manifest hash changes, so it also repairs manifest drift.
+          The \`dotnet/skia\` git registration in \`cgmanifest.json\` is derived from the checked-out submodule SHA. The workflow opens a PR when either the submodule pointer or manifest hash changes, so it also repairs manifest drift.
 
           Created by [auto-skia-submodule-sync](https://github.com/${{ github.repository }}/actions/workflows/auto-skia-submodule-sync.yml)."
 

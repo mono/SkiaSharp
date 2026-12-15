@@ -5,7 +5,7 @@ Usage:
     ci-progress.py TARGET [--out-dir DIR] [--watch SECONDS] [--scan N]
 
 TARGET syntax (unambiguous):
-    5909 | #5909 | pr:5909          GitHub pull request in mono/SkiaSharp
+    5909 | #5909 | pr:5909          GitHub pull request in dotnet/SkiaSharp
     release/4.123.x | branch:NAME    branch name (anything not matched below)
     commit:SHA | <7-40 hex chars>    commit (a hex string with at least one letter)
     build:ID | <AzDO build URL>      Azure DevOps build in dnceng/internal or dnceng-public/public
@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
-REPO = "mono/SkiaSharp"
+REPO = "dotnet/SkiaSharp"
 
 
 def _load_ci_status():

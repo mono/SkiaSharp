@@ -82,7 +82,7 @@ assert_resolved() {
 MANIFEST_JSON=$(git -C "$GITHUB_WORKSPACE" show "${HEAD_BRANCH}:cgmanifest.json")
 MANIFEST_SKIA_HEAD=$(jq -er '
   .registrations[]
-  | select(.component.git.repositoryUrl == "https://github.com/mono/skia.git")
+  | select(.component.git.repositoryUrl == "https://github.com/dotnet/skia.git")
   | .component.git.commitHash
 ' <<<"$MANIFEST_JSON")
 MANIFEST_UPSTREAM_SHA=$(jq -er '
@@ -129,7 +129,7 @@ SS_BASE="$BASE_BRANCH"
 SKIA_BASE="$SKIA_BASE_BRANCH"
 IS_RELEASE="${IS_RELEASE:-false}"
 UPDATED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-WORKFLOW_LINK="[skia-upstream-sync](https://github.com/${GITHUB_REPOSITORY:-mono/SkiaSharp}/actions/workflows/auto-skia-sync.lock.yml)"
+WORKFLOW_LINK="[skia-upstream-sync](https://github.com/${GITHUB_REPOSITORY:-dotnet/SkiaSharp}/actions/workflows/auto-skia-sync.lock.yml)"
 
 python3 "$SKILL_DIR/scripts/audit_fork_patches.py" \
   --skia-root "$GITHUB_WORKSPACE/externals/skia" \
@@ -169,7 +169,7 @@ else
   IS_MILESTONE_BUMP=true
 fi
 if [[ "$IS_RELEASE" == "true" ]]; then
-  SS_BODY_INTRO+=" Targeting release branch \`${SS_BASE}\` (mono/skia \`${SKIA_BASE}\`)."
+  SS_BODY_INTRO+=" Targeting release branch \`${SS_BASE}\` (dotnet/skia \`${SKIA_BASE}\`)."
 fi
 
 require_branch() {
@@ -286,7 +286,7 @@ Requires {{COMPANION_PR_URL}}
 
 - [x] Targets the `{{BASE_BRANCH}}` branch
 - [x] `Changes` above lists every added/changed C API export or states that none changed
-- [x] Companion `mono/SkiaSharp` PR linked above
+- [x] Companion `dotnet/SkiaSharp` PR linked above
 
 _Last rendered by the sync workflow: {{UPDATED_AT}}_
 EOF
@@ -361,7 +361,7 @@ Requires {{COMPANION_PR_URL}}
 - [x] Tests added or updated when behavior required them, or the report explains why not
 - [x] `Changes` above lists all public API and behavioral changes or states that none changed
 - [{{DOCS_FOLLOWUP_CHECK}}] Documentation follow-up filed, or no public API changed
-- [x] Companion `mono/skia` PR linked above and bindings regenerated
+- [x] Companion `dotnet/skia` PR linked above and bindings regenerated
 
 _Last rendered by the sync workflow: {{UPDATED_AT}}_
 EOF
@@ -454,29 +454,29 @@ apply_labels() {
   gh api --method POST "repos/${repo}/issues/${pr}/labels" --input "$request" >/dev/null
 }
 
-echo "Pushing $BRANCH to mono/skia and mono/SkiaSharp with guarded leases..."
+echo "Pushing $BRANCH to dotnet/skia and dotnet/SkiaSharp with guarded leases..."
 git -C "$GITHUB_WORKSPACE/externals/skia" rev-parse --verify "origin/${SKIA_BASE}^{commit}" >/dev/null
 git -C "$GITHUB_WORKSPACE" rev-parse --verify "origin/${SS_BASE}^{commit}" >/dev/null
-push_branch "$GITHUB_WORKSPACE/externals/skia" mono/skia
-push_branch "$GITHUB_WORKSPACE" mono/SkiaSharp
+push_branch "$GITHUB_WORKSPACE/externals/skia" dotnet/skia
+push_branch "$GITHUB_WORKSPACE" dotnet/SkiaSharp
 
 SKIA_BODY="$ARTIFACT_DIR/skia-pr-body.md"
 SS_BODY="$ARTIFACT_DIR/skiasharp-pr-body.md"
 
 render_skia_body "Pending companion PR creation in this workflow run." "$SKIA_BODY"
-SKIA_PR=$(ensure_pr mono/skia "$SKIA_BASE" "$SKIA_TITLE" "$SKIA_BODY")
-SKIA_PR_URL="https://github.com/mono/skia/pull/${SKIA_PR}"
+SKIA_PR=$(ensure_pr dotnet/skia "$SKIA_BASE" "$SKIA_TITLE" "$SKIA_BODY")
+SKIA_PR_URL="https://github.com/dotnet/skia/pull/${SKIA_PR}"
 
 render_skiasharp_body "$SKIA_PR_URL" "$SS_BODY"
-SS_PR=$(ensure_pr mono/SkiaSharp "$SS_BASE" "$SS_TITLE" "$SS_BODY")
-SS_PR_URL="https://github.com/mono/SkiaSharp/pull/${SS_PR}"
+SS_PR=$(ensure_pr dotnet/SkiaSharp "$SS_BASE" "$SS_TITLE" "$SS_BODY")
+SS_PR_URL="https://github.com/dotnet/SkiaSharp/pull/${SS_PR}"
 
 render_skia_body "$SS_PR_URL" "$SKIA_BODY"
 render_skiasharp_body "$SKIA_PR_URL" "$SS_BODY"
-patch_pr mono/skia "$SKIA_PR" "$SKIA_TITLE" "$SKIA_BODY"
-patch_pr mono/SkiaSharp "$SS_PR" "$SS_TITLE" "$SS_BODY"
-apply_labels mono/skia "$SKIA_PR"
-apply_labels mono/SkiaSharp "$SS_PR"
+patch_pr dotnet/skia "$SKIA_PR" "$SKIA_TITLE" "$SKIA_BODY"
+patch_pr dotnet/SkiaSharp "$SS_PR" "$SS_TITLE" "$SS_BODY"
+apply_labels dotnet/skia "$SKIA_PR"
+apply_labels dotnet/SkiaSharp "$SS_PR"
 
 echo "Created or updated reciprocal draft PRs:"
 echo "  $SKIA_PR_URL"

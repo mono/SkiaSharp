@@ -74,8 +74,8 @@ crash. `GC.KeepAlive(this)` after reading keeps the owner rooted.
 work for every lookup. The result may be stable for the relevant type or registry entry, but that
 is an invariant to establish, not an assumption.
 
-**Historical case:** [#4629](https://github.com/mono/SkiaSharp/issues/4629) and
-[#4630](https://github.com/mono/SkiaSharp/pull/4630) found that the global `HandleDictionary`
+**Historical case:** [#4629](https://github.com/dotnet/SkiaSharp/issues/4629) and
+[#4630](https://github.com/dotnet/SkiaSharp/pull/4630) found that the global `HandleDictionary`
 path re-evaluated a per-type reflection predicate for each `GetInstance`/`GetOrAddObject` call.
 PR #4630 cached that type-invariant registration decision, removing repeated work while preserving
 the existing behavior.

@@ -2,7 +2,7 @@ using BenchmarkDotNet.Attributes;
 
 namespace SkiaSharp.Benchmarks.Tracking;
 
-// Reproduces the hot path from https://github.com/mono/SkiaSharp/issues/4421:
+// Reproduces the hot path from https://github.com/dotnet/SkiaSharp/issues/4421:
 // software (CPU) rasterization of a *scaled* bitmap on an N32 + SrcOver surface.
 // A scaled DrawBitmap needs a bitmap shader context; from Skia milestone 146
 // (SK_ENABLE_LEGACY_SHADERCONTEXT removed) that falls back from the fast legacy

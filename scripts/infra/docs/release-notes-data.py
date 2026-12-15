@@ -109,7 +109,7 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 
-REPO = "mono/SkiaSharp"
+REPO = "dotnet/SkiaSharp"
 RELEASES_DIR = Path("documentation/docfx/releases")
 
 # Make the sibling ``release_notes`` package importable regardless of how this
@@ -129,13 +129,15 @@ from release_notes import shipments as _release_shipments  # noqa: E402
 # out of the working-tree patch the Prepare job hands to the Polish agent.
 DEFAULT_POLISH_LIST = Path("output/files-to-polish.txt")
 
+# Old PR bodies still use the pre-transfer slug.
+_SKIA_PR_URL = r"https?://github\.com/(?:dotnet|mono)/skia/pull/(\d+)"
 SKIA_PR_PATTERNS = [
-    re.compile(r"(?:companion|related)\s+(?:skia\s+)?pr[:\s]+https?://github\.com/mono/skia/pull/(\d+)", re.IGNORECASE),
-    re.compile(r"https?://github\.com/mono/skia/pull/(\d+)"),
-    re.compile(r"mono/skia#(\d+)"),
+    re.compile(r"(?:companion|related)\s+(?:skia\s+)?pr[:\s]+" + _SKIA_PR_URL, re.IGNORECASE),
+    re.compile(_SKIA_PR_URL, re.IGNORECASE),
+    re.compile(r"\b(?:dotnet|mono)/skia#(\d+)", re.IGNORECASE),
 ]
 
-# A skia bump commit in mono/skia names its own PR in its subject, either as a
+# A skia bump commit in dotnet/skia names its own PR in its subject, either as a
 # squash "(#N)" suffix or a "Merge pull request #N" merge subject. Used to
 # recover the companion link locally from the submodule when the SkiaSharp PR
 # body didn't spell it out (see resolve_skia_links).
@@ -145,7 +147,7 @@ _SKIA_SELF_PR_PATTERNS = [
 ]
 _SKIA_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 SKIA_SUBMODULE = Path("externals/skia")
-SKIA_REMOTE_URL = "https://github.com/mono/skia.git"
+SKIA_REMOTE_URL = "https://github.com/dotnet/skia.git"
 
 # Noreply email pattern: {id}+{username}@users.noreply.github.com
 _NOREPLY_RE = re.compile(r"^\d+\+(.+)@users\.noreply\.github\.com$")
@@ -1039,7 +1041,7 @@ def _ensure_skia_repo():
 
 def resolve_skia_links(prs):
     # type: (list[dict]) -> list[dict]
-    """Fill in companion mono/skia PR numbers for skia-bump PRs, purely locally.
+    """Fill in companion dotnet/skia PR numbers for skia-bump PRs, purely locally.
 
     Most SkiaSharp PRs that bump the ``externals/skia`` submodule don't spell out
     the companion PR in their body (dependency bumps, milestone merges). For
@@ -2103,7 +2105,7 @@ def get_prs_from_diff(from_ref, to_ref, paths=None):
         # Title is the subject minus the PR ref
         title = re.sub(r"\s*\(#\d+\)\s*$", "", subject)
 
-        # A companion mono/skia PR link, if the body references one. Parsed
+        # A companion dotnet/skia PR link, if the body references one. Parsed
         # locally from the body — no network — so it stays a cheap hint for the
         # AI when writing notes about Skia bumps.
         skia_pr = None
@@ -2272,7 +2274,7 @@ def build_data_json(prs, metadata):
         "nuget_url": nuget_url,
         "preview_nuget_url": preview_nuget,
         "github_release_url": (
-            "https://github.com/mono/SkiaSharp/releases/tag/v{}".format(version)
+            "https://github.com/dotnet/SkiaSharp/releases/tag/v{}".format(version)
             if status == "stable" else None),
     }
     # HarfBuzz never releases on its own — it ships inside a SkiaSharp release
@@ -2284,7 +2286,7 @@ def build_data_json(prs, metadata):
         banner["date"] = None
         banner["ships_with"] = ships
         banner["github_release_url"] = (
-            "https://github.com/mono/SkiaSharp/releases/tag/v{}".format(ships["version"])
+            "https://github.com/dotnet/SkiaSharp/releases/tag/v{}".format(ships["version"])
             if ships.get("version") and status == "stable" else None)
 
     # Flat PR map + community flag (renderer derives ❤️ credit from this).

@@ -16,7 +16,7 @@ change milestones, start fixes, or create schedules.
 
 ## 1. Choose a small batch
 
-Use the requested repository, defaulting to `mono/SkiaSharp`. Unless overridden:
+Use the requested repository, defaulting to `dotnet/SkiaSharp`. Unless overridden:
 
 - Look back 40 days, calculating the UTC cutoff at run time.
 - Review at most 10 open issues updated in that window, newest updated first,
@@ -49,7 +49,7 @@ Search PRs by issue reference **and independently** by distinctive symbols,
 errors and behavior. For example:
 
 ```bash
-gh pr list --repo mono/SkiaSharp --state all \
+gh pr list --repo dotnet/SkiaSharp --state all \
   --search '"distinctive symbol or error"' --limit 10 \
   --json number,title,state,isDraft,mergedAt,mergeCommit,url
 ```
@@ -100,7 +100,7 @@ milestones, roll-forward and closures:
 pwsh -NoLogo -NoProfile -File scripts/infra/publishing/update-release-milestones.ps1
 ```
 
-Then compare `gh api 'repos/mono/SkiaSharp/milestones?state=all' --paginate`
+Then compare `gh api 'repos/dotnet/SkiaSharp/milestones?state=all' --paginate`
 with `git tag -l 'v*'` (strip the build suffix, e.g. `v4.159.0-rc.1.26567.13`
 -> `4.159.0-rc.1`) and report only anomalies:
 

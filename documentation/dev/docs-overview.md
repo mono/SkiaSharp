@@ -8,11 +8,11 @@ release-note and API-diff specification.
 
 | Artifact | Source of truth | Owner |
 |---|---|---|
-| Conceptual site documentation | `documentation/docfx/guides/` | `mono/SkiaSharp` |
-| Public API prose | C# `///` comments in `binding/` and `source/` | `mono/SkiaSharp` |
-| Compiler XML and package sidecars | Managed build output; adjacent to `lib/<tfm>` and `ref/<tfm>` assemblies | `mono/SkiaSharp` |
+| Conceptual site documentation | `documentation/docfx/guides/` | `dotnet/SkiaSharp` |
+| Public API prose | C# `///` comments in `binding/` and `source/` | `dotnet/SkiaSharp` |
+| Compiler XML and package sidecars | Managed build output; adjacent to `lib/<tfm>` and `ref/<tfm>` assemblies | `dotnet/SkiaSharp` |
 | ECMA/mdoc API reference and Microsoft Learn | Package/XML/media inputs | `mono/SkiaSharp-API-docs` |
-| Release notes and public API diffs | `documentation/docfx/releases/` | `mono/SkiaSharp` |
+| Release notes and public API diffs | `documentation/docfx/releases/` | `dotnet/SkiaSharp` |
 
 ## Public API documentation flow
 

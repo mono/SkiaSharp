@@ -20,7 +20,7 @@ import time
 import urllib.error
 import urllib.request
 
-USER_AGENT = "skiasharp-perf-tracker/1.0 (+https://github.com/mono/SkiaSharp)"
+USER_AGENT = "skiasharp-perf-tracker/1.0 (+https://github.com/dotnet/SkiaSharp)"
 
 # SkiaSharp package feeds.
 EAP_INDEX_URL = (

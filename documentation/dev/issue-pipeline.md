@@ -25,6 +25,10 @@ the next run to continue the older-issue rotation and avoid repeating findings.
 
 ## Data cache layout (handoff mechanism)
 
+`repos/mono-SkiaSharp` is a storage key on `docs-data-cache`, not a GitHub
+repository reference. Keep it when working with `dotnet/SkiaSharp` so existing
+triage and reproduction results are still found.
+
 All three skills should prefer the local cache worktree when available:
 
 ```bash

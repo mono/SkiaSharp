@@ -46,7 +46,7 @@ SkiaSharp is available as a convenient NuGet package, to use install the package
 nuget install SkiaSharp
 ```
 
-_Because there are multiple distros of Linux, and we cannot possibly support them all, we have a separate NuGet package that will contain the supported binaries for a few distros: [SkiaSharp.NativeAssets.Linux](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux). ([distros](https://github.com/mono/SkiaSharp/issues/453)) ([more info](https://github.com/mono/SkiaSharp/issues/312))_
+_Because there are multiple distros of Linux, and we cannot possibly support them all, we have a separate NuGet package that will contain the supported binaries for a few distros: [SkiaSharp.NativeAssets.Linux](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux). ([distros](https://github.com/dotnet/SkiaSharp/issues/453)) ([more info](https://github.com/dotnet/SkiaSharp/issues/312))_
 
 There is also an early access feed that you can use to get the latest and greatest, before it goes out to the public:
 
@@ -77,8 +77,8 @@ For comprehensive documentation:
 
 ## Contributors
 
-<a href="https://github.com/mono/SkiaSharp/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=mono/SkiaSharp" />
+<a href="https://github.com/dotnet/SkiaSharp/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=dotnet/SkiaSharp" />
 </a>
 
 

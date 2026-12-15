@@ -486,11 +486,11 @@ function Get-LegacyTransitionSyncSelection([pscustomobject] $Maintenance) {
     )
     $nativePullRequests = @(
         Get-GitHubOpenPullRequests `
-            -Repository 'mono/skia' `
+            -Repository 'dotnet/skia' `
             -Head $headBranch `
             -Base $Maintenance.Branch
         Get-GitHubOpenPullRequests `
-            -Repository 'mono/skia' `
+            -Repository 'dotnet/skia' `
             -Head $headBranch `
             -Base skiasharp
     )
@@ -542,7 +542,7 @@ function Get-LegacyTransitionIncomingPullRequest(
     $wrongNativeBases = @(
         $Selection.NativePullRequests |
             Where-Object { [string] $_.baseRefName -ne $Maintenance.Branch } |
-            ForEach-Object { "mono/skia PR #$($_.number) targets $($_.baseRefName)" }
+            ForEach-Object { "dotnet/skia PR #$($_.number) targets $($_.baseRefName)" }
     )
     $wrongBases = @($wrongParentBases) + @($wrongNativeBases)
     if ($wrongBases.Count) {
@@ -629,7 +629,7 @@ function Get-SkiaUpstreamStatus(
         -Branch $topology.UpstreamRef
     $skiaBranches = Get-RemoteBranchShas `
         -Root $Root `
-        -Remote 'https://github.com/mono/skia.git' `
+        -Remote 'https://github.com/dotnet/skia.git' `
         -Branches @($topology.SkiaBaseBranch, $topology.SyncBranch)
     $skiaBaseSha = $skiaBranches[$topology.SkiaBaseBranch]
     $syncBranchSha = $skiaBranches[$topology.SyncBranch]
@@ -677,12 +677,12 @@ function Get-SkiaUpstreamStatus(
             HasChanges = $false
             State = 'inconsistent'
             BlocksRelease = $true
-            Message = "mono/skia base branch $($topology.SkiaBaseBranch) does not exist."
+            Message = "dotnet/skia base branch $($topology.SkiaBaseBranch) does not exist."
         }
     }
 
     $comparison = Get-GitHubComparison `
-        -Repository 'mono/skia' `
+        -Repository 'dotnet/skia' `
         -Base $upstreamSha `
         -Head $compareRef
     if ($null -eq $comparison -or $null -eq $comparison.behind_by) {
@@ -744,7 +744,7 @@ function Get-IncomingReleasePullRequest(
                 MergeState = 'UNKNOWN'
                 State = 'inconsistent'
                 BlocksRelease = $true
-                Message = "mono/skia branch $headBranch is at $SkiaSyncBranchSha, but " +
+                Message = "dotnet/skia branch $headBranch is at $SkiaSyncBranchSha, but " +
                     "$($Maintenance.Branch) points to $ParentSkiaSha and no SkiaSharp sync branch or pull request exists."
             }
         }
@@ -780,7 +780,7 @@ function Get-IncomingReleasePullRequest(
         $issues.Add("PR head $($pullRequest.headRefOid) does not match $headBranch at $SyncBranchSha.")
     } elseif ($SkiaSyncBranchSha -and $ParentSyncSkiaSha -ne $SkiaSyncBranchSha) {
         $issues.Add(
-            "Parent sync branch points to mono/skia $ParentSyncSkiaSha, " +
+            "Parent sync branch points to dotnet/skia $ParentSyncSkiaSha, " +
             "expected $SkiaSyncBranchSha.")
     }
     if ([string] $pullRequest.baseRefName -ne $Maintenance.Branch) {
@@ -1178,7 +1178,7 @@ function Get-ReleaseAuditState(
         ) {
             $actions.Add((New-ReleaseAuditAction `
                 -Kind 'investigate-sync' `
-                -Message "$($UpstreamSync.UpstreamRef) is synchronized in mono/skia, but no SkiaSharp pull request is open to activate $($PendingMilestone.Line)."))
+                -Message "$($UpstreamSync.UpstreamRef) is synchronized in dotnet/skia, but no SkiaSharp pull request is open to activate $($PendingMilestone.Line)."))
         }
     }
     $releaseBlocked = [bool] (
@@ -1667,7 +1667,7 @@ function Write-ReleaseAuditUpstreamReport([pscustomobject] $State) {
         if ($upstream.State -eq 'inconsistent') {
             Write-Output "   Inconsistent: $($upstream.Message)"
         } else {
-            Write-Output "   Compared with mono/skia:$($upstream.CompareRef)."
+            Write-Output "   Compared with dotnet/skia:$($upstream.CompareRef)."
             if ($upstream.CompareRef -eq $upstream.SyncBranch -and $upstream.SyncBranchSha) {
                 Write-Output '   This comparison is against the sync branch, not proof it has landed in the release source.'
             }
@@ -1848,7 +1848,7 @@ function Invoke-ReleaseLineAudit(
                 }
                 $legacySkiaBranches = Get-RemoteBranchShas `
                     -Root $root `
-                    -Remote 'https://github.com/mono/skia.git' `
+                    -Remote 'https://github.com/dotnet/skia.git' `
                     -Branches @($legacySyncBranch)
                 $legacyIncomingPullRequest = Get-LegacyTransitionIncomingPullRequest `
                     -Maintenance $maintenance `

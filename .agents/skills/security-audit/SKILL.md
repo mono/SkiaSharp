@@ -67,13 +67,13 @@ combined into a single unified report.
 
 ### Step 1: Search Issues & PRs
 
-Search mono/SkiaSharp open issues for:
+Search dotnet/SkiaSharp open issues for:
 
 - CVE numbers (e.g., "CVE-2024")
 - Keywords: "security", "vulnerability"
 - Dependency names: skia, libpng, expat, zlib, webp, harfbuzz, freetype
 
-Search PRs in both `mono/SkiaSharp` and `mono/skia` for dependency updates already in flight.
+Search PRs in both `dotnet/SkiaSharp` and `dotnet/skia` for dependency updates already in flight.
 
 ---
 
@@ -197,7 +197,7 @@ versions actually released; do not infer that older supported lines should be re
 ```bash
 # 1. Get the actual submodule commit
 git submodule status externals/skia
-# Output: 8c99e432... externals/skia (the mono/skia fork commit)
+# Output: 8c99e432... externals/skia (the dotnet/skia fork commit)
 
 # 2. Read the REAL milestone from the source
 cat externals/skia/include/core/SkMilestone.h
