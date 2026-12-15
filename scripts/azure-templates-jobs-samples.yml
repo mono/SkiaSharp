@@ -18,10 +18,27 @@ jobs:
                 manifestVersion: $(DOTNET_TIZEN_MANIFEST_VERSION)
           ${{ if eq(parameters.platform, 'macos') }}:
             installNinja: true
+          # Host-side screenshot verification loads SkiaSharp, which needs libfontconfig.
+          # Azure Linux agents do not preinstall it.
           ${{ if eq(parameters.platform, 'linux') }}:
-            packages: $(MANAGED_LINUX_PACKAGES)
-            installEmsdk: true
-            initScript: source ~/emsdk/emsdk_env.sh
+            packages: fontconfig
+          # The Linux Host group publishes a NativeAOT sample (clang + zlib) and runs browser samples.
+          # Provision browser libraries directly; Playwright's dependency installer does not support Ubuntu 26.04.
+          ${{ if and(eq(parameters.platform, 'linux'), eq(group, 'Host')) }}:
+            preBuildSteps:
+              - bash: |
+                  set -e
+                  if command -v tdnf >/dev/null 2>&1; then
+                    sudo tdnf install -y clang zlib-devel
+                  else
+                    sudo apt-get update
+                    sudo apt-get install -y clang zlib1g-dev
+                  fi
+                displayName: Install the NativeAOT toolchain
+                retryCountOnTaskFailure: 3
+              - bash: |
+                  bash ./scripts/infra/tests/install-chrome.sh --dependencies-only
+                displayName: Install browser dependencies for Playwright
           target: samples
           additionalArgs: --runGroup=${{ group }} --sampleRunId=${{ parameters.platform }}_${{ lower(group) }}
           retryCount: 0
