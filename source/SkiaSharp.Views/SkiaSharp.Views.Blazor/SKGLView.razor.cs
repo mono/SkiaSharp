@@ -51,6 +51,12 @@ namespace SkiaSharp.Views.Blazor
 		[Parameter]
 		public Action<SKPaintGLSurfaceEventArgs>? OnPaintSurface { get; set; }
 
+		/// <summary>Gets or sets the GPU backend requested for this view.</summary>
+		/// <value><see langword="null" /> (the default) or a <see cref="T:SkiaSharp.GRBackend" />.</value>
+		/// <remarks>The browser view draws with WebGL (<see cref="F:SkiaSharp.GRBackend.OpenGL" />) only, so every request draws with WebGL.</remarks>
+		[Parameter]
+		public GRBackend? Backend { get; set; }
+
 		/// <summary>Gets or sets a value indicating whether continuous rendering is enabled.</summary>
 		/// <value><see langword="true" /> to render continuously using requestAnimationFrame; <see langword="false" /> to render only when <see cref="M:SkiaSharp.Views.Blazor.SKGLView.Invalidate" /> is called.</value>
 		/// <remarks>Enable this for animations that need to update every frame. Disable for static content to conserve GPU resources and battery.</remarks>
