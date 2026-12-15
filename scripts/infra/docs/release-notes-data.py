@@ -122,6 +122,7 @@ RELEASES_DIR = Path("documentation/docfx/releases")
 _THIS_DIR = Path(__file__).resolve().parent
 if str(_THIS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_DIR))
+from release_notes import common as _release_common  # noqa: E402
 from release_notes import shipments as _release_shipments  # noqa: E402
 
 # The Prepare phase ALWAYS writes the machine-readable "Files to polish" list to a
@@ -2481,15 +2482,22 @@ def _prune_page_and_sources(page_path):
 
 def _strip_prose_independent_data(data):
     # type: (dict) -> dict
-    """``data`` with facts that cannot stale reviewed prose removed.
+    """Normalize facts that cannot stale reviewed prose for comparison.
 
     Shared by the prose change-detection comparison below. ``format`` is a
     code-owned migration marker (see
     ``_DATA_JSON_FORMAT_VERSION``'s docstring); ``shipments`` (format 5+) is
     exact-shipment data consumed by the GitHub Release summary updater. The
     preview NuGet URL is derived from those exact shipments. These facts can
-    change without changing website prose slots.
+    change without changing website prose slots. So can the owner in a
+    generated GitHub link when its path is unchanged. Leave commit bodies
+    and all other source content untouched.
     """
+    def canonicalize_link(entry, field):
+        if isinstance(entry, dict) and isinstance(entry.get(field), str):
+            return dict(entry, **{field: _release_common.canonical_repo_url(entry[field])})
+        return entry
+
     stripped = {
         key: value for key, value in data.items()
         if key not in ("format", "shipments")
@@ -2498,7 +2506,13 @@ def _strip_prose_independent_data(data):
     if isinstance(banner, dict):
         banner = dict(banner)
         banner.pop("preview_nuget_url", None)
-        stripped["banner"] = banner
+        stripped["banner"] = canonicalize_link(banner, "github_release_url")
+    previews = stripped.get("previews")
+    if isinstance(previews, list):
+        stripped["previews"] = [canonicalize_link(p, "changelog_url") for p in previews]
+    prs = stripped.get("prs")
+    if isinstance(prs, dict):
+        stripped["prs"] = {n: canonicalize_link(pr, "url") for n, pr in prs.items()}
     return stripped
 
 
@@ -2533,8 +2547,8 @@ def _website_content_unchanged(data_path, new_data):
     Any change to the PRs, roster, previews, prose-relevant links, or a
     companion's folded sha256 flips this and the page must be re-polished
     (prose discarded, returned for the files-to-polish list). It stays True
-    across a bare format bump, a shipments-only change, or the exact preview
-    NuGet URL derived from those shipments. Those cases still need data.json
+    across a bare format bump, shipment metadata changes, or a repository URL
+    migration that preserves link targets. Those cases still need data.json
     rewritten, but the reviewed website prose remains valid and must be
     preserved. A missing or unparseable file counts as changed (matches
     ``_data_json_unchanged``).

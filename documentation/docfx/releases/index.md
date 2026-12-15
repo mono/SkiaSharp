@@ -43,7 +43,7 @@ Prerelease suffixes follow [NuGet semver conventions](https://learn.microsoft.co
 
 ### Schedule reference
 
-The full Chrome release calendar is published at [Chromium's release schedule](https://chromiumdash.appspot.com/schedule). SkiaSharp milestones are synced automatically from this schedule — check the [GitHub milestones](https://github.com/mono/SkiaSharp/milestones) for upcoming release dates.
+The full Chrome release calendar is published at [Chromium's release schedule](https://chromiumdash.appspot.com/schedule). SkiaSharp milestones are synced automatically from this schedule — check the [GitHub milestones](https://github.com/dotnet/SkiaSharp/milestones) for upcoming release dates.
 
 ## Support overview
 

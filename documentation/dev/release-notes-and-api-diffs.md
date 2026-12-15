@@ -1514,12 +1514,13 @@ comparisons:
   entirely.
 - `_website_content_unchanged()` ignores prose-independent metadata — `format`,
   `shipments`, and the exact preview NuGet URL derived
-  from those shipments. It is true whenever the PRs/roster/previews/links/
-  companions the prose depends on have not moved.
-- `_classify_data_write()` combines the two. A shipments-only change writes the
-  refreshed facts, preserves reviewed prose, and does not request another polish
-  pass. A website-content change writes the facts, discards stale prose, and
-  requests polish. A fully unchanged page skips unless `--force`.
+  from those shipments. It treats old and new SkiaSharp GitHub URLs as equivalent
+  for generated release, comparison, and PR links with the same target. It
+  still detects changes to link targets and commit bodies.
+- `_classify_data_write()` combines the two. A prose-independent change writes
+  the refreshed facts, preserves reviewed prose, and does not request another
+  polish pass. A website-content change writes the facts, discards stale prose,
+  and requests polish. A fully unchanged page skips unless `--force`.
 
 The updater skips data not at the current format during broad convergence. It also reads
 `versions.json` and does not inspect or mutate pages below

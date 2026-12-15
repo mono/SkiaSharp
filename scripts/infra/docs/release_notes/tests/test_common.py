@@ -717,6 +717,70 @@ class WritePageShipmentOnlyChangeRegressionTests(unittest.TestCase):
             self.assertTrue(prose_path.exists())
             self.assertIsNone(result)
 
+    def test_a_repository_transfer_rewrites_links_without_polishing(self):
+        import json
+        import tempfile
+
+        old_data = {
+            "format": 6,
+            "version": "4.150.0",
+            "banner": {
+                "github_release_url": "https://github.com/mono/SkiaSharp/releases/tag/v4.150.0",
+            },
+            "previews": [{
+                "changelog_url": (
+                    "https://github.com/mono/SkiaSharp/compare/v4.149.0...v4.150.0-preview.1"
+                ),
+            }],
+            "prs": {"123": {
+                "url": "https://github.com/mono/SkiaSharp/pull/123",
+                "body": "See https://github.com/mono/SkiaSharp/issues/45",
+            }},
+        }
+        new_data = json.loads(json.dumps(old_data))
+        for item, field in (
+            (new_data["banner"], "github_release_url"),
+            (new_data["previews"][0], "changelog_url"),
+            (new_data["prs"]["123"], "url"),
+        ):
+            item[field] = item[field].replace("/mono/SkiaSharp/", "/dotnet/SkiaSharp/")
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            data_path = Path(tmp_dir) / "4.150.0.data.json"
+            prose_path = Path(tmp_dir) / "4.150.0.prose.json"
+            data_path.write_text(json.dumps(old_data))
+            prose = json.dumps({
+                "theme": "Reviewed prose",
+                "release_summaries": {"v4.150.0": {"headline": "Reviewed summary"}},
+            }) + "\n"
+            prose_path.write_text(prose)
+
+            self.assertIsNone(self._simulate_write_page(data_path, prose_path, new_data))
+            self.assertEqual(json.loads(data_path.read_text()), new_data)
+            self.assertEqual(prose_path.read_text(), prose)
+
+    def test_a_transfer_does_not_hide_changed_pr_link_targets_or_bodies(self):
+        import json
+        import tempfile
+
+        old_pr = {
+            "url": "https://github.com/mono/SkiaSharp/pull/123",
+            "body": "See https://github.com/mono/SkiaSharp/issues/45",
+        }
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            path = Path(tmp_dir) / "4.150.0.data.json"
+            path.write_text(json.dumps({"prs": {"123": old_pr}}))
+            canonical_pr = dict(old_pr, url="https://github.com/dotnet/SkiaSharp/pull/123")
+            for new_pr in (
+                dict(canonical_pr, url="https://github.com/dotnet/SkiaSharp/pull/456"),
+                dict(canonical_pr, url="https://github.com/mono/SkiaSharp.Extended/pull/123"),
+                dict(canonical_pr, body="See https://github.com/dotnet/SkiaSharp/issues/45"),
+            ):
+                with self.subTest(new_pr=new_pr):
+                    self.assertFalse(
+                        self.module._website_content_unchanged(path, {"prs": {"123": new_pr}})
+                    )
+
     def test_a_website_pr_fact_change_still_deletes_prose_and_polishes(self):
         import json as _json
         import tempfile
