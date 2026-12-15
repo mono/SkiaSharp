@@ -37,6 +37,10 @@ The FPS label also shows the GPU backend in use (`GRContext.Backend`). By defaul
 |---|---|
 | <img src="screenshots/gpu-android-vulkan.jpg" width="300" alt="GPU page drawn with Vulkan"> | <img src="screenshots/gpu-android-opengl.jpg" width="300" alt="GPU page drawn with OpenGL ES"> |
 
+| iPhone 16 Pro, default (Metal) | iPhone 16 Pro, `Backend="OpenGL"` |
+|---|---|
+| <img src="screenshots/gpu-ios-metal.jpg" width="300" alt="GPU page drawn with Metal"> | <img src="screenshots/gpu-ios-opengl.jpg" width="300" alt="GPU page drawn with OpenGL ES"> |
+
 **Features:**
 
 - **`SKGLView`** — Hardware-accelerated canvas that maps per-platform: `SKGpuView` on Android (Vulkan, or OpenGL ES with `Backend="OpenGL"` or without Vulkan), `SKGpuView` on iOS (Metal, or OpenGL ES with `Backend="OpenGL"`), `SKMetalView` on Mac Catalyst, `SKSwapChainPanel` on Windows.
