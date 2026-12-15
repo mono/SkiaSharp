@@ -136,7 +136,17 @@ dotnet test tests/SkiaSharp.Tests.Console/SkiaSharp.Tests.Console.csproj --filte
 ## Reading native Skia to prove an invariant
 
 Families `geometry-math` and `handles-and-collections` need you to verify an algorithm or a
-pointer-stability invariant in the pinned Skia C++. The runner does not check out the submodule, so
-read the SHA (`git submodule status externals/skia` or `.gitmodules`) and view the file in
-`mono/skia` at that commit, and cite it. This is **read-only** verification — never edit or build
-native code.
+pointer-stability invariant in the pinned Skia C++, and a boundary trace
+([native-boundary.md](native-boundary.md)) reads the C shim. The runner does not check out the
+submodule, so read the SHA (`git ls-tree HEAD externals/skia`) and view the file in `mono/skia` at
+that commit, and cite it. This is **read-only** — never edit or build native code.
+
+## What pre-built natives can and cannot prove
+
+`externals-download` fetches the natives already shipped for this milestone. They validate a
+**managed-only** change (old and new managed code run against the same binary). They cannot measure
+or validate a change to the C shim: both "old" and "new" would load the same downloaded library.
+Validating a shim change needs source-built old and new natives (`dotnet cake
+--target=externals-{platform} --arch={arch}`), a check of which binary each run loaded, and the
+behaviour/ownership tests — maintainer work outside the agentic runner, which has neither the
+submodule, its dependency hosts, nor the toolchain/time budget for it.

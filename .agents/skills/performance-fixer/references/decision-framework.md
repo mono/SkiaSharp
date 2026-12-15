@@ -113,7 +113,7 @@ hardened surface is the **expected** outcome, not a failure. It is **not** a fin
   without correct per-runtime gating.
 - **Correctness can't be preserved** — if the only way faster changes what the method returns
   (rounding, an edge case, validation), stand down. A faster wrong answer is a bug.
-- **The real fix is native/upstream** — file the finding as an issue; don't open a PR you can't
-  validate.
+- **The real fix is in our C shim** — file the finding as an issue (unvalidated hypothesis, see
+  [native-boundary.md](native-boundary.md)); don't open a PR you can't validate.
 
 Never manufacture a 2% micro-win on a synthetic loop no real caller hits.

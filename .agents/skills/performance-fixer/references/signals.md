@@ -7,7 +7,8 @@ what the code *does*, not just a token; then apply [decision-framework.md](decis
 **not a verdict** — a match on a cold path is recorded briefly and dropped.
 
 Grep starting points to sweep the managed binding (`binding/**`, `source/**`; never
-`*.generated.cs` or `externals/skia/**`) are in each hot-path/bcl-pattern reference.
+`*.generated.cs`) are in each hot-path/bcl-pattern reference. The C shim under `externals/skia/` is
+not swept; it is **traced** from a specific hot call ([native-boundary.md](native-boundary.md)).
 
 **Bounded reading.** Use this routing table to select the relevant reference before opening it.
 Within that reference, locate the matching heading and read only through the next peer heading;
@@ -25,6 +26,7 @@ checked; an exhaustive claim requires every result in a named, untruncated bound
 | `new byte[]`/`new char[]`/`new IntPtr[]` scratch buffers, `.ToArray()` on a hot path, a large blittable struct passed by value | [bcl-patterns/memory-and-buffers.md](bcl-patterns/memory-and-buffers.md), [repo-helpers.md](repo-helpers.md) (`Utils.RentArray`, `RentHandlesArray`) |
 | `IndexOfAny(char[])`/manual char-set scans in a parser/tokenizer (SVG path data), repeated membership checks | [bcl-patterns/collections.md](bcl-patterns/collections.md) (`SearchValues`), [bcl-patterns/strings-and-spans.md](bcl-patterns/strings-and-spans.md) |
 | A P/Invoke declaration or blittable-signature concern, `[MarshalAs]`, `bool`/`char` marshalling, `LibraryImport`/`DllImport` | [bcl-patterns/interop-and-marshalling.md](bcl-patterns/interop-and-marshalling.md) |
+| A hot caller uses only part of an aggregate a P/Invoke returns (struct, out-params, several handles); a native result is converted to managed objects (`ToManaged`, `GetObject`, wrapper construction) before the caller decides what it needs; a thin forwarder whose cost is whatever the shim does | [native-boundary.md](native-boundary.md) (trace through the C shim; ownership ledger first) |
 | `System.Numerics.Vector*`, `Vector128`/`Vector256`, `MathF`, manual SIMD, batch math | [bcl-patterns/numerics-and-simd.md](bcl-patterns/numerics-and-simd.md) |
 | A one-line forwarding wrapper or nibble/parse helper the JIT should inline; a non-`sealed` internal type; an expensive computation (shaping, path measure) recomputed with no cache | [bcl-patterns/numerics-and-simd.md](bcl-patterns/numerics-and-simd.md), [hot-paths/text-and-fonts.md](hot-paths/text-and-fonts.md) |
 | `StringBuilder`, hand-rolled pooling, a locally-reimplemented ArrayPool/throw-helper | [repo-helpers.md](repo-helpers.md) (reuse the shared helper) |
@@ -37,3 +39,5 @@ Notes:
 - Some per-element native loops have **no managed-only bulk alternative** (they'd need a new bulk
   C API under `externals/skia/**`). Those are **issue-only** — see the split in
   [hot-paths/text-and-fonts.md](hot-paths/text-and-fonts.md).
+- Each hot-path file's "Already optimized (skip)" list covers only the technique it names. A spot
+  hardened against one overhead can still carry another (e.g. unused work across the boundary).

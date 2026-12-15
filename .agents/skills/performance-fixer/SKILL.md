@@ -5,8 +5,9 @@ description: >
   BenchmarkDotNet measurement plus a behaviour-parity test. Two modes: (1) SCAN — hunt the
   SkiaSharp perf signature (pure math round-tripping through native P/Invoke, an allocating
   parse/convert helper or missing Span overload, a hot getter redoing native lookups every
-  call, per-element interop in a loop, avoidable marshalling/struct copies, or an unsized/
-  contended collection) and prove the win with a benchmark; (2) FIX — implement the minimal
+  call, per-element interop in a loop, avoidable marshalling/struct copies, unused or redundantly
+  copied work across the P/Invoke + C shim boundary, or an unsized/contended collection) and prove
+  the win with a benchmark; (2) FIX — implement the minimal
   managed optimization, prove it is faster AND behaviour-identical, and open a PR.
 
   Triggers: "performance", "perf scan", "optimize", "make it faster", "hot path", "reduce
@@ -27,9 +28,14 @@ This is *not* about making Skia's C++ rasterizer faster (that is upstream); it i
 tax the C# layer imposes. Every fix is **measured** (a benchmark) and **behaviour-preserving** (an
 equivalence test).
 
-**Scope: managed C# only** — `binding/**` and `source/**`. Everything under `externals/skia/**`
-(including our C shim) is upstream Skia: out of scope to edit or build, though you **may read** the
-pinned source to verify an invariant. Every candidate must be provable and fixable from C#.
+**Scope: discover across the boundary, fix managed C# only.** The repo owns two layers between the
+caller and Skia: the managed wrapper (`binding/**`, `source/**`) and the **C shim**
+(`externals/skia/src/c/**`, `externals/skia/include/c/**` in the `mono/skia` fork). Upstream Skia
+internals are neither. Discovery may **read** a hot call end-to-end — wrapper → generated P/Invoke →
+shim → the upstream type it touches — at the pinned submodule commit
+([references/native-boundary.md](references/native-boundary.md)). Autonomous **fixes** stay in
+`binding/**`/`source/**`, because pre-built natives cannot measure or validate a native change. A
+shim-only finding is reported as an unvalidated hypothesis, never edited or benchmarked here.
 
 Read [`references/decision-framework.md`](references/decision-framework.md) (is it worth it? the
 impact×complexity rubric + the two-proof gate) and [`references/measuring.md`](references/measuring.md)
@@ -51,9 +57,10 @@ and [`documentation/dev/architecture.md`](../../../documentation/dev/architectur
    faster changes what the method returns, **stand down**.
 4. **Never weaken, skip, mute, `[Obsolete]`-hide, or delete a test.** If a correctness test goes red,
    fix the change, not the test.
-5. **Never edit generated files or upstream Skia.** `*.generated.cs` and `externals/skia/**` are
-   off-limits to edit/build. You **may READ** the pinned Skia C++ (fetch at the submodule's pinned
-   commit and cite it) to verify an algorithm or pointer-stability invariant.
+5. **Never edit generated files or native code.** `*.generated.cs` and `externals/skia/**`
+   (including the C shim) are off-limits to edit/build. You **may READ** the pinned shim and Skia
+   C++ (fetch at the submodule's pinned commit and cite it) to trace a hot call's cost or verify an
+   algorithm, ownership, or pointer-stability invariant.
 6. **ABI stability.** Change method **bodies** or add **overloads**; never change/remove a public
    signature. (#4241 changed only bodies; #4345 added `ReadOnlySpan<char>` overloads.)
 7. **Float determinism across runtimes.** A managed port of native float math is bit-exact only on
@@ -129,6 +136,9 @@ The general .NET fast-API guidance behind the patterns above, with TFM guards.
 | Collections & searching | [bcl-patterns/collections.md](references/bcl-patterns/collections.md) |
 | Interop & marshalling | [bcl-patterns/interop-and-marshalling.md](references/bcl-patterns/interop-and-marshalling.md) |
 
+Cross-cutting: [native-boundary.md](references/native-boundary.md) — tracing one hot call through
+P/Invoke and the C shim (unused outputs, ownership copies, redundant conversions; read-only).
+
 ---
 
 ## Mode selection
@@ -167,6 +177,14 @@ guess a line range or load unrelated references. Widen to a neighbour only if it
 often it runs; the concrete overhead (which the reference names); and the invariant that makes the
 fast path *still correct*. If you can't name that invariant, drop it. Skip anything already optimized
 (the references list the hardened spots).
+
+**1.2a Trace across the boundary.** When the hot caller crosses P/Invoke and either consumes only
+part of what comes back or converts the result into managed objects, follow it through the C shim
+with [references/native-boundary.md](references/native-boundary.md): which outputs are actually
+used, which owned outputs are created then discarded, whether the shim copies ownership-bearing C++
+values, and which conversions repeat. Write the ownership ledger before calling anything waste — an
+intentional ownership hand-off to an adopting caller is the contract, not overhead. Classify where
+the waste lives (managed / shim / upstream); it decides the disposition in Phase 4.
 
 **1.3 De-dup** against open issues/PRs (search the `[performance]` prefix **and** the specific
 type/API name — real perf work is often `perf(...)`/`Optimize …`):
@@ -225,7 +243,12 @@ Two linked safe outputs so the finding auto-closes on merge:
   `perf/startup`/`perf/memory-leak`/`perf/size`). Canonical taxonomy:
   `.agents/skills/issue-triage/references/labels.md`. Usually one sub-type. When run from the agentic
   workflow, its guardrail 8 restates this.
-- If the only real win is native/upstream → the **issue alone** (finding + evidence + proposal).
+- If the only real win is in our C shim → the **issue alone**, framed as an unvalidated hypothesis
+  (pinned SHA, cited trace, ownership ledger, proposed change, and the source-build validation a
+  maintainer must run — see [native-boundary.md](references/native-boundary.md)). No benchmark
+  numbers you did not measure. Upstream-Skia-only costs are out of scope.
+- If a candidate has both a managed and a shim part, fix and prove the managed part on its own
+  merits and describe the shim part separately in the issue.
 
 ### Phase 5 — Report
 Short summary: area, candidate (`file:line`), benchmark result (New vs Old, ratio, allocations),
@@ -233,6 +256,7 @@ equivalence coverage, and the issue + PR links — or "no convincing candidate t
 actual checked universe and evidence: for an exhaustive claim, name the bounded query/path and
 confirm that every returned result was inspected without truncation; for a sample, say it was
 representative and name the files or candidates actually opened. Never infer an exhaustive scan or
-aggregate count from a few representative reads. End with the right safe output: the **issue + PR
-pair**, the **issue alone** (native/upstream), or a single **`noop`** (quiet/dry run). Never finish
-with no safe output.
+aggregate count from a few representative reads. For any boundary trace, state the pinned SHA, the
+hops actually read, and whether the trace was complete. End with the right safe output: the
+**issue + PR pair**, the **issue alone** (shim-only hypothesis), or a single **`noop`** (quiet/dry
+run). Never finish with no safe output.

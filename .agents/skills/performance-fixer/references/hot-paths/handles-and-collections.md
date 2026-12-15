@@ -29,6 +29,10 @@ Candidates: `SKSurface.SurfaceProperties`/`Context`, `SKCanvas.Surface`/`Context
 `SKPixmap.ColorSpace`. **Already optimized (skip):** `SKSurface.Canvas` (the #4247 win),
 `SKPaint.GetFont`/`SKTypeface.GetFont` (`font ??=`).
 
+Before caching, check whether the getter's callers need the wrapper at all: a hot path that wraps a
+child it then ignores is better fixed by not producing it. Trace it with
+[../native-boundary.md](../native-boundary.md).
+
 ### Slow → Fast
 **Slow (❌):**
 ```csharp

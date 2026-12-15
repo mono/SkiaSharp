@@ -22,7 +22,9 @@ rg -n "\.ToArray\(\)|new byte\[|new SKColor\[|uint\*|MemoryMarshal|Unsafe\." bin
 Candidates seen in this tree: `SKBitmap.Bytes` (always `ToArray`), `SKBitmap.Pixels` (allocates
 `SKColor[]` then passes as `uint*`), pixel-conversion helpers where `Span<SKColor>` and
 `Span<uint>` share a layout. **Already optimized (skip):** `SKBitmap.CopyTo` (no longer a per-pixel
-loop), `SKPixmap` (exposes pixel spans to avoid array copies). See
+loop), `SKPixmap` pixel-span accessors (avoid array copies). Accessors that cross P/Invoke and
+convert a result (not bulk pixels) are a different overhead — see
+[../native-boundary.md](../native-boundary.md). See
 [../bcl-patterns/memory-and-buffers.md](../bcl-patterns/memory-and-buffers.md).
 
 ## Slow → Fast

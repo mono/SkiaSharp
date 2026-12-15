@@ -8,8 +8,8 @@
 # test, FIXES it, and opens a DRAFT PR. Modelled on the memory-leak-fixer
 # workflow and on the repo's real perf PRs (SKMatrix native→managed port #4241,
 # SKColor allocation-free parse #4345, SKSurface.Canvas caching #4247). Scope:
-# managed C# only — the native Skia under externals/skia/** is upstream and out
-# of scope.
+# discovery may read a hot call through P/Invoke and our C shim (pinned, read-
+# only); fixes are managed C# only. Shim-only findings are filed issue-only.
 #
 # All the domain knowledge lives in the reusable skill
 # `.agents/skills/performance-fixer/SKILL.md`; this file is the schedule + the
@@ -126,8 +126,8 @@ network:
 # `tenet/performance` (the quality-tenet umbrella) plus one agent-chosen
 # `perf/*` sub-type (the win's dominant driver — see Step 2 guardrail 8 and the
 # taxonomy in .agents/skills/issue-triage/references/labels.md). When the only
-# real win is native / upstream Skia (out of scope here), the issue is filed
-# alone. Quiet/dry runs emit a noop.
+# real win is in our C shim (not buildable here), the issue is filed alone as
+# an unvalidated hypothesis. Quiet/dry runs emit a noop.
 safe-outputs:
   # Structurally force preview mode for PR self-tests and explicit dry runs so
   # model noncompliance cannot create GitHub resources.
@@ -152,8 +152,8 @@ safe-outputs:
 You **scan** the repo's **managed C#** for one hot-path performance opportunity, **prove it is
 faster** with a BenchmarkDotNet New-vs-Old measurement, **prove it is behaviour-identical** with a
 correctness/equivalence test, **fix** it, then **file the finding as a `[performance]` issue and
-open a draft PR that closes it** (`Fixes #…`) — or, when the only real win is in native / upstream
-Skia (out of scope here), file the `[performance]` issue alone. **One finding per run.**
+open a draft PR that closes it** (`Fixes #…`) — or, when the only real win is in our C shim (which
+this runner can read but not build), file the `[performance]` issue alone. **One finding per run.**
 
 **Read this first — set your expectations correctly:**
 
@@ -171,10 +171,13 @@ Skia (out of scope here), file the `[performance]` issue alone. **One finding pe
 - A quiet run is a **first-class success**: when you find nothing that clears the bar, emit exactly
   **one `noop`** summarizing what you scanned and why nothing qualified. A `noop` is the correct
   "nothing to do" signal — silence makes the run look incomplete.
-- **Scope is managed C# only.** Optimize only code the repo owns — `binding/**` and `source/**`.
-  Everything under `externals/skia/**` (including our C shim) is upstream Skia: not checked out,
-  not buildable here (native work uses pre-built packages via `externals-download`), and out of
-  scope. A win whose only real fix is native is **issue-only** (see 2.4).
+- **Discover across the boundary, fix managed C# only.** Optimize only code in `binding/**` and
+  `source/**`. Discovery may **read** a hot call through the generated P/Invoke and our C shim
+  (`externals/skia/src/c/**`, `include/c/**`) at the pinned submodule commit via `gh api` — see the
+  skill's `references/native-boundary.md`. The shim is not checked out and natives cannot be built
+  here (pre-built packages via `externals-download` cannot validate a native change), so a win
+  whose only real fix is in the shim is **issue-only** (see 2.4). Upstream Skia internals are out
+  of scope.
 - **Timebox the scan.** Do one focused pass over the optimization areas, pick the single
   strongest candidate with the clearest hot caller early, and stop. If nothing clears the bar,
   emit the `noop` and finish — do not launch open-ended explorations that may not return in budget.
@@ -212,7 +215,7 @@ those are repo artifacts, not scratch. Each bash call is a fresh subshell — re
    the **linked pair**: one `create-issue` (the finding, with a `temporary_id` and the measured
    numbers) **and** one `create-pull-request` (the fix, whose body ends with
    `Fixes #<that temporary_id>` so merging auto-closes the issue) — see skill Phase 4. If the only
-   real win is native / upstream (out of scope) → emit the **`create-issue` alone**. If nothing
+   real win is in our C shim → emit the **`create-issue` alone** (Guardrail 4). If nothing
    clears the bar → exactly one **`noop`**. Never finish a run with no safe output at all.
 2. **Cheap discovery and de-dup before bootstrap.** Complete the focused source scan and skill
    Phase 1.3 before any local-tool restore or native download; skip any candidate already covered
@@ -230,9 +233,10 @@ those are repo artifacts, not scratch. Each bash call is a fresh subshell — re
 4. **Managed-C# fixes only.** The fix must live in `binding/**` / `source/**`, use the single
    post-qualification `externals-download` bootstrap from Guardrail 2, be benchmarked with
    `dotnet run -c Release --project benchmarks/SkiaSharp.Benchmarks -- --filter ...`, and validated
-   with `dotnet test`. If the strongest candidate's only real win is in native / upstream Skia
-   (`externals/skia/**`, including the C shim), do **not** open an unvalidated PR — file a
-   `[performance]` issue with the Phase 1–2 evidence and the proposed native change instead.
+   with `dotnet test`. If the strongest candidate's only real win is in our C shim, do **not** open
+   a PR — file a `[performance]` issue framed as an **unvalidated hypothesis**: pinned SHA, cited
+   trace, ownership ledger, the proposed shim change, and the source-built validation a maintainer
+   must run. Never report benchmark numbers for a native change you could not build.
 5. **Never change behaviour, never weaken/skip/mute/delete a test, and never edit `*.generated.cs`
    or anything under `externals/skia/**`.** SkiaSharp must render identically before and after; a
    faster wrong answer is a bug, not a fix.
