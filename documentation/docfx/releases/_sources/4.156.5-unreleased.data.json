@@ -17,13 +17,21 @@
   "tallies": {
     "product": 0,
     "mixed": 0,
-    "internal": 4
+    "internal": 5
   },
   "breaking_candidates": [],
   "contributors": [],
   "previews": [],
   "shipments": [],
   "prs": {
+    "5992": {
+      "url": "https://github.com/mono/SkiaSharp/pull/5992",
+      "title": "Backport Linux CI updates to 4.156.x",
+      "body": "* Backport final Linux CI updates to 4.156.x\n\nPort merged #5978 (e281108db01b986d8a936eab07551ce6a474112f), including Azure Linux browser/Node/fontconfig provisioning, OS-matched internal test pools, hosted Ubuntu Android emulators, and CI-rendered Linux sample goldens.\n\nPreserve the release's .NET 10.0.401/net10.0, Xcode 26.3, Apple workload, Android build-tools, and macOS agent pins. Use the matching 10.0.401-resolute desktop test image. Omit the main-only auto-skia-sync diagnostic wording change and .NET 11 tvOS platform provisioning.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Use release 4.156 test projects in full container suite\n\nSkiaSharp.Testing.Tests exists only on main. Keep the full suite aligned with this release line's five tests-netcore projects rather than failing with MSB1009 after the mainline CI backport.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
     "5969": {
       "url": "https://github.com/mono/SkiaSharp/pull/5969",
       "title": "[4.156.x] Correct component manifest metadata",
