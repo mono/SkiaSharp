@@ -35,7 +35,7 @@ The FPS label also shows the GPU backend in use (`GRContext.Backend`). By defaul
 
 | Android, default (Vulkan) | Android, `Backend="OpenGL"` |
 |---|---|
-| <img src="screenshots/gpu-android-vulkan.png" width="300" alt="GPU page drawn with Vulkan"> | <img src="screenshots/gpu-android-opengl.png" width="300" alt="GPU page drawn with OpenGL ES"> |
+| <img src="screenshots/gpu-android-vulkan.jpg" width="300" alt="GPU page drawn with Vulkan"> | <img src="screenshots/gpu-android-opengl.jpg" width="300" alt="GPU page drawn with OpenGL ES"> |
 
 **Features:**
 

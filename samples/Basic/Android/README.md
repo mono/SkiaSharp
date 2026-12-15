@@ -53,7 +53,7 @@ The same shader drawn by `SKGpuView`, which picks the GPU backend: Vulkan where 
 
 | Default (Vulkan) | `OpenGL` requested | Emulator, `Vulkan` requested, draws with OpenGL ES |
 |---|---|---|
-| <img src="screenshots/gpuview-vulkan.png" width="250" alt="GPU View drawn with Vulkan"> | <img src="screenshots/gpuview-opengl.png" width="250" alt="GPU View drawn with OpenGL ES"> | <img src="screenshots/gpuview-emulator-opengl.png" width="250" alt="GPU View on an emulator, drawn with OpenGL ES"> |
+| <img src="screenshots/gpuview-vulkan.jpg" width="250" alt="GPU View drawn with Vulkan"> | <img src="screenshots/gpuview-opengl.jpg" width="250" alt="GPU View drawn with OpenGL ES"> | <img src="screenshots/gpuview-emulator-opengl.jpg" width="250" alt="GPU View on an emulator, drawn with OpenGL ES"> |
 
 ### Drawing
 
