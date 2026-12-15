@@ -163,9 +163,10 @@ return half4(clamp(result, 0.0, 1.0), 1.0);
 
 		if (fpsCounter.Tick() is double fps)
 		{
+			var backend = skiaView.GRContext?.Backend;
 			Dispatcher.Dispatch(() =>
 			{
-				fpsLabel.Text = $"FPS: {fps:F0}";
+				fpsLabel.Text = $"FPS: {fps:F0} ({backend})";
 			});
 		}
 	}

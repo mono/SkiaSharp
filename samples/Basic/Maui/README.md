@@ -22,6 +22,16 @@ A static scene rendered on the CPU — a radial gradient background overlaid wit
 
 A real-time animated shader running at full frame rate on the GPU, with touch interaction that adds a white-hot blob to the metaball field.
 
+The FPS label also shows the GPU backend in use (`GRContext.Backend`). By default `SKGLView` uses the platform's best backend: Vulkan on Android where the device supports it, with OpenGL ES as the fallback. To draw with OpenGL ES, set `Backend` in `GpuPage.xaml`:
+
+```xml
+<skia:SKGLView x:Name="skiaView" Backend="OpenGL" ... />
+```
+
+| Android, default (Vulkan) | Android, `Backend="OpenGL"` |
+|---|---|
+| <img src="screenshots/gpu-android-vulkan.png" width="300" alt="GPU page drawn with Vulkan"> | <img src="screenshots/gpu-android-opengl.png" width="300" alt="GPU page drawn with OpenGL ES"> |
+
 **Features:**
 
 - **`SKGLView`** — Hardware-accelerated canvas that maps per-platform: `SKGLTextureView` on Android, `SKGLView` on iOS, `SKMetalView` on Mac Catalyst, `SKSwapChainPanel` on Windows.
