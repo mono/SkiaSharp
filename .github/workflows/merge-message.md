@@ -7,7 +7,7 @@ on:
     name: merge-message
     events: [pull_request_comment]
 
-if: github.repository == 'mono/SkiaSharp'
+if: github.repository == 'dotnet/SkiaSharp'
 
 environment: gh-aw-agents
 
@@ -28,8 +28,8 @@ checkout:
 tools:
   github:
     allowed-repos:
-      - mono/skiasharp
-      - mono/skia
+      - dotnet/skiasharp
+      - dotnet/skia
       - google/skia
     min-integrity: none
     toolsets:

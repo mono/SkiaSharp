@@ -54,7 +54,7 @@ on:
 
 # Only ever run on the canonical repo — never on forks.
 if: |
-  github.repository == 'mono/SkiaSharp'
+  github.repository == 'dotnet/SkiaSharp'
 
 # Give the skill's Phase 5 report a writable step-summary sink (mirrors the
 # convention used by auto-triage).
@@ -99,7 +99,7 @@ permissions:
 tools:
   github:
     toolsets: [issues, pull_requests, search]
-    allowed-repos: ["mono/skiasharp"]
+    allowed-repos: ["dotnet/skiasharp"]
     min-integrity: none
   edit:
   bash: ["dotnet", "pwsh", "git", "gh", "find", "ls", "cat", "grep", "head", "tail", "wc", "jq", "tee", "sed", "awk", "tr", "cut", "sort", "uniq", "xargs", "echo", "date", "mkdir", "test", "env", "basename", "dirname", "bash", "sh", "chmod", "cp", "mv", "rm"]
@@ -205,7 +205,7 @@ Each bash call is a fresh subshell — re-`cd` as needed.
    **`noop`**. Never finish a run with no safe output at all (that makes the run look incomplete).
 2. **Cheap discovery and de-dup before bootstrap.** Complete the focused source scan and skill
    Phase 1.3 before any local-tool restore or native download; skip any candidate already covered
-   by an OPEN `[memory-leak]` issue or PR on `mono/SkiaSharp`. A candidate whose only prior item is
+   by an OPEN `[memory-leak]` issue or PR on `dotnet/SkiaSharp`. A candidate whose only prior item is
    CLOSED may be re-filed. Only after one managed-C# candidate has a citable ownership path and
    clears de-dup, run `dotnet tool restore && dotnet cake --target=externals-download` exactly
    once. This remains mandatory before any source build or test, but a quiet/duplicate run must
