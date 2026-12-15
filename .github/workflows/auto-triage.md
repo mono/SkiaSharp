@@ -63,7 +63,7 @@ pre-agent-steps:
 tools:
   github:
     toolsets: [issues]
-    allowed-repos: ["mono/skiasharp", "mono/skia", "google/skia"]
+    allowed-repos: ["dotnet/skiasharp", "dotnet/skia", "google/skia"]
     min-integrity: none
   edit:
   bash: ["gh", "python3", "jq", "cat", "cp", "find", "git", "grep", "head", "ls", "mkdir", "printf", "rg", "tail", "test"]
