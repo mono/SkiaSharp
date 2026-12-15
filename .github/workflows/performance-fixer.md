@@ -173,7 +173,7 @@ this runner can read but not build), file the `[performance]` issue alone. **One
   "nothing to do" signal — silence makes the run look incomplete.
 - **Discover across the boundary, fix managed C# only.** Optimize only code in `binding/**` and
   `source/**`. Discovery may **read** a hot call through the generated P/Invoke and our C shim
-  (`externals/skia/src/c/**`, `include/c/**`) at the pinned submodule commit via `gh api` — see the
+  (`externals/skia/src/c/**`, `include/c/**`) at the pinned submodule commit via an anonymous sparse `git` fetch — see the
   skill's `references/native-boundary.md`. The shim is not checked out and natives cannot be built
   here (pre-built packages via `externals-download` cannot validate a native change), so a win
   whose only real fix is in the shim is **issue-only** (see 2.4). Upstream Skia internals are out

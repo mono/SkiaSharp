@@ -21,15 +21,23 @@ One bounded trace per candidate is enough. Do not sweep the whole shim.
 
 ## How to read the shim (no checkout, no build)
 
-The agentic runner does not check out the submodule. Pin and fetch only the files you need:
+The agentic runner does not check out the submodule, and its `gh` CLI has no token, so `gh api`
+cannot read `mono/skia` there. `mono/skia` is public, so an anonymous, shallow, sparse `git` fetch
+of the pinned commit works anywhere `github.com` is reachable (a few MB, a few seconds):
 
 ```bash
 SKIA_SHA=$(git ls-tree HEAD externals/skia | awk '{print $3}')
-gh api -H "Accept: application/vnd.github.raw" "repos/mono/skia/contents/src/c/<file>.cpp?ref=$SKIA_SHA"
-gh api -H "Accept: application/vnd.github.raw" "repos/mono/skia/contents/src/c/sk_types_priv.h?ref=$SKIA_SHA"
+SHIM=/tmp/skia-shim
+git init -q "$SHIM" && git -C "$SHIM" remote add origin https://github.com/mono/skia
+git -C "$SHIM" sparse-checkout set --no-cone '/src/c/' '/include/c/'
+GIT_TERMINAL_PROMPT=0 git -C "$SHIM" fetch -q --depth=1 --filter=blob:none origin "$SKIA_SHA"
+git -C "$SHIM" checkout -q FETCH_HEAD
+# Need an upstream type to settle ownership? Add only that directory; blobs are fetched lazily.
+git -C "$SHIM" sparse-checkout add '/include/core/'
 ```
 
-Pipe through `grep -n`/`sed -n` to read only the functions on your path.
+Then `grep -n`/`sed -n` in `$SHIM` to read only the functions on your path. Cite paths as
+`externals/skia/<path>:<line>` at `$SKIA_SHA`. Never build from this tree; it is for reading only.
 
 Follow the chain: managed wrapper → generated declaration (read-only) → shim entry point → shim
 conversion helpers → the upstream accessor/type it touches (only as far as needed to know its

@@ -186,6 +186,13 @@ values, and which conversions repeat. Write the ownership ledger before calling 
 intentional ownership hand-off to an adopting caller is the contract, not overhead. Classify where
 the waste lives (managed / shim / upstream); it decides the disposition in Phase 4.
 
+Area queries find managed shapes and rarely surface shim cost, so do **at least one** bounded trace
+per run even when the managed side looks clean. Pick the P/Invoke-backed member in this area with the
+most in-repo callers on a hot path (per-frame, per-pixel, per-glyph, or other loop-driven use), and
+report what the trace showed even if it found nothing. Before rejecting any candidate because native
+evidence is missing, attempt the pinned fetch in native-boundary.md; if it fails, report the trace as
+incomplete.
+
 **1.3 De-dup** against open issues/PRs (search the `[performance]` prefix **and** the specific
 type/API name — real perf work is often `perf(...)`/`Optimize …`):
 ```bash

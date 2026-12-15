@@ -138,8 +138,10 @@ dotnet test tests/SkiaSharp.Tests.Console/SkiaSharp.Tests.Console.csproj --filte
 Families `geometry-math` and `handles-and-collections` need you to verify an algorithm or a
 pointer-stability invariant in the pinned Skia C++, and a boundary trace
 ([native-boundary.md](native-boundary.md)) reads the C shim. The runner does not check out the
-submodule, so read the SHA (`git ls-tree HEAD externals/skia`) and view the file in `mono/skia` at
-that commit, and cite it. This is **read-only** — never edit or build native code.
+submodule, so fetch the pinned commit sparsely with the anonymous `git` recipe in
+[native-boundary.md](native-boundary.md) (add the upstream directory you need), and cite it. If
+the fetch fails, say the invariant is **unverified**; do not treat it as disproven. This is
+**read-only** — never edit or build native code.
 
 ## What pre-built natives can and cannot prove
 
