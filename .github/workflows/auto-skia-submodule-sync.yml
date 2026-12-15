@@ -72,7 +72,7 @@ jobs:
 
           MANIFEST_MATCHES=$(jq '[.registrations[] | select(
             .component.type == "git"
-            and .component.git.repositoryUrl == "https://github.com/dotnet/skia.git"
+            and .component.git.repositoryUrl == "https://github.com/mono/skia.git"
           )] | length' cgmanifest.json)
 
           if [ "$MANIFEST_MATCHES" -ne 1 ]; then
@@ -85,7 +85,7 @@ jobs:
             (.registrations[]
               | select(
                 .component.type == "git"
-                and .component.git.repositoryUrl == "https://github.com/dotnet/skia.git"
+                and .component.git.repositoryUrl == "https://github.com/mono/skia.git"
               )
               | .component.git.commitHash) = $sha
           ' cgmanifest.json > "$TMP"

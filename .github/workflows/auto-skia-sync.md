@@ -163,7 +163,7 @@ concurrency:
 tools:
   github:
     toolsets: [repos, pull_requests]
-    allowed-repos: ["dotnet/skia", "dotnet/skiasharp"]
+    allowed-repos: ["mono/skia", "mono/skiasharp"]
     min-integrity: none
   bash: ["*"]
   edit:
