@@ -74,8 +74,8 @@ ENV CC=clang CXX=clang++
 # SSL_CERT_FILE is needed because apk.static (musl) can't find Azure Linux's CA bundle.
 # Bootstrap from the official package CDN, not the GitLab package registry.
 # This is the x86_64 host tool, regardless of the target sysroot architecture.
-ARG APK_STATIC_VERSION=2.14.13-r0
-ARG APK_STATIC_SHA256=7c9a784c1c2544e71e3de83b6be62a6e2c3ae7749248425ff8561dfdbece3b08
+ARG APK_STATIC_VERSION=2.14.14-r0
+ARG APK_STATIC_SHA256=76be87c225cae8a5462d9849c8d770c80fba2260d924ed77033bdf91474ddba9
 ARG ALPINE_VERSION=3.21
 RUN . /etc/skia-env \
     && APK_DIR="$(mktemp -d)" \
