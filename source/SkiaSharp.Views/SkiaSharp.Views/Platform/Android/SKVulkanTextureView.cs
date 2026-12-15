@@ -17,7 +17,7 @@ namespace SkiaSharp.Views.Android;
 /// image to color-attachment layout before Skia's commands, and one after Skia's flush moves it to present layout and
 /// signals the present. When Vulkan fails here, <see cref="VulkanFailed"/> asks for an OpenGL canvas instead.
 /// </summary>
-internal unsafe class SKVulkanTextureView : TextureView, TextureView.ISurfaceTextureListener
+internal unsafe class SKVulkanTextureView : TextureView, TextureView.ISurfaceTextureListener, Choreographer.IFrameCallback
 {
     private const int FramesInFlight = 2;
     private const ulong WaitNanos = 2_000_000_000; // a frame that cannot get an image or a fence in 2 s: the window is gone
@@ -124,11 +124,54 @@ internal unsafe class SKVulkanTextureView : TextureView, TextureView.ISurfaceTex
         set
         {
             lock (_sync)
-            {
                 _continuous = value == Rendermode.Continuously;
-                Monitor.PulseAll(_sync);
-            }
+            if (_continuous)
+                PaceContinuousFrames();
+            else
+                StopPacing();
         }
+    }
+
+    // Continuously draws one frame per display refresh, as the OpenGL view does: the TextureView's queue does not
+    // block the producer at the refresh rate, so the frames are asked for on each vsync of the UI thread.
+    private bool _vsyncPosted;
+
+    private void PaceContinuousFrames()
+    {
+        if (_continuous && !_vsyncPosted && IsAttachedToWindow)
+        {
+            _vsyncPosted = true;
+            Choreographer.Instance?.PostFrameCallback(this);
+        }
+    }
+
+    private void StopPacing()
+    {
+        if (!_vsyncPosted)
+            return;
+        _vsyncPosted = false;
+        Choreographer.Instance?.RemoveFrameCallback(this);
+    }
+
+    public void DoFrame(long frameTimeNanos)
+    {
+        _vsyncPosted = false;
+        if (!_continuous || !IsAttachedToWindow)
+            return;
+        RequestRender();
+        PaceContinuousFrames();
+    }
+
+    protected override void OnDetachedFromWindow()
+    {
+        StopPacing();
+        base.OnDetachedFromWindow();
+    }
+
+    protected override void OnAttachedToWindow()
+    {
+        base.OnAttachedToWindow();
+        PaceContinuousFrames();
     }
 
     public void RequestRender()
@@ -262,7 +305,7 @@ internal unsafe class SKVulkanTextureView : TextureView, TextureView.ISurfaceTex
                 lock (_sync)
                 {
                     while (!_exit && !_releaseWindow && !_windowChanged
-                           && !(_window != IntPtr.Zero && _width > 0 && _height > 0 && (_renderRequested || _continuous || _recreateSwapchain)))
+                           && !(_window != IntPtr.Zero && _width > 0 && _height > 0 && (_renderRequested || _recreateSwapchain)))
                         Monitor.Wait(_sync);
 
                     if (_exit)
