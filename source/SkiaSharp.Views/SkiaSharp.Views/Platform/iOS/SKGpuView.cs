@@ -23,6 +23,9 @@ namespace SkiaSharp.Views.iOS
 		private GRBackend? backend;
 		private bool paused;
 		private CADisplayLink? displayLink;
+		private PaintProxy? paintProxyField;
+
+		private PaintProxy paintProxy => paintProxyField ??= new PaintProxy(this);
 
 		/// <summary>Initializes a new instance of the <see cref="T:SkiaSharp.Views.iOS.SKGpuView" /> class.</summary>
 		public SKGpuView()
@@ -56,7 +59,7 @@ namespace SkiaSharp.Views.iOS
 				if (backend == value)
 					return;
 				backend = value;
-				if (surfaceView != null)
+				if (surfaceView != null && Window != null)
 					CreateSurfaceView();
 			}
 		}
@@ -112,7 +115,9 @@ namespace SkiaSharp.Views.iOS
 		{
 			base.MovedToWindow();
 			// the drawing surface is made once the view is in a window, after its settings (Backend) are known
-			if (surfaceView == null && Window != null)
+			if (Window == null)
+				RemoveSurfaceView(); // made again when the view returns to a window
+			else if (surfaceView == null)
 				CreateSurfaceView();
 			else
 				ApplyPaused();
@@ -134,14 +139,14 @@ namespace SkiaSharp.Views.iOS
 			if (backend != GRBackend.OpenGL && CanUseMetal())
 			{
 				var metal = new SKMetalView(Bounds) { Opaque = false, BackgroundColor = UIColor.Clear };
-				metal.PaintSurface += OnMetalPaintSurface;
+				metal.PaintSurface += paintProxy.OnMetal;
 				view = metal;
 			}
 			else
 			{
 #pragma warning disable CA1422
 				var gl = new SKGLView(Bounds) { Opaque = false, BackgroundColor = UIColor.Clear };
-				gl.PaintSurface += OnGLPaintSurface;
+				gl.PaintSurface += paintProxy.OnGL;
 #pragma warning restore CA1422
 				view = gl;
 			}
@@ -186,11 +191,11 @@ namespace SkiaSharp.Views.iOS
 			switch (view)
 			{
 				case SKMetalView metal:
-					metal.PaintSurface -= OnMetalPaintSurface;
+					metal.PaintSurface -= paintProxy.OnMetal;
 					break;
 #pragma warning disable CA1422
 				case SKGLView gl:
-					gl.PaintSurface -= OnGLPaintSurface;
+					gl.PaintSurface -= paintProxy.OnGL;
 					break;
 #pragma warning restore CA1422
 			}
@@ -244,11 +249,28 @@ namespace SkiaSharp.Views.iOS
 			displayLink = null;
 		}
 
-		private void OnMetalPaintSurface(object? sender, SKPaintMetalSurfaceEventArgs e) =>
-			OnPaintSurface(new SKPaintGLSurfaceEventArgs(e.Surface, e.BackendRenderTarget, e.Origin, e.Info, e.RawInfo));
+		// The drawing child is a native subview of this view: a child event handler pointing straight at this view
+		// would close a managed/native cycle (view -> subview -> handler -> view) that keeps both alive.
+		// The child only holds this weak proxy.
+		private sealed class PaintProxy
+		{
+			private readonly WeakReference<SKGpuView> owner;
 
-		private void OnGLPaintSurface(object? sender, SKPaintGLSurfaceEventArgs e) =>
-			OnPaintSurface(e);
+			public PaintProxy(SKGpuView owner) =>
+				this.owner = new WeakReference<SKGpuView>(owner);
+
+			public void OnMetal(object? sender, SKPaintMetalSurfaceEventArgs e)
+			{
+				if (owner.TryGetTarget(out var view))
+					view.OnPaintSurface(new SKPaintGLSurfaceEventArgs(e.Surface, e.BackendRenderTarget, e.Origin, e.Info, e.RawInfo));
+			}
+
+			public void OnGL(object? sender, SKPaintGLSurfaceEventArgs e)
+			{
+				if (owner.TryGetTarget(out var view))
+					view.OnPaintSurface(e);
+			}
+		}
 	}
 }
 #endif

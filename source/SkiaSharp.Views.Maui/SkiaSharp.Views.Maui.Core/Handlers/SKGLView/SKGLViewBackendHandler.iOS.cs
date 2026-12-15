@@ -28,6 +28,7 @@ namespace SkiaSharp.Views.Maui.Handlers
 		private SKSizeI lastCanvasSize;
 		private GRContext? lastGRContext;
 		private SKTouchHandlerProxy? touchProxy;
+		private PaintProxy? paintProxy;
 
 		public SKGLViewBackendHandler()
 			: base(Mapper, CommandMapper)
@@ -44,7 +45,8 @@ namespace SkiaSharp.Views.Maui.Handlers
 
 		protected override void ConnectHandler(SKGpuView platformView)
 		{
-			platformView.PaintSurface += OnPaintSurface;
+			paintProxy = new PaintProxy(this);
+			platformView.PaintSurface += paintProxy.OnPaintSurface;
 			touchProxy = new();
 			touchProxy.Connect(VirtualView, platformView);
 
@@ -53,7 +55,9 @@ namespace SkiaSharp.Views.Maui.Handlers
 
 		protected override void DisconnectHandler(SKGpuView platformView)
 		{
-			platformView.PaintSurface -= OnPaintSurface;
+			if (paintProxy != null)
+				platformView.PaintSurface -= paintProxy.OnPaintSurface;
+			paintProxy = null;
 			touchProxy?.Disconnect(platformView);
 			touchProxy = null;
 			platformView.Paused = true;
@@ -120,6 +124,21 @@ namespace SkiaSharp.Views.Maui.Handlers
 			}
 
 			view.OnPaintSurface(new SKPaintGLSurfaceEventArgs(e.Surface, e.BackendRenderTarget, e.Origin, e.Info, e.RawInfo));
+		}
+
+		// The platform view must not hold the handler: a weak proxy, like SKEventProxy in the other Apple handlers
+		private sealed class PaintProxy
+		{
+			private readonly System.WeakReference<SKGLViewBackendHandler> handler;
+
+			public PaintProxy(SKGLViewBackendHandler handler) =>
+				this.handler = new System.WeakReference<SKGLViewBackendHandler>(handler);
+
+			public void OnPaintSurface(object? sender, iOS.SKPaintGLSurfaceEventArgs e)
+			{
+				if (handler.TryGetTarget(out var h))
+					h.OnPaintSurface(sender, e);
+			}
 		}
 
 		private class MauiSKGpuView : SKGpuView
