@@ -222,7 +222,7 @@ namespace SkiaSharp
 		/// <remarks>This method will set the color of the pixel on the bitmap to the specified <paramref name="color" /> performing any necessary color conversions to the format of the bitmap.</remarks>
 		public void SetPixel (int x, int y, SKColor color)
 		{
-			var info = Info;
+			var info = InfoWithoutColorSpace;
 			if (x < 0 || x >= info.Width)
 				throw new ArgumentOutOfRangeException (nameof (x));
 			if (y < 0 || y >= info.Height)
@@ -417,32 +417,41 @@ namespace SkiaSharp
 			}
 		}
 
+		private SKImageInfo InfoWithoutColorSpace {
+			get {
+				SKImageInfoNative cinfo;
+				SkiaApi.sk_bitmap_get_info (Handle, &cinfo);
+				GC.KeepAlive (this);
+				return SKImageInfoNative.ToManagedWithoutColorSpace (ref cinfo);
+			}
+		}
+
 		/// <summary>Gets the width of the bitmap.</summary>
 		/// <value>The width of the bitmap.</value>
 		/// <remarks />
 		public int Width {
-			get { return Info.Width; }
+			get { return InfoWithoutColorSpace.Width; }
 		}
 
 		/// <summary>Gets the height of the bitmap.</summary>
 		/// <value>The height of the bitmap.</value>
 		/// <remarks />
 		public int Height {
-			get { return Info.Height; }
+			get { return InfoWithoutColorSpace.Height; }
 		}
 
 		/// <summary>Gets the color type of the bitmap.</summary>
 		/// <value>One of the enumeration values that specifies the color type of the bitmap.</value>
 		/// <remarks />
 		public SKColorType ColorType {
-			get { return Info.ColorType; }
+			get { return InfoWithoutColorSpace.ColorType; }
 		}
 
 		/// <summary>Gets the configured <see cref="T:SkiaSharp.SKAlphaType" /> for the bitmap.</summary>
 		/// <value>The configured <see cref="T:SkiaSharp.SKAlphaType" />.</value>
 		/// <remarks>This determines the kind of encoding used for the alpha channel, opaque, premultiplied or unpremultiplied.</remarks>
 		public SKAlphaType AlphaType {
-			get { return Info.AlphaType; }
+			get { return InfoWithoutColorSpace.AlphaType; }
 		}
 
 		/// <summary>Gets the color space of the bitmap.</summary>
@@ -456,7 +465,7 @@ namespace SkiaSharp
 		/// <value>The number of bytes used per pixel.</value>
 		/// <remarks>This is calculated from the <see cref="P:SkiaSharp.SKBitmap.ColorType" />. If the color type is <see cref="F:SkiaSharp.SKColorType.Unknown" />, then the value will be 0.</remarks>
 		public int BytesPerPixel {
-			get { return Info.BytesPerPixel; }
+			get { return InfoWithoutColorSpace.BytesPerPixel; }
 		}
 
 		/// <summary>The number of bytes per row.</summary>
@@ -502,7 +511,7 @@ namespace SkiaSharp
 		/// <remarks />
 		public Span<byte> GetPixelSpan (int x, int y)
 		{
-			var info = Info;
+			var info = InfoWithoutColorSpace;
 			if (info.IsEmpty || info.BytesPerPixel <= 0)
 				return GetPixelSpan ();
 
@@ -554,7 +563,7 @@ namespace SkiaSharp
 		/// <remarks />
 		public SKColor[] Pixels {
 			get {
-				var info = Info;
+				var info = InfoWithoutColorSpace;
 				var pixels = new SKColor[checked(info.Width * info.Height)];
 				fixed (SKColor* p = pixels) {
 					SkiaApi.sk_bitmap_get_pixel_colors (Handle, (uint*)p);
@@ -566,7 +575,7 @@ namespace SkiaSharp
 				if (value == null)
 					throw new ArgumentNullException (nameof (value));
 
-				var info = Info;
+				var info = InfoWithoutColorSpace;
 				var expected = (long)info.Width * info.Height;
 				if (expected != value.Length)
 					throw new ArgumentException ($"The number of pixels must equal Width x Height, or {expected}.", nameof (value));
@@ -592,7 +601,7 @@ namespace SkiaSharp
 		/// <value><see langword="true" /> if the bitmap has empty dimensions; otherwise, <see langword="false" />.</value>
 		/// <remarks>In most cases, <see cref="P:SkiaSharp.SKBitmap.DrawsNothing" /> will return the desired result as it checks <see cref="P:SkiaSharp.SKBitmap.IsNull" /> as well.</remarks>
 		public bool IsEmpty {
-			get { return Info.IsEmpty; }
+			get { return InfoWithoutColorSpace.IsEmpty; }
 		}
 
 		/// <summary>Gets a value indicating whether the bitmap has any pixelref.</summary>

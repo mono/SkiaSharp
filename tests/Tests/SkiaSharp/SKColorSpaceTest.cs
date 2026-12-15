@@ -107,6 +107,52 @@ namespace SkiaSharp.Tests
 		}
 
 		[Fact]
+		public void BitmapAndPixmapScalarPropertiesDoNotWrapColorSpace()
+		{
+			var colorspace = SKColorSpace.CreateRgb(
+				new SKColorSpaceTransferFn { A = 0.15f, B = 0.25f, C = 0.35f, D = 0.45f, E = 0.55f, F = 0.65f },
+				SKColorSpaceXyz.Identity);
+			var handle = colorspace.Handle;
+
+			using var bitmap = new SKBitmap(new SKImageInfo(3, 2, SKColorType.Rgba8888, SKAlphaType.Premul, colorspace));
+			using var pixmap = bitmap.PeekPixels();
+			colorspace.Dispose();
+
+			var refs = handle.GetReferenceCount(false);
+			Assert.False(SKObject.GetInstance<SKColorSpace>(handle, out _));
+
+			Assert.Equal(3, bitmap.Width);
+			Assert.Equal(2, bitmap.Height);
+			Assert.Equal(SKColorType.Rgba8888, bitmap.ColorType);
+			Assert.Equal(SKAlphaType.Premul, bitmap.AlphaType);
+			Assert.Equal(4, bitmap.BytesPerPixel);
+			Assert.False(bitmap.IsEmpty);
+			Assert.Equal(6, bitmap.Pixels.Length);
+			Assert.Equal(4, bitmap.GetPixelSpan(2, 1).Length);
+			bitmap.SetPixel(0, 0, SKColors.Red);
+			bitmap.Pixels = new SKColor[6];
+
+			Assert.Equal(3, pixmap.Width);
+			Assert.Equal(2, pixmap.Height);
+			Assert.Equal(new SKSizeI(3, 2), pixmap.Size);
+			Assert.Equal(SKColorType.Rgba8888, pixmap.ColorType);
+			Assert.Equal(SKAlphaType.Premul, pixmap.AlphaType);
+			Assert.Equal(4, pixmap.BytesPerPixel);
+			Assert.Equal(24, pixmap.BytesSize);
+			Assert.Equal(24L, pixmap.BytesSize64);
+			Assert.Equal(2, pixmap.BitShiftPerPixel);
+			Assert.Equal(24, pixmap.GetPixelSpan().Length);
+			Assert.Equal(6, pixmap.GetPixelSpan<uint>().Length);
+
+			Assert.False(SKObject.GetInstance<SKColorSpace>(handle, out _));
+			Assert.Equal(refs, handle.GetReferenceCount(false));
+
+			using var wrapped = bitmap.ColorSpace;
+			Assert.NotNull(wrapped);
+			Assert.Equal(handle, wrapped.Handle);
+		}
+
+		[Fact]
 		public unsafe void ReferencesCountedCorrectly()
 		{
 			var colorspace = SKColorSpace.CreateRgb(
