@@ -22,8 +22,10 @@ public class SKGLViewBackendTests : SKUITests
 	private const GRBackend PlatformFallback = GRBackend.OpenGL;
 	private const GRBackend Unsupported = GRBackend.Metal;
 	private static readonly Type GpuViewType = typeof(SkiaSharp.Views.Android.SKGpuView);
+	// Vulkan 1.1 hardware on a real device; emulators (QEMU) draw with OpenGL ES even when they report Vulkan
 	private static bool DefaultIsAvailable() =>
-		global::Android.App.Application.Context.PackageManager!.HasSystemFeature(global::Android.Content.PM.PackageManager.FeatureVulkanHardwareVersion, 0x401000);
+		global::Android.App.Application.Context.PackageManager!.HasSystemFeature(global::Android.Content.PM.PackageManager.FeatureVulkanHardwareVersion, 0x401000)
+		&& global::Android.OS.Build.Hardware is not ("ranchu" or "goldfish");
 #else
 	private const GRBackend PlatformDefault = GRBackend.Metal;
 	private const GRBackend PlatformFallback = GRBackend.OpenGL;
