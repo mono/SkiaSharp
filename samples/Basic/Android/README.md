@@ -51,9 +51,9 @@ The same shader drawn by `SKGpuView`, which picks the GPU backend: Vulkan where 
 - **Tap the label** to cycle the requested backend: Default, Vulkan, OpenGL.
 - **Start on this page with a backend** from the command line: `adb shell am start -n com.companyname.skiasharpsample/crc64ee8b0cf840070026.MainActivity --es page GpuView --es backend OpenGL`.
 
-| Emulator, `Vulkan` requested, draws with OpenGL ES |
-|---|
-| <img src="screenshots/gpuview-emulator-opengl.png" width="250" alt="GPU View on an emulator, drawn with OpenGL ES"> |
+| Default (Vulkan) | `OpenGL` requested | Emulator, `Vulkan` requested, draws with OpenGL ES |
+|---|---|---|
+| <img src="screenshots/gpuview-vulkan.png" width="250" alt="GPU View drawn with Vulkan"> | <img src="screenshots/gpuview-opengl.png" width="250" alt="GPU View drawn with OpenGL ES"> | <img src="screenshots/gpuview-emulator-opengl.png" width="250" alt="GPU View on an emulator, drawn with OpenGL ES"> |
 
 ### Drawing
 
