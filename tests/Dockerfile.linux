@@ -21,11 +21,11 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0.401-noble
 #   - clang: required for native build (retpoline flag)
 #   - ninja-build: build system for Skia
 #   - fonts-dejavu-core: provides "DejaVu Sans" (DefaultFontFamily on Linux tests)
-#   - ttf-ancient-fonts: provides "Symbola" (UnicodeFontFamilies on Linux tests)
+#   - fonts-noto-color-emoji: provides "Noto Color Emoji" (UnicodeFontFamilies on Linux tests)
 #   - python3: needed by Skia build scripts (git-sync-deps)
 #   - libvulkan1: the Vulkan loader (libvulkan.so.1) that Silk.NET/SharpVk dlopen
 #   - mesa-vulkan-drivers: Mesa Lavapipe software ICD, so the Vulkan GPU tests
-#     run headlessly without a physical GPU (they skip when no ICD is present)
+#     run headlessly without a physical GPU
 RUN apt-get update -qq && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         clang \
@@ -33,7 +33,7 @@ RUN apt-get update -qq && \
         libfontconfig1-dev \
         ninja-build \
         fonts-dejavu-core \
-        ttf-ancient-fonts \
+        fonts-noto-color-emoji \
         python3 \
         libvulkan1 \
         mesa-vulkan-drivers \
