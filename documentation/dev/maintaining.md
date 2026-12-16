@@ -39,10 +39,14 @@ Release branches need the matching `.gitmodules`, `cgmanifest.json`, and interna
 pipeline changes backported together so native checkout and its credentials use
 `internal/dotnet-skia`.
 
-The public Azure pipeline `mono-SkiaSharp` (definition 345), the
-[SkiaSharp Backlog](https://github.com/orgs/mono/projects/1), and the issue cache
+The public Azure pipeline `mono-SkiaSharp` (definition 345) and the issue cache
 keys retain their existing names. Changing those destinations requires separate
 service or data migration.
+
+Issue triage uses the
+[SkiaSharp backlog](https://github.com/orgs/dotnet/projects/693).
+The `GH_AW_WRITE_PROJECT_TOKEN` secret needs Projects write access in the
+`dotnet` organization. The old `mono/projects/1` board is kept for history.
 
 ## Responsibilities
 

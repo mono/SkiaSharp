@@ -79,14 +79,14 @@ safe-outputs:
     max: 12
     target: "*"
   update-project:
-    project: "https://github.com/orgs/mono/projects/1"
+    project: "https://github.com/orgs/dotnet/projects/693"
     max: 1
     github-token: ${{ secrets.GH_AW_WRITE_PROJECT_TOKEN }}
 ---
 
 # Sync - Issue Triage
 
-Triage issue **#${{ needs.pre_activation.outputs.issue_number }}** using the issue-triage skill, then apply labels and update the SkiaSharp Backlog project board.
+Triage issue **#${{ needs.pre_activation.outputs.issue_number }}** using the issue-triage skill, then apply labels and update the SkiaSharp backlog project board (dotnet/projects/693).
 
 ## Step 1 — Run the issue-triage skill
 
@@ -117,7 +117,7 @@ Only apply labels that are non-null and non-empty. Skip any classification field
 
 ## Step 3 — Update project board fields
 
-Read the triage JSON and update the issue in the **SkiaSharp Backlog** project (https://github.com/orgs/mono/projects/1) with these custom fields:
+Read the triage JSON and update the issue in the **SkiaSharp** backlog project (https://github.com/orgs/dotnet/projects/693) with these custom fields:
 
 | Project Field | JSON Path | Notes |
 |--------------|-----------|-------|
