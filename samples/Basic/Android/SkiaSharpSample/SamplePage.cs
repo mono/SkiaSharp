@@ -8,5 +8,6 @@ public enum SamplePage
 	Cpu,
 	GpuSurface,
 	GpuTexture,
+	GpuView,
 	Drawing,
 }

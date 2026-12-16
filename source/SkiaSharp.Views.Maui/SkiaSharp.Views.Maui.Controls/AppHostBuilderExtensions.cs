@@ -19,9 +19,15 @@ namespace SkiaSharp.Views.Maui.Controls.Hosting
 				.ConfigureMauiHandlers(handlers =>
 				{
 					handlers.AddHandler<SKCanvasView, SKCanvasViewHandler>();
+#if ANDROID || (IOS && !MACCATALYST)
+					// Android: Vulkan, OpenGL ES without it; iOS: Metal; OpenGL ES with SKGLView.Backend. Registering
+					// SKGLViewHandler after UseSkiaSharp keeps the OpenGL ES handler
+					handlers.AddHandler<SKGLView, SKGLViewBackendHandler>();
+#else
 #pragma warning disable CA1422 // SKGLViewHandler is obsoleted on iOS/MacCatalyst 12.0+ in favor of Metal
 					handlers.AddHandler<SKGLView, SKGLViewHandler>();
 #pragma warning restore CA1422
+#endif
 				})
 				.ConfigureImageSources(sources =>
 				{

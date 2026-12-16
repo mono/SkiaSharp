@@ -22,9 +22,28 @@ A static scene rendered on the CPU — a radial gradient background overlaid wit
 
 A real-time animated shader running at full frame rate on the GPU, with touch interaction that adds a white-hot blob to the metaball field.
 
+The FPS label also shows the GPU backend in use (`GRContext.Backend`). By default `SKGLView` draws with Vulkan on Android (OpenGL ES on devices without Vulkan) and with Metal on iOS. To draw with OpenGL ES, set `Backend` in `GpuPage.xaml`:
+
+```xml
+<skia:SKGLView x:Name="skiaView"
+               Backend="OpenGL"
+               PaintSurface="OnPaintSurface"
+               HasRenderLoop="False"
+               EnableTouchEvents="True"
+               Touch="OnTouch" />
+```
+
+| Android, default (Vulkan) | Android, `Backend="OpenGL"` |
+|---|---|
+| <img src="screenshots/gpu-android-vulkan.jpg" width="300" alt="GPU page drawn with Vulkan"> | <img src="screenshots/gpu-android-opengl.jpg" width="300" alt="GPU page drawn with OpenGL ES"> |
+
+| iPhone 16 Pro, default (Metal) | iPhone 16 Pro, `Backend="OpenGL"` |
+|---|---|
+| <img src="screenshots/gpu-ios-metal.jpg" width="300" alt="GPU page drawn with Metal"> | <img src="screenshots/gpu-ios-opengl.jpg" width="300" alt="GPU page drawn with OpenGL ES"> |
+
 **Features:**
 
-- **`SKGLView`** — Hardware-accelerated canvas that maps per-platform: `SKGLTextureView` on Android, `SKGLView` on iOS, `SKMetalView` on Mac Catalyst, `SKSwapChainPanel` on Windows.
+- **`SKGLView`** — Hardware-accelerated canvas that maps per-platform: `SKGpuView` on Android (Vulkan, or OpenGL ES with `Backend="OpenGL"` or without Vulkan), `SKGpuView` on iOS (Metal, or OpenGL ES with `Backend="OpenGL"`), `SKMetalView` on Mac Catalyst, `SKSwapChainPanel` on Windows.
 - **`SKRuntimeEffect`** — SkSL metaball "lava lamp" shader compiled at runtime with `SKRuntimeEffect.BuildShader`.
 - **`EnableRenderLoop`** — Continuous animation driven by the platform's render loop.
 - **Touch interaction** — Touch position is passed as a shader uniform via MAUI's `Touch` event.

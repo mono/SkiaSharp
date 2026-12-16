@@ -40,6 +40,21 @@ A real-time animated shader running at full frame rate on the GPU, rendered into
 - **Render loop** — Continuous animation with an FPS counter overlay.
 - **Touch interaction** — Touch position is passed as a shader uniform, adding a white-hot blob to the metaball field.
 
+### GPU View
+
+The same shader drawn by `SKGpuView`, which picks the GPU backend: Vulkan where the device supports it, OpenGL ES otherwise.
+
+**Features:**
+
+- **`SKGpuView`** — Hardware-accelerated canvas that draws with Vulkan by default and switches to OpenGL ES on devices without Vulkan, keeping the same `PaintSurface` event and settings.
+- **Backend label** — Shows the requested backend and the one drawing (`GRContext.Backend`), for example `Default → Vulkan · FPS: 92`.
+- **Tap the label** to cycle the requested backend: Default, Vulkan, OpenGL.
+- **Start on this page with a backend** from the command line: `adb shell am start -n com.companyname.skiasharpsample/crc64ee8b0cf840070026.MainActivity --es page GpuView --es backend OpenGL`.
+
+| Default (Vulkan) | `OpenGL` requested | Emulator, `Vulkan` requested, draws with OpenGL ES |
+|---|---|---|
+| <img src="screenshots/gpuview-vulkan.jpg" width="250" alt="GPU View drawn with Vulkan"> | <img src="screenshots/gpuview-opengl.jpg" width="250" alt="GPU View drawn with OpenGL ES"> | <img src="screenshots/gpuview-emulator-opengl.jpg" width="250" alt="GPU View on an emulator, drawn with OpenGL ES"> |
+
 ### Drawing
 
 A freehand drawing canvas with a floating toolbox for choosing colors and brush sizes. Strokes persist across color and size changes.
@@ -77,7 +92,7 @@ To start on a different page, change `DefaultPage` in `MainActivity.cs`:
 public static SamplePage DefaultPage { get; set; } = SamplePage.GpuSurface;
 ```
 
-Available pages: `Cpu` (default), `GpuSurface`, `GpuTexture`, `Drawing`
+Available pages: `Cpu` (default), `GpuSurface`, `GpuTexture`, `GpuView`, `Drawing`
 
 ## Screenshots
 

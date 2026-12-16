@@ -90,6 +90,11 @@ namespace SkiaSharp.Views.Mac
 		/// <remarks>The canvas size may be different to the view size as a result of the current device's pixel density.</remarks>
 		public SKSize CanvasSize => lastSize;
 
+		/// <summary>Gets or sets the GPU backend requested for this view.</summary>
+		/// <value><see langword="null" /> (the default) or a <see cref="T:SkiaSharp.GRBackend" />.</value>
+		/// <remarks>This view draws with OpenGL only, so every request draws with OpenGL. The backend in use is <see cref="P:SkiaSharp.GRContext.Backend" /> of <see cref="GRContext" />. Use <c>SKMetalView</c> to draw with Metal.</remarks>
+		public GRBackend? Backend { get; set; }
+
 		/// <summary>Gets the current GPU context.</summary>
 		/// <value>The current GPU context.</value>
 		/// <remarks />
