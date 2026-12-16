@@ -294,10 +294,8 @@ internal unsafe class SKVulkanTextureView : TextureView, TextureView.ISurfaceTex
 
     #region RENDER THREAD
 
-    // An exception from the app's PaintSurface handler: rethrown on the render thread once the frame is finished and
-    // the view's Vulkan objects are released, outside the backend failure handling (it is the app's error, not a
-    // Vulkan failure, so Vulkan is not turned off). Unhandled on that thread, it surfaces the same way as an
-    // exception thrown on the OpenGL render thread.
+    // An exception from the PaintSurface handler. Rethrown on the render thread after cleanup, outside the Vulkan
+    // failure handling, the same way it surfaces on the OpenGL render thread.
     private ExceptionDispatchInfo _paintError;
 
     private void Run()
@@ -744,12 +742,15 @@ internal unsafe class SKVulkanTextureView : TextureView, TextureView.ISurfaceTex
                 args = new SKPaintGLSurfaceEventArgs(args.Surface, args.BackendRenderTarget, args.Origin, args.Info.WithSize(size), args.Info);
             }
 
-            PaintSurface?.Invoke(this, args);
-        }
-        catch (Exception e)
-        {
-            // the frame is still finished (canvas restored, submitted, presented): no Vulkan object is left mid-use
-            _paintError ??= ExceptionDispatchInfo.Capture(e);
+            try
+            {
+                PaintSurface?.Invoke(this, args);
+            }
+            catch (Exception e)
+            {
+                // the app's error: the frame is still finished, then it is rethrown (see _paintError)
+                _paintError ??= ExceptionDispatchInfo.Capture(e);
+            }
         }
         finally
         {
