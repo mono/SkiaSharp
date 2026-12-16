@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using Android.Content;
 using Android.Graphics;
@@ -293,7 +294,19 @@ internal unsafe class SKVulkanTextureView : TextureView, TextureView.ISurfaceTex
 
     #region RENDER THREAD
 
+    // An exception from the app's PaintSurface handler: rethrown on the render thread once the frame is finished and
+    // the view's Vulkan objects are released, outside the backend failure handling (it is the app's error, not a
+    // Vulkan failure, so Vulkan is not turned off). Unhandled on that thread, it surfaces the same way as an
+    // exception thrown on the OpenGL render thread.
+    private ExceptionDispatchInfo _paintError;
+
     private void Run()
+    {
+        RunLoop();
+        _paintError?.Throw(); // original stack kept
+    }
+
+    private void RunLoop()
     {
         try
         {
@@ -378,6 +391,9 @@ internal unsafe class SKVulkanTextureView : TextureView, TextureView.ISurfaceTex
 
                 if (render && !RenderFrame())
                     return;
+
+                if (_paintError != null)
+                    return; // the frame went out; stop the loop and rethrow after cleanup
             }
         }
         catch (Exception e)
@@ -732,7 +748,8 @@ internal unsafe class SKVulkanTextureView : TextureView, TextureView.ISurfaceTex
         }
         catch (Exception e)
         {
-            global::Android.Util.Log.Warn("SkiaSharp", e.ToString());
+            // the frame is still finished (canvas restored, submitted, presented): no Vulkan object is left mid-use
+            _paintError ??= ExceptionDispatchInfo.Capture(e);
         }
         finally
         {
