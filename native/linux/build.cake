@@ -44,10 +44,13 @@ Task("libSkiaSharp")
         var soname = GetVersion("libSkiaSharp", "soname");
         var map = MakeAbsolute((FilePath)"libSkiaSharp/libSkiaSharp.map");
 
-        // On Linux x64, -mretpoline thunks significantly slow raster-pipeline dispatch.
+        // Keep straight-line speculation hardening on ARM and ARM64.
+        // Clang supports -mharden-sls on both; GCC documents it for AArch64.
+        // Omit Clang's -mretpoline on x64 because its thunks slow raster-pipeline dispatch.
         // https://github.com/dotnet/SkiaSharp/issues/5895
         var archFlags = arch switch {
             "arm" or "arm64" => ", '-mharden-sls=all'",
+            // No additional flags here for x64, RISC-V, or LoongArch.
             _ => ""
         };
 
