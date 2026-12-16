@@ -22,6 +22,7 @@ parameters:
   verbosity: $(VERBOSITY)                       # the level of verbosity to use when building
   docker: ''                                    # the Docker image to build and use
   dockerArgs: ''                                # any additional arguments to pass to docker build
+  dockerBuildRetryCount: 0                      # retries for the image build, not the bootstrapper
   installAndroidNdk: true                       # whether or not to install the Android NDK
   installAndroidSdk: true                       # whether or not to install the Android SDK
   dotnetSdks:
@@ -183,9 +184,9 @@ jobs:
           displayName: Apply Visual Studio 2026 components
           condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
 
-      # Native source builds only use Skia. Merge-only jobs use no submodules.
+      # Native source builds only need the pinned Skia tree. Merge-only jobs use no submodules.
       - ${{ if and(startsWith(parameters.name, 'native_'), ne(parameters.skipSteps, 'true')) }}:
-        - pwsh: git $(SKIA_GIT_OPTIONS) submodule update --init --recursive externals/skia
+        - pwsh: git $(SKIA_GIT_OPTIONS) submodule update --init --recursive --depth 1 externals/skia
           displayName: Checkout native build submodules
           condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
           ${{ if eq(variables['System.TeamProject'], 'internal') }}:
@@ -405,6 +406,7 @@ jobs:
           - ${{ if eq(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: 1ES.BuildContainerImage@1
               displayName: Build the Docker image for ${{ parameters.docker }}
+              retryCountOnTaskFailure: ${{ parameters.dockerBuildRetryCount }}
               condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
               inputs:
                 dockerfile: ${{ parameters.docker }}/Dockerfile
@@ -415,6 +417,7 @@ jobs:
           - ${{ if ne(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: Docker@2
               displayName: Build the Docker image for ${{ parameters.docker }}
+              retryCountOnTaskFailure: ${{ parameters.dockerBuildRetryCount }}
               condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
               inputs:
                 command: build
