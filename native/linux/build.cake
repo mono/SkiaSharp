@@ -44,9 +44,8 @@ Task("libSkiaSharp")
         var soname = GetVersion("libSkiaSharp", "soname");
         var map = MakeAbsolute((FilePath)"libSkiaSharp/libSkiaSharp.map");
 
-        // x64 does not use -mretpoline (Spectre v2 hardening): its thunks significantly slow
-        // the raster pipeline. Removal was approved by security review.
-        // https://github.com/mono/SkiaSharp/issues/5895
+        // On Linux x64, -mretpoline thunks significantly slow raster-pipeline dispatch.
+        // https://github.com/dotnet/SkiaSharp/issues/5895
         var archFlags = arch switch {
             "arm" or "arm64" => ", '-mharden-sls=all'",
             _ => ""
