@@ -19,6 +19,7 @@ string GetSkiaArch(string arch) =>
     };
 
 string VARIANT = string.IsNullOrEmpty(BUILD_VARIANT) ? "linux" : BUILD_VARIANT?.Trim();
+var relroFlags = VARIANT.ToLower().StartsWith("bionic") ? "" : ", '-Wl,-z,relro,-z,now'";
 
 if (BUILD_ARCH.Length == 0)
     BUILD_ARCH = new [] { "x64" };
@@ -63,8 +64,6 @@ Task("libSkiaSharp")
         var bionicDefine = isBionic ? ", '-DSK_BUILD_FOR_UNIX'" : "";
         var bionicArgs = isBionic ? "skia_use_fontconfig=false " : "";
         var staticLibcxx = isBionic ? ", '-static-libstdc++'" : "";
-
-        var relroFlags = arch == "x64" && !isBionic ? ", '-Wl,-z,relro,-z,now'" : "";
 
         GnNinja($"{VARIANT}/{arch}", "SkiaSharp",
             $"target_os='linux' " +
@@ -121,7 +120,7 @@ Task("libHarfBuzzSharp")
             $"skia_use_partition_alloc=false " +
             $"extra_asmflags=[] " +
             $"extra_cflags=[ '-stdlib=libc++'{bionicDefineHB} ] " +
-            $"extra_ldflags=[ '-stdlib=libc++', '-static-libgcc'{staticLibcxxHB}, '-Wl,-Bsymbolic-functions', '-Wl,--version-script={map}' ] " +
+            $"extra_ldflags=[ '-stdlib=libc++', '-static-libgcc'{staticLibcxxHB}{relroFlags}, '-Wl,-Bsymbolic-functions', '-Wl,--version-script={map}' ] " +
             COMPILERS +
             $"linux_soname_version='{soname}' " +
             ADDITIONAL_GN_ARGS);
