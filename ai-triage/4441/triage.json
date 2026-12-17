@@ -3,14 +3,14 @@
     "schemaVersion": "1.0",
     "number": 4441,
     "repo": "mono/SkiaSharp",
-    "analyzedAt": "2026-10-27T04:27:03Z",
+    "analyzedAt": "2026-11-04T04:18:39Z",
     "currentLabels": [
       "tenet/performance",
       "partner/agentic-workflows",
       "perf/memory-leak"
     ]
   },
-  "summary": "The issue reports that SKRuntimeEffectUniforms.Reset() replaced its internally owned SKData buffer without disposing the previous native allocation, causing repeated resets to retain buffers until finalization.",
+  "summary": "The report identifies a native SKData buffer retained until finalization whenever SKRuntimeEffectUniforms.Reset() replaces its internal uniform data buffer, causing repeated resets to accumulate native allocations.",
   "classification": {
     "type": {
       "value": "type/bug",
@@ -32,17 +32,14 @@
       "severity": "medium",
       "regressionClaimed": false,
       "errorType": "memory-leak",
-      "errorMessage": "Repeated Reset() calls retain the previous native SkData allocation until finalization.",
+      "errorMessage": "The previous SKData buffer was replaced without deterministic disposal.",
       "reproQuality": "complete"
     },
     "reproEvidence": {
       "stepsToReproduce": [
-        "Create an SKRuntimeEffectUniforms instance with at least one uniform.",
-        "Capture its internal SKData buffer and call Reset().",
-        "Verify that the previous buffer is disposed immediately rather than remaining registered until finalization."
-      ],
-      "codeSnippets": [
-        "data = SKData.Create(data.Size);"
+        "Create an SKRuntimeEffectUniforms instance with a non-empty uniform buffer.",
+        "Call Reset repeatedly before garbage collection runs.",
+        "Observe that each replaced native SKData buffer remains live until finalization."
       ],
       "relatedIssues": [
         4782
@@ -50,11 +47,11 @@
       "repoLinks": [
         {
           "url": "https://github.com/mono/SkiaSharp/pull/4442",
-          "description": "Open PR originally linked from this issue."
+          "description": "Original open draft fix PR linked from the issue."
         },
         {
           "url": "https://github.com/mono/SkiaSharp/issues/4782",
-          "description": "Later duplicate report closed after the same repair was merged."
+          "description": "Later duplicate report of the same Reset ownership defect, closed as fixed."
         },
         {
           "url": "https://github.com/mono/SkiaSharp/pull/4783",
@@ -62,85 +59,95 @@
         }
       ]
     },
+    "versionAnalysis": {
+      "mentionedVersions": [
+        "4.152.0-rc.1"
+      ],
+      "currentRelevance": "unlikely",
+      "relevanceReason": "The current Reset implementation allocates a replacement, then disposes the old SKData; the identical issue #4782 was closed by merged PR #4783 for milestone 4.152.0-rc.1."
+    },
     "fixStatus": {
       "likelyFixed": true,
       "confidence": 0.99,
-      "reason": "The current Reset() implementation saves the old SKData, assigns a replacement, and disposes the old buffer. The matching regression test is present, and mono/SkiaSharp#4783 was merged for the same defect.",
+      "reason": "Current source contains the dispose-after-replace pattern, and #4782 was closed after merged PR #4783 implemented the same correction.",
       "relatedPRs": [
         4442,
         4783
-      ]
+      ],
+      "fixedInVersion": "4.152.0-rc.1"
     }
   },
   "analysis": {
-    "summary": "The original defect was an ownership leak: Reset() overwrote the SKRuntimeEffectUniforms-owned SKData field without disposing its previous native wrapper. Current source retains the old reference, creates the replacement, then disposes the old buffer, and the regression test verifies the old native handle is deregistered immediately.",
-    "rationale": "This is a managed SkiaSharp defect in an internal owned native buffer, so it is a bug in area/SkiaSharp. Repeated calls can accumulate native allocations until finalization, making perf/memory-leak and tenet/performance applicable. The checked-in repair and regression test, together with the merged matching mono/SkiaSharp#4783, establish that the issue is already fixed.",
+    "summary": "The original defect was an owned SKData field being overwritten during Reset without deterministic disposal. Current source now preserves the old reference, creates a replacement using its size, and disposes the old buffer; ToData returns a copy and SKData disposal unrefs its native handle.",
+    "rationale": "This is a core SkiaSharp bug because the ownership and replacement occur entirely within SKRuntimeEffectUniforms. It is not platform or backend specific. It affects native-memory behavior, so it warrants type/bug, tenet/performance, and perf/memory-leak; the current implementation and merged duplicate fix establish close-as-fixed with high confidence.",
     "keySignals": [
       {
-        "text": "old data never disposed",
+        "text": "data = SKData.Create (data.Size); old data never disposed",
         "source": "issue body",
-        "interpretation": "The report identifies replacement of an owned native buffer without deterministic disposal."
+        "interpretation": "The report identifies an owned native buffer overwritten without deterministic release."
       },
       {
-        "text": "var old = data; data = SKData.Create(old.Size); old.Dispose();",
-        "source": "binding/SkiaSharp/SKRuntimeEffect.cs",
-        "interpretation": "The current implementation performs the required dispose-then-replace operation."
+        "text": "var old = data; data = SKData.Create (old.Size); old.Dispose ();",
+        "source": "binding/SkiaSharp/SKRuntimeEffect.cs:395-397",
+        "interpretation": "Current source has the required replacement-and-disposal sequence."
       },
       {
-        "text": "ResetDisposesPreviousUniformBuffer",
-        "source": "tests/Tests/SkiaSharp/SKRuntimeEffectTest.cs",
-        "interpretation": "A targeted regression test verifies immediate deregistration of the old buffer after Reset()."
+        "text": "#4782 was closed by merged PR #4783",
+        "source": "GitHub issue #4782",
+        "interpretation": "The identical defect has an accepted and merged fix."
       }
     ],
     "codeInvestigation": [
       {
         "file": "binding/SkiaSharp/SKRuntimeEffect.cs",
-        "lines": "388-397",
-        "finding": "Reset() returns for an empty buffer; otherwise it stores the existing SKData, creates the replacement from its size, and calls Dispose() on the previous buffer.",
-        "relevance": "direct"
-      },
-      {
-        "file": "tests/Tests/SkiaSharp/SKRuntimeEffectTest.cs",
-        "lines": "395-427",
-        "finding": "ResetDisposesPreviousUniformBuffer captures the private buffer, calls Reset(), and asserts that the former handle is no longer registered before disposing the uniforms instance.",
+        "lines": "390-397",
+        "finding": "Reset exits for empty data, otherwise stores the current SKData, creates a replacement using the previous size, then disposes the previous instance.",
         "relevance": "direct"
       },
       {
         "file": "binding/SkiaSharp/SKRuntimeEffect.cs",
-        "lines": "350-361, 450-451",
-        "finding": "The class initializes its SKData field for uniform storage and exposes a Dispose() method that disposes the current field, confirming the class owns the buffer lifecycle.",
+        "lines": "441-446",
+        "finding": "ToData returns SKData.CreateCopy of the backing data, so callers do not receive the internally owned SKData instance.",
+        "relevance": "related"
+      },
+      {
+        "file": "binding/SkiaSharp/SKData.cs",
+        "lines": "42-45",
+        "finding": "SKData's non-virtual reference-counted release path calls sk_data_unref on the native handle.",
         "relevance": "related"
       }
     ],
+    "errorFingerprint": "SKRuntimeEffectUniforms.Reset-undisposed-SKData-native-memory-leak",
     "workarounds": [
-      "Until consuming a build that contains the repair, avoid repeatedly calling Reset() on the same uniform collection when deterministic native-memory release is required."
+      "Use a SkiaSharp release containing the merged #4783 correction; the current source has deterministic disposal in Reset."
     ],
     "resolution": {
-      "hypothesis": "The prior implementation lost the only deterministic owner reference to the old SKData during Reset(), deferring native release to finalization.",
+      "hypothesis": "The previously reported native-memory accumulation resulted from overwriting an internally owned SKData field before disposing it.",
       "proposals": [
         {
-          "title": "Close as fixed by the merged uniform-buffer disposal repair",
-          "description": "The current implementation and its regression test contain the required dispose-then-replace behavior, matching the repair merged in mono/SkiaSharp#4783.",
+          "title": "Close as fixed",
+          "description": "Close this issue because current source contains the deterministic disposal sequence and the identical defect was fixed by merged PR #4783.",
           "category": "fix",
           "validated": "untested",
           "confidence": 0.99,
           "effort": "cost/xs"
         }
       ],
-      "recommendedProposal": "Close as fixed by the merged uniform-buffer disposal repair",
-      "recommendedReason": "The root cause, code repair, and regression coverage are all present in the current repository."
+      "recommendedProposal": "Close as fixed",
+      "recommendedReason": "The fix is present in the checked-out source and corroborated by the closed duplicate issue and merged PR."
     }
   },
   "output": {
     "actionability": {
       "suggestedAction": "close-as-fixed",
       "confidence": 0.99,
-      "reason": "The defect is repaired and covered by a current regression test; mono/SkiaSharp#4783 was merged for the identical leak."
+      "reason": "The current implementation disposes the replaced SKData, and the identical issue #4782 was closed by merged PR #4783.",
+      "suggestedReproPlatform": "linux"
     },
     "actions": [
       {
         "type": "update-labels",
-        "description": "Apply the bug, core SkiaSharp, performance, and memory-leak labels.",
+        "description": "Apply the core bug and memory-leak classification labels.",
         "risk": "low",
         "confidence": 0.99,
         "labels": [
@@ -152,14 +159,14 @@
       },
       {
         "type": "link-related",
-        "description": "Link the later identical issue that was closed after the merged repair.",
+        "description": "Link the later identical issue that was fixed by the merged correction.",
         "risk": "low",
         "confidence": 0.99,
         "linkedIssue": 4782
       },
       {
         "type": "close-issue",
-        "description": "Close the issue as fixed by the merged repair.",
+        "description": "Close as fixed because the correction is in the current source.",
         "risk": "medium",
         "confidence": 0.99,
         "stateReason": "completed"

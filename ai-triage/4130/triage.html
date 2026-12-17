@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Issue Triage — #4130 (needs-investigation)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --bg: #f6f8fa; --border: #d0d7de; --muted: #57606a; --surface: #fff; }
+    body { background: var(--bg); color: #1f2328; }
+    .page-shell { max-width: 1300px; }
+    .sticky-header {
+      position: sticky; top: 0; z-index: 1030; backdrop-filter: blur(10px);
+      background: rgba(255,255,255,0.94); border-bottom: 1px solid var(--border);
+    }
+    .card { border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+    .metric-card { background: linear-gradient(180deg, #fff, #fafbfc); }
+    .metric-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+    .metric-value { font-size: 1.2rem; font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    pre {
+      white-space: pre-wrap; word-break: break-word; background: #0d1117; color: #e6edf3;
+      border-radius: 0.75rem; padding: 0.9rem; font-size: 0.85rem;
+    }
+    .badge-soft { background: #eef2ff; color: #3730a3; }
+    .tab-content > .tab-pane {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 0;
+      border-bottom-left-radius: 1rem;
+      border-bottom-right-radius: 1rem;
+      padding: 1.25rem;
+    }
+    .nav-tabs .nav-link { font-weight: 600; color: #495057; }
+    .nav-tabs .nav-link.active { color: #0d6efd; }
+    .text-wrap-pre { white-space: pre-wrap; }
+    .empty-state {
+      color: var(--muted); font-style: italic; border: 1px dashed var(--border);
+      border-radius: 0.75rem; background: #fbfcfd; padding: 1rem;
+    }
+  </style>
+</head>
+<body>
+<script>const DATA = {"meta": {"schemaVersion": "1.0", "number": 4130, "repo": "mono/SkiaSharp", "analyzedAt": "2026-12-04T04:30:00Z", "currentLabels": []}, "summary": "Reporter describes a complete application freeze when a SkiaSharp control renders in a .NET 10 .NET MAUI app targeting iOS 26; the same app works on iOS 18 and Android, and enabling UIDesignRequiresCompatibility avoids the freeze.", "classification": {"type": {"value": "type/bug", "confidence": 0.98}, "area": {"value": "area/SkiaSharp.Views.Maui", "confidence": 0.98}, "platforms": ["os/iOS"], "backends": ["backend/Raster"], "tenets": ["tenet/compatibility", "tenet/reliability"], "partner": "partner/maui"}, "evidence": {"bugSignals": {"severity": "high", "regressionClaimed": false, "errorType": "platform-specific", "errorMessage": "Application deadlocks/freezes when a SkiaSharp control renders on iOS 26.", "reproQuality": "partial", "targetFrameworks": ["net10.0-ios"]}, "reproEvidence": {"stepsToReproduce": ["Create a .NET 10 .NET MAUI application targeting iOS 26.", "Reference a SkiaSharp MAUI control, including a minimal SKCanvasView.", "Render the page containing the control, either as the initial page or after navigating to it.", "Observe that the application freezes/deadlocks when the control should render.", "Set UIDesignRequiresCompatibility to true and observe that the problem is avoided."], "codeSnippets": ["currentApp.Windows[0].Page = appShell;"], "environmentDetails": ".NET 10 MAUI, iOS 26, SkiaSharp.Extended.UI.Maui 3.0.0, and Mapsui bringing in SkiaSharp 3.119.2. The issue is reported only on iOS 26; iOS 18 and Android work.", "repoLinks": [{"url": "https://github.com/mono/SkiaSharp/issues/2410", "description": "Earlier MAUI iOS startup failure report; different native-loading symptom but relevant to the MAUI/iOS integration area."}, {"url": "https://github.com/mono/SkiaSharp/issues/2421", "description": "Earlier MAUI iOS device failure report; different native-loading symptom but relevant to the MAUI/iOS integration area."}, {"url": "https://github.com/mono/SkiaSharp/issues/2419", "description": "Earlier MAUI iOS build failure report; different linker symptom but relevant to the MAUI/iOS integration area."}, {"url": "https://github.com/mono/SkiaSharp/pull/5360", "description": "Repository change adopting the iOS 26 scene lifecycle in MAUI samples; contextual evidence that the iOS 26/MAUI lifecycle boundary is relevant, not a confirmed fix for this issue."}]}, "versionAnalysis": {"mentionedVersions": ["SkiaSharp.Extended.UI.Maui 3.0.0", "SkiaSharp 3.119.2", ".NET 10", "iOS 26", "iOS 18"], "currentRelevance": "likely", "relevanceReason": "The issue is assigned to the 4.160.0-preview.1 milestone and the reported iOS 26 lifecycle/toolchain combination remains current; no fix or confirming reproduction is recorded in the issue."}, "regression": {"isRegression": true, "confidence": 0.82, "reason": "The reporter identifies an OS-specific behavioral change: the same control works on iOS 18 and Android but freezes on iOS 26. The evidence supports an iOS/runtime regression, although no precise first-bad SkiaSharp or MAUI version is supplied.", "workedInVersion": "iOS 18", "brokeInVersion": "iOS 26"}}, "analysis": {"summary": "The affected path is the MAUI iOS raster view. The handler creates a UIKit SKCanvasView, maps invalidation directly to SetNeedsDisplay, and forwards PaintSurface synchronously; the native view's Draw method then allocates a CoreGraphics-backed SKSurface, invokes the managed paint callback, flushes, and draws the result into the UIKit context. No explicit blocking wait is present in the inspected SkiaSharp path, so the most plausible boundary is an iOS 26 UIKit/scene or MAUI lifecycle interaction during display/layout, but this requires a device reproduction and thread backtrace to confirm.", "rationale": "This is a reproducible high-impact platform-specific bug rather than a usage question: the app becomes unusable only when the SkiaSharp view renders, and a compatibility setting changes the outcome. The component and rendering backend are identifiable, but the report lacks a minimal repository, native thread stacks, and exact MAUI workload/Xcode versions, so it is not ready to fix without targeted reproduction.", "keySignals": [{"text": "Setting UIDesignRequiresCompatibility to TRUE prevents this problem.", "source": "issue body", "interpretation": "Strongly points to an iOS UIKit compatibility or lifecycle interaction rather than a general Skia drawing failure."}, {"text": "This is exclusive to iOS 26. Works on iOS 18 and Android just fine.", "source": "issue body", "interpretation": "Establishes a platform/OS-specific regression signal and supports high reliability impact."}, {"text": "Even a simple SKCanvasView deadlocks when it should render.", "source": "issue body", "interpretation": "Makes Mapsui-specific drawing logic unlikely to be the sole trigger."}, {"text": "The MAUI iOS sample heads adopted MauiUISceneDelegate for the iOS 26 scene lifecycle.", "source": "repository PR #5360", "interpretation": "Provides contextual evidence that scene lifecycle changes are an important investigation axis, without proving causation."}], "codeInvestigation": [{"file": "source/SkiaSharp.Views.Maui/SkiaSharp.Views.Maui.Core/Handlers/SKCanvasView/SKCanvasViewHandler.Apple.cs", "lines": "13-76", "finding": "The Apple MAUI handler creates a UIKit SKCanvasView, subscribes PaintSurface, and maps InvalidateSurface to PlatformView.SetNeedsDisplay without any explicit wait or compatibility guard.", "relevance": "direct"}, {"file": "source/SkiaSharp.Views/SkiaSharp.Views/Platform/iOS/SKCanvasView.cs", "lines": "104-153", "finding": "UIKit Draw synchronously creates an SKCGSurfaceFactory surface, invokes OnPaintSurface, flushes through DrawSurface, and uses the current UIGraphics context; this is the primary native rendering path implicated by a freeze at first render.", "relevance": "direct"}, {"file": "source/SkiaSharp.Views/SkiaSharp.Views/Platform/Apple/SKCGSurfaceFactory.cs", "lines": "23-83", "finding": "The Apple raster surface factory allocates managed CoreGraphics data, creates an SKSurface, flushes the canvas, and draws a CGImage into the UIKit context; it contains no explicit synchronization or iOS-version branching.", "relevance": "related"}, {"file": "source/SkiaSharp.Views.Maui/SkiaSharp.Views.Maui.Controls/AppHostBuilderExtensions.cs", "lines": "17-31", "finding": "UseSkiaSharp registers SKCanvasViewHandler and SKGLViewHandler, confirming that the reported MAUI control enters the Apple handler path through standard handler registration.", "relevance": "context"}, {"file": "samples/Basic/Maui/SkiaSharpSample/Platforms/iOS/SceneDelegate.cs", "lines": "1-9", "finding": "The repository's current MAUI iOS sample adopts MauiUISceneDelegate, showing the expected scene-lifecycle integration for the iOS 26 toolchain; this does not change the shipping control implementation.", "relevance": "related"}], "workarounds": ["Set UIDesignRequiresCompatibility to true as the reporter did; this avoids the freeze but retains legacy UIKit behavior and should be treated as a temporary compatibility workaround.", "Use a MAUI iOS scene-lifecycle configuration aligned with the current .NET 10/iOS 26 workload, including MauiUISceneDelegate, while testing whether the freeze is tied to application window or scene initialization."], "nextQuestions": ["What exact .NET MAUI workload, Xcode, and iOS 26 build are used?", "Does the freeze occur with a fresh minimal app containing only SKCanvasView and a no-op PaintSurface handler?", "Is the UI thread blocked in UIKit Draw, CoreGraphics, Skia surface creation, or application scene/window setup?", "Does the issue reproduce with the current SkiaSharp.Views.Maui package independently of Mapsui and SkiaSharp.Extended.UI.Maui?", "Does replacing SKCanvasView with SKGLView or a native non-Skia UIView change the outcome?"], "resolution": {"hypothesis": "An iOS 26 UIKit/scene lifecycle or display-thread behavior change interacts with the synchronous CoreGraphics raster drawing path used by the MAUI SKCanvasView; the compatibility flag changes that UIKit behavior and therefore masks the problem.", "proposals": [{"title": "Reproduce with a minimal iOS 26 MAUI harness and capture thread stacks", "description": "Create a minimal .NET 10 MAUI iOS application with only SKCanvasView and a no-op PaintSurface handler, then capture the main-thread and native backtraces at the freeze. Compare scene/window initialization and Draw timing with UIDesignRequiresCompatibility enabled and disabled.", "category": "investigation", "validated": "untested", "confidence": 0.94, "effort": "cost/s"}, {"title": "Audit Apple raster rendering for iOS 26 display-thread constraints", "description": "After the minimal harness identifies the blocked call, adjust the Apple MAUI rendering path or lifecycle integration so surface creation, invalidation, and drawing obey the iOS 26 UIKit contract without relying on the legacy compatibility switch.", "category": "fix", "validated": "untested", "confidence": 0.68, "effort": "cost/m"}], "recommendedProposal": "Reproduce with a minimal iOS 26 MAUI harness and capture thread stacks", "recommendedReason": "The current source path has no obvious blocking primitive, and the compatibility switch implicates the OS/framework boundary. A native backtrace is needed before changing rendering or lifecycle code."}}, "output": {"actionability": {"suggestedAction": "needs-investigation", "confidence": 0.93, "reason": "The report describes a high-impact iOS 26-only freeze with a useful compatibility workaround, but the root cause is not established and requires a minimal harness plus native thread diagnostics.", "suggestedReproPlatform": "macos"}, "missingInfo": ["Minimal standalone reproduction project", "Exact .NET MAUI workload and Xcode versions", "iOS 26 device/model and build number", "Main-thread/native backtraces captured while frozen"], "actions": [{"type": "update-labels", "description": "Apply the classified type, MAUI area, iOS, raster, compatibility, reliability, partner, and triaged labels.", "risk": "low", "confidence": 0.98, "labels": ["type/bug", "area/SkiaSharp.Views.Maui", "os/iOS", "backend/Raster", "tenet/compatibility", "tenet/reliability", "partner/maui", "triage/triaged"]}, {"type": "add-comment", "description": "Ask for a minimal iOS 26 MAUI reproduction and native thread backtraces while documenting the current compatibility workaround.", "risk": "medium", "confidence": 0.91, "comment": "Thanks for the detailed OS comparison and workaround. The affected path is the MAUI iOS raster SKCanvasView, but the current source has no obvious blocking wait, so a native backtrace is needed to distinguish UIKit scene/display lifecycle from surface creation. Please provide a minimal .NET 10 MAUI app with only SKCanvasView, the exact MAUI workload/Xcode/iOS 26 build, and main/native thread stacks while frozen. Setting UIDesignRequiresCompatibility to true is a useful temporary workaround."}]}};</script>
+<div class="page-shell mx-auto px-3 py-4">
+  <div class="sticky-header py-2 px-3 mb-4">
+    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+      <div>
+        <h4 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Issue Triage Report</h4>
+        <small class="text-muted" id="header-subtitle"></small>
+      </div>
+      <div id="header-badges" class="d-flex gap-2 flex-wrap"></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4" id="metric-cards"></div>
+
+  <div class="row g-3 mb-4" id="hero-cards">
+    <div class="col-12 col-lg-4">
+      <div class="card h-100 border-primary-subtle">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-person-circle text-primary fs-5"></i>
+            <h6 class="card-title mb-0">Issue Summary</h6>
+          </div>
+          <p class="mb-0 text-wrap-pre" id="hero-story"></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100 border-info-subtle">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-search text-info fs-5"></i>
+            <h6 class="card-title mb-0">Analysis</h6>
+          </div>
+          <p class="mb-0 text-wrap-pre" id="hero-analysis"></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100 border-warning-subtle">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-signpost-split text-warning fs-5"></i>
+            <h6 class="card-title mb-0">Recommendations</h6>
+          </div>
+          <div class="mb-1"><strong id="hero-action-label"></strong></div>
+          <p class="mb-0 text-wrap-pre" id="hero-action-reason"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs" id="triage-tabs" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#overview" type="button">Overview</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#evidence" type="button">Evidence</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#analysis" type="button">Analysis</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#actions" type="button">Recommendations</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#raw" type="button">Raw JSON</button></li>
+  </ul>
+  <div class="tab-content mb-4">
+    <div class="tab-pane fade show active" id="overview"></div>
+    <div class="tab-pane fade" id="evidence"></div>
+    <div class="tab-pane fade" id="analysis"></div>
+    <div class="tab-pane fade" id="actions"></div>
+    <div class="tab-pane fade" id="raw"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function esc(value) {
+  const div = document.createElement('div');
+  div.textContent = value ?? '';
+  return div.innerHTML;
+}
+
+function badge(text, cls='bg-secondary-subtle text-secondary-emphasis') {
+  return `<span class="badge rounded-pill ${cls}">${esc(text)}</span>`;
+}
+
+function fmtConfidence(value) {
+  return typeof value === 'number' ? `${value.toFixed(2)} (${Math.round(value * 100)}%)` : '—';
+}
+
+function fmtList(items, formatter) {
+  if (!items || !items.length) return '<span class="text-muted">—</span>';
+  return items.map(item => formatter ? formatter(item) : esc(item)).join(', ');
+}
+
+function table(rows) {
+  return `<table class="table table-sm">
+    <tbody>
+      ${rows.map(([k, v]) => `<tr><th style="width: 220px">${esc(k)}</th><td>${v}</td></tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function section(title, bodyHtml) {
+  return `<div class="card mb-3"><div class="card-header bg-white fw-semibold">${esc(title)}</div><div class="card-body">${bodyHtml}</div></div>`;
+}
+
+function listOrEmpty(items, formatter) {
+  if (!items || !items.length) return '<div class="empty-state">No data in this section.</div>';
+  return `<ul class="mb-0">${items.map(item => `<li>${formatter ? formatter(item) : esc(item)}</li>`).join('')}</ul>`;
+}
+
+function renderMetricCards(data) {
+  const classification = data.classification || {};
+  const bug = (data.evidence || {}).bugSignals || {};
+  const actionability = (data.output || {}).actionability || {};
+  const cards = [
+    ['Type', classification.type?.value || '—'],
+    ['Area', classification.area?.value || '—'],
+    ['Action', actionability.suggestedAction || '—'],
+    ['Severity', bug.severity || '—']
+  ];
+  document.getElementById('metric-cards').innerHTML = cards.map(([label, value]) => `
+    <div class="col-6 col-lg-3">
+      <div class="card metric-card h-100">
+        <div class="card-body">
+          <div class="metric-label">${esc(label)}</div>
+          <div class="metric-value">${esc(value)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderOverview(data) {
+  const meta = data.meta || {};
+  const classification = data.classification || {};
+  const actionability = (data.output || {}).actionability || {};
+
+  const badges = [
+    classification.type?.value && badge(classification.type.value, 'bg-primary-subtle text-primary-emphasis'),
+    classification.area?.value && badge(classification.area.value, 'bg-info-subtle text-info-emphasis'),
+    actionability.suggestedAction && badge(actionability.suggestedAction, 'bg-warning-subtle text-warning-emphasis')
+  ].filter(Boolean).join(' ');
+  document.getElementById('header-badges').innerHTML = badges;
+  document.getElementById('header-subtitle').textContent =
+    `Issue #${meta.number || '?'} • ${meta.repo || 'mono/SkiaSharp'} • analyzed ${meta.analyzedAt || '—'}`;
+
+  document.getElementById('hero-story').textContent = data.summary || '—';
+  document.getElementById('hero-analysis').textContent = (data.analysis || {}).summary || '—';
+  document.getElementById('hero-action-label').textContent = actionability.suggestedAction || '—';
+  document.getElementById('hero-action-reason').textContent = actionability.reason || '—';
+
+  const overviewRows = [
+    ['Schema version', esc(meta.schemaVersion || '—')],
+    ['Repository', esc(meta.repo || '—')],
+    ['Analyzed at', esc(meta.analyzedAt || '—')],
+    ['Current labels', fmtList(meta.currentLabels)],
+    ['Type confidence', fmtConfidence(classification.type?.confidence)],
+    ['Area confidence', fmtConfidence(classification.area?.confidence)],
+    ['Platforms', fmtList(classification.platforms)],
+    ['Backends', fmtList(classification.backends)],
+    ['Tenets', fmtList(classification.tenets)],
+    ['Partner', esc(classification.partner || '—')]
+  ];
+
+  document.getElementById('overview').innerHTML =
+    section('Classification & Metadata', table(overviewRows)) +
+    section('Actionability', table([
+      ['Suggested action', esc(actionability.suggestedAction || '—')],
+      ['Confidence', fmtConfidence(actionability.confidence)],
+      ['Reason', `<div class="text-wrap-pre">${esc(actionability.reason || '—')}</div>`],
+      ['Suggested repro platform', esc(actionability.suggestedReproPlatform || '—')]
+    ]));
+}
+
+function renderEvidence(data) {
+  const evidence = data.evidence || {};
+  const repro = evidence.reproEvidence || {};
+  const bug = evidence.bugSignals || {};
+  const version = evidence.versionAnalysis || {};
+  const regression = evidence.regression || {};
+  const fix = evidence.fixStatus || {};
+
+  let html = '';
+  html += section('Reproduction', [
+    repro.stepsToReproduce?.length ? `<h6>Steps</h6>${listOrEmpty(repro.stepsToReproduce)}` : '',
+    repro.environmentDetails ? `<p><strong>Environment:</strong> ${esc(repro.environmentDetails)}</p>` : '',
+    repro.relatedIssues?.length ? `<p><strong>Related issues:</strong> ${repro.relatedIssues.map(n => `#${n}`).join(', ')}</p>` : '',
+    repro.repoLinks?.length ? `<h6>Repo Links</h6>${listOrEmpty(repro.repoLinks, item => `<a href="${esc(item.url)}">${esc(item.url)}</a>${item.description ? ' — ' + esc(item.description) : ''}`)}` : '',
+    repro.screenshots?.length ? `<h6>Screenshots</h6>${listOrEmpty(repro.screenshots, item => `<a href="${esc(item.url)}">${esc(item.url)}</a>${item.description ? ' — ' + esc(item.description) : ''}`)}` : '',
+    repro.attachments?.length ? `<h6>Attachments</h6>${listOrEmpty(repro.attachments, item => `${esc(item.filename)} — <a href="${esc(item.url)}">${esc(item.url)}</a>${item.description ? ' — ' + esc(item.description) : ''}`)}` : '',
+    repro.codeSnippets?.length ? `<h6>Code Snippets</h6>${repro.codeSnippets.map(s => `<pre>${esc(s)}</pre>`).join('')}` : ''
+  ].filter(Boolean).join('') || '<div class="empty-state">No reproduction evidence recorded.</div>');
+
+  if (Object.keys(bug).length) {
+    html += section('Bug Signals', table([
+      ['Severity', esc(bug.severity || '—')],
+      ['Regression claimed', esc(String(bug.regressionClaimed ?? '—'))],
+      ['Error type', esc(bug.errorType || '—')],
+      ['Error message', `<div class="text-wrap-pre">${esc(bug.errorMessage || '—')}</div>`],
+      ['Repro quality', esc(bug.reproQuality || '—')],
+      ['Target frameworks', fmtList(bug.targetFrameworks)]
+    ]) + (bug.stackTrace ? `<h6>Stack Trace</h6><pre>${esc(bug.stackTrace)}</pre>` : ''));
+  }
+
+  if (Object.keys(version).length) {
+    html += section('Version Analysis', table([
+      ['Mentioned versions', fmtList(version.mentionedVersions)],
+      ['Worked in', esc(version.workedIn || '—')],
+      ['Broke in', esc(version.brokeIn || '—')],
+      ['Current relevance', esc(version.currentRelevance || '—')],
+      ['Relevance reason', `<div class="text-wrap-pre">${esc(version.relevanceReason || '—')}</div>`]
+    ]));
+  }
+
+  if (Object.keys(regression).length) {
+    html += section('Regression', table([
+      ['Is regression', esc(String(regression.isRegression ?? '—'))],
+      ['Confidence', fmtConfidence(regression.confidence)],
+      ['Reason', `<div class="text-wrap-pre">${esc(regression.reason || '—')}</div>`],
+      ['Worked in version', esc(regression.workedInVersion || '—')],
+      ['Broke in version', esc(regression.brokeInVersion || '—')]
+    ]));
+  }
+
+  if (Object.keys(fix).length) {
+    html += section('Fix Status', table([
+      ['Likely fixed', esc(String(fix.likelyFixed ?? '—'))],
+      ['Confidence', fmtConfidence(fix.confidence)],
+      ['Reason', `<div class="text-wrap-pre">${esc(fix.reason || '—')}</div>`],
+      ['Related PRs', fmtList(fix.relatedPRs, n => `#${n}`)],
+      ['Related commits', fmtList(fix.relatedCommits)],
+      ['Fixed in version', esc(fix.fixedInVersion || '—')]
+    ]));
+  }
+
+  document.getElementById('evidence').innerHTML = html;
+}
+
+function renderAnalysis(data) {
+  const analysis = data.analysis || {};
+  const resolution = analysis.resolution || {};
+  let html = '';
+
+  html += section('Technical Summary', `<p class="mb-0 text-wrap-pre">${esc(analysis.summary || '—')}</p>`);
+  if (analysis.rationale) {
+    html += section('Rationale', `<p class="mb-0 text-wrap-pre">${esc(analysis.rationale)}</p>`);
+  }
+  if (analysis.keySignals?.length) {
+    html += section('Key Signals', listOrEmpty(analysis.keySignals, item => {
+      const interpretation = item.interpretation ? ` <span class="text-muted">(${esc(item.interpretation)})</span>` : '';
+      return `"${esc(item.text)}" — <strong>${esc(item.source)}</strong>${interpretation}`;
+    }));
+  }
+  if (analysis.codeInvestigation?.length) {
+    html += section('Code Investigation', `
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>File</th><th>Lines</th><th>Relevance</th><th>Finding</th></tr></thead>
+          <tbody>
+            ${analysis.codeInvestigation.map(item => `
+              <tr>
+                <td class="mono">${esc(item.file)}</td>
+                <td>${esc(item.lines || '—')}</td>
+                <td>${esc(item.relevance || '—')}</td>
+                <td>${esc(item.finding || '—')}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`);
+  }
+  if (analysis.errorFingerprint) {
+    html += section('Error Fingerprint', `<code>${esc(analysis.errorFingerprint)}</code>`);
+  }
+  if (analysis.workarounds?.length) {
+    html += section('Workarounds', listOrEmpty(analysis.workarounds));
+  }
+  if (analysis.nextQuestions?.length) {
+    html += section('Next Questions', listOrEmpty(analysis.nextQuestions));
+  }
+
+  if (Object.keys(resolution).length) {
+    let body = '';
+    if (resolution.hypothesis) {
+      body += `<p><strong>Hypothesis:</strong> ${esc(resolution.hypothesis)}</p>`;
+    }
+    if (resolution.proposals?.length) {
+      body += resolution.proposals.map((proposal, index) => `
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+              <h6 class="mb-0">${index + 1}. ${esc(proposal.title || `Proposal ${index + 1}`)}</h6>
+              <div class="d-flex gap-2 flex-wrap">
+                ${proposal.category ? badge(proposal.category, 'badge-soft') : ''}
+                ${proposal.effort ? badge(proposal.effort, 'bg-secondary-subtle text-secondary-emphasis') : ''}
+                ${proposal.validated ? badge(`validated:${proposal.validated}`, 'bg-success-subtle text-success-emphasis') : ''}
+              </div>
+            </div>
+            <p class="mb-2 text-wrap-pre">${esc(proposal.description || '—')}</p>
+            ${typeof proposal.confidence === 'number' ? `<p class="mb-2"><strong>Confidence:</strong> ${fmtConfidence(proposal.confidence)}</p>` : ''}
+            ${proposal.codeSnippet ? `<pre>${esc(proposal.codeSnippet)}</pre>` : ''}
+          </div>
+        </div>`).join('');
+    } else {
+      body += '<div class="empty-state">No proposals recorded.</div>';
+    }
+    if (resolution.recommendedProposal) {
+      body += `<p><strong>Recommended proposal:</strong> ${esc(resolution.recommendedProposal)}</p>`;
+    }
+    if (resolution.recommendedReason) {
+      body += `<p class="mb-0"><strong>Reason:</strong> ${esc(resolution.recommendedReason)}</p>`;
+    }
+    html += section('Resolution', body);
+  }
+
+  document.getElementById('analysis').innerHTML = html;
+}
+
+function renderActions(data) {
+  const output = data.output || {};
+  const actions = output.actions || [];
+
+  let html = section('Actionability', table([
+    ['Suggested action', esc(output.actionability?.suggestedAction || '—')],
+    ['Confidence', fmtConfidence(output.actionability?.confidence)],
+    ['Reason', `<div class="text-wrap-pre">${esc(output.actionability?.reason || '—')}</div>`],
+    ['Suggested repro platform', esc(output.actionability?.suggestedReproPlatform || '—')]
+  ]));
+
+  if (output.missingInfo?.length) {
+    html += section('Missing Info', listOrEmpty(output.missingInfo));
+  }
+
+  html += section('Automatable Actions', actions.length ? actions.map(action => `
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+          <h6 class="mb-0">${esc(action.type || 'action')}</h6>
+          <div class="d-flex gap-2 flex-wrap">
+            ${action.risk ? badge(`risk:${action.risk}`, 'bg-danger-subtle text-danger-emphasis') : ''}
+            ${typeof action.confidence === 'number' ? badge(`confidence:${fmtConfidence(action.confidence)}`, 'bg-info-subtle text-info-emphasis') : ''}
+          </div>
+        </div>
+        <p class="mb-2 text-wrap-pre">${esc(action.description || '—')}</p>
+        ${action.labels?.length ? `<p><strong>Labels:</strong> ${fmtList(action.labels)}</p>` : ''}
+        ${action.linkedIssue ? `<p><strong>Linked issue:</strong> #${action.linkedIssue}</p>` : ''}
+        ${action.stateReason ? `<p><strong>State reason:</strong> ${esc(action.stateReason)}</p>` : ''}
+        ${action.category ? `<p><strong>Discussion category:</strong> ${esc(action.category)}</p>` : ''}
+        ${action.milestone ? `<p><strong>Milestone:</strong> ${esc(action.milestone)}</p>` : ''}
+        ${action.comment ? `<h6>Comment Draft</h6><pre>${esc(action.comment)}</pre>` : ''}
+      </div>
+    </div>
+  `).join('') : '<div class="empty-state">No automatable actions recorded.</div>');
+
+  document.getElementById('actions').innerHTML = html;
+}
+
+function renderRaw(data) {
+  document.getElementById('raw').innerHTML = `<pre>${esc(JSON.stringify(data, null, 2))}</pre>`;
+}
+
+renderMetricCards(DATA);
+renderOverview(DATA);
+renderEvidence(DATA);
+renderAnalysis(DATA);
+renderActions(DATA);
+renderRaw(DATA);
+</script>
+</body>
+</html>
