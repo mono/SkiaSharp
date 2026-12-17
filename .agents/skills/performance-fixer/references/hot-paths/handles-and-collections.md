@@ -29,6 +29,12 @@ Candidates: `SKSurface.SurfaceProperties`/`Context`, `SKCanvas.Surface`/`Context
 `SKPixmap.ColorSpace`. **Already optimized (skip):** `SKSurface.Canvas` (the #4247 win),
 `SKPaint.GetFont`/`SKTypeface.GetFont` (`font ??=`).
 
+Inspect forwarding getters and aggregate projections as well as direct wrapper calls: the
+conversion may be hidden behind another property. Before caching, check whether the getter's callers
+need the wrapper at all: a hot path that wraps a child it then ignores is better fixed by not
+producing it. Trace it with
+[../native-boundary.md](../native-boundary.md).
+
 ### Slow → Fast
 **Slow (❌):**
 ```csharp
@@ -52,7 +58,8 @@ public SKCanvas Canvas {
 
 ### Watch out (❌ don't)
 Don't cache a pointer that is **not** actually stable. Before caching, prove **all four
-preconditions** — otherwise file it issue-only:
+preconditions** — otherwise reject the cache or report missing evidence; do not file an issue
+solely because an invariant is unknown:
 1. **Pointer identity** — Skia returns the *same* native pointer for the owner's lifetime (verify in
    the pinned Skia source — #4247 traced `getCachedCanvas` to show `fCachedCanvas` is assigned once,
    never reset). `Context`/`SurfaceProperties`/`ColorSpace` may **not** have this.

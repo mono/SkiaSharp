@@ -2,20 +2,21 @@
 # =============================================================================
 # Fixer - Performance
 #
-# Periodic AI-driven workflow that SCANS the repo's managed C# for a hot-path
-# performance opportunity, PROVES the win with a BenchmarkDotNet New-vs-Old
+# Periodic AI-driven workflow that SCANS binding call paths end-to-end for a
+# hot-path performance opportunity, PROVES a managed win with a BenchmarkDotNet New-vs-Old
 # measurement AND proves behaviour is unchanged with a correctness/equivalence
 # test, FIXES it, and opens a DRAFT PR. Modelled on the memory-leak-fixer
 # workflow and on the repo's real perf PRs (SKMatrix native→managed port #4241,
 # SKColor allocation-free parse #4345, SKSurface.Canvas caching #4247). Scope:
-# managed C# only — the native Skia under externals/skia/** is upstream and out
-# of scope.
+# discovery follows callers through managed code, P/Invoke and our C shim
+# (pinned, read-only); fixes are managed C# only. Evidence-backed shim-only
+# hypotheses may be filed issue-only.
 #
 # All the domain knowledge lives in the reusable skill
 # `.agents/skills/performance-fixer/SKILL.md`; this file is the schedule + the
 # guardrails (one finding per run, de-dup, two-proof-before-PR).
 # =============================================================================
-description: "Scan the repo's managed C# for a hot-path performance opportunity, prove it with a benchmark + a behaviour-parity test, fix it, and open a draft PR."
+description: "Trace binding call paths for hot-path performance opportunities, validate and fix managed changes, or report evidence-backed native hypotheses."
 
 environment: gh-aw-agents
 
@@ -31,9 +32,9 @@ engine:
 # scan→prove-faster→prove-identical→fix→file pipeline; the knobs are `dry_run`
 # (do everything but open nothing) and `focus_area` (force one optimization
 # area instead of the time-based rotation — for testing a specific area on
-# demand). A `pull_request` that edits THIS workflow or its skill re-runs the
-# whole pipeline in FORCED DRY-RUN (see Step 2.6) so we can iterate on the
-# prompt/skill and watch the run without ever opening a real PR/issue.
+# demand). A `pull_request` that edits THIS workflow or its skill runs in
+# FORCED DRY-RUN (see Step 2.6). gh-aw restores base-branch workflow and skill
+# content for that trigger; test changed guidance via a branch dispatch instead.
 on:
   schedule: every 12h
   workflow_dispatch:
@@ -84,9 +85,9 @@ concurrency:
 timeout-minutes: 120
 
 # create-pull-request is commit-based and needs full history for its branch ops
-# (and for the skill's date-based focus rotation). This skill is managed-C#
-# only and builds/benchmarks against pre-built natives (externals-download), so
-# the skia source submodule is NOT needed — a plain checkout keeps runs fast.
+# (and for the skill's date-based focus rotation). Managed fixes build against
+# pre-built natives; discovery reads the pinned shim separately and never builds
+# it. A plain checkout keeps runs fast.
 checkout:
   - fetch-depth: 0
 
@@ -126,8 +127,8 @@ network:
 # `tenet/performance` (the quality-tenet umbrella) plus one agent-chosen
 # `perf/*` sub-type (the win's dominant driver — see Step 2 guardrail 8 and the
 # taxonomy in .agents/skills/issue-triage/references/labels.md). When the only
-# real win is native / upstream Skia (out of scope here), the issue is filed
-# alone. Quiet/dry runs emit a noop.
+# strongest candidate is a qualifying shim-only hypothesis (not buildable here),
+# the issue is filed alone and clearly unmeasured. Quiet/dry runs emit a noop.
 safe-outputs:
   # Structurally force preview mode for PR self-tests and explicit dry runs so
   # model noncompliance cannot create GitHub resources.
@@ -149,11 +150,11 @@ safe-outputs:
 
 # Fixer - Performance
 
-You **scan** the repo's **managed C#** for one hot-path performance opportunity, **prove it is
-faster** with a BenchmarkDotNet New-vs-Old measurement, **prove it is behaviour-identical** with a
-correctness/equivalence test, **fix** it, then **file the finding as a `[performance]` issue and
-open a draft PR that closes it** (`Fixes #…`) — or, when the only real win is in native / upstream
-Skia (out of scope here), file the `[performance]` issue alone. **One finding per run.**
+You **trace binding call paths** from realistic hot callers through managed code, P/Invoke, our
+C shim and returned data before deciding what work to optimize. For a managed fix, **prove it is
+faster** with a BenchmarkDotNet New-vs-Old measurement and **behaviour-identical** with a
+correctness/equivalence test, then file a `[performance]` issue and draft PR that closes it
+(`Fixes #…`). A qualifying shim-only hypothesis is issue-only and unmeasured. **One finding per run.**
 
 **Read this first — set your expectations correctly:**
 
@@ -171,13 +172,16 @@ Skia (out of scope here), file the `[performance]` issue alone. **One finding pe
 - A quiet run is a **first-class success**: when you find nothing that clears the bar, emit exactly
   **one `noop`** summarizing what you scanned and why nothing qualified. A `noop` is the correct
   "nothing to do" signal — silence makes the run look incomplete.
-- **Scope is managed C# only.** Optimize only code the repo owns — `binding/**` and `source/**`.
-  Everything under `externals/skia/**` (including our C shim) is upstream Skia: not checked out,
-  not buildable here (native work uses pre-built packages via `externals-download`), and out of
-  scope. A win whose only real fix is native is **issue-only** (see 2.4).
-- **Timebox the scan.** Do one focused pass over the optimization areas, pick the single
-  strongest candidate with the clearest hot caller early, and stop. If nothing clears the bar,
-  emit the `noop` and finish — do not launch open-ended explorations that may not return in budget.
+- **Follow the data, fix managed C# only.** Optimize only code in `binding/**` and
+  `source/**`. Discovery **reads** candidate calls through the generated P/Invoke and our C shim
+  (`externals/skia/src/c/**`, `include/c/**`) at the pinned submodule commit via an anonymous sparse `git` fetch — see the
+  skill's `references/native-boundary.md`. The shim is not checked out and natives cannot be built
+  here (pre-built packages via `externals-download` cannot validate a native change), so a qualifying
+  shim-only hypothesis is **issue-only** (see 2.4). Upstream Skia optimization is out
+  of scope.
+- **Timebox the scan.** The chosen focus bounds the source area, not the optimization technique.
+  Trace distinct plausible hot paths, including their results and ownership, before ranking one
+  candidate. Stop at the budget; report incomplete traces, not a clean scan, if evidence is missing.
 
 All the methodology lives in the skill. Follow it exactly.
 
@@ -190,10 +194,9 @@ If it fails, report the infrastructure failure with `report_incomplete` and stop
 
 Read and follow `.agents/skills/performance-fixer/SKILL.md` end-to-end.
 
-**Every run does the same thing — "Scan and fix"** (skill Phase 1 → 2 → 3 → 4 → 5): hunt a new
-opportunity, prove it faster, prove it identical, fix it, then file the finding issue + linked fix
-PR. The only variation is dry-run — forced on `pull_request`, opt-in via the `dry_run` input (see
-Guardrail 6).
+**Every run starts with end-to-end discovery.** A qualifying managed candidate proceeds through
+measurement, parity and a fix; a qualifying shim-only hypothesis skips those phases and goes to
+issue-only reporting. A dry-run opens nothing (see Guardrail 6).
 
 **Focus area override:** `${{ github.event.inputs.focus_area }}` — if that shows a bare number
 **0–4**, pass it to the skill's Phase 1.1 as the focus area and **skip the round-robin**
@@ -212,12 +215,14 @@ those are repo artifacts, not scratch. Each bash call is a fresh subshell — re
    the **linked pair**: one `create-issue` (the finding, with a `temporary_id` and the measured
    numbers) **and** one `create-pull-request` (the fix, whose body ends with
    `Fixes #<that temporary_id>` so merging auto-closes the issue) — see skill Phase 4. If the only
-   real win is native / upstream (out of scope) → emit the **`create-issue` alone**. If nothing
-   clears the bar → exactly one **`noop`**. Never finish a run with no safe output at all.
+   qualifying opportunity is shim-only → emit the **`create-issue` alone** (Guardrail 4). If nothing
+   clears the bar or the evidence is incomplete → exactly one **`noop`**, explicitly distinguishing
+   incomplete evidence from a clean scan. Never finish a run with no safe output at all.
 2. **Cheap discovery and de-dup before bootstrap.** Complete the focused source scan and skill
    Phase 1.3 before any local-tool restore or native download; skip any candidate already covered
    by an OPEN `[performance]` / `perf(...)` / `Optimize …` issue or PR on `mono/SkiaSharp`
-   (e.g. #4241, #3489, #4182, #3033). A candidate whose only prior item is CLOSED may be re-filed.
+   (e.g. #4241, #3489, #4182, #3033). Inspect relevant closed or merged work to determine whether
+   it covers the same cost at the pinned revision; do not assume closing an item makes it eligible.
    Only after one managed-C# candidate has a citable hot path/invariant and clears de-dup, run
    `dotnet tool restore && dotnet cake --target=externals-download` exactly once. This remains
    mandatory before any source build, test, or benchmark, but a quiet/duplicate run must not run
@@ -230,28 +235,35 @@ those are repo artifacts, not scratch. Each bash call is a fresh subshell — re
 4. **Managed-C# fixes only.** The fix must live in `binding/**` / `source/**`, use the single
    post-qualification `externals-download` bootstrap from Guardrail 2, be benchmarked with
    `dotnet run -c Release --project benchmarks/SkiaSharp.Benchmarks -- --filter ...`, and validated
-   with `dotnet test`. If the strongest candidate's only real win is in native / upstream Skia
-   (`externals/skia/**`, including the C shim), do **not** open an unvalidated PR — file a
-   `[performance]` issue with the Phase 1–2 evidence and the proposed native change instead.
+   with `dotnet test`. For a shim-only candidate do **not** open a PR. File an issue only after the
+   skill's evidence and de-dup gates: cited realistic repeated caller; complete pinned source and
+   ownership trace demonstrating concrete potentially avoidable work; plausible direction with ABI,
+   lifetime and behavior uncertainties; and a completed parent-repository duplicate search. State
+   native-repository search coverage. Label the issue **unmeasured, unvalidated hypothesis** and
+   specify source-built old/new measurement, loaded-binary verification and parity/ownership tests.
+   If required evidence or de-dup is unavailable, emit an incomplete summary and no issue. Never
+   claim a measured native speedup or correctness for a change you could not build.
 5. **Never change behaviour, never weaken/skip/mute/delete a test, and never edit `*.generated.cs`
    or anything under `externals/skia/**`.** SkiaSharp must render identically before and after; a
    faster wrong answer is a bug, not a fix.
 6. **Dry run (forced on PRs).** Decide from the trigger `${{ github.event_name }}`:
-   `pull_request` → **always DRY-RUN** (a PR editing this workflow/skill is a self-test);
+   `pull_request` → **always DRY-RUN** (uses base-branch guidance, not the PR's changes);
    `workflow_dispatch` with the **dry_run** input `true` (shown as
    `${{ github.event.inputs.dry_run }}`) → **DRY-RUN**; `schedule` → real run. In DRY-RUN you do
    the full scan→prove→fix locally but you **MUST NOT** emit any `create-pull-request` or
    `create-issue` safe output under any circumstances. Instead, report your findings in the step
    summary **and** emit exactly one **`noop`** whose body is that same summary (what you scanned,
    the strongest candidate if any, its measured benchmark numbers, and — had this been a real run —
-   the finding you would have filed and the fix PR you would have opened).
+   the finding you would have filed and, only for a qualifying managed fix, the fix PR you would
+   have opened). For a shim hypothesis, state that it was not measured.
 7. **AI attribution.** Every PR/issue body must clearly state it was produced by this agentic
    workflow + the `performance-fixer` skill, and include the honest numeric scope note (the actual
-   measured ns/allocations/ratio on named hardware/TFM; empirically-measured vs statically-reasoned;
-   ABI impact; any TFM/runtime caveat).
+   measured ns/allocations/ratio on named hardware/TFM when available; otherwise say unmeasured;
+   empirically-measured vs statically-reasoned; ABI impact; any TFM/runtime caveat).
 8. **Label the finding.** `tenet/performance` is applied automatically to the issue and PR. On top of
-   that, add the matching **`perf/*` sub-type** (to both) chosen by the **dominant, measured driver of
-   the win** — not mechanically by focus area. Use the canonical taxonomy in
+   that, add the matching **`perf/*` sub-type** (to both) chosen by the **dominant driver of
+   the win**, or for an unmeasured hypothesis the suspected driver explicitly labelled as such —
+   not mechanically by focus area. Use the canonical taxonomy in
    `.agents/skills/issue-triage/references/labels.md` (the same source `memory-leak-fixer` uses);
    include the label in the `labels` field of the `create-issue` / `create-pull-request` outputs
    (only the `perf/*` set + `tenet/performance` are allowed). Usually **one** sub-type — pick
@@ -274,7 +286,9 @@ Append a short summary to `/tmp/gh-aw/agent/step-summary.md` (this file is symli
 step summary — do **not** use `$GITHUB_STEP_SUMMARY`): the optimization area, the candidate (with
 `file:line`), the benchmark result (New vs Old, ratio, allocations), the equivalence coverage,
 the exact checked query/path and files/candidates opened, the `perf/*` label you chose (and why),
-and the resulting issue + PR links — or "no convincing candidate this run" for a quiet run.
+and the resulting issue + PR links — or "no convincing candidate this run" for a completed quiet
+run. For each trace cite the caller, consumed results, pinned SHA, hops read and ownership ledger;
+identify unread hops, unavailable de-dup searches and incomplete evidence explicitly.
 
 Then make sure you have emitted the safe output(s) from Step 2.1: the **issue + PR pair** (or a
 `create-issue` alone when the fix is out of scope), or — for a dry run or a quiet run — a single
