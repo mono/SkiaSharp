@@ -46,5 +46,25 @@
   "createdAt": "2026-12-03T19:03:58",
   "updatedAt": "2026-12-06T16:25:02",
   "commentCount": 2,
-  "reactionCount": 0
+  "reactionCount": 0,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:27:05.9476882Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 7443615703,
+        "author": "ProGraMajster",
+        "body": "We qualified the shared portion of the proposed contract on a separate Direct3D 12 DXGI fixture and opened [#5988](https://github.com/mono/SkiaSharp/issues/5988) for that backend. Both audited SkiaSharp native pins (m158 and m159) expose \u0060GrDirectContext::FlushResult.fSuccess\u0060 separately from \u0060fSubmitted\u0060. The latter describes semaphore signals scheduled for the subsequent submit. The legacy implicit conversion returns a value derived from success, so it cannot faithfully report both facts. The existing \u0060gr_direct_context_submit\u0060 export already returns the native boolean.\n\nThe local additive candidate uses \u0060FlushForPresent\u0060 with that two-part result and \u0060TrySubmit\u0060 forwarding the existing C return value. The D3D12 fixture passed with \u0060Succeeded=true\u0060 and \u0060SemaphoresScheduled=false\u0060, as it supplies no semaphores. Vulkan still needs a borrowed acquire semaphore wait, a checked render-complete signal, a snapshot or requested mutable layout and queue family, and independent graphics and presentation retirement. The Direct3D experiment does not validate those Vulkan operations.\n\n[Exact revisions, proposed contract and source fixture](https://github.com/ProGraMajster/ModernFormsNext/blob/4119e98cd1e614b150c891041e6da31382aaca88/docs/development/2.0.0/MODERNFORMSNEXT-2.0.0-GANESH-PRESENTATION-INTEROP.md)",
+        "createdAt": "2026-12-05T18:59:57",
+        "reactions": []
+      },
+      {
+        "id": 7460707758,
+        "author": "ProGraMajster",
+        "body": "We verified a borrowed WSI acquire wait and checked present flush for Ganesh\nVulkan on RTX 5090 (Windows x64) and Adreno 750 (Android ARM64). The initial\nnative wait mask produced a synchronization validation hazard at the first\nswapchain layout transition. A targeted \u0060ALL_COMMANDS\u0060 scope on the WSI\nacquire semaphore resolved it while preserving ordinary Ganesh texture waits.\nBoth native \u0060kPresent\u0060 and explicit mutable-state flushes yielded\n\u0060PRESENT_SRC_KHR\u0060 on the single graphics/present family. Native flush success\nand signal scheduling were checked independently, followed by checked submit\nand separate graphics and presentation fences.\n\nThe pinned source series is managed \u0060cfa4c32a895edc253a6c5864a9fefcfc79b40934\u0060, native \u00609528003892307e6234e05b8c38ba99dc0e7bb39d\u0060.\nThe Windows fixture presented eight frames across two sizes and the Android\nfixture presented 18 across three lifecycle generations, with composed\nmarkers and zero validation errors. The shape tested one in-flight frame with\n\u0060VK_EXT_swapchain_maintenance1\u0060. Extension-free retirement and broader queue\nownership remain open. We can split the wait-stage correction from the binding\nadditions for review.\r\n\r\n[Qualification report and patch inventory](https://github.com/ProGraMajster/ModernFormsNext/blob/6c29e7eb94b7925704331296ff2d3596e3b7bab0/docs/development/2.0.0/MODERNFORMSNEXT-2.0.0-GANESH-VULKAN-PRESENTATION.md)",
+        "createdAt": "2026-12-06T16:25:02",
+        "reactions": []
+      }
+    ]
+  }
 }

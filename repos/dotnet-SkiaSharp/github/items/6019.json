@@ -75,5 +75,80 @@
       "state": "COMMENTED",
       "submittedAt": "2026-12-17T11:45:13"
     }
-  ]
+  ],
+  "engagement": {
+    "syncedAt": "2026-12-17T13:25:04.9665867Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 7741761899,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-docs-staging-preview --\u003E\n\uD83D\uDCD6 **Documentation Preview**\n\nEvery PR builds and smoke-tests the site. Add the \u0060automation/staging\u0060 label to also publish a documentation preview for this PR.\n\nRemoving the label removes the preview. While the label is present, each new commit updates it.\n\n---\n*This comment is automatically updated by the documentation staging workflow.*",
+        "createdAt": "2026-12-15T16:21:06",
+        "reactions": []
+      },
+      {
+        "id": 7742170702,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-pr-benchmarks --\u003E\n\n## \uD83D\uDCCA SkiaSharp benchmarks \u2014 [PR #6019](https://github.com/dotnet/SkiaSharp/actions/runs/50041748479)\n\n\u2B50 **this PR** (full source build) vs **\uD83C\uDF19 nightly** \u00B7 Linux \u00B7 Windows \u00B7 macOS\n\n\u003E Informational only \u2014 this never blocks the PR. \uD83D\uDFE2 faster / less allocation \u00B7 \uD83D\uDD34 slower / more allocation; moves under 5% are hidden as noise.\n\u003E\n\u003E \u23F1\uFE0F Times are **raw** BenchmarkDotNet means, and the \u2B50 PR and baseline legs run on **separate CI runners**, so microbenchmarks can swing run-to-run \u2014 treat small time deltas as noise. Allocations are deterministic and the reliable signal. The interactive \u0060perf-dashboard\u0060 (linked below) applies smoothing for the trend view.\n\n### Highlights\n\n**\u23F1\uFE0F Time** \u2014 \uD83D\uDD34 71 slower \u00B7 \uD83D\uDFE2 25 faster\n- \uD83D\uDD34 \u0060MatrixMapPointsBenchmark.MapPoints(Points: 256)\u0060 \u00B7 Windows \u00B7 108.4 ns \u2192 354.9 ns (\u002B228%)\n- \uD83D\uDD34 \u0060MatrixMapPointsBenchmark.MapPoints(Points: 4096)\u0060 \u00B7 Windows \u00B7 1.27 \u00B5s \u2192 3.93 \u00B5s (\u002B210%)\n- \uD83D\uDD34 \u0060MatrixMapPointsBenchmark.MapPoint(Points: 256)\u0060 \u00B7 Windows \u00B7 1.18 \u00B5s \u2192 3.58 \u00B5s (\u002B204%)\n- \uD83D\uDD34 \u0060PathBoundsBenchmark.TightBounds(Points: 64)\u0060 \u00B7 Windows \u00B7 921.2 ns \u2192 1.73 \u00B5s (\u002B88%)\n- \uD83D\uDD34 \u0060RasterImageLifecycleBenchmark.CreateDataWithReleaseProc(Count: 256)\u0060 \u00B7 Windows \u00B7 71.05 \u00B5s \u2192 127.77 \u00B5s (\u002B80%)\n- \u2026and 91 more (see details below)\n\n\u003Cdetails\u003E\n\u003Csummary\u003EFull per-OS benchmark deltas\u003C/summary\u003E\n\n#### Linux\n\n**\u23F1\uFE0F Time** (vs \uD83C\uDF19 nightly \u00604.159.0-nightly.26578.1\u0060)\n\n| Benchmark | baseline | this PR | \u0394 |\n|:--|--:|--:|--:|\n| \u0060RasterImageLifecycleBenchmark.CreateDataWithReleaseProc(Count: 256)\u0060 | 67.63 \u00B5s | 106.39 \u00B5s | \uD83D\uDD34 \u002B57% |\n| \u0060LargeImageScaleBenchmark.UpscaleCrossfade(Size: 1024)\u0060 | 1.60 ms | 2.46 ms | \uD83D\uDD34 \u002B53% |\n| \u0060LargeImageScaleBenchmark.UpscaleCrossfade(Size: 2048)\u0060 | 6.31 ms | 9.59 ms | \uD83D\uDD34 \u002B52% |\n| \u0060RasterImageLifecycleBenchmark.CreateRasterImage(Count: 256)\u0060 | 171.25 \u00B5s | 254.01 \u00B5s | \uD83D\uDD34 \u002B48% |\n| \u0060ColorMathBenchmark.ToColor(Colors: 4096)\u0060 | 10.84 \u00B5s | 15.38 \u00B5s | \uD83D\uDD34 \u002B42% |\n| \u0060PathBoundsBenchmark.TightBounds(Points: 64)\u0060 | 743.0 ns | 981.5 ns | \uD83D\uDD34 \u002B32% |\n| \u0060LargeImageScaleBenchmark.UpscaleOpaque(Size: 1024)\u0060 | 571.46 \u00B5s | 741.43 \u00B5s | \uD83D\uDD34 \u002B30% |\n| \u0060LargeImageScaleBenchmark.UpscaleOpaque(Size: 2048)\u0060 | 2.23 ms | 2.87 ms | \uD83D\uDD34 \u002B29% |\n| \u0060ColorParseBenchmark.Parse(Iterations: 1000)\u0060 | 59.41 \u00B5s | 76.11 \u00B5s | \uD83D\uDD34 \u002B28% |\n| \u0060BitmapDrawBenchmark.DrawScaledTiles(Tiles: 64)\u0060 | 284.18 \u00B5s | 356.05 \u00B5s | \uD83D\uDD34 \u002B25% |\n| \u0060ColorMathBenchmark.UnPreMultiply(Colors: 4096)\u0060 | 9.78 \u00B5s | 12.10 \u00B5s | \uD83D\uDD34 \u002B24% |\n| \u0060BitmapDrawBenchmark.DrawScaledTiles(Tiles: 256)\u0060 | 1.08 ms | 1.33 ms | \uD83D\uDD34 \u002B24% |\n| \u0060SceneRenderBenchmark.RenderFrame(Complexity: 1)\u0060 | 3.23 ms | 3.98 ms | \uD83D\uDD34 \u002B23% |\n| \u0060SceneRenderBenchmark.RenderFrame(Complexity: 4)\u0060 | 14.90 ms | 18.30 ms | \uD83D\uDD34 \u002B23% |\n| \u0060MatrixMapPointsBenchmark.MapPoints(Points: 4096)\u0060 | 1.99 \u00B5s | 2.43 \u00B5s | \uD83D\uDD34 \u002B22% |\n| \u0060BitmapDrawBenchmark.DrawUnscaledTiles(Tiles: 256)\u0060 | 754.71 \u00B5s | 917.50 \u00B5s | \uD83D\uDD34 \u002B22% |\n| \u0060CanvasDrawBenchmark.Draw(Shapes: 64)\u0060 | 3.44 ms | 4.17 ms | \uD83D\uDD34 \u002B21% |\n| \u0060CanvasDrawBenchmark.Draw(Shapes: 512)\u0060 | 27.52 ms | 33.30 ms | \uD83D\uDD34 \u002B21% |\n| \u0060MatrixMapPointsBenchmark.MapRadius(Points: 4096)\u0060 | 190.68 \u00B5s | 230.67 \u00B5s | \uD83D\uDD34 \u002B21% |\n| \u0060BitmapDrawBenchmark.DrawUnscaledTiles(Tiles: 64)\u0060 | 202.87 \u00B5s | 245.43 \u00B5s | \uD83D\uDD34 \u002B21% |\n| \u0060RuntimeEffectShaderBenchmark.DrawFrame\u0060 | 2.32 ms | 2.81 ms | \uD83D\uDD34 \u002B21% |\n| \u0060MatrixMapPointsBenchmark.MapVector(Points: 256)\u0060 | 9.23 \u00B5s | 11.09 \u00B5s | \uD83D\uDD34 \u002B20% |\n| \u0060PathBoundsBenchmark.TightBounds(Points: 1024)\u0060 | 8.69 \u00B5s | 10.42 \u00B5s | \uD83D\uDD34 \u002B20% |\n| \u0060ColorMathBenchmark.ToColorF(Colors: 4096)\u0060 | 11.02 \u00B5s | 13.13 \u00B5s | \uD83D\uDD34 \u002B19% |\n| \u0060MatrixMapPointsBenchmark.MapVector(Points: 4096)\u0060 | 147.48 \u00B5s | 173.80 \u00B5s | \uD83D\uDD34 \u002B18% |\n| _\u2026and 9 more_ |  |  |  |\n\n#### Windows\n\n**\u23F1\uFE0F Time** (vs \uD83C\uDF19 nightly \u00604.159.0-nightly.26578.1\u0060)\n\n| Benchmark | baseline | this PR | \u0394 |\n|:--|--:|--:|--:|\n| \u0060MatrixMapPointsBenchmark.MapPoints(Points: 256)\u0060 | 108.4 ns | 354.9 ns | \uD83D\uDD34 \u002B228% |\n| \u0060MatrixMapPointsBenchmark.MapPoints(Points: 4096)\u0060 | 1.27 \u00B5s | 3.93 \u00B5s | \uD83D\uDD34 \u002B210% |\n| \u0060MatrixMapPointsBenchmark.MapPoint(Points: 256)\u0060 | 1.18 \u00B5s | 3.58 \u00B5s | \uD83D\uDD34 \u002B204% |\n| \u0060PathBoundsBenchmark.TightBounds(Points: 64)\u0060 | 921.2 ns | 1.73 \u00B5s | \uD83D\uDD34 \u002B88% |\n| \u0060RasterImageLifecycleBenchmark.CreateDataWithReleaseProc(Count: 256)\u0060 | 71.05 \u00B5s | 127.77 \u00B5s | \uD83D\uDD34 \u002B80% |\n| \u0060ColorMathBenchmark.ToColorF(Colors: 4096)\u0060 | 8.63 \u00B5s | 15.47 \u00B5s | \uD83D\uDD34 \u002B79% |\n| \u0060SceneRenderBenchmark.RenderFrame(Complexity: 1)\u0060 | 1.37 ms | 2.34 ms | \uD83D\uDD34 \u002B71% |\n| \u0060SceneRenderBenchmark.RenderFrame(Complexity: 4)\u0060 | 6.38 ms | 10.82 ms | \uD83D\uDD34 \u002B70% |\n| \u0060PathBoundsBenchmark.TightBounds(Points: 1024)\u0060 | 9.25 \u00B5s | 15.44 \u00B5s | \uD83D\uDD34 \u002B67% |\n| \u0060ColorMathBenchmark.ToColor(Colors: 4096)\u0060 | 6.33 \u00B5s | 10.33 \u00B5s | \uD83D\uDD34 \u002B63% |\n| \u0060RasterImageLifecycleBenchmark.CreateRasterImage(Count: 256)\u0060 | 167.96 \u00B5s | 273.47 \u00B5s | \uD83D\uDD34 \u002B63% |\n| \u0060MatrixMapPointsBenchmark.MapPoint(Points: 4096)\u0060 | 18.34 \u00B5s | 28.98 \u00B5s | \uD83D\uDD34 \u002B58% |\n| \u0060CanvasDrawBenchmark.Draw(Shapes: 64)\u0060 | 1.53 ms | 2.42 ms | \uD83D\uDD34 \u002B58% |\n| \u0060ColorParseBenchmark.Parse(Iterations: 1000)\u0060 | 46.53 \u00B5s | 73.29 \u00B5s | \uD83D\uDD34 \u002B58% |\n| \u0060CanvasDrawBenchmark.Draw(Shapes: 512)\u0060 | 12.43 ms | 19.28 ms | \uD83D\uDD34 \u002B55% |\n| \u0060BitmapDrawBenchmark.DrawUnscaledTiles(Tiles: 64)\u0060 | 139.68 \u00B5s | 215.96 \u00B5s | \uD83D\uDD34 \u002B55% |\n| \u0060BitmapDrawBenchmark.DrawScaledTiles(Tiles: 64)\u0060 | 190.25 \u00B5s | 290.00 \u00B5s | \uD83D\uDD34 \u002B52% |\n| \u0060BitmapDrawBenchmark.DrawScaledTiles(Tiles: 256)\u0060 | 719.04 \u00B5s | 1.09 ms | \uD83D\uDD34 \u002B51% |\n| \u0060LargeImageScaleBenchmark.UpscaleOpaque(Size: 2048)\u0060 | 2.16 ms | 3.18 ms | \uD83D\uDD34 \u002B47% |\n| \u0060MatrixMapPointsBenchmark.MapRadius(Points: 256)\u0060 | 6.10 \u00B5s | 8.95 \u00B5s | \uD83D\uDD34 \u002B47% |\n| \u0060MatrixMapPointsBenchmark.MapRadius(Points: 4096)\u0060 | 97.40 \u00B5s | 142.36 \u00B5s | \uD83D\uDD34 \u002B46% |\n| \u0060BitmapDrawBenchmark.DrawUnscaledTiles(Tiles: 256)\u0060 | 539.40 \u00B5s | 784.28 \u00B5s | \uD83D\uDD34 \u002B45% |\n| \u0060LargeImageScaleBenchmark.UpscaleOpaque(Size: 1024)\u0060 | 551.79 \u00B5s | 801.61 \u00B5s | \uD83D\uDD34 \u002B45% |\n| \u0060MatrixMapPointsBenchmark.MapVector(Points: 4096)\u0060 | 87.89 \u00B5s | 125.99 \u00B5s | \uD83D\uDD34 \u002B43% |\n| \u0060LargeImageScaleBenchmark.UpscaleCrossfade(Size: 1024)\u0060 | 1.72 ms | 2.45 ms | \uD83D\uDD34 \u002B43% |\n| _\u2026and 9 more_ |  |  |  |\n\n#### macOS\n\n**\u23F1\uFE0F Time** (vs \uD83C\uDF19 nightly \u00604.159.0-nightly.26578.1\u0060)\n\n| Benchmark | baseline | this PR | \u0394 |\n|:--|--:|--:|--:|\n| \u0060BitmapDrawBenchmark.DrawScaledTiles(Tiles: 64)\u0060 | 309.25 \u00B5s | 195.32 \u00B5s | \uD83D\uDFE2 -37% |\n| \u0060PathBoundsBenchmark.TightBounds(Points: 1024)\u0060 | 11.74 \u00B5s | 8.06 \u00B5s | \uD83D\uDFE2 -31% |\n| \u0060MatrixOpsBenchmark.Concat(Count: 4096)\u0060 | 153.72 \u00B5s | 112.99 \u00B5s | \uD83D\uDFE2 -26% |\n| \u0060BitmapDrawBenchmark.DrawUnscaledTiles(Tiles: 256)\u0060 | 858.58 \u00B5s | 638.60 \u00B5s | \uD83D\uDFE2 -26% |\n| \u0060MatrixOpsBenchmark.Invert(Count: 4096)\u0060 | 74.35 \u00B5s | 56.51 \u00B5s | \uD83D\uDFE2 -24% |\n| \u0060BitmapDrawBenchmark.DrawUnscaledTiles(Tiles: 64)\u0060 | 232.00 \u00B5s | 176.46 \u00B5s | \uD83D\uDFE2 -24% |\n| \u0060PathBoundsBenchmark.TightBounds(Points: 64)\u0060 | 1.04 \u00B5s | 829.4 ns | \uD83D\uDFE2 -20% |\n| \u0060RasterImageLifecycleBenchmark.CreateDataWithReleaseProc(Count: 256)\u0060 | 88.22 \u00B5s | 70.29 \u00B5s | \uD83D\uDFE2 -20% |\n| \u0060MatrixMapPointsBenchmark.MapPoint(Points: 256)\u0060 | 1.50 \u00B5s | 1.23 \u00B5s | \uD83D\uDFE2 -18% |\n| \u0060BitmapDrawBenchmark.DrawScaledTiles(Tiles: 256)\u0060 | 993.85 \u00B5s | 815.11 \u00B5s | \uD83D\uDFE2 -18% |\n| \u0060MatrixMapPointsBenchmark.MapPoint(Points: 4096)\u0060 | 22.19 \u00B5s | 18.39 \u00B5s | \uD83D\uDFE2 -17% |\n| \u0060MatrixMapPointsBenchmark.MapRadius(Points: 4096)\u0060 | 118.10 \u00B5s | 97.90 \u00B5s | \uD83D\uDFE2 -17% |\n| \u0060RuntimeEffectShaderBenchmark.DrawFrame\u0060 | 612.52 \u00B5s | 510.75 \u00B5s | \uD83D\uDFE2 -17% |\n| \u0060SceneRenderBenchmark.RenderFrame(Complexity: 4)\u0060 | 6.33 ms | 5.33 ms | \uD83D\uDFE2 -16% |\n| \u0060RasterImageLifecycleBenchmark.CreateRasterImage(Count: 256)\u0060 | 170.86 \u00B5s | 144.02 \u00B5s | \uD83D\uDFE2 -16% |\n| \u0060MatrixMapPointsBenchmark.MapRect(Points: 4096)\u0060 | 56.03 \u00B5s | 47.32 \u00B5s | \uD83D\uDFE2 -16% |\n| \u0060CanvasDrawBenchmark.Draw(Shapes: 64)\u0060 | 1.83 ms | 1.56 ms | \uD83D\uDFE2 -14% |\n| \u0060SceneRenderBenchmark.RenderFrame(Complexity: 1)\u0060 | 1.34 ms | 1.15 ms | \uD83D\uDFE2 -14% |\n| \u0060MatrixMapPointsBenchmark.MapVector(Points: 4096)\u0060 | 47.32 \u00B5s | 40.69 \u00B5s | \uD83D\uDFE2 -14% |\n| \u0060CanvasDrawBenchmark.Draw(Shapes: 512)\u0060 | 14.77 ms | 13.14 ms | \uD83D\uDFE2 -11% |\n| \u0060MatrixMapPointsBenchmark.MapPoints(Points: 4096)\u0060 | 2.11 \u00B5s | 1.89 \u00B5s | \uD83D\uDFE2 -10% |\n| \u0060LargeImageScaleBenchmark.UpscaleCrossfade(Size: 2048)\u0060 | 6.69 ms | 6.00 ms | \uD83D\uDFE2 -10% |\n| \u0060MatrixMapPointsBenchmark.MapRect(Points: 256)\u0060 | 3.66 \u00B5s | 3.29 \u00B5s | \uD83D\uDFE2 -10% |\n| \u0060MatrixMapPointsBenchmark.MapRadius(Points: 256)\u0060 | 7.25 \u00B5s | 6.52 \u00B5s | \uD83D\uDFE2 -10% |\n| \u0060LargeImageScaleBenchmark.UpscaleCrossfade(Size: 1024)\u0060 | 1.39 ms | 1.50 ms | \uD83D\uDD34 \u002B8% |\n| _\u2026and 3 more_ |  |  |  |\n\n\u003C/details\u003E\n\n\uD83D\uDCC8 [Full interactive \u0060perf-dashboard\u0060 \u0026amp; run details \u2192](https://github.com/dotnet/SkiaSharp/actions/runs/50041748479)\n\n",
+        "createdAt": "2026-12-15T16:34:51",
+        "reactions": []
+      },
+      {
+        "id": 7770252579,
+        "author": "mattleibow",
+        "body": "@dalexsoto review",
+        "createdAt": "2026-12-16T12:14:17",
+        "reactions": [
+          {
+            "user": "dalexsoto",
+            "content": "eyes",
+            "createdAt": "2026-12-17T13:25:02.8307805Z"
+          }
+        ]
+      },
+      {
+        "id": 7777536058,
+        "author": "mattleibow",
+        "body": "/azp run",
+        "createdAt": "2026-12-16T16:14:21",
+        "reactions": []
+      },
+      {
+        "id": 7777548832,
+        "author": "azure-pipelines[bot]",
+        "body": "\u003Csamp\u003E\nAzure Pipelines:\u003Cbr\u003E\r\nSuccessfully started running 1 pipeline(s).\u003Cbr\u003E\r\n\n\u003C/samp\u003E",
+        "createdAt": "2026-12-16T16:14:46",
+        "reactions": []
+      },
+      {
+        "id": 7778521889,
+        "author": "mattleibow",
+        "body": "/azp run",
+        "createdAt": "2026-12-16T16:47:32",
+        "reactions": []
+      },
+      {
+        "id": 7778530172,
+        "author": "azure-pipelines[bot]",
+        "body": "\u003Csamp\u003E\nAzure Pipelines:\u003Cbr\u003E\r\nSuccessfully started running 1 pipeline(s).\u003Cbr\u003E\r\n\n\u003C/samp\u003E",
+        "createdAt": "2026-12-16T16:47:49",
+        "reactions": []
+      },
+      {
+        "id": 7804098373,
+        "author": "mattleibow",
+        "body": "/azp run",
+        "createdAt": "2026-12-17T11:14:10",
+        "reactions": []
+      },
+      {
+        "id": 7804103958,
+        "author": "azure-pipelines[bot]",
+        "body": "\u003Csamp\u003E\nAzure Pipelines:\u003Cbr\u003E\r\nSuccessfully started running 1 pipeline(s).\u003Cbr\u003E\r\n\n\u003C/samp\u003E",
+        "createdAt": "2026-12-17T11:14:23",
+        "reactions": []
+      }
+    ]
+  }
 }

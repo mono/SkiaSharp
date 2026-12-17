@@ -32,5 +32,18 @@
   "updatedAt": "2026-12-15T15:38:55",
   "closedAt": "2026-04-25T19:30:19",
   "commentCount": 1,
-  "reactionCount": 0
+  "reactionCount": 0,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:26:04.4815487Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 4261191404,
+        "author": "mattleibow",
+        "body": "## Deeper Analysis: \u0060legacyMakeTypeface(\u0022\u0022, ...)\u0060 vs \u0060matchFamilyStyle(nullptr, ...)\u0060\n\nThe root cause is now fully understood.\n\n### The bug in \u0060sk_get_default_typeface()\u0060\n\nIn \u0060externals/skia/src/c/sk_default_fontmgr.h:24\u0060:\n\u0060\u0060\u0060cpp\ninline sk_sp\u003CSkTypeface\u003E sk_get_default_typeface() {\n    return sk_get_default_fontmgr()-\u003ElegacyMakeTypeface(\u0022\u0022, SkFontStyle::Normal());\n}\n\u0060\u0060\u0060\n\nThis passes an **empty string \u0060\u0022\u0022\u0060** to \u0060legacyMakeTypeface\u0060. On Android, the implementation in \u0060src/ports/SkFontMgr_android.cpp:416\u0060 is:\n\n\u0060\u0060\u0060cpp\nsk_sp\u003CSkTypeface\u003E onLegacyMakeTypeface(const char familyName[], SkFontStyle style) const override {\n    if (familyName) {\n        // On Android, we must return nullptr when we can\u0027t find the requested\n        // named typeface so that the system/app can provide their own recovery\n        // mechanism.\n        return sk_sp\u003CSkTypeface\u003E(this-\u003EonMatchFamilyStyle(familyName, style));\n    }\n    if (fDefaultStyleSet) {\n        return sk_sp\u003CSkTypeface\u003E(fDefaultStyleSet-\u003EmatchStyle(style));\n    }\n    return SkTypeface::MakeEmpty();\n}\n\u0060\u0060\u0060\n\n SIGSEGV.\n\nOn older Android versions, \u0060onMatchFamilyStyle(\u0022\u0022)\u0060 apparently returned a fallback. On API 36, it doesn\u0027t.\n\n### The fix\n\nThere are two \u0060legacy\u0060 call sites in the C API:\n\n1. **\u0060sk_get_default_typeface()\u0060** in \u0060sk_default_fontmgr.h: used for \u0060sk_typeface_ref_default\u0060 and \u0060sk_typeface_create_default\u006024\u0060 \n2. **\u0060sk_typeface_create_from_name()\u0060** in \u0060sk_typeface.cpp: used for \u0060SKTypeface.FromFamilyName()\u006061\u0060 \n\nBoth should switch from \u0060legacyMakeTypeface\u0060 to \u0060matchFamilyStyle\u0060:\n\n\u0060\u0060\u0060cpp\n// sk_default_fontmgr. fix: pass nullptr instead of \u0022\u0022 to get the default typefaceh \ninline sk_sp\u003CSkTypeface\u003E sk_get_default_typeface() {\n    return sk_get_default_fontmgr()-\u003EmatchFamilyStyle(nullptr, SkFontStyle::Normal());\n}\n\n// sk_typeface. fix: use matchFamilyStyle instead of legacyMakeTypefacecpp \nsk_typeface_t* sk_typeface_create_from_name(const char* familyName, const sk_fontstyle_t* style) {\n    return ToTypeface(sk_get_default_fontmgr()-\u003EmatchFamilyStyle(familyName, *AsFontStyle(style)).release());\n}\n\u0060\u0060\u0060\n\nThe \u0060matchFamilyStyle(nullptr, style)\u0060 path on Android goes through the \u0060fDefaultStyleSet\u0060 branch, which correctly returns the system default typeface.\n\nThe C# \u0060SKTypeface.FromFamilyName\u0060 already handles null returns, so compatibility is preserved. We should also add a null guard in \u0060sk_typeface_ref_default\u0060 as a defensive measure.\n\n### Summary of all legacy uses to replace\n\n| Location | Current | Fix |\n|----------|---------|-----|\n| \u0060sk_default_fontmgr.h:24\u0060 | \u0060legacyMakeTypeface(\u0022\u0022, Normal)\u0060 | \u0060matchFamilyStyle(nullptr, Normal)\u0060 |\n| \u0060sk_typeface.cpp:61\u0060 | \u0060legacyMakeTypeface(familyName, style)\u0060 | \u0060matchFamilyStyle(familyName, style)\u0060 |\n| \u0060sk_typeface.cpp:55\u0060 | \u0060sk_get_default_typeface()\u0060 \u002B unconditional \u0060-\u003Eref()\u0060 | Add null guard |\n",
+        "createdAt": "2026-04-16T15:13:49",
+        "reactions": []
+      }
+    ]
+  }
 }

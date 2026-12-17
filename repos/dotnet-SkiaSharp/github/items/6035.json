@@ -24,5 +24,32 @@
   "deletions": 2,
   "changedFiles": 1,
   "commits": 2,
-  "reviews": []
+  "reviews": [],
+  "engagement": {
+    "syncedAt": "2026-12-17T13:25:35.9274573Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 7774244919,
+        "author": "mattleibow",
+        "body": "Thanks for investigating this and verifying the x64 artifacts. Would you consider extending the change to all supported glibc and musl architectures, and to \u0060libHarfBuzzSharp\u0060 as well? I checked the current Linux HarfBuzz package and found the same RELRO gap across those targets. Applying the flags in the shared Linux build script should cover them together. Is there a reason to keep the change x64-only?",
+        "createdAt": "2026-12-16T14:31:24",
+        "reactions": []
+      },
+      {
+        "id": 7774839722,
+        "author": "DicksonWu654",
+        "body": "No reason beyond that x64 was the only target I had built and checked. Happy to extend it.\n\nI\u0027ll move the flag into both the \u0060libSkiaSharp\u0060 and \u0060libHarfBuzzSharp\u0060 link lines in \u0060native/linux/build.cake\u0060 and drop the x64 condition, so every glibc and musl arch picks it up. Before I push I\u0027m building HarfBuzzSharp for each shipped arch and SkiaSharp for at least x64 and arm64 with the repo\u0027s cross images, and checking each output for \u0060BIND_NOW\u0060 and the same glibc floor. I\u0027ll post the table with the push.\n",
+        "createdAt": "2026-12-16T14:51:15",
+        "reactions": []
+      },
+      {
+        "id": 7778221178,
+        "author": "DicksonWu654",
+        "body": "Pushed 74c9536. The flag now lives in one variable at the top of \u0060native/linux/build.cake\u0060 and goes into both the \u0060libSkiaSharp\u0060 and \u0060libHarfBuzzSharp\u0060 links for every non-Bionic variant. Bionic already links with \u0060-z now\u0060, so it\u0027s unchanged.\n\nI built every arch in the Linux CI matrix with the repo\u0027s own cross Dockerfiles and \u0060native/linux-clang-cross/build.cake\u0060, then checked each output with \u0060readelf\u0060. \u0022Before\u0022 is the published SkiaSharp 4.159.0 and HarfBuzzSharp 15.0.0.100 NuGet files.\n\n| Library | Variants | Arches | GNU_RELRO / BIND_NOW, before \u2192 after |\n| --- | --- | --- | --- |\n| libSkiaSharp | linux, linuxnodeps, alpine, alpinenodeps | x64, arm64, arm, riscv64, loongarch64 | partial \u2192 full, 20 of 20 |\n| libHarfBuzzSharp | linux, alpine | x64, arm64, arm, riscv64, loongarch64 | partial \u2192 full, 10 of 10 |\n\nThe highest \u0060GLIBC_\u0060 version each glibc build needs is the same as the published file for that arch (2.27 for x64 and arm64 SkiaSharp, 2.38 for riscv64 and loongarch64, and so on). The musl builds need no \u0060GLIBC_\u0060 symbols.\n\nWith the new x64 libraries dropped into their CI test images, the console suites passed: glibc 6,531, musl 6,530, glibc NoDependencies 6,492, musl NoDependencies 6,491, with 0 failures in each and Ganesh GL skipped as in CI. I only cross-built the other arches, so I haven\u0027t run tests on them.\n",
+        "createdAt": "2026-12-16T16:37:25",
+        "reactions": []
+      }
+    ]
+  }
 }

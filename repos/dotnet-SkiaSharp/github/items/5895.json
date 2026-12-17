@@ -46,5 +46,18 @@
   "createdAt": "2026-11-29T16:02:04",
   "updatedAt": "2026-12-16T13:40:46",
   "commentCount": 1,
-  "reactionCount": 0
+  "reactionCount": 0,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:25:40.963484Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 7290288486,
+        "author": "mattleibow",
+        "body": "Confirmed on native Linux x64 Intel and AMD runners. A controlled 4.158.0 rebuild with only \u0060-mretpoline\u0060 removed restores performance to roughly 3.116.1 levels: **59.80 \u2192 27.24 ms/frame on Intel**, and **44.55 \u2192 27.92 ms/frame on AMD**. The mitigation-enabled rebuild is byte-for-byte identical to the published Linux x64 library, and both experimental variants render identical pixels for this repro.\n\nThis identifies the retpoline overhead as the cause of the measured regression. We need to retain the security mitigation, so we are investigating whether the rendering path can avoid the expensive indirect dispatch rather than removing the flag. The unmitigated build is diagnostic only, not a deployment recommendation.\n\nRunnable repro, Dockerfile, and CI evidence: https://github.com/mattleibow/skiasharp-drawvertices-repro (controlled runs: [Intel](https://github.com/mattleibow/skiasharp-drawvertices-repro/actions/runs/46499077181), [AMD](https://github.com/mattleibow/skiasharp-drawvertices-repro/actions/runs/46499954004)).",
+        "createdAt": "2026-11-30T20:01:27",
+        "reactions": []
+      }
+    ]
+  }
 }

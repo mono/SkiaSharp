@@ -38,5 +38,18 @@
   "createdAt": "2026-12-10T10:54:15",
   "updatedAt": "2026-12-11T04:26:25",
   "commentCount": 1,
-  "reactionCount": 0
+  "reactionCount": 0,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:26:30.7386622Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 7587874133,
+        "author": "thomasmaisel",
+        "body": "We have an AccessViolation too with \u0060SkBitmap.Decode\u0060. Maybe that\u0027s related.\n\n4.153.1 works.\n4.158.0 and 4.159.0 crash on x86 / .NET 11 on Azure AppService Windows Runners.\n\nOn macOS, the same Code works.\n\nStackTrace:\n\u0060\u0060\u0060\n\u2192 SkiaSharp.SKBitmap.Decode(Byte[])\n\u2192 SkiaSharp.SKBitmap.Decode(ReadOnlySpan\u003CByte\u003E)\n\u2192 SkiaSharp.SKBitmap.Decode(SKCodec)\n\u2192 SkiaSharp.SKCodec.get_Info()\n\u2192 libSkiaSharp!sk_codec_get_info\n\u2192 libSkiaSharp!SkEncodedInfo::makeImageInfo\n\u2192 libSkiaSharp!SkCodecs::ColorProfile::getExactColorSpace\n\u2192 libSkiaSharp!SkColorSpace::Make   \u2190 native access violation (0xC0000005)\n\u0060\u0060\u0060",
+        "createdAt": "2026-12-10T13:38:57",
+        "reactions": []
+      }
+    ]
+  }
 }
