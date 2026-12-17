@@ -22,6 +22,11 @@ jobs:
           # Azure Linux agents do not preinstall it.
           ${{ if eq(parameters.platform, 'linux') }}:
             packages: fontconfig
+          ${{ if and(eq(parameters.platform, 'macos'), eq(group, 'Build')) }}:
+            preBuildSteps:
+              - pwsh: ./scripts/infra/managed/install-apple-platform.ps1 -Platform tvOS
+                displayName: Install the tvOS simulator platform
+                retryCountOnTaskFailure: 3
           # The Linux Host group publishes a NativeAOT sample (clang + zlib) and runs browser samples.
           # Provision browser libraries directly; Playwright's dependency installer does not support Ubuntu 26.04.
           ${{ if and(eq(parameters.platform, 'linux'), eq(group, 'Host')) }}:
