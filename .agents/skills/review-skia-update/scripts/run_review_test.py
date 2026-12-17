@@ -33,9 +33,7 @@ class RunReviewTests(unittest.TestCase):
         self.assertEqual(
             "abc123", extract_skia_upstream_commit_from_cgmanifest(manifest)
         )
-        self.assertEqual(
-            "chrome/m152", extract_skia_upstream_ref_from_cgmanifest(manifest)
-        )
+        self.assertIsNone(extract_skia_upstream_ref_from_cgmanifest(manifest))
 
     def test_returns_none_when_skia_registration_is_missing(self) -> None:
         manifest = {"registrations": []}

@@ -120,11 +120,13 @@ def prepare(work, args, *, local=False):
             return
     if work.exists():
         raise ValueError(f"Review evidence directory already exists: {work}")
-    subprocess.run(
+    collected = subprocess.run(
         [sys.executable, HERE / "run_review.py", "--skia-pr", pr, "--skiasharp-pr", companion,
          "--milestone", milestone, "--skia-head", skia_sha, "--skiasharp-head", companion_sha,
-         "--output-dir", work, *(["--local"] if local else [])], check=True,
+         "--output-dir", work, *(["--local"] if local else [])],
     )
+    if collected.returncode:
+        sys.exit(f"Preparation failed; diagnostics are in {work}")
     evidence = work / "raw-results.json"
     if evidence.exists():
         digest = hashlib.sha256(evidence.read_bytes()).hexdigest()

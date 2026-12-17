@@ -15,6 +15,9 @@ uploading it. Do not start a duplicate local review while CI is available.
 
 The review is advisory. Never approve or merge either PR.
 
+Only syncs for 4.156 and later are supported, because the review needs
+`upstream_ref` in `cgmanifest.json`. Do not review older release lines.
+
 ## Review prepared evidence
 
 Read [schema-cheatsheet.md](references/schema-cheatsheet.md),
@@ -50,17 +53,36 @@ stages it. `Sync - Agentic Data` copies the validated report unchanged to
 `aw-data` and updates the companion PR link. Replay persistence from the
 successful review run if publication fails; do not generate a second review.
 
-## Local fallback when CI is unavailable
+## Run locally when CI is unavailable
 
-Use a clean trusted SkiaSharp checkout, Python 3.12+, `jsonschema`, and the SDK
-pinned in `global.json` at the trusted companion PR base. Resolve the full heads of both PRs and the Chrome
-milestone from the companion manifest. Use an output directory that does not
-already exist. Run the same preparation command once:
+CI is unavailable when `review-skia-sync.lock.yml` has no successful run for
+both current heads (`gh run list -R dotnet/SkiaSharp -w review-skia-sync.lock.yml`)
+and cannot be dispatched. Use a clean trusted SkiaSharp checkout, Python 3.12+,
+and `jsonschema`. Resolve the inputs exactly:
+
+```bash
+SKIA_HEAD=$(gh pr view SKIA_PR -R dotnet/skia --json headRefOid -q .headRefOid)
+SKIASHARP_HEAD=$(gh pr view SKIASHARP_PR -R dotnet/SkiaSharp --json headRefOid -q .headRefOid)
+MILESTONE=$(gh api "repos/dotnet/SkiaSharp/contents/cgmanifest.json?ref=$SKIASHARP_HEAD" \
+  --jq .content | base64 -d | jq -r '.. | .chrome_milestone? // empty' | head -1)
+BASE=$(gh pr view SKIASHARP_PR -R dotnet/SkiaSharp --json baseRefOid -q .baseRefOid)
+gh api "repos/dotnet/SkiaSharp/contents/global.json?ref=$BASE" --jq .content | base64 -d
+```
+
+Install the SDK that base `global.json` selects; its `rollForward` policy allows
+a newer installed patch. A fresh checkout clones the Skia submodule and fetches
+upstream Skia, which takes several minutes; git progress streams to stderr. Use
+an output directory that does not already exist. Run the same preparation
+command once:
 
 ```bash
 python3 .agents/skills/review-skia-update/scripts/automated_review.py prepare \
-  /tmp/skiasharp-review-1234 SKIA_PR SKIASHARP_PR SKIA_HEAD SKIASHARP_HEAD MILESTONE --local
+  /tmp/skiasharp-review-1234 SKIA_PR SKIASHARP_PR $SKIA_HEAD $SKIASHARP_HEAD $MILESTONE --local
 ```
+
+If preparation fails, it saves partial `raw-results.json` and the generator log
+in the output directory and exits non-zero. Stop there: report the failing step,
+and do not annotate, finalize, or rerun for a different result.
 
 Follow **Review prepared evidence** above, but write `annotations.json` next to
 `raw-results.json`. Then run the same finalizer:

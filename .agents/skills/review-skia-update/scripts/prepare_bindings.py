@@ -1,4 +1,5 @@
 """Verify proposed generated trees with a trusted generator and no PR code execution."""
+import json
 import os
 import re
 import subprocess
@@ -28,6 +29,21 @@ def unpack(root, sha, dest, *paths):
                 entries.extract(entry, path=dest, filter="data")
 
 
+def input_dirs(repo, sha, root):
+    """Source directories the trusted configs read below one native root."""
+    dirs = set()
+    for config, source_root, *_ in PROJECTS:
+        if source_root != root:
+            continue
+        text = git(repo, "show", f"{sha}:binding/{config}").decode()
+        data = json.loads(re.sub(r"(?m)^\s*//.*$", "", text))
+        dirs.update(data.get("headers", {}))
+        dirs.update(data.get("source", {}))
+    if not dirs or any(d.startswith(("/", ".")) or ".." in d.split("/") for d in dirs):
+        raise ValueError(f"Unexpected generator input directories for {root}: {sorted(dirs)}")
+    return sorted(dirs)
+
+
 def check_pinned_bindings(repo, skia, companion_base, companion_head, skia_head, output, *, local):
     configs = [f"binding/{config}" for config, *_ in PROJECTS]
     tooling = ["utils/SkiaSharpGenerator", "global.json", "nuget.config", *configs]
@@ -51,14 +67,16 @@ def check_pinned_bindings(repo, skia, companion_base, companion_head, skia_head,
         expected = [f"binding/{project}/Generated" for _, _, project, _ in PROJECTS]
         unpack(repo, companion_head, inputs, *expected)
         native = inputs / "externals/skia"
-        unpack(skia, skia_head, native, "include", "src")
+        # Only the trusted configs' inputs: unrelated Skia trees may hold symlinks.
+        unpack(skia, skia_head, native, *input_dirs(repo, companion_base, "externals/skia"))
         hb = work / "harfbuzz"
         hb.mkdir()
         git(hb, "init", "--quiet")
         git(hb, "fetch", "--depth=1", "--no-tags", url, revision)
         if git(hb, "rev-parse", "FETCH_HEAD").decode().strip() != revision:
             raise ValueError("HarfBuzz checkout does not match the recorded revision")
-        unpack(hb, revision, native / "third_party/externals/harfbuzz", "src")
+        hb_root = "externals/skia/third_party/externals/harfbuzz"
+        unpack(hb, revision, inputs / hb_root, *input_dirs(repo, companion_base, hb_root))
         unpack(repo, companion_base, trusted, *tooling)
         subprocess.run(
             ["dotnet", "build", "utils/SkiaSharpGenerator/SkiaSharpGenerator.csproj",

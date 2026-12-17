@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,24 +24,15 @@ def eprint(*args, **kwargs):
 
 
 def run_git(args: list, cwd: str, check: bool = True) -> subprocess.CompletedProcess:
-    """Run a git command, streaming output to stderr."""
-    result = subprocess.run(
-        ["git"] + args,
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-    )
-    for line in result.stdout.strip().split("\n"):
-        if line:
-            eprint(f"   {line}")
-    for line in result.stderr.strip().split("\n"):
-        if line:
-            eprint(f"   {line}")
+    """Run a git command; progress and errors stream live to stderr."""
+    start = time.monotonic()
+    eprint(f"   $ git {' '.join(args)}")
+    result = subprocess.run(["git"] + args, cwd=cwd, stdout=subprocess.PIPE, text=True)
+    elapsed = time.monotonic() - start
+    if elapsed >= 5:
+        eprint(f"   (took {elapsed:.0f}s)")
     if check and result.returncode != 0:
-        raise RuntimeError(
-            f"git {' '.join(args)} failed (exit {result.returncode}): "
-            f"{result.stderr.strip()}"
-        )
+        raise RuntimeError(f"git {' '.join(args)} failed (exit {result.returncode})")
     return result
 
 
@@ -107,12 +99,11 @@ def extract_skia_upstream_commit_from_cgmanifest(cgmanifest: dict):
 
 
 def extract_skia_upstream_ref_from_cgmanifest(cgmanifest: dict):
-    """Extract the authoritative upstream ref, with milestone fallback for old manifests."""
+    """Extract the recorded upstream ref; manifests before 4.156 lack it and are unsupported."""
     for reg in cgmanifest.get("registrations", []):
         comp = reg.get("component", {}).get("other", {})
         if comp.get("name") == "skia":
-            upstream_ref = reg.get("upstream_ref", "").strip()
-            return upstream_ref or reg.get("upstream_ref") or extract_skia_milestone_from_cgmanifest(cgmanifest)
+            return reg.get("upstream_ref", "").strip() or None
     return None
 
 
@@ -197,7 +188,7 @@ def main():
     skia_git_indicator = os.path.join(skia_root, ".git")
     if not os.path.exists(skia_git_indicator):
         eprint("▸ Initialising skia submodule (not yet present)...")
-        run_git(["submodule", "update", "--init", "--filter=blob:none", "externals/skia"], cwd=repo_root)
+        run_git(["submodule", "update", "--init", "--progress", "--filter=blob:none", "externals/skia"], cwd=repo_root)
 
     # Verify submodule origin points at dotnet/skia (worktrees sometimes inherit
     # the parent repo's remote instead).
@@ -570,8 +561,8 @@ def collect_checks(repo_root, skia_root, output_dir, pr, skia_pr_number, skiasha
         for err in check_errors:
             eprint(f"   • {err}")
         eprint(f"Raw results: {raw_results_path}")
-        eprint()
-        raise RuntimeError(f"Review incomplete: {check_error}")
+        eprint("Review incomplete: stop here; do not annotate or finalize partial evidence.")
+        sys.exit(1)
 
     # Print summary
     eprint("═══ Summary ═══")

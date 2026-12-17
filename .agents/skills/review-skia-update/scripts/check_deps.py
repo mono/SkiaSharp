@@ -41,7 +41,9 @@ def _resolve_var_calls(node: ast.AST, variables: dict) -> object:
         for k, v in zip(node.keys, node.values):
             result[_resolve_var_calls(k, variables)] = _resolve_var_calls(v, variables)
         return result
-    # For plain literals (str, num, list, bool, None)
+    if isinstance(node, (ast.List, ast.Tuple)):
+        return [_resolve_var_calls(item, variables) for item in node.elts]
+    # For plain literals (str, num, bool, None)
     return ast.literal_eval(node)
 
 
@@ -58,7 +60,7 @@ def _extract_dict(tree: ast.Module, name: str, variables: dict) -> dict:
                                 key = _resolve_var_calls(k, variables)
                                 val = _resolve_var_calls(v, variables)
                             except Exception as exc:
-                                key_repr = ast.dump(k) if isinstance(k, ast.AST) else repr(k)
+                                key_repr = ast.unparse(k) if isinstance(k, ast.AST) else repr(k)
                                 eprint(f"Warning: skipping DEPS entry {key_repr}: {exc}")
                                 continue
                             result[key] = val
@@ -85,6 +87,15 @@ def parse_deps(content: str) -> dict:
         # value can be a string "url@rev" or a dict with "url", "condition", etc.
         if isinstance(value, str):
             url_rev = value
+        elif isinstance(value, dict) and value.get("dep_type") == "cipd":
+            # CIPD pins: audit every package and version, not just Git URLs.
+            packages = value.get("packages", [])
+            result[path.rstrip("/").split("/")[-1]] = {
+                "url": "cipd:" + ",".join(p["package"] for p in packages),
+                "revision": ",".join(p["version"] for p in packages),
+                "path": path,
+            }
+            continue
         elif isinstance(value, dict):
             url_rev = value.get("url", "")
         else:
