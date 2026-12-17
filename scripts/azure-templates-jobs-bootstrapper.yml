@@ -189,6 +189,9 @@ jobs:
         - pwsh: |
             # Transient clone failures (connection resets, throttling) are not retried by git's
             # immediate submodule retry, so back off between attempts.
+            # Reused agents may still record a pre-transfer submodule URL; resync it from .gitmodules.
+            git submodule sync --recursive
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             for ($attempt = 1; $attempt -le 5; $attempt++) {
               git $(SKIA_GIT_OPTIONS) submodule update --init --recursive --depth 1 externals/skia
               if ($LASTEXITCODE -eq 0) { exit 0 }
@@ -207,6 +210,9 @@ jobs:
         - pwsh: |
             # Transient clone failures (connection resets, throttling) are not retried by git's
             # immediate submodule retry, so back off between attempts.
+            # Reused agents may still record a pre-transfer submodule URL; resync it from .gitmodules.
+            git submodule sync --recursive
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             for ($attempt = 1; $attempt -le 5; $attempt++) {
               git $(SKIA_GIT_OPTIONS) submodule update --init --recursive
               if ($LASTEXITCODE -eq 0) { exit 0 }
