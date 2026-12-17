@@ -96,6 +96,12 @@ chown -R $(id -u):$(id -g) .
 
 > See the `scripts/infra/native/linux/docker/` directory for available Dockerfiles.
 
+Keep build-only downloads and temporary files out of image layers: disable package
+download caches where supported, or remove them in the same `RUN` that creates them.
+Use `.dockerignore` to scope the build context to required inputs, and mount the
+checkout at runtime for CI toolchain images. Keep installed SDK files and runtime
+caches such as fontconfig's font indexes.
+
 ### Alpine bootstrap
 
 The Alpine cross-compilation image downloads the x86_64 host `apk-tools-static`
