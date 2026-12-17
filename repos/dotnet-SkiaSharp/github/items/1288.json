@@ -49,7 +49,7 @@
   "commentCount": 5,
   "reactionCount": 0,
   "engagement": {
-    "syncedAt": "2026-02-06T13:49:54.8428824Z",
+    "syncedAt": "2026-12-17T13:29:58.7255654Z",
     "reactions": [],
     "comments": [
       {
@@ -59,9 +59,9 @@
         "createdAt": "2020-05-15T03:25:04",
         "reactions": [
           {
-            "user": "Mikolaytis",
+            "user": "mklts",
             "content": "\u002B1",
-            "createdAt": "2026-02-06T13:49:54.5826671Z"
+            "createdAt": "2026-12-17T13:29:57.637606Z"
           }
         ]
       },
@@ -70,6 +70,27 @@
         "author": "ziriax",
         "body": "This might be more tricky than it sounds. One really needs to track the memory usage of the [underlying shared pixel buffer](https://source.chromium.org/chromium/chromium/src/\u002B/master:third_party/skia/include/core/SkPixelRef.h)\r\n\r\nE.g. extracting a subset bitmap, or any call to [\u0060SKBitmap::setPixelRef\u0060](https://source.chromium.org/chromium/chromium/src/\u002B/master:third_party/skia/include/core/SkBitmap.h;drc=6931add57da6fb7bde407366874fa26051c62263;bpv=1;bpt=1;l=754?originalUrl=https:%2F%2Fcs.chromium.org%2F) shares the same memory\r\n\r\nSo ideally, the \u0060SKPixelRef\u0060 should be tracked, that would cover a lot of cases; it would be handy if that native class had some global alloc\u0027d/free\u0027d events \r\n\r\n",
         "createdAt": "2020-06-12T13:06:49",
+        "reactions": []
+      },
+      {
+        "id": 4415454463,
+        "author": "mattleibow",
+        "body": "## Investigation results (v4 feasibility)\n\n### Current state\n\nZero calls to \u0060GC.AddMemoryPressure\u0060 anywhere in the codebase. The GC has no visibility into native allocation sizes, which can cause OOM when large native objects accumulate without triggering collection.\n\n### Where to add it\n\n| Type | Size source | Priority |\n|------|-------------|----------|\n| \u0060SKBitmap\u0060 | \u0060ByteCount\u0060 property (exact: \u0060RowBytes \u00D7 Height\u0060) | HIGH \u2014 easily megabytes |\n| \u0060SKData\u0060 | \u0060.Size\u0060 property (exact) | HIGH \u2014 can be large |\n| \u0060SKImage\u0060 | \u0060Info.Width \u00D7 Height \u00D7 BytesPerPixel\u0060 | MEDIUM \u2014 estimate |\n| \u0060SKSurface\u0060 | Similar to SKImage | LOW \u2014 GPU-backed sizes uncertain |\n\n### Implementation\n\n- On successful native allocation: \u0060GC.AddMemoryPressure(bytes)\u0060\n- On Dispose: \u0060GC.RemoveMemoryPressure(bytes)\u0060\n- Start with SKBitmap \u002B SKData (known exact sizes)\n- Skip GPU-backed objects where size is uncertain (over-reporting triggers excessive GC)\n\n### Estimated effort\n\n~4-6 hours. Low risk \u2014 GC docs say estimates within 2\u00D7 are fine.",
+        "createdAt": "2026-05-10T13:53:14",
+        "reactions": []
+      },
+      {
+        "id": 4421667929,
+        "author": "mattleibow",
+        "body": "Some things are harder to track with images that wrap bitmaps, the image is minimal but the underlying bitmap my be collected in managed code - and the image still holds the bytes. And image may be converted into a GPU or CPU.",
+        "createdAt": "2026-05-11T14:33:44",
+        "reactions": []
+      },
+      {
+        "id": 4435457127,
+        "author": "mattleibow",
+        "body": "**Related upstream issue:** [unoplatform/uno#20285](https://github.com/unoplatform/uno/issues/20285) \u2014 Uno Platform hit this in production with Lottie animations. Rapid SKImage creation per frame causes unbounded native memory growth because the GC doesn\u0027t know about the native allocations.\n\nTheir workaround in [uno#20284](https://github.com/unoplatform/uno/pull/20284): they wrap \u0060SKImage\u0060 in a \u0060SingleFrameProvider\u0060 that manually calls \u0060GC.AddMemoryPressure(image.Info.BytesSize)\u0060 on creation and \u0060GC.RemoveMemoryPressure\u0060 on dispose, with a finalizer safety net. This is exactly the pattern we\u0027d implement inside SkiaSharp itself for \u0060SKBitmap\u0060, \u0060SKImage\u0060, \u0060SKData\u0060, etc. \u2014 so consumers don\u0027t each need their own workaround.",
+        "createdAt": "2026-05-12T22:46:55",
         "reactions": []
       }
     ]

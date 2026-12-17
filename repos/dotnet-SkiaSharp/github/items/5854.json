@@ -40,5 +40,25 @@
   "updatedAt": "2026-12-03T01:04:01",
   "closedAt": "2026-12-03T01:04:01",
   "commentCount": 2,
-  "reactionCount": 0
+  "reactionCount": 0,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:27:48.4247211Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 7290651349,
+        "author": "mattleibow",
+        "body": "Thanks for the detailed report!\n\n### Root Cause\nStarting in \u00604.156.0-rc.1\u0060, Windows x64 \u0060libSkiaSharp.dll\u0060 builds switched to the \u0060clang\u0060 toolchain bundled with VS 2026 (LLVM 22\u002B). Due to an upstream LLVM Control Flow Guard bug ([llvm/llvm-project#244137](https://github.com/llvm/llvm-project/issues/244137)), \u0060setjmp\u0060 long-jump target table entries on Windows x64 can be emitted one byte past the actual return address when followed by a Windows EH padding \u0060nop\u0060. Whenever \u0060libjpeg\u0060 or \u0060libpng\u0060 recovers from a decode error via \u0060longjmp\u0060 (such as \u0060SKCodec.Create\u0060 reading a malformed JPEG header), Windows rejects the target and terminates the process (\u00600xC0000005\u0060 / \u00600xC0000409\u0060). This shares the same root cause as #5645.\n\n### Fixes by Version\nThe workaround (\u0060/guard:cf,nolongjmp\u0060 on Windows x64 \u0060clang\u0060 builds while keeping indirect-call CFG enabled) and regression tests have been merged across all affected release lines:\n\n| Release Line | Fix PR | Status / Version |\n|---|---|---|\n| **4.159.x (\u0060main\u0060)** | #5827 | Merged \u2014 available now in \u00604.159.0-rc.2\u0060 (and upcoming \u00604.159.0\u0060) |\n| **4.158.x (\u0060release/4.158.x\u0060)** | #5893 | Merged \u2014 will ship in \u00604.158.1\u0060 |\n| **4.157.x (\u0060release/4.157.x\u0060)** | #5901 | Merged \u2014 will ship in \u00604.157.2\u0060 |\n| **4.156.x (\u0060release/4.156.x\u0060)** | #5902 | Merged \u2014 will ship in \u00604.156.4\u0060 |\n| **4.155.x / 3.119.x** | \u2014 | Not affected (built prior to LLVM 22) |\n",
+        "createdAt": "2026-11-30T20:15:59",
+        "reactions": []
+      },
+      {
+        "id": 7363908252,
+        "author": "mattleibow",
+        "body": "Fixed by #5827 (keeps CFG but disables LLVM long-jump-table validation on Windows x64 clang, with regression tests), backported in #5893, #5901 and #5902. The fix is in 4.156.4, 4.157.2, 4.158.1 and 4.159.0. Please reopen if you still see the crash on one of those versions.",
+        "createdAt": "2026-12-03T01:03:54",
+        "reactions": []
+      }
+    ]
+  }
 }

@@ -39,5 +39,94 @@
   "createdAt": "2026-06-26T19:21:44",
   "updatedAt": "2026-12-02T16:00:44",
   "commentCount": 5,
-  "reactionCount": 7
+  "reactionCount": 7,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:30:41.3464859Z",
+    "reactions": [
+      {
+        "user": "timaiv",
+        "content": "\u002B1",
+        "createdAt": "2026-12-17T13:30:41.3464919Z"
+      },
+      {
+        "user": "tm-cms",
+        "content": "\u002B1",
+        "createdAt": "2026-12-17T13:30:41.3464926Z"
+      },
+      {
+        "user": "bronteq",
+        "content": "\u002B1",
+        "createdAt": "2026-12-17T13:30:41.3464929Z"
+      },
+      {
+        "user": "yaroslavlsd",
+        "content": "\u002B1",
+        "createdAt": "2026-12-17T13:30:41.3464932Z"
+      },
+      {
+        "user": "Jens-Schadron",
+        "content": "\u002B1",
+        "createdAt": "2026-12-17T13:30:41.3464935Z"
+      },
+      {
+        "user": "m-gallesio",
+        "content": "\u002B1",
+        "createdAt": "2026-12-17T13:30:41.3464937Z"
+      },
+      {
+        "user": "CePur",
+        "content": "\u002B1",
+        "createdAt": "2026-12-17T13:30:41.346494Z"
+      }
+    ],
+    "comments": [
+      {
+        "id": 4812818242,
+        "author": "janne-hmp",
+        "body": "@mattleibow This is in release configuration. Built with\n\n\u003Cimg width=\u00221010\u0022 height=\u002222\u0022 alt=\u0022Image\u0022 src=\u0022https://github.com/user-attachments/assets/9c5d381d-09f1-478f-b91d-409eb8392875\u0022 /\u003E\n\nThe pdb files probably should not be there in the first place in release configuration, so perhaps there is something off somewhere.",
+        "createdAt": "2026-06-26T19:32:38",
+        "reactions": []
+      },
+      {
+        "id": 4813261102,
+        "author": "janne-hmp",
+        "body": "@mattleibow  I also tried using dotnet publish command:\n\n\u0060dotnet publish .\\GnollHackM.csproj -f:net10.0-windows10.0.19041.0 -c:Release\u0060\n\nand the pdb files are then still in the publish folder, which sounds outright wrong.",
+        "createdAt": "2026-06-26T20:39:16",
+        "reactions": []
+      },
+      {
+        "id": 6347273394,
+        "author": "Jens-Schadron",
+        "body": "This issue issue is preventing us from upgrading from SkiaSharp 2.88.9 to 3.x onwards as our build agent runs out of diskspace during dotnet build due to it adding just over 13gb of across all projects.\n\n@mattleibow not sure if those symbols could be moved to a separate .snupkg instead?",
+        "createdAt": "2026-10-22T17:41:46",
+        "reactions": [
+          {
+            "user": "CePur",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:30:40.7147451Z"
+          }
+        ]
+      },
+      {
+        "id": 6347587438,
+        "author": "Jens-Schadron",
+        "body": "Seems to be related to/duplicate of:\n- https://github.com/mono/SkiaSharp/issues/3519 \n- https://github.com/mono/SkiaSharp/issues/4165",
+        "createdAt": "2026-10-22T17:57:36",
+        "reactions": []
+      },
+      {
+        "id": 6355943976,
+        "author": "mattleibow",
+        "body": "I\u0027ll have a look. They should be in a separate package, so this sounds off. Or for some reason pack is no longer doing the thing I expect. ",
+        "createdAt": "2026-10-23T02:29:17",
+        "reactions": [
+          {
+            "user": "Jens-Schadron",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:30:41.2962308Z"
+          }
+        ]
+      }
+    ]
+  }
 }

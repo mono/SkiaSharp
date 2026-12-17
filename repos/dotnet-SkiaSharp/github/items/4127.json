@@ -31,5 +31,18 @@
   "createdAt": "2026-06-09T15:53:44",
   "updatedAt": "2026-12-02T16:00:57",
   "commentCount": 1,
-  "reactionCount": 0
+  "reactionCount": 0,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:30:30.1893119Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 4661631245,
+        "author": "ramezgerges",
+        "body": "## SafeHandle prototype \u2014 feasibility \u002B perf\n\nPrototyped \u0060SafeHandle\u0060 against the real \u0060libSkiaSharp\u0060 by wrapping a ref-counted native (\u0060SkData\u0060) two ways: raw \u0060IntPtr\u0060 (today\u0027s \u0060SKObject\u0060 model, finalizer unrefs) vs \u0060SkDataSafeHandle : SafeHandle\u0060 whose P/Invoke **parameter** is the handle (so the marshaller does \u0060DangerousAddRef\u0060/\u0060DangerousRelease\u0060 around the call).\n\n**Protection \u2014 confirmed.** Under the same GC/finalizer-hammer that crashes the raw-\u0060IntPtr\u0060 model (and the real wrappers), repeatedly calling an instance method on a *temporary* \u0060SafeHandle\u0060-backed object runs to completion on **both net48 and net10** \u2014 the marshaller pins the handle (and blocks \u0060ReleaseHandle\u0060) for the call\u0027s duration. So \u0060SafeHandle\u0060 closes the \u0060this\u0060-collection class structurally, with zero per-call-site work.\n\n**Per-call overhead** (20M calls of \u0060sk_data_get_size\u0060, Release):\n\n| Runtime | IntPtr | SafeHandle | delta |\n|---|---|---|---|\n| net48 | 7.82 ns | 27.94 ns | \u002B20.1 ns (3.57\u00D7) |\n| net10 | 1.63 ns | 11.15 ns | \u002B9.5 ns (6.83\u00D7) |\n\nThe cost is the interlocked add-ref/release, **per handle argument** (a 3-handle call like \u0060DrawImage(canvas, image, paint)\u0060 pays it 3\u00D7). In absolute terms ~10\u201320 ns: negligible next to real draw calls (native work is micro-to-milliseconds), but measurable for trivial getters (\u0060Width\u0060, \u0060PointCount\u0060) in tight loops.\n\n**Shape / rollout cost.** Each native type needs a \u0060SafeHandle\u0060 subclass whose \u0060ReleaseHandle\u0060 maps to its specific teardown (\u0060sk_*_unref\u0060 for ref-counted, \u0060sk_*_delete\u0060 for owned, no-op for borrowed/\u0060owns:false\u0060). The **interop generator** must emit \u0060SafeHandle\u0060 parameter/return types in \u0060SkiaApi.generated.cs\u0060 instead of \u0060IntPtr\u0060, and \u0060SKObject.Handle\u0060 (public \u0060IntPtr\u0060) needs a compatibility story. That\u0027s the bulk of the work; it\u0027s mechanical but binding-wide.\n\n**Recommendation.** SafeHandle is the correct structural fix and the overhead is acceptable for the common case. Options to bound the hot-path cost if needed: keep the cheapest, highest-frequency getters on a fast path, or measure a real draw-heavy benchmark before/after. Either way this supersedes the per-site \u0060GC.KeepAlive\u0060 mitigation in #4080.",
+        "createdAt": "2026-06-09T16:03:38",
+        "reactions": []
+      }
+    ]
+  }
 }

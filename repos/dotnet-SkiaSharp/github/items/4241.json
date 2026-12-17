@@ -80,5 +80,52 @@
       "state": "COMMENTED",
       "submittedAt": "2026-07-20T21:24:17"
     }
-  ]
+  ],
+  "engagement": {
+    "syncedAt": "2026-12-17T13:30:36.9247496Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 4801289863,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-pr-artifacts --\u003E\n### \uD83D\uDCE6 Try the packages from this PR\n\n\u003E [!WARNING]\n\u003E Do not run these scripts without first reviewing the code in this PR.\n\n**Step 1 \u2014 Download the packages**\n\n*bash / macOS / Linux:*\n\u0060\u0060\u0060bash\ncurl -fsSL https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.sh | bash -s -- 4241\n\u0060\u0060\u0060\n\n*PowerShell / Windows:*\n\u0060\u0060\u0060powershell\niex \u0022\u0026 { $(irm https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 4241\u0022\n\u0060\u0060\u0060\n\n**Step 2 \u2014 Add the local NuGet source**\n\n\u0060\u0060\u0060bash\ndotnet nuget add source ~/.skiasharp/hives/pr-4241/packages --name skiasharp-pr-4241\n\u0060\u0060\u0060\n\n\u003Cdetails\u003E\n\u003Csummary\u003EMore options\u003C/summary\u003E\n\n| Option | Description |\n|--------|-------------|\n| \u0060--successful-only\u0060 / \u0060-SuccessfulOnly\u0060 | Only use successful builds |\n| \u0060--force\u0060 / \u0060-Force\u0060 | Overwrite previously downloaded packages |\n| \u0060--list\u0060 / \u0060-List\u0060 | List available artifacts without downloading |\n| \u0060--build-id ID\u0060 / \u0060-BuildId ID\u0060 | Download from a specific build |\n\nOr download manually from [Azure Pipelines](https://dev.azure.com/xamarin/public/_build?definitionId=4) \u2014 look for the \u0060nuget\u0060 artifact on the build for this PR.\n\n**Remove the source when you\u0027re done:**\n\n\u0060\u0060\u0060bash\ndotnet nuget remove source skiasharp-pr-4241\n\u0060\u0060\u0060\n\n\u003C/details\u003E",
+        "createdAt": "2026-06-25T15:44:42",
+        "reactions": []
+      },
+      {
+        "id": 4801725492,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-docs-staging-preview --\u003E\n\uD83D\uDCD6 **Documentation Preview**\n\nThe documentation for this PR has been deployed and is available at:\n\n\uD83D\uDD17 **[View Staging Site](https://mono.github.io/SkiaSharp/staging/4241/)**\n\uD83D\uDD17 **[View Staging Docs](https://mono.github.io/SkiaSharp/staging/4241/docs/)**\n\uD83D\uDD17 **[View Staging Gallery (Blazor)](https://mono.github.io/SkiaSharp/staging/4241/gallery/)**\n\uD83D\uDD17 **[View Staging Gallery (Uno Platform)](https://mono.github.io/SkiaSharp/staging/4241/gallery-uno/)**\n\uD83D\uDD17 **[View Staging SkiaFiddle](https://mono.github.io/SkiaSharp/staging/4241/fiddle/)**\n\nThis preview will be updated automatically when you push new commits to this PR.\n\n---\n*This comment is automatically updated by the documentation staging workflow.*",
+        "createdAt": "2026-06-25T16:15:14",
+        "reactions": []
+      },
+      {
+        "id": 5196408529,
+        "author": "mattleibow",
+        "body": "/merge-message",
+        "createdAt": "2026-08-05T19:32:52",
+        "reactions": [
+          {
+            "user": "github-actions[bot]",
+            "content": "eyes",
+            "createdAt": "2026-12-17T13:30:36.3668386Z"
+          }
+        ]
+      },
+      {
+        "id": 5196416176,
+        "author": "github-actions[bot]",
+        "body": "\u2705 [Merge Message](https://github.com/mono/SkiaSharp/actions/runs/31039923019) completed successfully!",
+        "createdAt": "2026-08-05T19:33:34",
+        "reactions": []
+      },
+      {
+        "id": 5196468226,
+        "author": "github-actions[bot]",
+        "body": "\u0060\u0060\u0060text\n[performance] Move SKMatrix math to managed code (#4241)\n\nFixes: https://github.com/mono/SkiaSharp/issues/2779\nContext: https://github.com/mono/SkiaSharp/issues/4249\n\nMove SKMatrix inversion, concatenation, point/vector mapping, affine MapRect,\nand MapRadius from per-call Skia C API invocations into managed implementations.\nThese hot operations previously paid a P/Invoke transition despite operating on\na managed value type; the new code follows Skia\u0027s matrix type dispatch, arithmetic\norder, and precision choices so callers retain native-compatible results without\nchanging the public programming model.\n\nThe managed batch paths use Vector4 for two points at a time and preserve the\nnative overlap behavior: MapPoints walks forward, while perspective MapVectors\nwalks backward. Vector loads and stores are explicitly unaligned because SKPoint\nbuffers do not guarantee Vector4 alignment. Scalar tails retain the native operand\norder rather than relying on algebraic reordering.\n\nKeep the perspective MapRect path native. Its bounds calculation clips against\nthe homogeneous plane, so mapping four corners would not be equivalent; #4249\ntracks a future managed implementation if that clipping infrastructure becomes\njustified. Also retain the native paths on x86 .NET Framework, where the legacy\nx87 JIT\u0027s extended-precision intermediates can differ from Skia\u0027s float rounding.\n\nAdd direct native-versus-managed regression coverage for inversion, concatenation,\npoint/vector/rect/radius mapping, non-finite and precision-boundary inputs, batch\nsizes, in-place buffers, and shifted overlapping spans. Add BenchmarkDotNet\nbaselines that call the previous C API path alongside the managed scalar and\nbatch implementations. CI test jobs succeeded on Linux, Windows (.NET and .NET\nFramework), macOS, iOS, Android, Mac Catalyst, WASM, and coverage.\n\nCo-authored-by: Matthew Leibowitz \u003Cmattleibow@live.com\u003E\nCo-authored-by: Copilot \u003C223556219\u002BCopilot@users.noreply.github.com\u003E\n\u0060\u0060\u0060\n\n\n\n\u003E Generated by [Merge Message](https://github.com/mono/SkiaSharp/actions/runs/31039923019) for #4241 \u00B7 gpt56 \u00B7 36.1 AIC \u00B7 \u2316 9.61 AIC \u00B7 \u229E 38.6K \u00B7 [\u25F7](https://github.com/search?q=repo%3Amono%2FSkiaSharp\u002B%22gh-aw-workflow-call-id%3A\u002Bmono%2FSkiaSharp%2Fmerge-message%22\u0026type=issues)\n\u003E \u003Csub\u003EComment \u003Cem\u003E/merge-message\u003C/em\u003E to run again\u003C/sub\u003E\n\n\u003C!-- gh-aw-agentic-workflow: Merge Message, engine: copilot, model: gpt-5.6-terra, id: 31039923019, workflow_id: merge-message, run: https://github.com/mono/SkiaSharp/actions/runs/31039923019 --\u003E\n\u003C!-- gh-aw-workflow-call-id: mono/SkiaSharp/merge-message --\u003E",
+        "createdAt": "2026-08-05T19:38:09",
+        "reactions": []
+      }
+    ]
+  }
 }
