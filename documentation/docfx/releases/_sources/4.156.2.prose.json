@@ -1,20 +1,20 @@
 {
-  "theme": "Filtered image and glyph fixes",
-  "highlights_headline": "SkiaSharp 4.156.2 corrects filtered image sampling and mask-filtered glyph rendering.",
-  "highlights_body": "This servicing release brings Skia m156 fixes for image subsets, image-filter caching and glyph masks without changing managed bindings.",
+  "theme": "Image sampling and glyph reliability",
+  "highlights_headline": "SkiaSharp 4.156.2 keeps filtered images within their texture subsets and corrects mask-filtered glyph rendering.",
+  "highlights_body": null,
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Filtered images stay within their texture subsets",
-          "detail": "Corrects sampling under minification, strong skew, antialiased clipping and MSAA so unrelated backing-texture pixels do not leak into filtered images. Image-filter cache-key equality now matches hashing, including distinct floating-point and matrix representations.",
+          "lead": "Filtered texture subsets and cache keys",
+          "detail": "Retains sampling constraints under antialiasing, minification and strong skew so unrelated backing-texture pixels cannot enter filtered output. Image-filter cache equality now matches its bytewise hash, including matrix metadata and floating-point representations.",
           "prs": [5773]
         },
         {
-          "lead": "Mask-filtered glyphs handle regenerated data safely",
-          "detail": "Uses the reloaded glyph's outline, rejects incompatible mask copies and preserves full plane strides when clipping embossed glyphs. This avoids stale outlines, sub-byte buffer overwrites and corrupted or uncleared mask planes when consecutive glyph loads differ.",
+          "lead": "Regenerated glyph masks",
+          "detail": "Uses a reloaded glyph's own outline, rejects incompatible mask formats before copying and preserves full plane strides for clipped emboss masks. This prevents stale-path output, sub-byte buffer overwrites and corrupted or uncleared mask planes.",
           "prs": [5742]
         }
       ]
@@ -25,8 +25,8 @@
   "harfbuzz_summary": null,
   "release_summaries": {
     "v4.156.2": {
-      "headline": "SkiaSharp 4.156.2 corrects filtered image sampling and mask-filtered glyph rendering.",
-      "body": "It prevents unrelated backing-texture pixels from entering filtered images, makes image-filter cache equality consistent with hashing, and handles regenerated glyph outlines and mask planes correctly. Managed bindings are unchanged."
+      "headline": "SkiaSharp 4.156.2 corrects filtered image subsets and regenerated glyph masks.",
+      "body": "It prevents unrelated backing-texture pixels from entering antialiased filtered output and aligns image-filter cache equality with hashing. Managed APIs remain unchanged."
     }
   }
 }

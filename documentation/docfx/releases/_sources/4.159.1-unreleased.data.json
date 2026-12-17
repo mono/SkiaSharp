@@ -17,15 +17,23 @@
   "tallies": {
     "product": 1,
     "mixed": 0,
-    "internal": 6
+    "internal": 7
   },
   "breaking_candidates": [],
   "contributors": [],
   "previews": [],
   "shipments": [],
   "prs": {
+    "6030": {
+      "url": "https://github.com/mono/SkiaSharp/pull/6030",
+      "title": "Refresh the Alpine apk bootstrap pin",
+      "body": "The Alpine 3.21 CDN dropped apk-tools-static 2.14.13-r0, breaking the shared musl cross-build bootstrap on a cache miss. Pin the available 2.14.14-r0 archive and its verified SHA-256.\n\n\n(cherry picked from commit ec58d5b3a54dd6cf20f8e970230096f155b56031)\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
     "5991": {
-      "url": "https://github.com/dotnet/SkiaSharp/pull/5991",
+      "url": "https://github.com/mono/SkiaSharp/pull/5991",
       "title": "Backport Linux CI moves to Azure Linux 3 and Ubuntu 26.04 to 4.159.x",
       "body": "Backport the final merged #5978, including OS-matched internal test pools, Azure Linux browser and Node provisioning, fontconfig for sample jobs, and CI-generated Linux sample goldens. Keep Android emulators on hosted Ubuntu for KVM.\n\nPreserve the 4.159 SDK 10.0.404, net10.0 targets, Xcode 26.6 and release-specific workload and image pins.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
@@ -33,7 +41,7 @@
       "tag": "internal"
     },
     "6001": {
-      "url": "https://github.com/dotnet/SkiaSharp/pull/6001",
+      "url": "https://github.com/mono/SkiaSharp/pull/6001",
       "title": "Fix browser-WASM Mono AOT publishing and add regression coverage (#5967)",
       "body": "Fix browser-WASM Mono AOT publishing and add regression coverage (#5967)\n\nFixes: https://github.com/mono/SkiaSharp/issues/5840\nContext: https://github.com/dotnet/runtime/issues/136351\nContext: https://github.com/mono/SkiaSharp/pull/5565\n\nKeep the cdecl metadata Windows x86 needs, strip it during browser-WASM AOT\npublish, and make the linker rerun when the workaround setting changes.\nExercise that transition with the existing browser sample.\n\n~~ Preserve Windows x86 cdecl without crashing Mono AOT ~~\n\nSkiaSharp 4.157.0 exposed a Mono cross-compiler bug on .NET 11.0.0:\ndecoding UnmanagedCallConv's CallConvs creates a managed Type[] using\nwasm32 target layouts on a 64-bit host. The compiler aborts at\nsgen-alloc.c:409 while processing the P/Invoke, before the app runs.\n\nWebAssembly has one calling convention. Ship an ILLink descriptor in each\nWASM native-assets package so either SkiaSharp or HarfBuzzSharp can enable\nattribute stripping in Blazor and plain WebAssembly SDK projects when\nRunAOTCompilation=true. A shared guard passes the descriptor once when\nboth packages are imported. Keep the generated bindings unchanged, and\nallow apps with a fixed runtime pack to opt out by setting\nSkiaSharpWasmAotRemoveUnmanagedCallConv=false. Build-time AOT via\nRunAOTCompilationAfterBuild skips trimming and is not covered.\n\n~~ Relink when the effective workaround changes ~~\n\nThe SDK's _RunILLink target tracks file inputs, not trimmer arguments.\nRepublishing the same workspace with AOT enabled could therefore feed\nMono the assemblies trimmed by an earlier non-AOT publish and hit the\nsame abort even with the descriptor configured.\n\nBefore _RunILLink, record the effective descriptor path (or an empty\nsetting) in SkiaSharp.WasmAotUnmanagedCallConv.stamp and add it to\nMSBuildAllProjects, a linker input. WriteOnlyWhenDifferent invalidates\nlinked output when AOT or the opt-out changes the effective setting,\nwithout forcing a relink on unchanged publishes.\n\n~~ Verify the published Mono AOT sample in Chromium ~~\n\nThe interpreted WASM tests and the Console sample's NativeAOT test do not\nexercise browser Mono AOT. Add BrowserWebAssemblySampleRunsWithAot to\npublish the existing Basic/BrowserWebAssembly sample without AOT, then\nrepublish it in the same workspace with AOT and trimming warnings treated\nas errors. Pass those settings from the harness so the sample keeps its\nnormal defaults. Require the compiler log to show SkiaSharp.dll compiling\nto bitcode, then serve the published wwwroot with an in-process ASP.NET\nCore static-file host and compare the loaded page with the existing\ngolden in Chromium. This checks publish output rather than dotnet run's\nbuild output.\n\nThe test-only revision 7175ed1a failed at publish in internal run 3151583.\nRun 3154900 on 6a0dbe52 passed the updated test with the relink fix on\nmacOS, Linux, and Windows.\n\n\n\n\n(cherry picked from commit 27be100076f9d7422bb2641a8541780086e676e9)\n\nCo-authored-by: Alex Soto <alex@soto.dev>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
@@ -41,7 +49,7 @@
       "tag": "product"
     },
     "5996": {
-      "url": "https://github.com/dotnet/SkiaSharp/pull/5996",
+      "url": "https://github.com/mono/SkiaSharp/pull/5996",
       "title": "[4.159.x] Run internal macOS tests on AcesShared",
       "body": "[4.159.x] Run internal macOS tests on AcesShared (#5996)\n\nContext: https://github.com/mono/SkiaSharp/pull/5809\nContext: https://github.com/mono/SkiaSharp/pull/5875\n\n~~ Intel iOS simulator crash ~~\n\nThe hosted macos-26 image runs Intel x86_64; its iOS 26.6 simulator crashes\nin UIKit navigation-transition completion. Run the macOS test jobs on\nAcesShared Tahoe, matching the release line's public CI pool and Xcode 26.6.\n\n~~ tvOS sample provisioning ~~\n\nAcesShared needs the tvOS runtime for ibtool to compile sample storyboards.\nApply the existing tvOS installer step to internal sample builds as well.\n\nInternal package build 3151757 and tests build 3151974 passed, including iOS\nand tvOS sample jobs.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
@@ -49,7 +57,7 @@
       "tag": "internal"
     },
     "5970": {
-      "url": "https://github.com/dotnet/SkiaSharp/pull/5970",
+      "url": "https://github.com/mono/SkiaSharp/pull/5970",
       "title": "[4.159.x] Correct component manifest metadata",
       "body": "[4.159.x] Correct component manifest metadata (#5970)\n\nContext: https://github.com/mono/skia/pull/493 (closed; no native update)\n\nKeep the release's native pins and correct the ASTC and SPIRV-Cross component\nmetadata. FreeType remains at 2.14.3; the identified 2.15.0 CVEs were medium,\nbelow the agreed critical-only threshold for release-line backports.\n\n~~ ASTC encoder version ~~\n\nRecord the exact 5.2.0 tag at ANGLE's pinned gitlink. Keep ANGLE provenance at\nthe registration level so update-skia does not treat it as a Skia dependency.\n\n~~ SPIRV-Cross version evidence ~~\n\nRecord the nearest preceding tag accurately: the pin is 35 commits after\nvulkan-sdk-1.3.275.0, not at that tag.\n\nThe manifest validates, tracked registrations reconcile with DEPS, and 54\nupdate-skia tests pass.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
@@ -57,7 +65,7 @@
       "tag": "internal"
     },
     "5958": {
-      "url": "https://github.com/dotnet/SkiaSharp/pull/5958",
+      "url": "https://github.com/mono/SkiaSharp/pull/5958",
       "title": "Skip ANGLE registrations in update-skia version sync (4.159.x backport)",
       "body": "Backport of the update_versions.py fix from #5909. cgmanifest.json carries\nboth Skia's zlib (skia_dependency) and ANGLE's own zlib (angle_dependency)\nunder the same component name, and other_registrations() indexed by name,\nso the ANGLE entry shadowed Skia's and could be rewritten by the sync.\nSkip angle_dependency registrations and add the regression test.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
@@ -65,7 +73,7 @@
       "tag": "internal"
     },
     "5935": {
-      "url": "https://github.com/dotnet/SkiaSharp/pull/5935",
+      "url": "https://github.com/mono/SkiaSharp/pull/5935",
       "title": "Backport Windows disk cleanup and relax sample build timeout",
       "body": "Windows Docker sample jobs on release/4.159.x exhaust C: (about 2 GB left)\nbecause Docker's image store lives there; import of libSkiaSharp.pdb\nand hcsshim layers then fail. Backport main's free-disk-space.ps1 (#5875)\nwhich frees roughly 7 GB more on hosted Windows agents.\n\nExplicitFrameworkBuildKeepsDeclaredSharedReferencesAndFrameworkDiagnostics\nused a 1 minute build timeout that cold agents exceed during first restore;\nraise it to 10 minutes.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
@@ -73,7 +81,7 @@
       "tag": "internal"
     },
     "5925": {
-      "url": "https://github.com/dotnet/SkiaSharp/pull/5925",
+      "url": "https://github.com/mono/SkiaSharp/pull/5925",
       "title": "Bump to the next version (4.159.1) after release",
       "body": "Co-authored-by: SkiaSharp Release Bot <noreply@github.com>",
       "author": "mattleibow",

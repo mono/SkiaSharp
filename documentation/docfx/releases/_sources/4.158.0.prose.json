@@ -1,19 +1,32 @@
 {
-  "theme": "Rendering and shaping reliability",
-  "highlights_headline": "SkiaSharp 4.158.0 combines Skia m158 rendering fixes with HarfBuzz 15.0.0 and expanded script constants.",
-  "highlights_body": "Filtered images and mask-filtered text receive correctness fixes, while GPU allocation, flush and teardown paths become more robust. The core SkiaSharp managed binding surface is unchanged.",
-  "breaking": [],
+  "theme": "Skia m158 and broader script coverage",
+  "highlights_headline": "SkiaSharp 4.158.0 combines Skia m158 rendering fixes with HarfBuzz 15.0.0 and broader named script coverage.",
+  "highlights_body": "Image-filter sampling, glyph masks and GPU resource handling are more robust. Applications should handle context abandonment after unrecoverable Ganesh flush failures.",
+  "breaking": [
+    {
+      "title": "Recreate GPU contexts after unrecoverable flush failures",
+      "body": "Ganesh now propagates low-level draw and upload failures and abandons the context when recovery is unsafe. Check GRContext.IsAbandoned and recreate the context before resuming GPU rendering. Failed promise-image fulfillment drops the flush's work but leaves the context usable.",
+      "prs": [5839]
+    }
+  ],
   "categories": [
     {
       "heading": "Engine",
       "bullets": [
         {
           "lead": "Skia m158",
-          "detail": "Moves the native renderer to milestone 158 without changing the existing managed bindings. HarfBuzzSharp initially used revision 14.4.0.300 before Preview 2 introduced native HarfBuzz 15.0.0.",
-          "prs": [
-            5634,
-            5554
-          ]
+          "detail": "Moves the native renderer to milestone 158 while preserving the existing SkiaSharp managed binding surface.",
+          "prs": [5634]
+        }
+      ]
+    },
+    {
+      "heading": "API Surface",
+      "bullets": [
+        {
+          "lead": "HarfBuzz 15 and named scripts",
+          "detail": "Updates native HarfBuzz to 15.0.0 and adds 30 named Script fields, including Jurchen, ProtoCuneiform and Seal. Existing Script values, parsing, conversions and direction lookup remain intact; no public Font member is removed.",
+          "prs": [5554]
         }
       ]
     },
@@ -21,77 +34,63 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Filtered images and destination bounds",
-          "detail": "Keeps antialiased and MSAA filtered draws inside image subsets and prevents unwritten scratch-texture texels entering mipmapped filters. Image-filter cache equality matches hashing, destination reads stay within their bounds, and displacement offsets use fp32 arithmetic consistent with filter bounds.",
-          "prs": [
-            5768,
-            5839,
-            5712
-          ]
+          "lead": "Filtered image boundaries and cache keys",
+          "detail": "Prevents antialiasing and minification from sampling unrelated backing-texture pixels, avoids unwritten scratch-texture mipmaps and makes image-filter cache equality agree with hashing. Displacement offsets use float precision to match their filter bounds.",
+          "prs": [5712, 5768, 5839]
         },
         {
-          "lead": "Glyph and GPU drawing correctness",
-          "detail": "Corrects reloaded glyph outlines, incompatible mask copies, clipped emboss-plane strides and FreeType LCD glyph cropping. Reflected hairline caps retain device-space size, atlas indices tolerate interpolation error, and Graphite preserves clip capacity and painter order after overwrite draws.",
-          "prs": [
-            5739,
-            5669,
-            5839
-          ]
+          "lead": "Correct regenerated glyph rendering",
+          "detail": "Uses reloaded glyph outlines and matching mask formats, preserves clipped emboss-mask plane strides and crops FreeType LCD16 glyphs consistently in pixel coordinates. Divergent font-scaler loads no longer produce stale paths or incompatible buffer copies.",
+          "prs": [5739, 5839]
         },
         {
-          "lead": "GPU failure and allocation handling",
-          "detail": "Ganesh propagates low-level flush failures and rejects overflowing allocation sizes. Vulkan synchronous submission accounts for fence-wait failures without changing void GRContext.Submit. Targeted ARM device-loss cleanup and Imagination allocation/descriptor-pool protections avoid unsafe driver paths.",
-          "prs": [
-            5839,
-            5712,
-            5669
-          ]
-        }
-      ]
-    },
-    {
-      "heading": "Lifecycle & Internals",
-      "bullets": [
+          "lead": "GPU geometry and text selection",
+          "detail": "Corrects reflected hairline-cap sizing and text-atlas selection. Graphite budgets pending clip elements and rejects draws whose full clip stack cannot fit rather than overrunning pass capacity.",
+          "prs": [5669]
+        },
         {
-          "lead": "OS-generated hash seeds",
-          "detail": "The shared hash-code polyfill uses OS-generated random bytes rather than System.Random for its per-process seed. Hash codes remain stable within a process and randomized between processes.",
-          "prs": [
-            5408
-          ]
+          "lead": "GPU allocation and teardown reliability",
+          "detail": "Checks buffer arithmetic, bounds Imagination MSAA attachments and abandons affected Vulkan descriptor pools after allocation errors. It clips destination reads, preserves Graphite painter order after overwrites and corrects native synchronous Vulkan waits; GRContext.Submit remains void.",
+          "prs": [5712, 5839]
+        },
+        {
+          "lead": "Targeted ARM Vulkan device-loss cleanup",
+          "detail": "Adds a 1 ms cleanup delay on affected loss paths for ARM proprietary Vulkan driver versions from 42 up to, but not including, 56. Ordinary successful submissions are not delayed.",
+          "prs": [5669]
         }
       ]
     }
   ],
   "contributor_summaries": {
-    "rolfbjarne": "OS-generated hash-code seeds and analyzer coverage for shipped code."
+    "rolfbjarne": "Replaced the shared hash-code polyfill's process seed with OS-generated randomness and added a randomness analyzer guard"
   },
   "preview_summaries": {
-    "v4.158.0-preview.1.26556.2": "Introduced the Skia m158 engine without changing managed bindings. HarfBuzzSharp 14.4.0.300 was a package revision retaining native HarfBuzz 14.4.0.",
-    "v4.158.0-preview.2.26560.5": "Upgraded HarfBuzz to 15.0.0 and added 30 named Script constants. It also corrected reflected hairlines, text-atlas selection and Graphite clip capacity, with targeted Vulkan device-loss cleanup handling.",
-    "v4.158.0-preview.3.26563.17": "Added fp32 displacement offsets and native synchronous Vulkan wait-result handling. The shared hash-code polyfill switched to OS-generated per-process seeds.",
-    "v4.158.0-rc.1.26567.14": "Corrected antialiased image-subset sampling and image-filter cache equality. Mask-filtered glyph rendering now respects regenerated outlines, mask formats and full clipped-plane strides."
+    "v4.158.0-preview.1.26556.2": "Preview 1 introduced Skia m158 without changing managed bindings. HarfBuzzSharp 14.4.0.300 was a package revision, not a native HarfBuzz upgrade.",
+    "v4.158.0-preview.2.26560.5": "Preview 2 updated HarfBuzz to 15.0.0 with 30 additional named Script fields. It also corrected reflected hairlines, text-atlas selection and Graphite clip budgeting, and added a targeted ARM Vulkan cleanup workaround.",
+    "v4.158.0-preview.3.26563.17": "Preview 3 improved displacement-filter precision and native synchronous Vulkan wait handling. The shared hash-code polyfill switched to OS-generated randomness while keeping hashes stable within a process.",
+    "v4.158.0-rc.1.26567.14": "Release Candidate 1 corrected antialiased filtered-image subsets, image-filter cache equality and mask-filtered glyph handling without changing managed APIs."
   },
-  "harfbuzz_summary": "Upgrades bundled HarfBuzz to 15.0.0 and adds 30 named Script constants, including Jurchen, ProtoCuneiform and Seal. Existing Script parsing and conversions are retained; removing the unused deprecated native font-face setter import does not remove a public managed member.",
+  "harfbuzz_summary": "Updates native HarfBuzz to 15.0.0 and adds 30 named Script fields while preserving existing values and the struct-based programming model. The removal of an unused deprecated internal font-face setter import does not remove a public managed member.",
   "release_summaries": {
     "v4.158.0-preview.1.26556.2": {
-      "headline": "SkiaSharp 4.158.0 Preview 1 moves the renderer to Skia m158.",
-      "body": "Managed bindings are unchanged. The co-shipping HarfBuzzSharp 14.4.0.300 package is a revision of the native HarfBuzz 14.4.0 engine, not an engine upgrade."
+      "headline": "SkiaSharp 4.158.0 Preview 1 introduces the Skia m158 renderer.",
+      "body": "Managed bindings are unchanged. HarfBuzzSharp 14.4.0.300 retains native HarfBuzz 14.4.0."
     },
     "v4.158.0-preview.2.26560.5": {
-      "headline": "Preview 2 adds HarfBuzz 15.0.0 and GPU correctness fixes.",
-      "body": "HarfBuzzSharp gains 30 named Script constants. Rendering corrections cover reflected hairlines, text-atlas selection and Graphite clip recording, with a targeted Vulkan device-loss cleanup workaround for affected ARM drivers."
+      "headline": "Preview 2 updates HarfBuzz to 15.0.0 and corrects GPU drawing.",
+      "body": "HarfBuzzSharp gains 30 named Script fields. Native fixes cover reflected hairlines, text-atlas selection and Graphite clip capacity, with a targeted ARM Vulkan device-loss cleanup workaround."
     },
     "v4.158.0-preview.3.26563.17": {
-      "headline": "Preview 3 improves displacement-filter precision and native synchronous Vulkan wait handling.",
-      "body": "The shared hash-code polyfill uses OS-generated randomness while remaining stable within a process. Managed API signatures are unchanged."
+      "headline": "Preview 3 improves displacement-filter precision and native Vulkan synchronization.",
+      "body": "The shared hash-code polyfill uses OS-generated process seeds while preserving within-process hash stability. Managed API signatures are unchanged."
     },
     "v4.158.0-rc.1.26567.14": {
-      "headline": "Release Candidate 1 corrects filtered image subsets and mask-filtered glyph rendering.",
-      "body": "It prevents unrelated backing-texture pixels from entering antialiased filtered draws and makes image-filter cache equality consistent with hashing. Regenerated glyph outlines, mask formats and clipped planes are handled correctly without changing managed APIs."
+      "headline": "Release Candidate 1 corrects filtered image boundaries and regenerated glyph masks.",
+      "body": "It constrains antialiased sampling to texture subsets and aligns image-filter cache equality with hashing. Glyph rendering respects reloaded outlines, mask formats and full plane strides."
     },
     "v4.158.0": {
-      "headline": "SkiaSharp 4.158.0 completes the m158 release with native rendering and GPU reliability fixes.",
-      "body": "The stable shipment corrects FreeType LCD glyph cropping and filtered scratch-image sampling, constrains destination reads and preserves Graphite painter order after overwrite draws. Ganesh handles flush failures and invalid allocation sizes, with targeted Imagination GPU allocation and cleanup protections. Managed APIs and dependency versions are unchanged from Release Candidate 1."
+      "headline": "SkiaSharp 4.158.0 completes the release with image-filter, glyph-cropping and GPU reliability fixes.",
+      "body": "It bounds allocations and destination reads and preserves Graphite painter order after overwrites. Unrecoverable Ganesh flush failures now abandon the context; check GRContext.IsAbandoned and recreate it before rendering again."
     }
   }
 }
