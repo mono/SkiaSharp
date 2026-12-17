@@ -509,8 +509,11 @@ the supplied values.
 ## 4. Automated delivery
 
 After every gate passes, follow Phase 11's **Automated delivery** contract. Do not push branches or
-create real PRs/issues from the agent. Write the required artifacts under
-`/tmp/gh-aw/agent`, then call `noop` once to report that local validation is complete
+create real PRs/issues from the agent. Write the required artifacts directly in
+`$SKIA_SYNC_ARTIFACT_DIR` (`/tmp/gh-aw/agent`), not in a subdirectory: initialize
+`ARTIFACT_DIR` with the skill's snippet and never assign it a hardcoded path. The host
+rejects the handoff when `skia-sync-skia-summary.md` or `skia-sync-skiasharp-summary.md`
+is missing from that exact directory. Then call `noop` once to report that local validation is complete
 and publication is delegated to the host. This is a status signal only, not a claim
 that there was no engineering work or that PRs already exist.
 The host packages both committed branches and validation reports. The ordinary publishing
