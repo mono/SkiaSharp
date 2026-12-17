@@ -1,18 +1,25 @@
 {
-  "theme": "Rendering and shaping reliability",
-  "highlights_headline": "SkiaSharp 4.158.0 combines Skia m158 rendering fixes with HarfBuzz 15.0.0 and expanded script constants.",
-  "highlights_body": "Filtered images and mask-filtered text receive correctness fixes, while GPU allocation, flush and teardown paths become more robust. The core SkiaSharp managed binding surface is unchanged.",
-  "breaking": [],
+  "theme": "Skia m158 and HarfBuzz 15",
+  "highlights_headline": "SkiaSharp 4.158.0 combines Skia m158 rendering fixes with HarfBuzz 15 and expanded script constants.",
+  "highlights_body": "The release improves filtered image boundaries, glyph masks and GPU failure handling while retaining SkiaSharp's managed signatures. Applications managing Ganesh contexts should handle abandonment after unsafe flush failures.",
+  "breaking": [
+    {
+      "title": "Recover from abandoned GPU contexts after unsafe flush failures",
+      "body": "Ganesh propagates low-level draw and upload failures and abandons the context when recovery is unsafe. Check GRContext.IsAbandoned and recreate an abandoned context before resuming GPU rendering. Failed promise-image fulfillment still drops that flush's work without abandoning the context.",
+      "prs": [
+        5839
+      ]
+    }
+  ],
   "categories": [
     {
       "heading": "Engine",
       "bullets": [
         {
-          "lead": "Skia m158",
-          "detail": "Moves the native renderer to milestone 158 without changing the existing managed bindings. HarfBuzzSharp initially used revision 14.4.0.300 before Preview 2 introduced native HarfBuzz 15.0.0.",
+          "lead": "Skia milestone 158",
+          "detail": "Updates the native renderer to m158 without changing SkiaSharp managed bindings. HarfBuzz's separate native upgrade and public script additions are described below.",
           "prs": [
-            5634,
-            5554
+            5634
           ]
         }
       ]
@@ -21,30 +28,30 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Filtered images and destination bounds",
-          "detail": "Keeps antialiased and MSAA filtered draws inside image subsets and prevents unwritten scratch-texture texels entering mipmapped filters. Image-filter cache equality matches hashing, destination reads stay within their bounds, and displacement offsets use fp32 arithmetic consistent with filter bounds.",
+          "lead": "Filtered images stay inside valid backing pixels",
+          "detail": "Accounts for AA/MSAA expansion when clamping texture subsets, prevents unwritten scratch texels from entering mipmapped filters, and matches displacement offsets to float-precision bounds. Image-filter cache equality now follows the same byte representation as its hash.",
           "prs": [
             5768,
-            5839,
-            5712
-          ]
-        },
-        {
-          "lead": "Glyph and GPU drawing correctness",
-          "detail": "Corrects reloaded glyph outlines, incompatible mask copies, clipped emboss-plane strides and FreeType LCD glyph cropping. Reflected hairline caps retain device-space size, atlas indices tolerate interpolation error, and Graphite preserves clip capacity and painter order after overwrite draws.",
-          "prs": [
-            5739,
-            5669,
+            5712,
             5839
           ]
         },
         {
-          "lead": "GPU failure and allocation handling",
-          "detail": "Ganesh propagates low-level flush failures and rejects overflowing allocation sizes. Vulkan synchronous submission accounts for fence-wait failures without changing void GRContext.Submit. Targeted ARM device-loss cleanup and Imagination allocation/descriptor-pool protections avoid unsafe driver paths.",
+          "lead": "Text and clipped geometry corrected",
+          "detail": "Fixes reflected hairline caps and text-atlas selection, budgets Graphite clip recording, and handles regenerated glyph paths, incompatible mask formats and full emboss-plane strides. FreeType LCD16 copies use pixel-space bounds and correct source/destination cropping.",
+          "prs": [
+            5669,
+            5739,
+            5839
+          ]
+        },
+        {
+          "lead": "GPU allocation and driver failure paths guarded",
+          "detail": "Rejects overflowing Ganesh allocations and oversized Imagination MSAA attachments, bounds destination reads and preserves Graphite painter order after overwrites. Adds targeted ARM Vulkan device-loss timing and Imagination descriptor-pool workarounds. Native synchronous waits propagate failure; GRContext.Submit remains void.",
           "prs": [
             5839,
-            5712,
-            5669
+            5669,
+            5712
           ]
         }
       ]
@@ -53,8 +60,8 @@
       "heading": "Lifecycle & Internals",
       "bullets": [
         {
-          "lead": "OS-generated hash seeds",
-          "detail": "The shared hash-code polyfill uses OS-generated random bytes rather than System.Random for its per-process seed. Hash codes remain stable within a process and randomized between processes.",
+          "lead": "Hash-code seed uses OS randomness",
+          "detail": "The shared hash-code polyfill in SkiaSharp and HarfBuzzSharp uses RandomNumberGenerator for its per-process seed. Hashes remain stable within a process and are not persistent values; the first use now initializes the cryptography dependency.",
           "prs": [
             5408
           ]
@@ -63,15 +70,15 @@
     }
   ],
   "contributor_summaries": {
-    "rolfbjarne": "OS-generated hash-code seeds and analyzer coverage for shipped code."
+    "rolfbjarne": "Switched the shared hash-code seed to OS-generated randomness and added analyzer enforcement for shipped code."
   },
   "preview_summaries": {
-    "v4.158.0-preview.1.26556.2": "Introduced the Skia m158 engine without changing managed bindings. HarfBuzzSharp 14.4.0.300 was a package revision retaining native HarfBuzz 14.4.0.",
-    "v4.158.0-preview.2.26560.5": "Upgraded HarfBuzz to 15.0.0 and added 30 named Script constants. It also corrected reflected hairlines, text-atlas selection and Graphite clip capacity, with targeted Vulkan device-loss cleanup handling.",
-    "v4.158.0-preview.3.26563.17": "Added fp32 displacement offsets and native synchronous Vulkan wait-result handling. The shared hash-code polyfill switched to OS-generated per-process seeds.",
-    "v4.158.0-rc.1.26567.14": "Corrected antialiased image-subset sampling and image-filter cache equality. Mask-filtered glyph rendering now respects regenerated outlines, mask formats and full clipped-plane strides."
+    "v4.158.0-preview.1.26556.2": "Introduces the m158 engine with unchanged managed bindings. The co-shipping HarfBuzzSharp 14.4.0.300 package retains native HarfBuzz 14.4.0.",
+    "v4.158.0-preview.2.26560.5": "Updates HarfBuzz to 15.0.0 and adds 30 named Script constants. GPU fixes cover reflected caps, text-atlas selection, Graphite clip capacity and affected ARM Vulkan device-loss cleanup.",
+    "v4.158.0-preview.3.26563.17": "Corrects displacement-filter precision and native synchronous Vulkan waits. The shared hash-code polyfill switches its per-process seed to OS randomness.",
+    "v4.158.0-rc.1.26567.14": "Corrects AA/MSAA image-subset sampling and image-filter cache equality, and handles regenerated glyph paths and clipped mask planes consistently."
   },
-  "harfbuzz_summary": "Upgrades bundled HarfBuzz to 15.0.0 and adds 30 named Script constants, including Jurchen, ProtoCuneiform and Seal. Existing Script parsing and conversions are retained; removing the unused deprecated native font-face setter import does not remove a public managed member.",
+  "harfbuzz_summary": "Updates native HarfBuzz to 15.0.0 and adds 30 named Script fields, including Jurchen, ProtoCuneiform and Seal. Existing Script parsing and conversions remain intact; removal of an unused deprecated native import does not remove a public managed member.",
   "release_summaries": {
     "v4.158.0-preview.1.26556.2": {
       "headline": "SkiaSharp 4.158.0 Preview 1 moves the renderer to Skia m158.",

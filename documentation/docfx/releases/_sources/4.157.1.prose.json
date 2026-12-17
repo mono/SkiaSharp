@@ -1,5 +1,5 @@
 {
-  "theme": "Imagination Vulkan allocation handling",
+  "theme": "Imagination Vulkan allocation recovery",
   "highlights_headline": "SkiaSharp 4.157.1 avoids unsafe Vulkan descriptor-pool destruction after allocation failures on Imagination drivers.",
   "highlights_body": null,
   "breaking": [],
@@ -8,9 +8,11 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Handle Imagination descriptor allocation failures",
-          "detail": "Ganesh and Graphite deliberately abandon affected Vulkan descriptor pools after host or device out-of-memory errors rather than destroy them unsafely. Graphite also rejects further allocation through a null pool handle. This targeted workaround trades pool cleanup for safety; managed APIs are unchanged.",
-          "prs": [5838]
+          "lead": "Targeted descriptor-pool workaround",
+          "detail": "After host or device out-of-memory errors from descriptor allocation on Imagination, Ganesh and Graphite deliberately abandon the affected pool rather than destroy it unsafely. Graphite rejects further allocations through that handle. The workaround trades pool cleanup for safety and does not change managed APIs.",
+          "prs": [
+            5838
+          ]
         }
       ]
     }

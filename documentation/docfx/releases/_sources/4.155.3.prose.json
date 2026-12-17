@@ -1,16 +1,18 @@
 {
-  "theme": "Uno 6 servicing fixes",
-  "highlights_headline": "SkiaSharp 4.155.3 brings native hardening and restores Uno 6 WebAssembly linking on .NET 9 and later.",
-  "highlights_body": "Applications staying on Uno Platform 6 receive additional Skia fixes without moving to the Uno 7 package line. Public APIs remain unchanged.",
+  "theme": "Uno 6 servicing and hardening",
+  "highlights_headline": "SkiaSharp 4.155.3 brings further native fixes to Uno 6 consumers and repairs their WebAssembly linking.",
+  "highlights_body": null,
   "breaking": [],
   "categories": [
     {
       "heading": "Security",
       "bullets": [
         {
-          "lead": "Backported Skia hardening",
-          "detail": "Backports 25 additional CVE fixes and related hardening to the Uno 6-compatible line. The fixes cover shader and glyph bounds, GPU resource lifetimes, failed uploads, texture-subset sampling, Vulkan device loss and Graphite clipping.",
-          "prs": [5844]
+          "lead": "Additional native fixes for the m155 line",
+          "detail": "Backports 25 further Skia CVE fixes plus related hardening for shader pipelines, GPU uploads and allocations, glyph buffers, texture sampling and clipping. Together with 4.155.2, this carries the 31 collected post-Chrome-156 Skia CVE fixes to the line used by Uno Platform 6.",
+          "prs": [
+            5844
+          ]
         }
       ]
     },
@@ -18,20 +20,17 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Restore Uno WebAssembly linking",
-          "detail": "Uno 6.x Skia-renderer applications on .NET 9 and later no longer receive the conflicting -sUSE_WEBGPU linker flag when using Dawn's WebGPU port. .NET 8 keeps the flag required by its built-in port.",
-          "prs": [5835]
-        },
-        {
-          "lead": "Correct filtered images and GPU drawing",
-          "detail": "Additional native fixes prevent scratch-texture mipmap contamination, reject overflowing Ganesh buffer allocations, preserve Graphite painter order after overwrites, and correct LCD glyph cropping and image-filter cache-key comparisons.",
-          "prs": [5844]
+          "lead": "Uno 6 WebAssembly toolchain selection",
+          "detail": "Stops passing the incompatible -sUSE_WEBGPU flag when Uno 6.x apps link Dawn on .NET 9 and later. The .NET 8 path retains its built-in WebGPU flag.",
+          "prs": [
+            5835
+          ]
         }
       ]
     }
   ],
   "contributor_summaries": {
-    "ramezgerges": "Skia hardening backports for the Uno 6 release line and the .NET 9+ Uno WebAssembly linker fix."
+    "ramezgerges": "Backported native Skia hardening and corrected Uno 6 WebAssembly linkage across .NET versions."
   },
   "preview_summaries": {},
   "harfbuzz_summary": null,
