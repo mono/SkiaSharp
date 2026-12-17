@@ -54,7 +54,7 @@ def previously_uploaded(skia, companion):
             if run["display_title"] != title or str(run["id"]) == os.environ["GITHUB_RUN_ID"]:
                 continue
             artifacts = json.loads(subprocess.check_output(
-                ["gh", "api", f"repos/{repo}/actions/runs/{run['id']}/artifacts?name=skia-sync-review"],
+                ["gh", "api", f"repos/{repo}/actions/runs/{run['id']}/artifacts?name=aw-data"],
                 text=True,
             ))
             if any(not artifact["expired"] for artifact in artifacts["artifacts"]):

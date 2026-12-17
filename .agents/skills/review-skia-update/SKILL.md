@@ -49,7 +49,7 @@ Write `/tmp/gh-aw/agent/skia-review-annotations.json` in CI:
 
 Do not copy or edit the SHA metadata, statuses, paths, or diffs. The shared
 finalizer joins annotations to the prepared evidence, validates the JSON, and
-stages it. `Sync - Agentic Data` copies the validated report unchanged to
+uploads it as the shared `aw-data` artifact under `skia-sync/`. `Sync - Agentic Data` copies the validated report unchanged to
 `aw-data` and updates the companion PR link. Replay persistence from the
 successful review run if publication fails; do not generate a second review.
 

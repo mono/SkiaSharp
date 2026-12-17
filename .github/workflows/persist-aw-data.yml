@@ -112,7 +112,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ steps.resolve.outputs.run_id }}
         run: |
-          AVAILABLE=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?name=skia-sync-review" \
+          AVAILABLE=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?name=aw-data" \
             --jq 'any(.artifacts[]; .expired == false)')
           if [ "$AVAILABLE" = true ]; then
             echo 'available=true' >> "$GITHUB_OUTPUT"
@@ -131,7 +131,7 @@ jobs:
         uses: actions/download-artifact@v4
         continue-on-error: ${{ steps.resolve.outputs.data_key != 'skia-sync' }}
         with:
-          name: ${{ steps.resolve.outputs.data_key == 'skia-sync' && 'skia-sync-review' || 'agent' }}
+          name: ${{ steps.resolve.outputs.data_key == 'skia-sync' && 'aw-data' || 'agent' }}
           run-id: ${{ steps.resolve.outputs.run_id }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/agent-artifact
@@ -156,9 +156,10 @@ jobs:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
         run: |
           DATA_DIR="${RUNNER_TEMP}/agent-artifact/agent/$DATA_KEY"
+          [ "$DATA_KEY" = skia-sync ] && DATA_DIR="${RUNNER_TEMP}/agent-artifact/skia-sync"
           if [ ! -d "$DATA_DIR" ] || [ -z "$(ls -A "$DATA_DIR" 2>/dev/null)" ]; then
             if [ "$DATA_KEY" = skia-sync ]; then
-              echo "::error::The Skia review artifact has no report data at agent/skia-sync"
+              echo "::error::The Skia review artifact has no skia-sync/ data"
               exit 1
             fi
             echo "::notice::No $DATA_KEY data found in artifact"
@@ -168,6 +169,7 @@ jobs:
 
           echo "Found data to persist:"
           find "$DATA_DIR" -type f | sort
+          echo "data_dir=$DATA_DIR" >> "$GITHUB_OUTPUT"
           echo "has_data=true" >> "$GITHUB_OUTPUT"
 
       - name: Checkout data branch
@@ -196,9 +198,9 @@ jobs:
         env:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
           RUN_ID: ${{ steps.resolve.outputs.run_id }}
+          DATA_DIR: ${{ steps.check.outputs.data_dir }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          DATA_DIR="${RUNNER_TEMP}/agent-artifact/agent/$DATA_KEY"
 
           if [ "$DATA_KEY" = skia-sync ]; then
             "$RUNNER_TEMP/skia-review-venv/bin/python" \
@@ -228,4 +230,4 @@ jobs:
         run: |
           "$RUNNER_TEMP/skia-review-venv/bin/python" \
             trusted-review/.agents/skills/review-skia-update/scripts/publish_review.py \
-            "$RUNNER_TEMP/agent-artifact/agent/skia-sync"
+            "$RUNNER_TEMP/agent-artifact/skia-sync"

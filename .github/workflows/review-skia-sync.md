@@ -106,13 +106,13 @@ post-steps:
       python3 "$RUNNER_TEMP/trusted-skia-review/scripts/automated_review.py" finalize \
         /tmp/gh-aw/agent/skia-review-evidence/raw-results.json \
         /tmp/gh-aw/agent/skia-review-annotations.json \
-        "$RUNNER_TEMP/skia-review-handoff/agent/skia-sync" "$EVIDENCE_DIGEST"
+        "$RUNNER_TEMP/aw-data/skia-sync" "$EVIDENCE_DIGEST"
   - name: Upload the validated report
     if: steps.evidence.outputs.digest != ''
     uses: actions/upload-artifact@v7.0.2
     with:
-      name: skia-sync-review
-      path: ${{ runner.temp }}/skia-review-handoff/
+      name: aw-data
+      path: ${{ runner.temp }}/aw-data/
       if-no-files-found: error
 ---
 
