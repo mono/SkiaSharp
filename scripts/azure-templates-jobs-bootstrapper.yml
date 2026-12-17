@@ -434,6 +434,11 @@ jobs:
         # Azure Linux hosts give containers an effectively unlimited nofile limit, which makes
         # older JVMs (e.g. the Tizen SDK installer) abort while sizing their fd table, so every
         # Linux image build and run caps it. Windows containers do not support --ulimit.
+        #
+        # Images use the classic builder. The agents' Docker 25 embeds BuildKit v0.12, which
+        # records build history under a fixed 20s deadline after exporting and unpacking the
+        # image; on slower agent disks the multi-GB Tizen image misses it and the build fails
+        # with "DeadlineExceeded" on every retry. None of the Dockerfiles need BuildKit features.
         - ${{ if ne(parameters.docker, '') }}:
           - ${{ if eq(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: 1ES.BuildContainerImage@1
@@ -446,6 +451,8 @@ jobs:
                 image: skiasharp:skiasharp
                 buildArguments: --tag skiasharp ${{ iif(ne(parameters.buildAgent.pool.os, 'windows'), '--ulimit nofile=1048576:1048576', '') }} ${{ parameters.dockerArgs }}
                 enableNetwork: true
+              env:
+                DOCKER_BUILDKIT: 0
           - ${{ if ne(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: Docker@2
               displayName: Build the Docker image for ${{ parameters.docker }}
@@ -456,6 +463,8 @@ jobs:
                 buildContext: ${{ parameters.docker }}
                 dockerfile: ${{ parameters.docker }}/Dockerfile
                 arguments: --tag skiasharp ${{ iif(ne(parameters.buildAgent.pool.os, 'windows'), '--ulimit nofile=1048576:1048576', '') }} ${{ parameters.dockerArgs }}
+              env:
+                DOCKER_BUILDKIT: 0
           # Run the target inside the image against the mounted repo. Linux and Windows containers
           # differ in shell and mount path, so the run step is branched by agent OS.
           #
