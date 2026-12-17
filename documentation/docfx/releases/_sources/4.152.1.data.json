@@ -8,7 +8,7 @@
     "date": "September 9, 2026",
     "nuget_url": "https://www.nuget.org/packages/SkiaSharp/4.152.1",
     "preview_nuget_url": null,
-    "github_release_url": "https://github.com/mono/SkiaSharp/releases/tag/v4.152.1"
+    "github_release_url": "https://github.com/dotnet/SkiaSharp/releases/tag/v4.152.1"
   },
   "harfbuzz": {
     "version": "14.2.1.201",
@@ -45,7 +45,7 @@
       "previous_tag": "v4.152.0",
       "target_sha": "47f1630989b6d4d5c347b01dcfc10f0fb49cce74",
       "date": "2026-09-09",
-      "changelog_url": "https://github.com/mono/SkiaSharp/compare/v4.152.0...v4.152.1",
+      "changelog_url": "https://github.com/dotnet/SkiaSharp/compare/v4.152.0...v4.152.1",
       "prs": [
         5020,
         5047
@@ -69,7 +69,7 @@
   ],
   "prs": {
     "5047": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5047",
+      "url": "https://github.com/dotnet/SkiaSharp/pull/5047",
       "title": "[skia-sync] Merge Chrome M152 GlyphData fix",
       "body": "[skia-sync] Merge Chrome M152 GlyphData fix (#5047)\n\nRequires: https://github.com/mono/skia/pull/358\n\nAdvance release/4.152.x to mono/skia merge commit\n723c5a03a7d18de5fb1a041e6cae2f09c4cb3c7e.\n\nThe upstream GlyphData fix prevents Ganesh and Graphite from recording an\natlas generation after a partial glyph-vector update. Glyphs from an earlier\nflush may have been evicted, so treating the partial update as a complete\ngeneration could take the atlas fast path with stale locations.\n\nRecord the matching chrome/m152 upstream commit in cgmanifest.json and point\nthe submodule gitlink at the actual two-parent mono/skia merge rather than the\nreviewed PR head. The guarded repin verified that the merge contains the\nreviewed commit and has an identical native tree, so it introduces no further\nnative changes after the completed review.\n\nThe final parent diff changes only externals/skia and cgmanifest.json. This\npreserves the M152 package and ABI versions without managed wrappers,\ngenerated bindings, C API exports, dependency pins, or test-source changes.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
       "author": "mattleibow",
@@ -77,7 +77,7 @@
       "tag": "product"
     },
     "5020": {
-      "url": "https://github.com/mono/SkiaSharp/pull/5020",
+      "url": "https://github.com/dotnet/SkiaSharp/pull/5020",
       "title": "Bump to the next version (4.152.1) after release",
       "body": "Co-authored-by: SkiaSharp Release Bot <noreply@github.com>",
       "author": "mattleibow",

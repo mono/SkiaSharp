@@ -441,9 +441,9 @@ class UpdateReleasesTests(unittest.TestCase):
 
 
 class RenderManagedSummaryTests(unittest.TestCase):
-    def test_renders_canonical_links_from_pre_transfer_release_data(self):
+    def test_renders_release_links(self):
         shipment = _shipment(
-            changelog_url="https://github.com/mono/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1"
+            changelog_url="https://github.com/dotnet/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1"
         )
         self.assertEqual(updater.shipments_module.validate_shipment(shipment), [])
         candidate = updater.Candidate(

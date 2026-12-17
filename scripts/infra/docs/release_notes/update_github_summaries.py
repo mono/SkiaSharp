@@ -253,8 +253,6 @@ def render_managed_summary(
     changelog_url = shipment.get("changelog_url")
     if changelog_url:
         expected_prefix = "https://github.com/{}/compare/".format(common.REPO)
-        if isinstance(changelog_url, str):
-            changelog_url = common.canonical_repo_url(changelog_url)
         if not isinstance(changelog_url, str) or not changelog_url.startswith(expected_prefix):
             raise UpdateError(
                 "{}: shipment has an invalid changelog_url".format(candidate.tag)

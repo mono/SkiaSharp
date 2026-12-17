@@ -14,16 +14,6 @@ from dataclasses import dataclass
 # ``REPO`` -- kept as a separate literal here so this package has no required
 # import-time dependency on that sibling.
 REPO = "dotnet/SkiaSharp"
-# Existing release-note facts contain pre-transfer GitHub URLs.
-LEGACY_REPO = "mono/SkiaSharp"
-
-
-def canonical_repo_url(url: str) -> str:
-    """Canonicalize this repository's old GitHub links, preserving their targets."""
-    legacy_prefix = f"https://github.com/{LEGACY_REPO}/"
-    if url.startswith(legacy_prefix):
-        return f"https://github.com/{REPO}/" + url[len(legacy_prefix):]
-    return url
 
 
 # Bump together with ``scripts/infra/docs/release-notes-data.py``'s
