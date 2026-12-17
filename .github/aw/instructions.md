@@ -14,6 +14,6 @@ list is owned by gh-aw and changes between compiler versions (v1.0.1 stopped upl
   there are none.
 - Plain (non-agentic) workflows upload the same `aw-data` artifact layout directly (see
   `track-benchmarks.yml` and `track-artifact-sizes.yml`).
-- To persist a key to the `aw-data` branch, map the workflow name to its key in
+- To persist a key to the `aw-data` branch, map the workflow name to its key, and the key to its uploading job, in
   `persist-aw-data.yml`. It reads only `aw-data/<data-key>/` from successful `main` runs and
   fails if that is missing (runs whose producer job did not succeed are skipped).
