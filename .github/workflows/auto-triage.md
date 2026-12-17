@@ -82,23 +82,8 @@ safe-outputs:
     project: "https://github.com/orgs/mono/projects/1"
     max: 1
     github-token: ${{ secrets.GH_AW_WRITE_PROJECT_TOKEN }}
-# The compiler-generated `agent` artifact lists explicit files, so it no longer carries
-# /tmp/gh-aw/agent/ai-triage/. Publish that (gh-aw redacted) directory in a dedicated
-# `aw-data` artifact under the agent/<key>/ layout persist-aw-data.yml expects.
-# `find -type f` neither follows nor returns symlinks, so only regular files are staged.
-post-steps:
-  - name: Stage triage reports for aw-data
-    run: |
-      mkdir -p "$RUNNER_TEMP/aw-data/agent"
-      [ -d /tmp/gh-aw/agent/ai-triage ] || exit 0
-      cd /tmp/gh-aw/agent
-      find ai-triage -type f -exec cp --parents -t "$RUNNER_TEMP/aw-data/agent" {} +
-  - name: Upload aw-data artifact
-    uses: actions/upload-artifact@v7.0.2
-    with:
-      name: aw-data
-      path: ${{ runner.temp }}/aw-data
-      if-no-files-found: ignore
+imports:
+  - shared/aw-data.md
 ---
 
 # Sync - Issue Triage
@@ -156,17 +141,17 @@ Only include fields that have non-null values in the triage JSON. Omit any field
 
 ## Step 4 — Upload triage reports and write step summary
 
-Copy the triage output files into `/tmp/gh-aw/agent/ai-triage/{number}/` so the host can publish them in the workflow's `aw-data` artifact and persist them to the `aw-data` branch. Then write the Markdown report to the step summary so it's visible on the Actions run page without downloading artifacts.
+Copy the triage output files into `/tmp/gh-aw/outputs/ai-triage/{number}/` so the host can publish them in the workflow's `aw-data` artifact (see `shared/aw-data.md`) and persist them to the `aw-data` branch. Then write the Markdown report to the step summary so it's visible on the Actions run page without downloading artifacts.
 
 ```bash
 NUM=${{ needs.pre_activation.outputs.issue_number }}
-mkdir -p /tmp/gh-aw/agent/ai-triage/$NUM
-cp output/ai-triage/$NUM/triage.json /tmp/gh-aw/agent/ai-triage/$NUM/
-cp output/ai-triage/$NUM/triage.md /tmp/gh-aw/agent/ai-triage/$NUM/
-cp output/ai-triage/$NUM/triage.html /tmp/gh-aw/agent/ai-triage/$NUM/
+mkdir -p /tmp/gh-aw/outputs/ai-triage/$NUM
+cp output/ai-triage/$NUM/triage.json /tmp/gh-aw/outputs/ai-triage/$NUM/
+cp output/ai-triage/$NUM/triage.md /tmp/gh-aw/outputs/ai-triage/$NUM/
+cp output/ai-triage/$NUM/triage.html /tmp/gh-aw/outputs/ai-triage/$NUM/
 cat output/ai-triage/$NUM/triage.md >> /tmp/gh-aw/agent/step-summary.md
 ```
 
 **IMPORTANT:** Write to the literal path `/tmp/gh-aw/agent/step-summary.md` — this file is symlinked to the step summary. Do NOT use `$GITHUB_STEP_SUMMARY` as it resolves to an inaccessible path.
 
-All three files MUST be copied into `/tmp/gh-aw/agent/ai-triage/{number}/` and the markdown MUST be appended to `/tmp/gh-aw/agent/step-summary.md`. Verify they exist before finishing.
+All three files MUST be copied into `/tmp/gh-aw/outputs/ai-triage/{number}/` and the markdown MUST be appended to `/tmp/gh-aw/agent/step-summary.md`. Verify they exist before finishing.

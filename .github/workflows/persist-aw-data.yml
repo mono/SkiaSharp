@@ -1,6 +1,6 @@
 name: Sync - Agentic Data
 
-# Downloads the aw-data (or legacy agent) artifact from a completed workflow run and commits
+# Downloads the aw-data artifact from a completed workflow run and commits
 # files to the aw-data branch. The data-key (subfolder) is resolved from a
 # mapping of workflow names, or can be provided via manual dispatch with a run URL.
 #
@@ -96,47 +96,32 @@ jobs:
           echo "data_key=$DATA_KEY" >> "$GITHUB_OUTPUT"
           echo "Resolved: run=$RUN_ID, data-key=$DATA_KEY"
 
-      # Agentic workflows publish their data in a dedicated `aw-data` artifact because
-      # the compiler-generated `agent` artifact only lists explicit files. Workflows that
-      # still upload their payload as `agent` (sizes, benchmarks) use the fallback. Both
-      # artifacts lay the data out as agent/<data-key>/.
+      # Every producer uploads an `aw-data` artifact laid out as <data-key>/ at its root:
+      # agentic workflows via .github/workflows/shared/aw-data.md (from
+      # /tmp/gh-aw/outputs/), plain workflows (sizes, benchmarks) directly.
       - name: Download aw-data artifact
-        id: download-data
         if: steps.resolve.outputs.data_key != ''
         uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
           name: aw-data
           run-id: ${{ steps.resolve.outputs.run_id }}
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/agent-artifact
-
-      - name: Download agent artifact
-        id: download-agent
-        if: steps.resolve.outputs.data_key != '' && steps.download-data.outcome != 'success'
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: agent
-          run-id: ${{ steps.resolve.outputs.run_id }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/agent-artifact
+          path: ${{ runner.temp }}/aw-data-artifact
 
       - name: Check for data
         id: check
-        if: steps.download-data.outcome == 'success' || steps.download-agent.outcome == 'success'
+        if: steps.resolve.outputs.data_key != ''
         env:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
         run: |
-          DATA_DIR="${RUNNER_TEMP}/agent-artifact/agent/$DATA_KEY"
-          if [ ! -d "$DATA_DIR" ] || [ -z "$(ls -A "$DATA_DIR" 2>/dev/null)" ]; then
-            echo "::notice::No $DATA_KEY data found in artifact"
-            echo "has_data=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          DATA_DIR="${RUNNER_TEMP}/aw-data-artifact/$DATA_KEY"
+          if [ ! -d "$DATA_DIR" ] || [ -z "$(ls -A "$DATA_DIR")" ]; then
+            echo "::error::The aw-data artifact has no $DATA_KEY/ data"
+            exit 1
           fi
-
           echo "Found data to persist:"
           find "$DATA_DIR" -type f | sort
+          echo "data_dir=$DATA_DIR" >> "$GITHUB_OUTPUT"
           echo "has_data=true" >> "$GITHUB_OUTPUT"
 
       - name: Checkout persistence scripts
@@ -178,9 +163,9 @@ jobs:
         env:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
           RUN_ID: ${{ steps.resolve.outputs.run_id }}
+          DATA_DIR: ${{ steps.check.outputs.data_dir }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          DATA_DIR="${RUNNER_TEMP}/agent-artifact/agent/$DATA_KEY"
 
           cp -r "$DATA_DIR" .
           git add "$DATA_KEY/"
