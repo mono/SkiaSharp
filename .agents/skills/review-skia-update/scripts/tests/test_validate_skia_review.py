@@ -42,11 +42,13 @@ def make_report(old_branch, new_branch):
 
 
 class ValidateSkiaReviewTests(unittest.TestCase):
-    def validate(self, old_branch, new_branch, repo="dotnet/skia"):
+    def validate(self, old_branch, new_branch, repo="dotnet/skia", update=None):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "1.json"
             report = make_report(old_branch, new_branch)
             report["meta"]["repo"] = repo
+            if update:
+                update(report)
             path.write_text(json.dumps(report), encoding="utf-8")
             return subprocess.run(
                 [sys.executable, str(VALIDATOR), str(path)],
@@ -77,6 +79,29 @@ class ValidateSkiaReviewTests(unittest.TestCase):
 
     def test_accepts_cached_pre_transfer_reviews(self):
         result = self.validate("chrome/m159", "chrome/m160", repo="mono/skia")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_accepts_upstream_pins_recorded_by_the_deps_audit(self):
+        def bump(report):
+            report["depsAudit"] = {**report["depsAudit"], "status": "REVIEW_REQUIRED", "added": [{
+                "name": "libpng", "url": "https://example/libpng", "revision": "1" * 40,
+                "upstreamRevision": "1" * 40, "matchesUpstream": True, "summary": "New pin."}],
+                "changed": [{"name": "zlib", "oldUrl": "u", "oldRevision": "2" * 40, "newUrl": "u",
+                             "newRevision": "3" * 40, "upstreamRevision": "3" * 40,
+                             "summary": "Matches upstream."}]}
+            report["riskAssessment"] = "MEDIUM"
+
+        result = self.validate("chrome/m159", "chrome/m160", update=bump)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_reviewers_may_escalate_risk_for_companion_findings(self):
+        def breaking(report):
+            report["companionPr"] = {**report["companionPr"], "status": "REVIEW_REQUIRED", "removed": [{
+                "path": "binding/SkiaSharp/SKFoo.cs", "diff": "-public class SKFoo {}",
+                "summary": "Removes a public wrapper."}]}
+            report["riskAssessment"] = "HIGH"
+
+        result = self.validate("chrome/m159", "chrome/m160", update=breaking)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 

@@ -72,8 +72,12 @@ gh api "repos/dotnet/SkiaSharp/contents/global.json?ref=$BASE" --jq .content | b
 Install the SDK that base `global.json` selects; its `rollForward` policy allows
 a newer installed patch. A fresh checkout clones the Skia submodule and fetches
 upstream Skia, which takes several minutes; git progress streams to stderr. Use
-an output directory that does not already exist. Run the same preparation
-command once:
+an output directory that does not already exist. `--local` skips the
+published-review check and runs the trusted base-branch generator directly on
+your machine instead of in the CI's network-less container (the host SDK cannot
+run in a Linux container on macOS). The generator only parses the PR's headers,
+but run local reviews only on PRs you trust to be from the sync automation. Run
+the same preparation command once:
 
 ```bash
 python3 .agents/skills/review-skia-update/scripts/automated_review.py prepare \

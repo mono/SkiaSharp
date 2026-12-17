@@ -1,16 +1,20 @@
 # C# Companion PR Review
 
 The orchestrator mechanically generates the `companionPr` section in `raw-results.json`
-with file lists, diffs, and categories (added/changed). Your job is to:
+with file lists, diffs, and categories (added/removed/changed). Your job is to:
 1. Add a `summary` to each file item (same as upstream/interop summaries)
 2. Review the diffs for correctness (see checklist below)
 3. Add `relatedFiles` cross-links to interop files where applicable
 
 ## What to Ignore
 
-- **Generator-owned declaration and interop changes in `*.generated.cs`** —
-  unless the diff changes source-controlled `///` documentation trivia, which
-  `check_companion.py` includes for review
+- **Generator-owned declaration and interop changes in `*.generated.cs`** under
+  `binding/<project>/Generated/`, which the generator check verifies — unless the
+  diff changes source-controlled `///` documentation trivia, which
+  `check_companion.py` includes for review. Generated-looking files anywhere else
+  are reviewed like any other file.
+- Never ignore deletions: a removed public wrapper or test is an ABI or coverage
+  regression until the summary explains it
 - **Whitespace-only changes** — not worth reviewing
 - **Comment-only changes** — unless they document a behavioral change
 

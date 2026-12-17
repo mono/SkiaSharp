@@ -48,12 +48,27 @@ class GeneratedDocumentationChangeTests(TestCase):
 
     def test_skips_generated_code_changes_without_documentation(self):
         result, _ = self.run_check(
-            "M\tbinding/Changed.generated.cs",
+            "M\tbinding/SkiaSharp/Generated/SkiaApi.generated.cs",
             "+public static extern void Changed();\n",
         )
 
         self.assertEqual("PASS", result["status"])
         self.assertEqual(1, result["unchanged"])
+
+    def test_reviews_generated_names_outside_the_verified_trees(self):
+        result, _ = self.run_check(
+            "A\tbinding/SkiaSharp/Injected.generated.cs",
+            "+public static extern void Injected();\n",
+        )
+
+        self.assertEqual(["binding/SkiaSharp/Injected.generated.cs"],
+                         [entry["path"] for entry in result["added"]])
+
+    def test_reviews_deletions(self):
+        result, _ = self.run_check("D\tbinding/SkiaSharp/SKFoo.cs", "-public class SKFoo {}\n")
+
+        self.assertEqual("REVIEW_REQUIRED", result["status"])
+        self.assertEqual(["binding/SkiaSharp/SKFoo.cs"], [entry["path"] for entry in result["removed"]])
 
     def test_uses_both_paths_when_reviewing_a_renamed_generated_file(self):
         result, calls = self.run_check(

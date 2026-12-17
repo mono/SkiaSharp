@@ -70,7 +70,10 @@ All sections use `PASS` or `REVIEW_REQUIRED`. There is no WARN or FAIL for sourc
 | `upstreamIntegrity.status == REVIEW_REQUIRED` | HIGH |
 | `interopIntegrity.status == REVIEW_REQUIRED` | MEDIUM |
 | `depsAudit.status == REVIEW_REQUIRED` | MEDIUM |
-| All PASS | LOW |
+| All sections PASS, including `companionPr` | LOW |
+
+These are minimums: escalate when the evidence warrants it, for example a breaking change in
+`companionPr`, and explain why in `summary`.
 
 ## Source Integrity (upstream + interop)
 
