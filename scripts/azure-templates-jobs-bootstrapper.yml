@@ -308,7 +308,11 @@ jobs:
             retryCountOnTaskFailure: 3
             condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
             inputs:
-              version: 24.x
+              # An exact version skips the nodejs.org/dist/index.json lookup, which fails silently
+              # during multi-minute nodejs.org outages; the download retries outlast them instead.
+              version: 24.24.0
+              retryCountOnDownloadFails: 10
+              delayBetweenRetries: 20000
         # install ninja
         - ${{ if eq(parameters.installNinja, 'true') }}:
           - pwsh: .\scripts\infra\native\shared\install-ninja.ps1
