@@ -223,7 +223,7 @@ public class HendecagramAnimationPage : ContentPage
 
     public HendecagramAnimationPage()
     {
-        Title = "Hedecagram Animation";
+        Title = "Hendecagram Animation";
 
         canvasView = new SKCanvasView();
         canvasView.PaintSurface += OnCanvasViewPaintSurface;

@@ -240,7 +240,7 @@ Here's the result:
 
 [![Algorithmic Brick Wall](bitmap-tiling-images/AlgorithmicBrickWall.png "Algorithmic Brick Wall")](bitmap-tiling-images/AlgorithmicBrickWall-Large.png#lightbox)
 
-You might prefer something a little more realistic. In that case, you can take a photograph of an actual brick wall and then crop it. This bitmap is 300 pixels wide and 150 pixels high:
+You might prefer something a little more realistic. In that case, you can take a photograph of an actual brick wall and then crop it. The sample uses this drawn tile instead, which is 300 pixels wide and 150 pixels high:
 
 ![Brick Wall Tile](bitmap-tiling-images/BrickWallTile.jpg "Brick Wall Tile")
 
@@ -355,13 +355,13 @@ The sample simulates a wood-grain background using bitmap tiling based on this 2
 
 ![Wood Grain](bitmap-tiling-images/WoodGrain.png "Wood Grain")
 
-That is a photograph of a wood floor. The `SKShaderTileMode.Mirror` option allows it to appear as a much larger area of wood:
+It's a drawn wood-grain texture. The `SKShaderTileMode.Mirror` option allows it to appear as a much larger area of wood:
 
 [![Cat Clock](bitmap-tiling-images/CatClock.png "Cat Clock")](bitmap-tiling-images/CatClock-Large.png#lightbox)
 
 ## Tile alignment
 
-All the examples shown so far have used the shader created by `SKShader.CreateBitmap` to cover the entire canvas. In most cases, you'll be using bitmap tiling for filing smaller areas or (more rarely) for filling the interiors of thick lines. Here's the photographic brick-wall tile used for a smaller rectangle:
+All the examples shown so far have used the shader created by `SKShader.CreateBitmap` to cover the entire canvas. In most cases, you'll be using bitmap tiling for filing smaller areas or (more rarely) for filling the interiors of thick lines. Here's the brick-wall tile used for a smaller rectangle:
 
 [![Tile Alignment](bitmap-tiling-images/TileAlignment.png "Tile Alignment")](bitmap-tiling-images/TileAlignment-Large.png#lightbox)
 
