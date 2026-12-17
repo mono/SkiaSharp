@@ -302,7 +302,7 @@
   </div>
 
   <main class="container-fluid page-shell py-4">
-    <div class="mb-3">
+    <div class="mb-3" id="reviewPicker">
       <label class="form-label" for="reviewFile">Open a review JSON file</label>
       <input class="form-control" id="reviewFile" type="file" accept=".json,application/json">
       <p class="form-text mb-0">The selected file stays in this browser.</p>
@@ -1351,6 +1351,7 @@
           }
         });
         if (typeof DATA !== 'undefined') {
+          document.getElementById('reviewPicker').hidden = true;
           render(DATA);
           return;
         }
