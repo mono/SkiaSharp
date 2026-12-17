@@ -8,6 +8,18 @@
     (function () {
       var path = window.location.pathname;
 
+      // The dashboard restores deep links from its p/q query parameters.
+      var dashboard = '/SkiaSharp/dashboard/';
+      if (path.startsWith(dashboard) && path !== dashboard && path !== dashboard + 'index.html') {
+        var location = window.location;
+        location.replace(
+          dashboard + '?p=/' + path.slice(dashboard.length).replace(/&/g, '~and~') +
+          (location.search ? '&q=' + location.search.slice(1).replace(/&/g, '~and~') : '') +
+          location.hash
+        );
+        return;
+      }
+
       // Match gallery SPA routes at both root and staging paths:
       //   /SkiaSharp/gallery/...
       //   /SkiaSharp/staging/{pr}/gallery/...

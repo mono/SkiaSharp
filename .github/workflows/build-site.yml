@@ -510,8 +510,7 @@ jobs:
                 break
               fi
               echo "Push failed (attempt $attempt), re-fetching and retrying..."
-              # Hard-reset to latest origin (picks up any staging changes from parallel workflows)
-              # then re-apply our main site content on top, preserving their staging/ dirs.
+              # Re-apply our main site content on top of the latest staging and dashboard updates.
               git fetch --depth=1 origin docs-live
               git reset --hard origin/docs-live
               find . -maxdepth 1 \
