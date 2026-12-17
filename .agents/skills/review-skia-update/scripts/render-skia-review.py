@@ -40,7 +40,7 @@ def main():
         sys.exit(1)
 
     # Load HTML template
-    template_path = Path(__file__).resolve().parents[4] / "scripts/infra/docs/skia-sync.html"
+    template_path = Path(__file__).resolve().parent / "viewer.html"
     if not template_path.exists():
         print(f"❌ Template not found: {template_path}")
         sys.exit(1)

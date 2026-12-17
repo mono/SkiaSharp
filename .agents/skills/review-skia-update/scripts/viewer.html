@@ -302,6 +302,9 @@
   </div>
 
   <main class="container-fluid page-shell py-4">
+    <nav class="small mb-3" id="siteNav" aria-label="SkiaSharp">
+      <a href="../">SkiaSharp</a> / <a href="../ai/">AI in SkiaSharp</a> / <a href="./" id="listLink">Skia sync reviews</a>
+    </nav>
     <div class="mb-3" id="reviewPicker">
       <label class="form-label" for="reviewFile">Open a review JSON file</label>
       <input class="form-control" id="reviewFile" type="file" accept=".json,application/json">
@@ -349,7 +352,9 @@
   <script>
     (() => {
       let report = typeof DATA !== 'undefined' ? DATA : {};
-      const reportBase = 'https://raw.githubusercontent.com/dotnet/SkiaSharp/aw-data/skia-sync/';
+      const refOverride = new URLSearchParams(location.search).get('ref');
+      const dataRef = refOverride ?? 'aw-data';
+      const reportBase = `https://raw.githubusercontent.com/dotnet/SkiaSharp/${dataRef}/skia-sync/`;
       const shaPattern = /^[a-f0-9]{40}$/;
       const pairPattern = /^[a-f0-9]{40}-[a-f0-9]{40}\.json$/;
 
@@ -372,6 +377,7 @@
       }
 
       async function loadPublishedReview(query) {
+        if (!/^[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/.test(dataRef)) throw new Error('Invalid data branch or commit.');
         const pr = query.get('pr');
         const skia = query.get('skia');
         const companion = query.get('skiasharp');
@@ -1352,10 +1358,12 @@
         });
         if (typeof DATA !== 'undefined') {
           document.getElementById('reviewPicker').hidden = true;
+          document.getElementById('siteNav').hidden = true;
           render(DATA);
           return;
         }
         const query = new URLSearchParams(location.search);
+        if (refOverride !== null) document.getElementById('listLink').href = `./?${new URLSearchParams({ ref: dataRef })}`;
         if (!query.has('pr') && !query.has('skia') && !query.has('skiasharp')) {
           setStatus('Choose a local JSON file or open a published review link.');
           return;

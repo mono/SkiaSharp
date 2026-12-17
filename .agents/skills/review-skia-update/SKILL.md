@@ -7,11 +7,11 @@ description: Review paired Skia and SkiaSharp sync PRs. Use the CI-published rep
 
 **CI is the primary path.** `Sync - Skia Upstream` dispatches `Sync - Skia Review`
 after publishing the paired draft PRs. Find the exact report link in the
-companion SkiaSharp PR, or open
-`https://dotnet.github.io/SkiaSharp/skia-sync/?pr=<Skia PR number>` for the latest
-published report. The viewer compares both reviewed heads with GitHub on load.
-An archived report can also be opened with **Open a review JSON file** without
-uploading it. Do not start a duplicate local review while CI is available.
+companion SkiaSharp PR, browse `https://dotnet.github.io/SkiaSharp/skia-sync/`, or
+open `https://dotnet.github.io/SkiaSharp/skia-sync/report.html?pr=<dotnet/skia PR number>`
+for the latest published report. The viewer compares both reviewed heads with
+GitHub on load. An archived report can also be opened with **Open a review JSON
+file** without uploading it. Do not start a duplicate local review while CI is available.
 
 The review is advisory. Never approve or merge either PR.
 
@@ -24,11 +24,11 @@ Read [schema-cheatsheet.md](references/schema-cheatsheet.md),
 [writing-summaries.md](references/writing-summaries.md), and
 [csharp-review.md](references/csharp-review.md).
 
-CI prepares `/tmp/gh-aw/agent/skia-review-evidence/raw-results.json` and the
-supporting diffs before the agent starts. If there is no evidence after a
-successful preparation step, the pair was superseded or already reviewed.
-Emit `noop` and leave no report. A failed preparation step stops the run before
-the agent starts; its partial evidence and generator log are kept in the
+A pre-activation gate (`automated_review.py gate`) skips the whole run when the
+pair is no longer current, already published, or already uploaded. Otherwise CI
+prepares `/tmp/gh-aw/agent/skia-review-evidence/raw-results.json` and the
+supporting diffs before the agent starts, and the agent must produce a report.
+A failed preparation step stops the run before the agent starts; its partial evidence and generator log are kept in the
 `skia-sync-review-diagnostics` artifact, which is never published. Do not rerun
 checks to try for a different result.
 
@@ -49,8 +49,12 @@ Write `/tmp/gh-aw/agent/skia-review-annotations.json` in CI:
 
 Do not copy or edit the SHA metadata, statuses, paths, or diffs. The shared
 finalizer joins annotations to the prepared evidence, validates the JSON, and
-uploads it as the shared `aw-data` artifact under `skia-sync/`. `Sync - Agentic Data` copies the validated report unchanged to
-`aw-data` and updates the companion PR link. Replay persistence from the
+stages it in `/tmp/gh-aw/outputs/skia-sync/` for the shared `aw-data` artifact.
+`Sync - Agentic Data` revalidates and copies it unchanged to the `aw-data` branch
+as `skia-sync/<skiaPR>/<skiaHead>-<skiasharpHead>.json`, advances
+`<skiaPR>/latest.json` only for the current pair, rebuilds `skia-sync/index.json`,
+and updates the companion PR link. `<skiaPR>` is a dotnet/skia PR number, not a
+SkiaSharp one. Replay persistence from the
 successful review run if publication fails; do not generate a second review.
 
 ## Run locally when CI is unavailable
@@ -101,6 +105,7 @@ python3 .agents/skills/review-skia-update/scripts/automated_review.py finalize \
 ```
 
 The finalizer prints the validated JSON path and generates a directly openable
-HTML file beside it using the site's viewer template. Open the HTML directly or
+HTML file beside it from `scripts/viewer.html`, the same viewer the site serves
+as `/skia-sync/report.html`. Open the HTML directly or
 select the JSON in the hosted viewer. A hosted page cannot open arbitrary local
 paths via `?pr=file://...`. Local runs do not upload, publish, or post comments.
