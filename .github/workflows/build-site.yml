@@ -486,9 +486,11 @@ jobs:
       - name: Deploy main site content
         if: needs.setup.outputs.is_staging == 'false'
         run: |
-          # Remove everything except staging/ and .git/
+          # Remove everything except staging/, dashboard/ and .git/
+          # (dashboard/ is published separately by the docs-dashboard branch)
           find . -maxdepth 1 \
               -not -name 'staging' \
+              -not -name 'dashboard' \
               -not -name '.git' \
               -not -name '.' \
               -not -name '..' \
@@ -514,6 +516,7 @@ jobs:
               git reset --hard origin/docs-live
               find . -maxdepth 1 \
                   -not -name 'staging' \
+                  -not -name 'dashboard' \
                   -not -name '.git' \
                   -not -name '.' \
                   -not -name '..' \
