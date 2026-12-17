@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "number": 3520,
+    "repo": "dotnet/SkiaSharp",
+    "analyzedAt": "2026-03-04T20:42:39Z",
+    "currentLabels": ["type/bug"]
+  },
+  "summary": "Reporter finds the closing </svg> tag missing when using SKSvgCanvas with SKManagedWStream, because managedStream.ToArray() is called before the SKCanvas is disposed — the SVG document is finalized (closing tag written) on canvas disposal, so reading the stream before disposal yields incomplete output.",
+  "classification": {
+    "type": { "value": "type/bug", "confidence": 0.90 },
+    "area": { "value": "area/SkiaSharp", "confidence": 0.90 },
+    "backends": ["backend/SVG"]
+  },
+  "evidence": {
+    "bugSignals": {
+      "severity": "medium",
+      "regressionClaimed": true,
+      "errorType": "wrong-output",
+      "errorMessage": "SVG output missing closing </svg> tag",
+      "reproQuality": "complete",
+      "targetFrameworks": ["net8.0"]
+    },
+    "reproEvidence": {
+      "stepsToReproduce": [
+        "Create a MemoryStream, wrap it in SKManagedWStream, create SKSvgCanvas with the stream",
+        "Draw content to the canvas",
+        "Call managedStream.ToArray() to read the SVG data (while canvas is still alive)",
+        "Observe the closing </svg> tag is missing"
+      ],
+      "environmentDetails": "SkiaSharp 3.119.0 on Blazor + iOS via Rider, also reproduces on all browsers in release builds",
+      "screenshots": [
+        { "url": "https://github.com/user-attachments/assets/49365826-c66f-4d51-94ab-60a5f08fb759", "description": "SVG output missing closing tag" },
+        { "url": "https://github.com/user-attachments/assets/dd481d4b-9bc3-439e-bccb-ce4aaf876fb3", "description": "Code showing the issue" },
+        { "url": "https://github.com/user-attachments/assets/8768004e-97f7-4b3d-9607-45b7fbe4d180", "description": "SVG renders correctly after manually adding closing tag" }
+      ]
+    },
+    "versionAnalysis": {
+      "mentionedVersions": ["3.116.0", "3.119.0", "2.88.9"],
+      "workedIn": "2.88.9",
+      "brokeIn": "3.116.0",
+      "currentRelevance": "unlikely",
+      "relevanceReason": "This is not a version regression — the SVG canvas has always written the closing tag on disposal. The reporter's code reads the stream before the canvas is disposed, which would produce the same incomplete output in any version. The reporter likely had different disposal ordering in their 2.88.x code."
+    },
+    "regression": {
+      "isRegression": false,
+      "confidence": 0.85,
+      "reason": "The Skia SVG canvas has always written the closing tag on canvas destruction. The C API sk_svgcanvas_create_with_stream returns an SkSVGCanvas::Make unique_ptr that finalizes the document on destruction. The reporter's 2.88.x code likely had correct disposal ordering (scoped using blocks) and the 3.x refactor changed to using-var declarations without preserving the ordering."
+    }
+  },
+  "analysis": {
+    "summary": "The SVG canvas writes the closing </svg> tag when the canvas is disposed (via SkCanvas destructor in Skia). The reporter's code uses 'using var' declarations, which defer disposal to the end of the enclosing scope. They call managedStream.ToArray() before the canvas disposes, so the closing tag hasn't been written yet. The existing test SvgCanvasSavesFile demonstrates the correct pattern: use a scoped using block for the canvas, then read the stream after the block ends.",
+    "rationale": "Classified as type/bug because the reporter genuinely encountered broken behavior, but the root cause is incorrect disposal ordering in the user's code, not a SkiaSharp defect. The SVG canvas finalizing on disposal is by-design Skia behavior. Suggesting close-as-by-design with a workaround showing the correct pattern, matching the existing test code.",
+    "keySignals": [
+      { "text": "using var stream = new SKManagedWStream(managedStream); using var canvas = SKSvgCanvas.Create(bounds, stream); ... result.Data = managedStream.ToArray();", "source": "issue body", "interpretation": "managedStream.ToArray() is called while the canvas is still alive — the SVG document hasn't been finalized yet." },
+      { "text": "it might be SKManagedWStream specific. SKFileWStream seems to output a correct SVG with close tags.", "source": "comment #1", "interpretation": "With SKFileWStream the reporter likely reads the file after all using blocks complete, so the canvas is disposed first and the closing tag is present." },
+      { "text": "This seems to be a 'recent' issue as it certainly used to work", "source": "issue body", "interpretation": "Not a code regression — likely a change in disposal ordering when migrating to using-var declarations in the reporter's code." }
+    ],
+    "codeInvestigation": [
+      { "file": "binding/SkiaSharp/SKSVG.cs", "lines": "17-24", "finding": "The Stream overload creates an internal SKManagedWStream and uses SKObject.Owned to tie its lifetime to the canvas. The SKWStream overload uses SKObject.Referenced. In both cases, the SVG document is finalized when the canvas (SkSVGCanvas in C++) is destroyed.", "relevance": "direct" },
+      { "file": "externals/skia/src/c/sk_svg.cpp", "lines": "16-18", "finding": "sk_svgcanvas_create_with_stream calls SkSVGCanvas::Make().release(). The unique_ptr destructor writes the closing </svg> tag. This means the closing tag is only written when sk_canvas_destroy is called (canvas disposal).", "relevance": "direct" },
+      { "file": "binding/SkiaSharp/SKCanvas.cs", "lines": "32-33", "finding": "DisposeNative calls sk_canvas_destroy, which triggers the Skia SVG canvas destructor that writes the closing </svg> tag to the stream.", "relevance": "direct" },
+      { "file": "tests/Tests/SkiaSharp/SKCanvasTest.cs", "lines": "428-466", "finding": "The SvgCanvasSavesFile test demonstrates the correct pattern: uses a scoped 'using' block for the canvas, then reads the MemoryStream AFTER the block ends. This ensures the closing tag is written before reading.", "relevance": "direct" }
+    ],
+    "workarounds": [
+      "Dispose the SVG canvas before reading the stream — use a scoped using block instead of using-var declaration",
+      "Use the Stream overload of SKSvgCanvas.Create (pass MemoryStream directly) to simplify the code"
+    ],
+    "resolution": {
+      "hypothesis": "The reporter's code reads the MemoryStream before the SVG canvas is disposed. The SVG closing tag is written by Skia's SkSVGCanvas destructor, which runs on canvas disposal. This is by-design behavior, not a SkiaSharp bug.",
+      "proposals": [
+        {
+          "title": "Use scoped using block for canvas",
+          "description": "Restructure the code to use a scoped using block for the SKSvgCanvas so the canvas is disposed (and the SVG document finalized) before reading the stream data.",
+          "category": "workaround",
+          "codeSnippet": "using var managedStream = new MemoryStream();\nusing (var canvas = SKSvgCanvas.Create(bounds, managedStream))\n{\n    // ... draw operations ...\n    canvas.DrawMeasurement(skiaRenderer, filename, file, CanvasSize, CanvasSize);\n}\n// Canvas is now disposed — SVG document is complete\nresult.Data = managedStream.ToArray();",
+          "confidence": 0.95,
+          "effort": "trivial",
+          "validated": "yes"
+        }
+      ],
+      "recommendedProposal": "Use scoped using block for canvas",
+      "recommendedReason": "Trivial code change that exactly matches the pattern used in SkiaSharp's own test suite (SvgCanvasSavesFile). Also removes the unnecessary explicit SKManagedWStream since SKSvgCanvas.Create has a Stream overload."
+    }
+  },
+  "output": {
+    "actionability": {
+      "suggestedAction": "close-as-by-design",
+      "confidence": 0.90,
+      "reason": "The SVG canvas writes the closing tag on disposal by design. The reporter's code reads the stream before disposal. The correct pattern is demonstrated in the project's own test suite."
+    },
+    "actions": [
+      {
+        "type": "update-labels",
+        "description": "Apply bug, SkiaSharp, and SVG backend labels",
+        "risk": "low",
+        "confidence": 0.95,
+        "labels": ["type/bug", "area/SkiaSharp", "backend/SVG"]
+      },
+      {
+        "type": "add-comment",
+        "description": "Explain the disposal ordering issue and provide the correct pattern",
+        "risk": "high",
+        "confidence": 0.90,
+        "comment": "Thanks for the detailed report and SVG samples.\n\nThe SVG canvas writes the closing `</svg>` tag when the canvas is **disposed** — this is when Skia's internal `SkSVGCanvas` destructor finalizes the document. In your code, `using var` declarations defer disposal to the end of the enclosing scope, so `managedStream.ToArray()` runs before the canvas is destroyed.\n\nHere's a workaround — use a scoped `using` block so the canvas is disposed before you read the stream:\n\n```csharp\nusing var managedStream = new MemoryStream();\nusing (var canvas = SKSvgCanvas.Create(bounds, managedStream))\n{\n    using var theme = BuildTheme(ExportFormat.SVG);\n    using var skiaRenderer = await CreateSkiaRenderer(theme, file, CanvasSize, CanvasSize) as SkiaRenderer;\n    if (skiaRenderer == null) throw new ArgumentException(\"Renderer was null for SVG export\");\n    canvas.DrawMeasurement(skiaRenderer, filename, file, CanvasSize, CanvasSize);\n}\n// Canvas is disposed here — SVG document is now complete\nresult.Data = managedStream.ToArray();\n```\n\nNote: you can pass the `MemoryStream` directly to `SKSvgCanvas.Create` — the `Stream` overload handles the wrapping internally, so the explicit `SKManagedWStream` isn't needed.\n\nThis is the same pattern used in our [test suite](https://github.com/mono/SkiaSharp/blob/main/tests/Tests/SkiaSharp/SKCanvasTest.cs#L429-L441). The reason `SKFileWStream` appeared to work is likely that you read the file after all `using` blocks completed."
+      },
+      {
+        "type": "close-issue",
+        "description": "Close as by-design — disposal ordering is correct Skia behavior",
+        "risk": "medium",
+        "confidence": 0.85
+      }
+    ]
+  }
+}

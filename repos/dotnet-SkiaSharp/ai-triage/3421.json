@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "number": 3421,
+    "repo": "dotnet/SkiaSharp",
+    "analyzedAt": "2026-03-05T18:30:00Z",
+    "currentLabels": [
+      "type/bug",
+      "os/Windows-Classic",
+      "area/SkiaSharp",
+      "tenet/reliability"
+    ]
+  },
+  "summary": "Reporter passes a .lottie file (dotLottie ZIP container format) to SkiaSharp.Skottie.Animation.Create(path) and gets null back. The Skottie API only parses Lottie JSON, not the compressed dotLottie (.lottie) ZIP container, so the data fails to parse silently.",
+  "classification": {
+    "type": {
+      "value": "type/enhancement",
+      "confidence": 0.85
+    },
+    "area": {
+      "value": "area/SkiaSharp",
+      "confidence": 0.9
+    }
+  },
+  "evidence": {
+    "reproEvidence": {
+      "stepsToReproduce": [
+        "Download a .lottie file from LottieFiles (dotLottie format, which is a ZIP container)",
+        "Call SkiaSharp.Skottie.Animation.Create(pathToLottieFile)",
+        "Observe that the returned Animation is null"
+      ],
+      "environmentDetails": "Windows 11, SkiaSharp 3.116.0, Visual Studio (Windows)",
+      "codeSnippets": [
+        "var animation = SkiaSharp.Skottie.Animation.Create(sourceFileAbsolute);"
+      ],
+      "screenshots": [
+        {
+          "url": "https://github.com/user-attachments/assets/9ca27c18-536b-4403-a41d-44e907329001",
+          "description": "LottieFiles download page showing .lottie format"
+        },
+        {
+          "url": "https://github.com/user-attachments/assets/0fe1691c-82ee-462a-a110-f53b0682833f",
+          "description": "Debug view showing null animation result"
+        }
+      ],
+      "repoLinks": [
+        {
+          "url": "https://github.com/user/repo",
+          "description": "Reporter's reproduction project"
+        }
+      ]
+    },
+    "versionAnalysis": {
+      "mentionedVersions": [
+        "3.116.0"
+      ],
+      "currentRelevance": "likely",
+      "relevanceReason": "The Skottie API has not changed to add dotLottie support since 3.116.0. The underlying limitation is in Skia's Skottie module which only parses JSON."
+    }
+  },
+  "analysis": {
+    "summary": "The .lottie (dotLottie) format is a ZIP container that wraps a Lottie JSON file plus assets. Skia's Skottie module only accepts raw Lottie JSON data. When a .lottie ZIP file is passed to Animation.Create(path), the raw ZIP bytes are fed to skottie::Animation::Make() which expects JSON, fails to parse, and returns nullptr \u2014 translated to null in C#. This is not a bug but an unsupported format. The workaround is to extract the JSON from the ZIP before passing it to Skottie.",
+    "rationale": "Classified as enhancement rather than bug because the Skottie API works correctly for its designed input (Lottie JSON). The .lottie format is a separate container specification that would require decompression logic to support. The reporter likely did not realize .lottie and .json are different formats. Not a feature-request because Skottie support already exists \u2014 this would improve existing functionality to handle the compressed variant.",
+    "keySignals": [
+      {
+        "text": "Loading .lottie file results in null",
+        "source": "issue title",
+        "interpretation": "The .lottie extension indicates dotLottie format (ZIP container), not standard Lottie JSON"
+      },
+      {
+        "text": "https://app.lottiefiles.com/animation/5b206184-...",
+        "source": "issue body",
+        "interpretation": "LottieFiles offers both .json and .lottie downloads. The reporter downloaded the .lottie (ZIP) format."
+      },
+      {
+        "text": "No exception is thrown, so it fails silently",
+        "source": "issue body",
+        "interpretation": "This is expected factory-returns-null pattern when Skia cannot parse the data."
+      }
+    ],
+    "codeInvestigation": [
+      {
+        "file": "binding/SkiaSharp.Skottie/Animation.cs",
+        "lines": "91-102",
+        "finding": "Animation.Create(string path) reads the file via SKData.Create(path) and passes raw bytes to skottie_animation_make_from_data(). No format detection or decompression is performed \u2014 the raw bytes (ZIP header for .lottie files) are sent directly to Skia's JSON parser.",
+        "relevance": "direct"
+      },
+      {
+        "file": "externals/skia/src/c/skottie_animation.cpp",
+        "lines": "24-26",
+        "finding": "skottie_animation_make_from_data() calls skottie::Animation::Make(data, length) which expects JSON text data. ZIP binary data will fail to parse and return nullptr.",
+        "relevance": "direct"
+      },
+      {
+        "file": "binding/SkiaSharp/Util.cs",
+        "lines": "17-34",
+        "finding": "GetPreambleSize() only handles BOM preambles (UTF-8 BOM, UTF-16 BOM, UTF-7, UTF-32 BOM). It does not detect or handle ZIP file signatures (PK header 0x50 0x4B).",
+        "relevance": "related"
+      }
+    ],
+    "workarounds": [
+      "Extract the Lottie JSON from the .lottie ZIP container first (e.g., using System.IO.Compression.ZipArchive), then pass the JSON string to Animation.Parse() or the JSON stream to Animation.Create(stream).",
+      "Download the .json format from LottieFiles instead of the .lottie format."
+    ],
+    "nextQuestions": [
+      "Should SkiaSharp add built-in dotLottie decompression, or is this the responsibility of the caller?",
+      "Does upstream Skia have any plans to support dotLottie natively?"
+    ],
+    "resolution": {
+      "hypothesis": "The .lottie file is a ZIP container, not raw JSON. Skia's Skottie parser only accepts JSON input, so ZIP data returns null.",
+      "proposals": [
+        {
+          "title": "Use .json format instead of .lottie",
+          "description": "Download the Lottie animation in .json format from LottieFiles instead of .lottie format. The .json format is directly supported by SkiaSharp.Skottie.Animation.",
+          "category": "alternative",
+          "confidence": 0.95,
+          "effort": "trivial",
+          "validated": "yes"
+        },
+        {
+          "title": "Extract JSON from .lottie ZIP",
+          "description": "Use System.IO.Compression.ZipArchive to extract the animation JSON from the .lottie container, then pass it to Animation.Parse().",
+          "codeSnippet": "using var zip = System.IO.Compression.ZipFile.OpenRead(sourceFileAbsolute);\nvar entry = zip.Entries.FirstOrDefault(e => e.Name.EndsWith(\".json\"));\nif (entry != null)\n{\n    using var stream = entry.Open();\n    using var reader = new StreamReader(stream);\n    var json = reader.ReadToEnd();\n    var animation = SkiaSharp.Skottie.Animation.Parse(json);\n    if (animation != null)\n    {\n        // Use animation here\n    }\n}",
+          "category": "workaround",
+          "confidence": 0.85,
+          "effort": "small",
+          "validated": "yes"
+        },
+        {
+          "title": "Add dotLottie format detection in Animation.Create",
+          "description": "Detect ZIP file signature (PK header) in Animation.Create/TryCreate and automatically extract the JSON before passing to Skia. Would require adding System.IO.Compression dependency.",
+          "category": "fix",
+          "confidence": 0.7,
+          "effort": "medium",
+          "validated": "untested"
+        }
+      ],
+      "recommendedProposal": "Extract JSON from .lottie ZIP",
+      "recommendedReason": "Gives the reporter a working solution immediately while keeping the same .lottie files. The alternative (use .json) is simpler but requires re-downloading assets."
+    }
+  },
+  "output": {
+    "actionability": {
+      "suggestedAction": "close-with-docs",
+      "confidence": 0.82,
+      "reason": "The .lottie format is a ZIP container not supported by Skia's Skottie parser. Clear workarounds exist (use .json format or extract from ZIP). This is a format support gap, not a defect.",
+      "suggestedReproPlatform": "linux"
+    },
+    "actions": [
+      {
+        "type": "update-labels",
+        "description": "Reclassify from bug to enhancement, remove Windows-only label (format support is cross-platform), add SkiaSharp area",
+        "risk": "low",
+        "confidence": 0.85,
+        "labels": [
+          "type/enhancement",
+          "area/SkiaSharp"
+        ]
+      },
+      {
+        "type": "add-comment",
+        "description": "Explain that .lottie is a ZIP container not supported by Skottie, provide extraction workaround",
+        "risk": "high",
+        "confidence": 0.82,
+        "comment": "Thanks for the report. The `.lottie` format (dotLottie) is a ZIP container that wraps a Lottie JSON animation \u2014 it's a different format from the standard `.json` Lottie files. SkiaSharp's Skottie module (via Skia) only parses raw Lottie JSON, so passing a `.lottie` file returns `null` because the ZIP binary data isn't valid JSON.\n\nHere's a workaround \u2014 extract the JSON from the `.lottie` ZIP container first:\n\n```csharp\nusing var zip = System.IO.Compression.ZipFile.OpenRead(sourceFileAbsolute);\nvar entry = zip.Entries.FirstOrDefault(e => e.Name.EndsWith(\".json\"));\nif (entry != null)\n{\n    using var stream = entry.Open();\n    using var reader = new StreamReader(stream);\n    var json = reader.ReadToEnd();\n    var animation = SkiaSharp.Skottie.Animation.Parse(json);\n    if (animation != null)\n    {\n        // Use animation here\n    }\n}\n```\n\nAlternatively, you can download the `.json` format directly from LottieFiles instead of the `.lottie` format \u2014 the JSON variant is supported out of the box.\n\nWe'll keep this open as an enhancement request to consider adding built-in dotLottie support."
+      },
+      {
+        "type": "link-related",
+        "description": "Cross-reference with #3242 (another Lottie animation format issue)",
+        "risk": "low",
+        "confidence": 0.6,
+        "linkedIssue": 3242
+      }
+    ]
+  }
+}
