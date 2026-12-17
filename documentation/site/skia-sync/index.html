@@ -54,10 +54,10 @@
         if (!response.ok)
           throw new Error(`Review index unavailable (HTTP ${response.status}).`);
 
-        const { reviews } = await response.json();
-        if (!Array.isArray(reviews))
+        const { items } = await response.json();
+        if (!Array.isArray(items))
           throw new Error('Unexpected review index format.');
-        const valid = reviews.filter(review => positive(review?.skiaPr));
+        const valid = items.filter(review => positive(review?.skiaPr));
         valid.sort((a, b) => (Date.parse(b.analyzedAt) || 0) - (Date.parse(a.analyzedAt) || 0) || b.skiaPr - a.skiaPr);
 
         const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });

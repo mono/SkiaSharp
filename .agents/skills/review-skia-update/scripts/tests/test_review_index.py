@@ -32,7 +32,7 @@ class ReviewIndexTests(unittest.TestCase):
 
             self.assertEqual(index, json.loads((root / "index.json").read_text()))
             self.assertEqual(1, index["count"])
-            review = index["reviews"][0]
+            review = index["items"][0]
             self.assertEqual((501, 6046, "LOW", None), (
                 review["skiaPr"], review["skiasharpPr"], review["risk"], review["skiaHead"]))
             self.assertEqual("PASS", review["checks"]["generatedFiles"])

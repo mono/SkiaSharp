@@ -34,13 +34,13 @@ def entry(directory):
 
 def build_index(root):
     root = Path(root)
-    reviews = []
+    items = []
     for directory in sorted((d for d in root.iterdir() if d.name.isdigit()), key=lambda d: -int(d.name)):
         try:
-            reviews.append(entry(directory))
+            items.append(entry(directory))
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             print(f"::warning::Skipping {directory.name}: {error}", file=sys.stderr)
-    index = {"schemaVersion": "1.0", "count": len(reviews), "reviews": reviews}
+    index = {"schemaVersion": "1.0", "count": len(items), "items": items}
     (root / "index.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", "utf-8")
     return index
 
