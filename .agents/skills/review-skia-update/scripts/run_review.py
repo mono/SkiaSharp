@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Run all mechanical checks for a Skia update review.
-
-Fetches PR metadata, checks out the working tree, runs all four check modules
-(generated files, source integrity, DEPS, companion PR), and outputs structured
-raw results for the model to process.
-"""
+"""Collect mechanical review evidence from two pinned PR heads without checking them out."""
 import argparse
 import json
 import os
@@ -12,10 +7,11 @@ import re
 import subprocess
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
+from urllib.request import urlopen
 
 # Import sibling check modules
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import check_generated_files  # noqa: E402
 import check_source  # noqa: E402
 import check_deps  # noqa: E402
 import check_companion  # noqa: E402
@@ -106,7 +102,7 @@ def extract_skia_upstream_commit_from_cgmanifest(cgmanifest: dict):
         comp = reg.get("component", {}).get("other", {})
         if comp.get("name") == "skia":
             commit = reg.get("upstream_merge_commit", "").strip()
-            return commit or None
+            return commit or reg.get("upstream_merge_commit")
     return None
 
 
@@ -116,7 +112,7 @@ def extract_skia_upstream_ref_from_cgmanifest(cgmanifest: dict):
         comp = reg.get("component", {}).get("other", {})
         if comp.get("name") == "skia":
             upstream_ref = reg.get("upstream_ref", "").strip()
-            return upstream_ref or extract_skia_milestone_from_cgmanifest(cgmanifest)
+            return upstream_ref or reg.get("upstream_ref") or extract_skia_milestone_from_cgmanifest(cgmanifest)
     return None
 
 
@@ -129,6 +125,17 @@ def recorded_commit_belongs_to_upstream(cwd: str, commit: str, upstream_ref: str
         text=True,
     )
     return result.returncode == 0
+
+
+def public_pr(repo, number):
+    with urlopen(f"https://api.github.com/repos/{repo}/pulls/{number}", timeout=30) as response:
+        pr = json.load(response)
+    return {
+        "title": pr["title"], "state": pr["state"].upper(), "author": pr["user"],
+        "headRefName": pr["head"]["ref"], "headRefOid": pr["head"]["sha"],
+        "baseRefName": pr["base"]["ref"], "baseRefOid": pr["base"]["sha"],
+        "isCrossRepository": not pr["head"]["repo"] or pr["head"]["repo"]["id"] != pr["base"]["repo"]["id"],
+    }
 
 
 def main():
@@ -152,7 +159,15 @@ def main():
         "--output-dir", default="",
         help="Override output directory. Default: /tmp/skiasharp/skia-review/{timestamp}",
     )
+    parser.add_argument("--skia-head", required=True)
+    parser.add_argument("--skiasharp-head", required=True)
+    parser.add_argument("--local", action="store_true", help="Run the trusted generator directly on the local host")
     args = parser.parse_args()
+    if not all(
+        re.fullmatch(r"[a-f0-9]{40}", sha or "")
+        for sha in (args.skia_head, args.skiasharp_head)
+    ):
+        parser.error("Pinned reviews require two full head SHAs")
 
     skia_pr_number = args.skia_pr
     skiasharp_pr_number = args.skiasharp_pr
@@ -182,18 +197,12 @@ def main():
     skia_git_indicator = os.path.join(skia_root, ".git")
     if not os.path.exists(skia_git_indicator):
         eprint("▸ Initialising skia submodule (not yet present)...")
-        run_git(["submodule", "update", "--init", "externals/skia"], cwd=repo_root)
+        run_git(["submodule", "update", "--init", "--filter=blob:none", "externals/skia"], cwd=repo_root)
 
     # Verify submodule origin points at dotnet/skia (worktrees sometimes inherit
     # the parent repo's remote instead).
     eprint("▸ Verifying submodule remote...")
     ensure_remote(skia_root, "origin", "https://github.com/dotnet/skia.git")
-
-    # Pre-fetch the skia PR ref so that later fetches in the parent repo
-    # can resolve the submodule pointer (which references a SHA from the
-    # skia PR branch). Uses pull/{N}/head which works for fork PRs too.
-    eprint(f"▸ Pre-fetching skia PR #{skia_pr_number} ref in submodule...")
-    run_git(["fetch", "origin", f"pull/{skia_pr_number}/head"], cwd=skia_root)
 
     eprint("▸ Checking working trees are clean...")
     for label, cwd in [("SkiaSharp", repo_root), ("skia submodule", skia_root)]:
@@ -219,17 +228,7 @@ def main():
 
     # 1a. Fetch skia PR metadata
     eprint(f"▸ Fetching dotnet/skia PR #{skia_pr_number}...")
-    pr_result = subprocess.run(
-        [
-            "gh", "pr", "view", str(skia_pr_number),
-            "--repo", "dotnet/skia",
-            "--json", "title,headRefName,headRefOid,baseRefName,baseRefOid,state,author",
-        ],
-        capture_output=True, text=True,
-    )
-    if pr_result.returncode != 0:
-        raise RuntimeError(f"Failed to fetch skia PR #{skia_pr_number}: {pr_result.stderr.strip()}")
-    pr = json.loads(pr_result.stdout)
+    pr = public_pr("dotnet/skia", skia_pr_number)
 
     eprint(f"   Title: {pr['title']}")
     eprint(f"   Head:  {pr['headRefOid']} ({pr['headRefName']})")
@@ -237,20 +236,21 @@ def main():
 
     # 1b. Fetch companion SkiaSharp PR metadata
     eprint(f"▸ Fetching companion SkiaSharp PR #{skiasharp_pr_number}...")
-    companion_pr_result = subprocess.run(
-        [
-            "gh", "pr", "view", str(skiasharp_pr_number),
-            "--repo", "dotnet/SkiaSharp",
-            "--json", "title,headRefName,headRefOid,baseRefName,baseRefOid,state,author",
-        ],
-        capture_output=True, text=True,
-    )
-    if companion_pr_result.returncode != 0:
-        raise RuntimeError(
-            f"Failed to fetch SkiaSharp PR #{skiasharp_pr_number}: "
-            f"{companion_pr_result.stderr.strip()}"
-        )
-    companion_pr = json.loads(companion_pr_result.stdout)
+    companion_pr = public_pr("dotnet/SkiaSharp", skiasharp_pr_number)
+    if (pr["headRefOid"], companion_pr["headRefOid"]) != (args.skia_head, args.skiasharp_head) or (
+        not args.local and (pr["state"] != "OPEN" or companion_pr["state"] != "OPEN")
+    ):
+        eprint("Review skipped: the requested heads no longer identify the PR pair.")
+        return
+    if not args.local and (pr["isCrossRepository"] or companion_pr["isCrossRepository"] or
+            pr["headRefName"] != companion_pr["headRefName"] or
+            not re.fullmatch(r"skia-sync/(?:m[0-9]+|release-[0-9]+\.[0-9]+\.x)", pr["headRefName"])):
+        raise RuntimeError("Not a same-repository Skia sync pair")
+    for entry in (pr, companion_pr):
+        if not re.fullmatch(r"[a-f0-9]{40}", entry["baseRefOid"]):
+            raise RuntimeError("Invalid PR base SHA")
+    if not re.fullmatch(r"main|release/[0-9]+\.[0-9]+\.x", companion_pr["baseRefName"]):
+        raise RuntimeError("The generator must come from a trusted SkiaSharp base branch")
 
     eprint(f"   Title: {companion_pr['title']}")
     eprint(f"   Head:  {companion_pr['headRefOid']} ({companion_pr['headRefName']})")
@@ -262,7 +262,8 @@ def main():
     # already checked out to the bumped milestone branch.
     eprint("▸ Fetching SkiaSharp refs for companion PR base/head...")
     companion_base_ref = companion_pr.get("baseRefName", "main")
-    run_git(["fetch", "origin", companion_base_ref, f"pull/{skiasharp_pr_number}/head"], cwd=repo_root)
+    run_git(["fetch", "--no-recurse-submodules", "origin", "--", companion_base_ref,
+             f"refs/pull/{skiasharp_pr_number}/head"], cwd=repo_root)
 
     companion_base_sha = companion_pr.get("baseRefOid", "").strip()
     if not companion_base_sha or len(companion_base_sha) < 7:
@@ -331,6 +332,8 @@ def main():
             f"   ⚠ cgmanifest.json records {cgmanifest_milestone}, "
             f"but --milestone says {caller_milestone}"
         )
+    if cgmanifest_milestone != caller_milestone:
+        raise RuntimeError("Dispatched milestone does not match the companion manifest")
     if not new_upstream_sha:
         raise RuntimeError(
             f"Could not determine new upstream commit from companion PR head "
@@ -341,6 +344,9 @@ def main():
             f"Could not determine new upstream ref from companion PR head "
             f"{companion_head_sha[:12]}:cgmanifest.json"
         )
+    for sha, ref in ((old_upstream_sha, old_upstream_ref), (new_upstream_sha, new_upstream_ref)):
+        if not re.fullmatch(r"[a-f0-9]{40}", sha) or not re.fullmatch(r"main|chrome/m[0-9]+", ref):
+            raise RuntimeError("Invalid upstream commit or ref in manifest")
 
     eprint(f"   New upstream: {new_upstream_ref}")
     eprint(f"   Old upstream: {old_upstream_ref}")
@@ -349,14 +355,15 @@ def main():
     eprint("▸ Fetching git refs...")
     ensure_remote(skia_root, "upstream", "https://github.com/google/skia.git")
     run_git(
-        ["fetch", "upstream", *dict.fromkeys([old_upstream_ref, new_upstream_ref])],
+        ["fetch", "--filter=blob:none", "upstream", *dict.fromkeys([old_upstream_ref, new_upstream_ref])],
         cwd=skia_root,
     )
     # Fetch the base branch and the PR head via GitHub's PR ref. This works for
     # both same-repo and fork PRs — the branch name only exists on the fork's
     # remote, but refs/pull/{N}/head is always available on origin.
     skia_base_ref = pr.get("baseRefName", "skiasharp")
-    run_git(["fetch", "origin", skia_base_ref, f"pull/{skia_pr_number}/head"], cwd=skia_root)
+    run_git(["fetch", "--filter=blob:none", "origin", "--", skia_base_ref,
+             f"refs/pull/{skia_pr_number}/head"], cwd=skia_root)
 
     # Milestone branches can advance after an update. The exact commits recorded by
     # the companion base/head are authoritative for the diff-of-diffs review.
@@ -368,7 +375,7 @@ def main():
             text=True,
         )
         if present.returncode != 0:
-            run_git(["fetch", "--no-tags", "upstream", sha], cwd=skia_root)
+            run_git(["fetch", "--filter=blob:none", "--no-tags", "upstream", sha], cwd=skia_root)
         verify = subprocess.run(
             ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
             cwd=skia_root,
@@ -421,61 +428,20 @@ def main():
     eprint(f"   Old upstream: {old_upstream_sha}")
     eprint(f"   New upstream: {new_upstream_sha}")
 
-    # 1f. Check out SkiaSharp companion PR
-    eprint(f"▸ Checking out SkiaSharp companion PR #{skiasharp_pr_number}...")
-    run_git(["checkout", "--detach", companion_head_sha], cwd=repo_root)
+    gitlink = run_git(["ls-tree", companion_head_sha, "--", "externals/skia"], cwd=repo_root).stdout
+    if gitlink.strip() != f"160000 commit {pr_head_sha}\texternals/skia":
+        raise RuntimeError("Companion PR does not pin the requested Skia head")
 
-    # 1g. Check out skia submodule at PR head
-    eprint(f"▸ Checking out skia submodule at PR head: {pr_head_sha}")
-    run_git(["checkout", pr_head_sha], cwd=skia_root)
-    actual_sha = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=skia_root, capture_output=True, text=True,
-    ).stdout.strip()
-    if actual_sha != pr_head_sha:
-        raise RuntimeError(f"Submodule checkout mismatch: expected {pr_head_sha}, got {actual_sha}")
-    eprint(f"   ✅ Submodule at {actual_sha}")
-
-    # 1h. Sync third-party dependencies (harfbuzz, freetype, etc.)
-    # These live under externals/skia/third_party/externals/ and are fetched
-    # by Skia's DEPS mechanism, not git submodules.
-    #
-    # We invoke Skia's tools/git-sync-deps directly from the submodule rather
-    # than via "dotnet cake --target=git-sync-deps". The cake target is only
-    # defined in scripts/infra/native/shared/native-shared.cake, which is loaded
-    # exclusively by the per-platform native/*/build.cake files — never by the
-    # root build.cake. Running it from the repo root fails with "target not
-    # found". The cake wrapper's only other behavior is a milestone/increment
-    # version check, already covered by Phase 1 validation. (The emsdk
-    # activation step is a no-op for this fork: the in-tree emsdk is not fetched
-    # by DEPS, so bin/activate-emsdk returns early.)
-    eprint("▸ Syncing third-party dependencies (skia tools/git-sync-deps)...")
-    sync_result = subprocess.run(
-        [sys.executable, os.path.join("tools", "git-sync-deps")],
-        cwd=skia_root,
-        capture_output=True,
-        text=True,
+    collect_checks(
+        repo_root, skia_root, output_dir, pr, skia_pr_number, skiasharp_pr_number,
+        companion_base_sha, companion_head_sha, pr_head_sha, base_sha,
+        old_upstream_ref, new_upstream_ref, old_upstream_sha, new_upstream_sha, args.local,
     )
-    for line in sync_result.stdout.strip().split("\n"):
-        if line and ("@" in line or "Skipping" in line or "error" in line.lower()):
-            eprint(f"   {line.strip()}")
-    if sync_result.returncode != 0:
-        eprint(f"   ❌ tools/git-sync-deps failed (exit {sync_result.returncode})")
-        for line in sync_result.stderr.strip().split("\n"):
-            if line:
-                eprint(f"   {line.strip()}")
-        raise RuntimeError(
-            f"Failed to sync third-party dependencies (git-sync-deps exit {sync_result.returncode}). "
-            f"Check that the skia submodule milestone matches VERSIONS.txt."
-        )
-    harfbuzz_path = os.path.join(skia_root, "third_party", "externals", "harfbuzz")
-    if not os.path.isdir(harfbuzz_path):
-        raise RuntimeError(
-            f"third_party/externals/harfbuzz not found after sync. "
-            f"Expected at: {harfbuzz_path}"
-        )
-    eprint("   ✅ Third-party dependencies synced")
 
+
+def collect_checks(repo_root, skia_root, output_dir, pr, skia_pr_number, skiasharp_pr_number,
+                   companion_base_sha, companion_head_sha, pr_head_sha, base_sha,
+                   old_upstream_ref, new_upstream_ref, old_upstream_sha, new_upstream_sha, local):
     # 1i. Create output directory
     if not output_dir:
         ts = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
@@ -496,10 +462,13 @@ def main():
     # Step 2 — Generated File Verification
     eprint("═══ Step 2 — Generated Files ═══")
     try:
-        gen_result = check_generated_files.run_check(
-            repo_root=repo_root,
-            output_dir=output_dir,
+        from prepare_bindings import check_pinned_bindings
+        gen_result = check_pinned_bindings(
+            Path(repo_root), Path(skia_root), companion_base_sha, companion_head_sha, pr_head_sha,
+            Path(output_dir), local=local,
         )
+        if "generatorError" in gen_result:
+            raise RuntimeError(gen_result["generatorError"])
     except Exception as exc:
         eprint(f"   ❌ Generated files check failed: {exc}")
         check_errors.append(f"Step 2 (Generated Files): {exc}")
@@ -570,6 +539,10 @@ def main():
                 "prHead": pr_head_sha,
                 "base": base_sha,
                 "upstream": new_upstream_sha,
+                "companionHead": companion_head_sha,
+                "companionBase": companion_base_sha,
+                "oldUpstream": old_upstream_sha,
+                "generator": companion_base_sha,
             },
             "analyzedAt": datetime.now(timezone.utc).isoformat(),
             "outputDir": output_dir,
@@ -598,6 +571,7 @@ def main():
             eprint(f"   • {err}")
         eprint(f"Raw results: {raw_results_path}")
         eprint()
+        raise RuntimeError(f"Review incomplete: {check_error}")
 
     # Print summary
     eprint("═══ Summary ═══")

@@ -37,7 +37,7 @@ def compare_trees(expected: Path, actual: Path) -> list[str]:
     return differences
 
 
-def run_check(repo_root: Path, output_dir: Path) -> dict:
+def run_check(repo_root: Path, output_dir: Path, generate=None) -> dict:
     repo_root = Path(repo_root)
     output_dir = Path(output_dir)
     generated_root = output_dir / "generated"
@@ -55,7 +55,8 @@ def run_check(repo_root: Path, output_dir: Path) -> dict:
                 raise RuntimeError(f"Generator command failed: {' '.join(args)}")
 
         try:
-            run("dotnet", "build", str(generator))
+            if generate is None:
+                run("dotnet", "build", str(generator))
             for config, source_root, project, legacy_file in PROJECTS:
                 project_root = repo_root / "binding" / project
                 expected_directory = project_root / "Generated"
@@ -70,13 +71,16 @@ def run_check(repo_root: Path, output_dir: Path) -> dict:
                     generated_output.parent.mkdir(parents=True, exist_ok=True)
                     if expected_file.is_file():
                         shutil.copy2(expected_file, generated_output)
-                run(
-                    "dotnet", "run", "--no-build", "--no-launch-profile",
-                    f"--project={generator}", "--", "generate",
-                    "--config", str(repo_root / "binding" / config),
-                    "--root", str(repo_root / source_root),
-                    "--output", str(generated_output),
-                )
+                if generate is not None:
+                    generate(config, repo_root / source_root, generated_output, log)
+                else:
+                    run(
+                        "dotnet", "run", "--no-build", "--no-launch-profile",
+                        f"--project={generator}", "--", "generate",
+                        "--config", str(repo_root / "binding" / config),
+                        "--root", str(repo_root / source_root),
+                        "--output", str(generated_output),
+                    )
         except Exception as error:
             return {
                 "status": "FAIL", "checked": [], "mismatches": [],

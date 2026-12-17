@@ -302,6 +302,13 @@
   </div>
 
   <main class="container-fluid page-shell py-4">
+    <div class="mb-3">
+      <label class="form-label" for="reviewFile">Open a review JSON file</label>
+      <input class="form-control" id="reviewFile" type="file" accept=".json,application/json">
+      <p class="form-text mb-0">The selected file stays in this browser.</p>
+    </div>
+    <p id="reviewStatus" class="alert alert-secondary" role="status" hidden></p>
+    <div id="reviewContent" hidden>
     <section class="card summary-card mb-4">
       <div class="card-body">
         <div class="d-flex flex-column flex-xl-row justify-content-between gap-3">
@@ -333,6 +340,7 @@
       <ul class="nav nav-tabs" id="reportTabs" role="tablist"></ul>
       <div class="tab-content" id="reportTabContent"></div>
     </section>
+    </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -340,7 +348,71 @@
   <!--INJECT_DATA_HERE-->
   <script>
     (() => {
-      const report = typeof DATA !== 'undefined' ? DATA : {};
+      let report = typeof DATA !== 'undefined' ? DATA : {};
+      const reportBase = 'https://raw.githubusercontent.com/dotnet/SkiaSharp/aw-data/skia-sync/';
+      const shaPattern = /^[a-f0-9]{40}$/;
+      const pairPattern = /^[a-f0-9]{40}-[a-f0-9]{40}\.json$/;
+
+      function parseLocalReview(source) {
+        const data = JSON.parse(source);
+        const meta = data?.meta;
+        if (meta?.schemaVersion !== '1.0' || !['dotnet/skia', 'mono/skia'].includes(meta.repo) ||
+            !Number.isSafeInteger(meta.skiaPrNumber) || meta.skiaPrNumber < 1 ||
+            !shaPattern.test(meta.shas?.prHead || '') ||
+            !tabDefinitions.every(({ key }) => data[key] && typeof data[key] === 'object')) {
+          throw new Error('Choose a validated Skia review JSON file, not raw-results.json.');
+        }
+        return data;
+      }
+
+      async function getJson(url) {
+        const response = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error(response.status === 404 ? 'not found' : `HTTP ${response.status}`);
+        return response.json();
+      }
+
+      async function loadPublishedReview(query) {
+        const pr = query.get('pr');
+        const skia = query.get('skia');
+        const companion = query.get('skiasharp');
+        if (!/^[1-9][0-9]*$/.test(pr || '') ||
+            (query.has('skia') || query.has('skiasharp')) &&
+              (!shaPattern.test(skia || '') || !shaPattern.test(companion || ''))) {
+          throw new Error('Use ?pr=<Skia PR number>, optionally with both full skia and skiasharp SHAs.');
+        }
+        const folder = `${reportBase}${pr}/`;
+        const filename = skia ? `${skia}-${companion}.json` : (await getJson(`${folder}latest.json`)).report;
+        if (typeof filename !== 'string' || !pairPattern.test(filename)) throw new Error('Invalid review pointer.');
+        const data = await getJson(`${folder}${filename}`);
+        const meta = data.meta;
+        if (!meta || meta.repo !== 'dotnet/skia' || String(meta.skiaPrNumber) !== pr ||
+            !Number.isSafeInteger(meta.skiasharpPrNumber) || meta.skiasharpPrNumber < 1 ||
+            !shaPattern.test(meta.shas?.prHead || '') || !shaPattern.test(meta.shas?.companionHead || '') ||
+            `${meta.shas.prHead}-${meta.shas.companionHead}.json` !== filename) {
+          throw new Error('Report does not match the requested revisions.');
+        }
+        return data;
+      }
+
+      async function showFreshness(status, meta, isActive = () => true) {
+        const pairs = [
+          ['Skia', 'skia', meta.skiaPrNumber, meta.shas.prHead],
+          ['SkiaSharp', 'SkiaSharp', meta.skiasharpPrNumber, meta.shas.companionHead]
+        ];
+        const results = await Promise.allSettled(pairs.map(async ([label, repo, pr, reviewed]) => {
+          const current = (await getJson(`https://api.github.com/repos/dotnet/${repo}/pulls/${pr}`)).head?.sha;
+          if (!shaPattern.test(current || '')) throw new Error('Invalid GitHub head');
+          return current === reviewed ? null : label;
+        }));
+        const changed = results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
+        const unknown = results.some(result => result.status === 'rejected');
+        if (!isActive()) return;
+        const label = changed.length ? `Out of date: ${changed.join(' and ')} PR head changed.`
+          : unknown ? 'Could not verify current PR heads.' : 'Matches current PR heads.';
+        status.className = `alert ${changed.length ? 'alert-warning' : 'alert-secondary'}`;
+        status.textContent = `${label}${changed.length && unknown ? ' The other head could not be verified.' : ''} ` +
+          `Reviewed Skia: ${meta.shas.prHead}; SkiaSharp: ${meta.shas.companionHead}.`;
+      }
       const tabDefinitions = [
         { id: 'generated-files', key: 'generatedFiles', label: 'Generated Files', icon: 'bi-gear-wide-connected' },
         { id: 'upstream', key: 'upstreamIntegrity', label: 'Upstream', icon: 'bi-diagram-3' },
@@ -1248,10 +1320,55 @@
         return div;
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
-        buildHeader();
-        buildSummary();
-        renderTabs();
+      document.addEventListener('DOMContentLoaded', async () => {
+        const status = document.getElementById('reviewStatus');
+        const content = document.getElementById('reviewContent');
+        let selection = 0;
+        const setStatus = (message, warning = false) => {
+          status.hidden = !message;
+          status.className = `alert ${warning ? 'alert-warning' : 'alert-secondary'}`;
+          status.textContent = message;
+        };
+        const render = data => {
+          report = data;
+          diffState.clear();
+          buildHeader();
+          buildSummary();
+          renderTabs();
+          content.hidden = false;
+        };
+        document.getElementById('reviewFile').addEventListener('change', async event => {
+          const file = event.target.files[0];
+          if (!file) return;
+          const request = ++selection;
+          try {
+            const data = parseLocalReview(await file.text());
+            if (request !== selection) return;
+            render(data);
+            setStatus(`Showing local file: ${file.name}`);
+          } catch (error) {
+            if (request === selection) setStatus(`Unable to open review file: ${error.message}`, true);
+          }
+        });
+        if (typeof DATA !== 'undefined') {
+          render(DATA);
+          return;
+        }
+        const query = new URLSearchParams(location.search);
+        if (!query.has('pr') && !query.has('skia') && !query.has('skiasharp')) {
+          setStatus('Choose a local JSON file or open a published review link.');
+          return;
+        }
+        setStatus('Loading Skia sync review…');
+        try {
+          const data = await loadPublishedReview(query);
+          if (selection !== 0) return;
+          render(data);
+          setStatus('Checking current PR heads…');
+          await showFreshness(status, data.meta, () => selection === 0);
+        } catch (error) {
+          if (selection === 0) setStatus(`Unable to load Skia sync review: ${error.message}`, true);
+        }
       });
     })();
   </script>

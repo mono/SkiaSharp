@@ -1,7 +1,7 @@
 # Writing Summaries & Building the Report
 
-After `run_review.py` completes, you have `raw-results.json` with all mechanical check outputs.
-Your job is to add human-readable summaries and assemble the final report.
+The preparation command writes `raw-results.json` with the mechanical evidence.
+Write human-readable annotations only; the finalizer assembles and validates the report.
 
 ## Step 1 — Write Summaries
 
@@ -46,8 +46,7 @@ Example: `"libpng bumped from 1.6.40 to 1.6.43 — includes fixes for CVE-2024-3
 ### Verifying Removed Patches
 
 For every **removed** item in `upstreamIntegrity`, you MUST verify WHY the patch was
-dropped. The orchestrator leaves the working tree checked out with upstream refs fetched,
-so you can inspect upstream directly.
+dropped. Inspect upstream at the pinned commit in `meta.shas.upstream`, not the moving branch.
 
 **For each removed patch:**
 
@@ -55,7 +54,7 @@ so you can inspect upstream directly.
 2. Identify the key change (function added, constant changed, ifdef added, etc.)
 3. Check the new upstream version of the file:
    ```bash
-   git show upstream/{new_upstream_branch}:{file_path}   # in externals/skia
+   git -C externals/skia show {upstream_sha}:{file_path}
    ```
    Pipe through `grep` or `head` for large files — search for the specific
    function, constant, or pattern from the old patch.
@@ -92,17 +91,11 @@ one-click navigation between a C# wrapper and its C API implementation.
 
 Example: `"New SKFoo wrapper — factory method FromData() wrapping sk_foo_new_from_data(). Validates data parameter, returns null on native failure."`
 
-Include diff content for all companion PR files — the viewer renders diffs the same
-way as upstream/interop sections (Direct/Patch/Old/New for changed files).
-
-## Step 2 — Build the JSON Report
-
-Build JSON conforming to `skia-review-schema.json` v1.0. Use `schema-cheatsheet.md` for quick reference.
+## Step 2 — Write the review annotations
 
 ### Required fields
 
 Every section needs:
-- `status` — from the raw results (don't change it)
 - `summary` — brief overview of the section (50+ chars)
 - `recommendations` — actionable items specific to that section (array, at least 1)
 
@@ -125,16 +118,17 @@ Highest wins (e.g., if upstream is REVIEW_REQUIRED and deps is REVIEW_REQUIRED �
 
 ### Cross-link related files
 
-For each source file item, add `relatedFiles` when the change has connections to other files:
+Key the annotations by the original evidence item path (dependency name for DEPS).
+For source files, add `relatedFiles` when the change has connections to other files:
 
 ```json
 {
-  "path": "include/core/SkFontMgr.h",
-  "summary": "Fork patch added MakeDefault(). Patch dropped — C API now uses sk_create_default_fontmgr().",
-  "relatedFiles": [
-    { "path": "src/c/sk_default_fontmgr.cpp", "relationship": "replaced by" },
-    { "path": "src/c/sk_default_fontmgr.h", "relationship": "replaced by" }
-  ]
+  "include/core/SkFontMgr.h": {
+    "summary": "Fork patch added MakeDefault(). Patch dropped — C API now uses sk_create_default_fontmgr().",
+    "relatedFiles": [
+      { "path": "src/c/sk_default_fontmgr.cpp", "relationship": "replaced by" }
+    ]
+  }
 }
 ```
 
@@ -145,14 +139,5 @@ Common patterns:
 
 This enables one-click navigation in the HTML viewer between related changes.
 
-### Critical: Include actual diffs
-
-The `diff`, `oldDiff`, `newDiff`, and `patchDiff` fields MUST contain actual diff text,
-NOT file path references. The JSON must be self-contained — a dashboard renders diffs directly
-from it. The raw results already contain the full diff strings; copy them as-is.
-
-### Save location
-
-Save the report to `{OutputDir}/{pr_number}.json` — the **same directory** where the orchestrator
-wrote `raw-results.json`. The orchestrator prints this path at the end of its output.
-Do NOT save to any other location (not `skia-review/`, not the repo root, not a custom path).
+The finalizer transfers revision metadata, check statuses, item identities, and
+full diff strings from the evidence. Do not copy these into the annotations.

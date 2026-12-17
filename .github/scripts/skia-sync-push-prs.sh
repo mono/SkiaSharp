@@ -481,3 +481,12 @@ apply_labels dotnet/SkiaSharp "$SS_PR"
 echo "Created or updated reciprocal draft PRs:"
 echo "  $SKIA_PR_URL"
 echo "  $SS_PR_URL"
+
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  {
+    printf 'skia_pr=%s\nskiasharp_pr=%s\n' "$SKIA_PR" "$SS_PR"
+    printf 'skia_head=%s\nskiasharp_head=%s\n' "$LOCAL_SKIA_HEAD" \
+      "$(git -C "$GITHUB_WORKSPACE" rev-parse "${HEAD_BRANCH}^{commit}")"
+    printf 'milestone=%s\n' "$TARGET"
+  } >>"$GITHUB_OUTPUT"
+fi

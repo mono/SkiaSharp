@@ -23,6 +23,9 @@ Every section has `summary` (brief overview) and `recommendations` (actionable i
 **`companionPr` is required** — a Skia update always has a companion SkiaSharp PR.
 Both `meta.upstreamBranch` and `meta.oldUpstreamBranch` record the exact upstream
 ref: either `main` or a milestone branch such as `chrome/m159`.
+New reports record `meta.shas.companionHead`, `companionBase`, `oldUpstream`, and
+`generator` in addition to the native change's `prHead`, `base`, and `upstream`.
+The shared finalizer fills these from prepared evidence, not from annotations.
 
 ## Scripts
 

@@ -384,6 +384,8 @@ jobs:
           # data without needing a site rebuild. A ?data=<base-url> override still works.
           mkdir -p site/perf
           cp scripts/infra/perf/templates/dashboard.html site/perf/index.html
+          mkdir -p site/skia-sync
+          cp scripts/infra/docs/skia-sync.html site/skia-sync/index.html
 
           # Apps are only present if they built and passed their smoke test.
           # A missing app is left out of the site so the docs still publish.
