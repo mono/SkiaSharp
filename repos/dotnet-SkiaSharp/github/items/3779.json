@@ -26,5 +26,39 @@
   "deletions": 1,
   "changedFiles": 15,
   "commits": 4,
-  "reviews": []
+  "reviews": [],
+  "engagement": {
+    "syncedAt": "2026-12-17T13:36:18.7346684Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 4332108036,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-pr-artifacts --\u003E\n### \uD83D\uDCE6 Try the packages from this PR\n\n\u003E [!WARNING]\n\u003E Do not run these scripts without first reviewing the code in this PR.\n\n**Step 1 \u2014 Download the packages**\n\n*bash / macOS / Linux:*\n\u0060\u0060\u0060bash\ncurl -fsSL https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.sh | bash -s -- 3779\n\u0060\u0060\u0060\n\n*PowerShell / Windows:*\n\u0060\u0060\u0060powershell\niex \u0022\u0026 { $(irm https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 3779\u0022\n\u0060\u0060\u0060\n\n**Step 2 \u2014 Add the local NuGet source**\n\n\u0060\u0060\u0060bash\ndotnet nuget add source ~/.skiasharp/hives/pr-3779/packages --name skiasharp-pr-3779\n\u0060\u0060\u0060\n\n\u003Cdetails\u003E\n\u003Csummary\u003EMore options\u003C/summary\u003E\n\n| Option | Description |\n|--------|-------------|\n| \u0060--successful-only\u0060 / \u0060-SuccessfulOnly\u0060 | Only use successful builds |\n| \u0060--force\u0060 / \u0060-Force\u0060 | Overwrite previously downloaded packages |\n| \u0060--list\u0060 / \u0060-List\u0060 | List available artifacts without downloading |\n| \u0060--build-id ID\u0060 / \u0060-BuildId ID\u0060 | Download from a specific build |\n\nOr download manually from [Azure Pipelines](https://dev.azure.com/xamarin/public/_build?definitionId=4) \u2014 look for the \u0060nuget\u0060 artifact on the build for this PR.\n\n**Remove the source when you\u0027re done:**\n\n\u0060\u0060\u0060bash\ndotnet nuget remove source skiasharp-pr-3779\n\u0060\u0060\u0060\n\n\u003C/details\u003E",
+        "createdAt": "2026-04-28T03:13:42",
+        "reactions": []
+      },
+      {
+        "id": 4339785152,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-docs-staging-preview --\u003E\n\uD83D\uDCD6 **Documentation Preview**\n\nThe documentation for this PR has been deployed and is available at:\n\n\uD83D\uDD17 **[View Staging Site](https://mono.github.io/SkiaSharp/staging/3779/)**\n\uD83D\uDD17 **[View Staging Docs](https://mono.github.io/SkiaSharp/staging/3779/docs/)**\n\uD83D\uDD17 **[View Staging Gallery (Blazor)](https://mono.github.io/SkiaSharp/staging/3779/gallery/)**\n\uD83D\uDD17 **[View Staging Gallery (Uno Platform)](https://mono.github.io/SkiaSharp/staging/3779/gallery-uno/)**\n\uD83D\uDD17 **[View Staging SkiaFiddle](https://mono.github.io/SkiaSharp/staging/3779/fiddle/)**\n\nThis preview will be updated automatically when you push new commits to this PR.\n\n---\n*This comment is automatically updated by the documentation staging workflow.*",
+        "createdAt": "2026-04-28T23:20:00",
+        "reactions": []
+      },
+      {
+        "id": 4693272388,
+        "author": "noknowscode",
+        "body": "We took this PR for a spin on a real workload and it held up really well \u2014 sharing results and a few findings.\n\n**Setup:** managed \u0060SkiaSharp.dll\u0060 built from this branch (d618da5), native win-x64 from the PR\u0027s CI artifacts, repacked locally and consumed from an Uno Platform desktop app (GPU canvas, win-x64). The workload is a Gaussian-splat viewer: 270k splats rendered as 17 chunked indexed meshes \u2014 6 attributes (60\u201372 B stride), 2 varyings, 5 uniforms \u2014 with EWA covariance projection moved into the SkSL vertex shader and meshes rebuilt on every camera change.\n\n**Results:** mesh build cost is ~0.2 ms per camera change for all 17 meshes, and per-frame CPU drops to near zero versus ~26 ms/frame for our equivalent \u0060DrawVertices\u0060 path (which projects on the CPU). Both paths sustain 24 fps under continuous orbit at 270k splats; at 25k splats the SKMesh path reaches 48\u201360 fps vs ~45 for the CPU path. The API surface (specification \u2192 builder \u2192 buffers \u2192 \u0060BuildIndexed\u0060 \u2192 \u0060DrawMesh\u0060) mapped onto this without friction.\n\nA few findings from getting there:\n\n### 1. Default paint renders meshes black \u2014 including \u0060MeshSample\u0060\n\nThe fragment shader output is modulated by the paint color (consistent with \u0060DrawVertices\u0060), but \u0060new SKPaint()\u0060 defaults to black, so \u0060DrawMesh\u0060 with a default paint renders solid black. \u0060MeshSample.OnDrawSample\u0060 uses a default paint over a black clear, so the gallery sample currently appears to draw nothing. Suggestions: set \u0060Color = SKColors.White\u0060 in the sample, and add a remark to the \u0060DrawMesh\u0060 docs \u2014 this one cost us a long \u0022why are all the splats black\u0022 hunt.\n\n### 2. \u0060DrawMesh\u0060 on a raster surface silently draws nothing\n\nIsolated from finding 1 (white paint; \u0060DrawVertices\u0060 control on the same raster setup draws fine):\n\n\u0060\u0060\u0060csharp\nusing var surface = SKSurface.Create(new SKImageInfo(256, 256)); // raster\nsurface.Canvas.Clear(SKColors.DarkBlue);\nusing var paint = new SKPaint { Color = SKColors.White };\nsurface.Canvas.DrawMesh(mesh, paint); // mesh.IsValid == true, FS outputs green\n// center pixel inside the triangle: #ff00008b (the clear color)\n// DrawVertices control on an identical raster surface: draws as expected\n\u0060\u0060\u0060\n\nIf this matches upstream (SkMesh being GPU-only), a docs remark on \u0060DrawMesh\u0060 would save users a confusing debugging session. GPU canvases work fine.\n\n### 3. Nullability warnings in the new files\n\nBuilding the binding (net8.0, Release) produces 9 warnings in the SKMesh additions:\n\n- CS8603 (possible null reference return): \u0060SKMesh.cs:18\u0060, \u0060SKMeshIndexBuffer.cs:36\u0060, \u0060SKMeshVertexBuffer.cs:36\u0060, \u0060SKMeshSpecification.cs:291,422,430\u0060\n- CS8618 (non-nullable fields \u0060childNames\u0060/\u0060uniformNames\u0060): \u0060SKMeshSpecification.cs:12\u0060\n- CS8625 (null literal to non-nullable): \u0060SKMeshSpecification.cs:139\u0060\n\n### 4. API observation: uniforms are baked at build time\n\nSince uniform values are captured by \u0060BuildIndexed\u0060/\u0060Build\u0060, any uniform change means rebuilding the mesh objects. That was cheap for our workload, but it might be worth a doc note so users don\u0027t cache meshes expecting \u0060SKRuntimeEffect\u0060-style late-bound uniforms.\n\nHappy to re-test future revisions of the branch \u2014 this API unlocks a lot for us.\n",
+        "createdAt": "2026-06-12T16:39:49",
+        "reactions": []
+      },
+      {
+        "id": 6960940357,
+        "author": "mattleibow",
+        "body": "Superseded by #5760 (mono/skia#456), which landed the SKMesh API. Closing.",
+        "createdAt": "2026-11-17T21:03:20",
+        "reactions": []
+      }
+    ]
+  }
 }
