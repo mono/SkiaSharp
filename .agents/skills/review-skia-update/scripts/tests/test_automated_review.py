@@ -1,9 +1,12 @@
 import hashlib
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from automated_review import SECTIONS, annotate, finalize, report_path
 from publish_review import MARKER, notify, persist

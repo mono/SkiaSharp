@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 
-VALIDATOR = Path(__file__).with_name("validate-skia-review.py")
+VALIDATOR = Path(__file__).resolve().parents[1] / "validate-skia-review.py"
 
 
 def make_report(old_branch, new_branch):

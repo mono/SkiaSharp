@@ -4,7 +4,7 @@ const { createContext, runInContext } = require('node:vm');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-const source = readFileSync(join(__dirname, '../../../../scripts/infra/docs/skia-sync.html'), 'utf8')
+const source = readFileSync(join(__dirname, '../../../../../scripts/infra/docs/skia-sync.html'), 'utf8')
   .split('<!--INJECT_DATA_HERE-->')[1].split('<script>')[1].split('</script>')[0]
   .replace('      const tabDefinitions', '      Object.assign(globalThis, { loadPublishedReview, showFreshness, parseLocalReview });\n      const tabDefinitions');
 const skia = 'a'.repeat(40);

@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import TestCase, main, mock
 
 
-SCRIPT_PATH = Path(__file__).with_name("check_generated_files.py")
+SCRIPT_PATH = Path(__file__).resolve().parents[1] / "check_generated_files.py"
 SPEC = importlib.util.spec_from_file_location("check_generated_files", SCRIPT_PATH)
 CHECK_GENERATED_FILES = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECK_GENERATED_FILES)
