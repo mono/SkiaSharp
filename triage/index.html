@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Issue Triage | SkiaSharp</title>
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    main { padding-block: 2rem; }
+    h1 { margin-block: 0.75rem 0.25rem; }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 0.75rem;
+      margin-block: 1.5rem;
+    }
+    .filters label { min-width: 0; }
+    .filters input, .filters select {
+      display: block;
+      width: 100%;
+      padding: 0.45rem;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+    #status { margin-block: 1rem; color: var(--text-secondary); }
+    .results { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--bg-card); }
+    td:last-child { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav aria-label="SkiaSharp"><a href="../">SkiaSharp</a> / <a href="../ai/">AI in SkiaSharp</a></nav>
+    <h1>Issue Triage</h1>
+    <p>Browse AI-generated SkiaSharp issue reports. Classifications and recommendations are not maintainer decisions.</p>
+    <div id="filter-panel" hidden>
+      <div class="filters">
+        <label>Search <input id="search" type="search" placeholder="Issue title or #number"></label>
+        <label>Type <select id="type"><option value="">All types</option></select></label>
+        <label>Area <select id="area"><option value="">All areas</option></select></label>
+        <label>Severity <select id="severity"><option value="">All severities</option></select></label>
+        <label>Platform <select id="platforms"><option value="">All platforms</option></select></label>
+        <label>Sort by
+          <select id="sort">
+            <option value="date">Latest analysis</option>
+            <option value="number">Highest issue number</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p id="status" role="status">Loading triage reports...</p>
+    <noscript>Enable JavaScript to load triage reports.</noscript>
+    <div id="results" class="results" hidden>
+      <table aria-label="Triage reports">
+        <thead>
+          <tr>
+            <th scope="col">Issue</th><th scope="col">Type</th><th scope="col">Area</th>
+            <th scope="col">Severity</th><th scope="col">Platforms</th><th scope="col">Analyzed</th>
+            <th scope="col">Report</th>
+          </tr>
+        </thead>
+        <tbody id="issues"></tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    async function init() {
+      const get = id => document.getElementById(id);
+      const override = new URLSearchParams(location.search).get('ref');
+      const ref = override ?? 'aw-data';
+      const status = get('status');
+      try {
+        if (!/^[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/.test(ref))
+          throw new Error('Invalid data branch or commit.');
+
+        const response = await fetch(`https://raw.githubusercontent.com/dotnet/SkiaSharp/${ref}/ai-triage/index.json`);
+        if (!response.ok)
+          throw new Error(`Triage index unavailable (HTTP ${response.status}).`);
+
+        const { issues } = await response.json();
+        if (!Array.isArray(issues) || !issues.every(issue => Number.isSafeInteger(issue?.number) &&
+          issue.number > 0 && (issue.title === null || typeof issue.title === 'string') && Array.isArray(issue.platforms)))
+          throw new Error('Unexpected triage index format.');
+        for (const issue of issues)
+          issue.title ??= '';
+
+        const filters = ['type', 'area', 'severity', 'platforms'];
+        const latest = Math.max(...issues.map(issue => Date.parse(issue.analyzedAt)).filter(Number.isFinite));
+        const latestText = Number.isFinite(latest) ? ` Latest analysis: ${new Date(latest).toLocaleString()}.` : '';
+        const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+        const display = label => (label || '').replace(/^(type|area|os)\//, '');
+        const values = (issue, field) => field === 'platforms' ? issue.platforms : [issue[field]];
+        for (const field of filters) {
+          const options = [...new Set(issues.flatMap(issue => values(issue, field)).filter(Boolean))];
+          for (const value of options.sort((a, b) => display(a).localeCompare(display(b))))
+            get(field).add(new Option(display(value), value));
+        }
+
+        function render() {
+          const query = get('search').value.trim().toLowerCase();
+          const byNumber = get('sort').value === 'number';
+          const matches = issues.filter(issue =>
+            (!query || issue.title.toLowerCase().includes(query) || `#${issue.number}`.includes(query)) &&
+            filters.every(field => !get(field).value || values(issue, field).includes(get(field).value)));
+          matches.sort((a, b) => (byNumber ? 0 :
+            (Date.parse(b.analyzedAt) || 0) - (Date.parse(a.analyzedAt) || 0)) || b.number - a.number);
+
+          const rows = document.createDocumentFragment();
+          for (const issue of matches) {
+            const row = rows.appendChild(document.createElement('tr'));
+            const github = row.insertCell().appendChild(document.createElement('a'));
+            github.href = `https://github.com/dotnet/SkiaSharp/issues/${issue.number}`;
+            github.textContent = `#${issue.number} ${issue.title || '(untitled)'}`;
+            for (const value of [display(issue.type), display(issue.area), issue.severity, issue.platforms.map(display).join(', ')])
+              row.insertCell().textContent = value || '—';
+            const analyzed = Date.parse(issue.analyzedAt);
+            row.insertCell().textContent = Number.isFinite(analyzed) ? dateFormat.format(analyzed) : '—';
+            const report = row.insertCell().appendChild(document.createElement('a'));
+            const params = new URLSearchParams({ issue: issue.number });
+            if (override !== null) params.set('ref', ref);
+            report.href = `report.html?${params}`;
+            report.textContent = 'Triage report';
+            report.setAttribute('aria-label', `Triage report for issue #${issue.number}`);
+          }
+          get('issues').replaceChildren(rows);
+          get('results').hidden = matches.length === 0;
+          status.textContent = matches.length
+            ? `Showing ${matches.length} of ${issues.length} reports.${latestText}`
+            : `No matching reports (${issues.length} total).${latestText}`;
+        }
+
+        get('filter-panel').addEventListener('input', render);
+        render();
+        get('filter-panel').hidden = false;
+      } catch (error) {
+        status.textContent = `Could not load triage reports: ${error.message}`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

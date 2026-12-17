@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skia Sync Reviews | SkiaSharp</title>
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    main { padding-block: 2rem; }
+    h1 { margin-block: 0.75rem 0.25rem; }
+    #status { margin-block: 1rem; color: var(--text-secondary); }
+    .results { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--bg-card); }
+    td:last-child { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav aria-label="SkiaSharp"><a href="../">SkiaSharp</a> / <a href="../ai/">AI in SkiaSharp</a></nav>
+    <h1>Skia Sync Reviews</h1>
+    <p>Advisory AI reviews of the paired dotnet/skia and dotnet/SkiaSharp sync pull requests. Reviews never approve or merge either PR.</p>
+    <p id="status" role="status">Loading Skia sync reviews...</p>
+    <noscript>Enable JavaScript to load Skia sync reviews.</noscript>
+    <div id="results" class="results" hidden>
+      <table aria-label="Skia sync reviews">
+        <thead>
+          <tr>
+            <th scope="col">dotnet/skia PR</th><th scope="col">SkiaSharp PR</th><th scope="col">Upstream</th>
+            <th scope="col">Risk</th><th scope="col">Needs review</th><th scope="col">Analyzed</th>
+            <th scope="col">Report</th>
+          </tr>
+        </thead>
+        <tbody id="reviews"></tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    async function init() {
+      const get = id => document.getElementById(id);
+      const override = new URLSearchParams(location.search).get('ref');
+      const ref = override ?? 'aw-data';
+      const status = get('status');
+      const labels = { generatedFiles: 'Generated', upstreamIntegrity: 'Upstream', interopIntegrity: 'Interop',
+        depsAudit: 'DEPS', companionPr: 'Companion' };
+      const positive = value => Number.isSafeInteger(value) && value > 0;
+      const sha = /^[0-9a-f]{40}$/;
+      try {
+        if (!/^[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/.test(ref))
+          throw new Error('Invalid data branch or commit.');
+
+        const response = await fetch(`https://raw.githubusercontent.com/dotnet/SkiaSharp/${ref}/skia-sync/index.json`);
+        if (!response.ok)
+          throw new Error(`Review index unavailable (HTTP ${response.status}).`);
+
+        const { items } = await response.json();
+        if (!Array.isArray(items))
+          throw new Error('Unexpected review index format.');
+        const valid = items.filter(review => positive(review?.skiaPr) &&
+          sha.test(review.skiaHead) && sha.test(review.skiasharpHead));
+        valid.sort((a, b) => (Date.parse(b.analyzedAt) || 0) - (Date.parse(a.analyzedAt) || 0) || b.skiaPr - a.skiaPr);
+
+        const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+        const link = (cell, href, text) => {
+          const anchor = cell.appendChild(document.createElement('a'));
+          anchor.href = href;
+          anchor.textContent = text;
+          return anchor;
+        };
+        const rows = document.createDocumentFragment();
+        for (const review of valid) {
+          const row = rows.appendChild(document.createElement('tr'));
+          link(row.insertCell(), `https://github.com/dotnet/skia/pull/${review.skiaPr}`, `#${review.skiaPr}`);
+          const companion = row.insertCell();
+          if (positive(review.skiasharpPr))
+            link(companion, `https://github.com/dotnet/SkiaSharp/pull/${review.skiasharpPr}`, `#${review.skiasharpPr}`);
+          else
+            companion.textContent = '—';
+          row.insertCell().textContent = typeof review.upstreamBranch === 'string' ? review.upstreamBranch : '—';
+          row.insertCell().textContent = typeof review.risk === 'string' ? review.risk : '—';
+          const checks = review.checks && typeof review.checks === 'object' ? review.checks : {};
+          const flagged = Object.keys(labels).filter(key => checks[key] && checks[key] !== 'PASS');
+          row.insertCell().textContent = flagged.map(key => labels[key]).join(', ') || 'None';
+          const analyzed = Date.parse(review.analyzedAt);
+          row.insertCell().textContent = Number.isFinite(analyzed) ? dateFormat.format(analyzed) : '—';
+          const params = new URLSearchParams({
+            pr: review.skiaPr, skia: review.skiaHead, skiasharp: review.skiasharpHead,
+          });
+          if (override !== null) params.set('ref', ref);
+          link(row.insertCell(), `report.html?${params}`, 'Review report')
+            .setAttribute('aria-label', `Review report for dotnet/skia #${review.skiaPr}`);
+        }
+        get('reviews').replaceChildren(rows);
+        get('results').hidden = valid.length === 0;
+        status.textContent = valid.length ? `Showing the latest review for ${valid.length} Skia PRs.` : 'No Skia sync reviews yet.';
+      } catch (error) {
+        status.textContent = `Could not load Skia sync reviews: ${error.message}`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Version 4.160.0 (Unreleased) | SkiaSharp </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Version 4.160.0 (Unreleased) | SkiaSharp ">
+      
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../TOC.html">
+      <meta name="docfx:tocrel" content="TOC.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/dotnet/SkiaSharp/blob/main/documentation/docfx/releases/4.160.0-unreleased.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="SkiaSharp">
+            SkiaSharp
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled="" placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="version-41600-unreleased">Version 4.160.0 (Unreleased)</h1>
+<!-- RELEASE-NOTES DATA (generated, do not edit) format:6 version:4.160.0 -->
+
+<blockquote>
+<p><strong>Skia m160 and modern UWP</strong></p>
+</blockquote>
+<h2 id="highlights">Highlights</h2>
+<p>SkiaSharp 4.160 brings the Skia m160 engine and modern .NET UWP drawing controls. The upcoming line adds an opaque BGR pixel format, advances platform targets to .NET 11 and .NET 10, and improves AOT publishing. Review the platform requirements and GPU context recovery guidance before upgrading.</p>
+<h2 id="breaking-changes">Breaking Changes</h2>
+<ul>
+<li><strong>Retarget .NET 9 apps and review platform minimums</strong> — The supported modern targets move to .NET 11 and .NET 10; .NET 9 targets are dropped. Retarget affected apps to .NET 10 or 11 and raise deployment minimums for the updated platform targets to Android 24, Mac Catalyst 17 and macOS 14. The .NET 11 Apple workload requires Xcode 27.2. Tizen remains on .NET 10. The .NET 6, .NET Standard 2.x and .NET Framework targets are unchanged. (<a href="https://github.com/dotnet/SkiaSharp/pull/5875">#5875</a>)</li>
+<li><strong>Recover abandoned GPU contexts after flush failures</strong> — A low-level Ganesh flush failure abandons the GPU context, except for promise-image fulfill failures and unsupported semaphores. Check GRContext.IsAbandoned after a failure and recreate an abandoned context. Flush failure reporting and callbacks are preserved; this behavior was already present in m159 servicing. (<a href="https://github.com/dotnet/SkiaSharp/pull/5909">#5909</a>)</li>
+<li><strong>Move deprecated Tizen ElmSharp views to NUI</strong> — The ElmSharp CustomRenderingView, SKCanvasView, SKGLSurfaceView and related TizenExtensions overloads are now marked obsolete. Migrate to SkiaSharp.Views.Tizen.NUI and the replacement NUI types identified by the obsolete messages; the existing APIs remain available. (<a href="https://github.com/dotnet/SkiaSharp/pull/5950">#5950</a>)</li>
+</ul>
+<h2 id="engine">Engine</h2>
+<ul>
+<li><strong>Skia milestone 160</strong> — Updates the bundled renderer to m160, including APNG and ICC codec fixes, glyph-bounds guards, FreeType font-matrix hardening and GPU correctness fixes. (<a href="https://github.com/dotnet/SkiaSharp/pull/5909">#5909</a>)</li>
+</ul>
+<h2 id="api-surface">API Surface</h2>
+<ul>
+<li><strong>Opaque BGR pixel storage</strong> — Adds SKColorType.Bgr888x, a four-byte BGR format with an ignored fourth byte and opaque alpha. Pixel-format helpers recognize the new value without changing existing managed signatures. (<a href="https://github.com/dotnet/SkiaSharp/pull/5909">#5909</a>)</li>
+</ul>
+<h2 id="platform">Platform</h2>
+<ul>
+<li><strong>Modern .NET UWP controls</strong> — Adds SkiaSharp.Views.UWP CPU and ANGLE-backed GPU controls for Windows.UI.Xaml, plus SkiaSharp.NativeAssets.UWP for x86, x64 and ARM64. This supports modern .NET UWP, not legacy uap10.0. The sample documents Visual Studio 2026 MSBuild and deployment requirements; ARM64 was build-validated, not hardware-tested. — ❤️ <a href="https://github.com/FoggyFinder">@FoggyFinder</a> (<a href="https://github.com/dotnet/SkiaSharp/pull/4540">#4540</a>)</li>
+<li><strong>AOT-compatible managed libraries</strong> — Managed SkiaSharp and HarfBuzzSharp libraries targeting .NET 7 or later declare AOT compatibility. Views and integrations also become trimmable, and the MAUI Windows swap-chain panel enables generated WinRT AOT interop. A Linux NativeAOT Docker sample demonstrates deployment without a .NET runtime. (<a href="https://github.com/dotnet/SkiaSharp/pull/5864">#5864</a>)</li>
+</ul>
+<h2 id="bug-fixes">Bug Fixes</h2>
+<ul>
+<li><strong>Browser WebAssembly AOT publishing</strong> — WASM native-assets packages work around the Mono AOT compiler abort with RunAOTCompilation=true and relink when the setting changes. Applies to Blazor and plain WebAssembly SDK apps using SkiaSharp or HarfBuzzSharp. Fixed runtime packs can opt out with SkiaSharpWasmAotRemoveUnmanagedCallConv=false; RunAOTCompilationAfterBuild is not covered. (<a href="https://github.com/dotnet/SkiaSharp/pull/5967">#5967</a>)</li>
+<li><strong>Correct software path-mask clamping</strong> — Ganesh keeps shader clamping on reused, partially initialized software path-mask textures, preventing incorrect coverage when large translations cancel path coordinates, including with non-unit scales. (<a href="https://github.com/dotnet/SkiaSharp/pull/5879">#5879</a>)</li>
+<li><strong>Signed WPF dependencies on .NET Framework</strong> — The strong-named net462 and net48 WPF assemblies now use signed GLWpfControl 3.3.1 with matching OpenTK 3.3.3. Modern .NET WPF assemblies retain their existing unsigned identity. (<a href="https://github.com/dotnet/SkiaSharp/pull/5950">#5950</a>)</li>
+<li><strong>Blazor package compatibility with .NET 10 SDKs</strong> — Keeps the static-web-assets package layout readable by .NET 10 SDKs when built with .NET 11, avoiding MSB4019 failures from missing imported build props. (<a href="https://github.com/dotnet/SkiaSharp/pull/5875">#5875</a>)</li>
+<li><strong>Working package and diagnostic documentation links</strong> — Package README links use the dotnet repository and Pages host after the repository transfer. The SKIA4001 diagnostic uses a stable redirect for its help link so future documentation moves do not require another assembly update. (<a href="https://github.com/dotnet/SkiaSharp/pull/6019">#6019</a>, <a href="https://github.com/dotnet/SkiaSharp/pull/6070">#6070</a>)</li>
+</ul>
+<h2 id="lifecycle--internals">Lifecycle &amp; Internals</h2>
+<ul>
+<li><strong>Lighter bitmap and pixmap metadata reads</strong> — SKBitmap and SKPixmap scalar getters and pixel helpers avoid creating or looking up unused managed SKColorSpace wrappers. Unused native color-space references are released; Info, ColorSpace and the native ABI retain their existing behavior. — ❤️ <a href="https://github.com/charlesroddie">@charlesroddie</a> (<a href="https://github.com/dotnet/SkiaSharp/pull/5985">#5985</a>)</li>
+</ul>
+<h2 id="security">Security</h2>
+<ul>
+<li><strong>Refreshed bundled native dependencies</strong> — Updates brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59, zlib to 1.4 and FreeType to 2.15.0. ANGLE moves to chromium/8195 with its own zlib updated to 1.4. Native HarfBuzz remains at 15.0.0; its new package revision does not indicate an engine upgrade. (<a href="https://github.com/dotnet/SkiaSharp/pull/5909">#5909</a>, <a href="https://github.com/dotnet/SkiaSharp/pull/5966">#5966</a>)</li>
+</ul>
+<h2 id="community-contributors-">Community Contributors ❤️</h2>
+<p>Thank you to everyone who contributed to this release!</p>
+<table>
+<thead>
+<tr>
+<th>Contributor</th>
+<th>Contributions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/charlesroddie">@charlesroddie</a></td>
+<td>Reduced color-space wrapper overhead in bitmap and pixmap metadata reads. (<a href="https://github.com/dotnet/SkiaSharp/pull/5985">#5985</a>)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FoggyFinder">@FoggyFinder</a></td>
+<td>Added modern .NET UWP drawing controls, native integration and a packaged CPU/GPU sample. (<a href="https://github.com/dotnet/SkiaSharp/pull/4540">#4540</a>)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><small class="text-body-secondary">Release notes generated on 2026-12-19 at 06:08 UTC.</small></p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/dotnet/SkiaSharp/blob/main/documentation/docfx/releases/4.160.0-unreleased.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          main · main · de854dd
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
