@@ -7,7 +7,6 @@ import os
 import re
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
@@ -42,11 +41,10 @@ def previously_uploaded(skia, companion):
     """Cover the gap between a successful upload and the aw-data push."""
     repo = os.environ["GITHUB_REPOSITORY"]
     title = f"Skia review {skia}-{companion}"
-    since = (datetime.now(timezone.utc) - timedelta(days=14)).strftime("%Y-%m-%d")
     runs = json.loads(subprocess.check_output(
         ["gh", "api", "--method", "GET",
          f"repos/{repo}/actions/workflows/review-skia-sync.lock.yml/runs",
-         "-f", "branch=main", "-f", "status=success", "-f", f"created=>={since}",
+         "-f", "branch=main", "-f", "status=success",
          "-f", "per_page=100", "--paginate", "--slurp"], text=True,
     ))
     for page in runs:

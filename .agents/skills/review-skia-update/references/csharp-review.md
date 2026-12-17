@@ -16,7 +16,8 @@ with file lists, diffs, and categories (added/removed/changed). Your job is to:
 - Never ignore deletions: a removed public wrapper or test is an ABI or coverage
   regression until the summary explains it
 - **Whitespace-only changes** — not worth reviewing
-- **Comment-only changes** — unless they document a behavioral change
+- **Comment-only changes** — unless they change `///` XML documentation or
+  document a behavioral change
 
 ## What to Review
 

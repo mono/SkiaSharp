@@ -10,7 +10,7 @@ from urllib.request import urlopen
 SHA = re.compile(r"[a-f0-9]{40}")
 NUMBER = re.compile(r"[1-9][0-9]*")
 TRUSTED_BASE = re.compile(r"main|release/[0-9]+\.[0-9]+\.x")
-SYNC_BRANCH = re.compile(r"skia-sync/(?:m[0-9]+|release-[0-9]+\.[0-9]+\.x)")
+SYNC_BRANCH = re.compile(r"skia-sync/(?:main|m[0-9]+|release-[0-9]+\.[0-9]+\.x)")
 UPSTREAM_REF = re.compile(r"main|chrome/m[0-9]+")
 GROUPS = ("added", "removed", "changed")
 MARKS = {"added": "+", "removed": "-", "changed": "~"}
