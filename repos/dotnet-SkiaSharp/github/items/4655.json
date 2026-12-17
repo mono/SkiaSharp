@@ -45,5 +45,73 @@
       "state": "APPROVED",
       "submittedAt": "2026-11-25T13:17:11"
     }
-  ]
+  ],
+  "engagement": {
+    "syncedAt": "2026-12-17T13:33:49.1319239Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 5182370847,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-pr-artifacts --\u003E\n### \uD83D\uDCE6 Try the packages from this PR\n\n\u003E [!WARNING]\n\u003E Do not run these scripts without first reviewing the code in this PR.\n\n**Step 1 \u2014 Download the packages**\n\n*bash / macOS / Linux:*\n\u0060\u0060\u0060bash\ncurl -fsSL https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.sh | bash -s -- 4655\n\u0060\u0060\u0060\n\n*PowerShell / Windows:*\n\u0060\u0060\u0060powershell\niex \u0022\u0026 { $(irm https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 4655\u0022\n\u0060\u0060\u0060\n\n**Step 2 \u2014 Add the local NuGet source**\n\n\u0060\u0060\u0060bash\ndotnet nuget add source ~/.skiasharp/hives/pr-4655/packages --name skiasharp-pr-4655\n\u0060\u0060\u0060\n\n\u003Cdetails\u003E\n\u003Csummary\u003EMore options\u003C/summary\u003E\n\n| Option | Description |\n|--------|-------------|\n| \u0060--successful-only\u0060 / \u0060-SuccessfulOnly\u0060 | Only use successful builds |\n| \u0060--force\u0060 / \u0060-Force\u0060 | Overwrite previously downloaded packages |\n| \u0060--list\u0060 / \u0060-List\u0060 | List available artifacts without downloading |\n| \u0060--build-id ID\u0060 / \u0060-BuildId ID\u0060 | Download from a specific build |\n\nOr download manually from [Azure Pipelines](https://dev.azure.com/dnceng-public/public/_build?definitionId=345\u0026_a=summary) \u2014 look for the \u0060nuget\u0060 artifact on the build for this PR.\n\n**Remove the source when you\u0027re done:**\n\n\u0060\u0060\u0060bash\ndotnet nuget remove source skiasharp-pr-4655\n\u0060\u0060\u0060\n\n\u003C/details\u003E",
+        "createdAt": "2026-08-04T17:20:01",
+        "reactions": []
+      },
+      {
+        "id": 5182374732,
+        "author": "dotnet-policy-service[bot]",
+        "body": "Hey there @@ramezgerges! Thank you so much for your PR! Someone from the team will get assigned to your PR shortly and we\u0027ll get it reviewed.\n\u003C!-- Policy app identification https://img.shields.io/static/v1?label=PullRequestIssueManagement. --\u003E",
+        "createdAt": "2026-08-04T17:20:19",
+        "reactions": []
+      },
+      {
+        "id": 5205833977,
+        "author": "mattleibow",
+        "body": "/azp run ",
+        "createdAt": "2026-08-06T14:12:57",
+        "reactions": []
+      },
+      {
+        "id": 5205835242,
+        "author": "azure-pipelines[bot]",
+        "body": "\u003Csamp\u003E\nAzure Pipelines will not run the associated pipelines, because the pull request was updated after the run command was issued. Review the pull request again and issue a new run command.\u003Cbr\u003E\r\n\n\u003C/samp\u003E",
+        "createdAt": "2026-08-06T14:13:03",
+        "reactions": []
+      },
+      {
+        "id": 5245623780,
+        "author": "azure-pipelines[bot]",
+        "body": "\u003Csamp\u003E\nAzure Pipelines will not run the associated pipelines, because the pull request was updated after the run command was issued. Review the pull request again and issue a new run command.\u003Cbr\u003E\r\n\n\u003C/samp\u003E",
+        "createdAt": "2026-08-10T20:31:13",
+        "reactions": []
+      },
+      {
+        "id": 6997823229,
+        "author": "mattleibow",
+        "body": "@dalexsoto review",
+        "createdAt": "2026-11-19T02:28:24",
+        "reactions": [
+          {
+            "user": "dalexsoto",
+            "content": "eyes",
+            "createdAt": "2026-12-17T13:33:48.5245494Z"
+          }
+        ]
+      },
+      {
+        "id": 6997891425,
+        "author": "mattleibow",
+        "body": "And this \u0022preserve ABI\u0022 nonsense from Copilot has basically made me ashamed to say I use AI. ABI compatible with who Mr AI????",
+        "createdAt": "2026-11-19T02:32:47",
+        "reactions": []
+      },
+      {
+        "id": 7051007206,
+        "author": "ramezgerges",
+        "body": "@mattleibow, \u006017b5534b0c\u0060 reintroduces your first review finding. The device-lost \u0060GCHandle\u0060 lived on the backend context again and was freed by the \u0060DeviceLost\u0060 setter and by the backend\u0027s \u0060Dispose\u0060/finalizer, while \u0060GrVkGpu\u0060 (Ganesh) and \u0060VulkanSharedContext\u0060 (Graphite) still hold the raw pointer. On Graphite, the handle also moved into the first context, so a second context created from the same backend had no handler.\n\n165e310187 keeps your simplification (no \u0060_v2\u0060 structs, \u0060DeviceLost\u0060 stays a plain property) and moves the handle out of the backend:\n\n- \u0060CreateVulkan\u0060 allocates one handle per context and frees it only if creation fails.\n- Otherwise the handle is intentionally never freed. Skia gives no signal when the last native holder goes away, and Graphite\u0027s \u0060VulkanSharedContext\u0060 is shared with every \u0060Recorder\u0060, which can outlive the context, so no managed owner knows when freeing is safe. The \u0060DeviceLost\u0060 remarks say so and ask callers to keep the handler lightweight.\n- New tests for both backends create a context, clear the handler, dispose and collect the backend, then simulate device loss and assert the handler still fires once.\n\nThe Debug \u0060GCHandleProxy\u0060 check in \u0060GarbageCleanupFixture\u0060 doesn\u0027t see the leak, because it is an assembly fixture of \u0060SkiaSharp.Tests\u0060 and the device-lost tests live in \u0060SkiaSharp.Vulkan.Tests\u0060. A device-lost test added to \u0060tests/Tests/\u0060 would trip it.\n",
+        "createdAt": "2026-11-20T21:26:04",
+        "reactions": []
+      }
+    ]
+  }
 }

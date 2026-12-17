@@ -40,5 +40,189 @@
   "updatedAt": "2026-11-26T08:45:19",
   "closedAt": "2026-09-30T05:42:29",
   "commentCount": 18,
-  "reactionCount": 1
+  "reactionCount": 1,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:33:27.8084847Z",
+    "reactions": [
+      {
+        "user": "jswolf19",
+        "content": "\u002B1",
+        "createdAt": "2026-12-17T13:33:27.808491Z"
+      }
+    ],
+    "comments": [
+      {
+        "id": 4921908518,
+        "author": "jswolf19",
+        "body": "I may be seeing the same underlying issue in 4.148.0.\n\nEnvironment:\n- Linux container\n- Same base container image for both tests including 2 fonts installed under /usr/share/fonts/truetype\n- Only the published .NET application contents differ\n- SkiaSharp \u002B SkiaSharp.NativeAssets.Linux.NoDependencies (with matching package versions)\n\n3.119.4:\n- SKFontManager.Default.FontFamilyCount = 2\n- Fonts are discovered\n- Text renders correctly without explicitly loading a font\n\n4.148.0:\n- SKFontManager.Default.FontFamilyCount = 1\n- The single family name is empty (\u0022\u0022)\n- Text does not render when relying on default/family-based font resolution\n- SKTypeface.FromFile(\u0022/usr/share/fonts/.../*.ttf\u0022) does work as expected",
+        "createdAt": "2026-07-09T05:38:33",
+        "reactions": [
+          {
+            "user": "dmitryvhf",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:23.6111507Z"
+          }
+        ]
+      },
+      {
+        "id": 4942043828,
+        "author": "bozhaohui",
+        "body": "I had the same problem too.",
+        "createdAt": "2026-07-11T03:29:00",
+        "reactions": [
+          {
+            "user": "dmitryvhf",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:23.8976956Z"
+          },
+          {
+            "user": "wlnjtan",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:23.8977066Z"
+          }
+        ]
+      },
+      {
+        "id": 5223557810,
+        "author": "mattleibow",
+        "body": "@ramezgerges can you have a look at this one and see what the issue could be?",
+        "createdAt": "2026-08-08T00:32:47",
+        "reactions": [
+          {
+            "user": "dmitryvhf",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:24.107543Z"
+          },
+          {
+            "user": "ramezgerges",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:24.1075433Z"
+          }
+        ]
+      },
+      {
+        "id": 5359109892,
+        "author": "davgia",
+        "body": "Any update? I encountered the same problem and I cannot update skiasharp without regression.\n\nI\u0027m on \u0060mcr.microsoft.com/dotnet/aspnet:10.0-alpine\u0060. \n\nand I install fonts via:\n\n\u0060\u0060\u0060 sh\nRUN apk add --no-cache fontconfig msttcorefonts \u0026\u0026 fc-cache -f -v\n\u0060\u0060\u0060\n\nThe code creates a SKFont instance from the family name, size and boldness. If I try to load Arial Bold it returns empty. If this is the expected behaviour, how should we handle this?\n\nThanks!\n",
+        "createdAt": "2026-08-20T17:00:34",
+        "reactions": [
+          {
+            "user": "dmitryvhf",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:24.3417187Z"
+          }
+        ]
+      },
+      {
+        "id": 5526242969,
+        "author": "dmitryvhf",
+        "body": "@mattleibow possible found problem  - SkiaSharp.NativeAssets.Linux.NoDependencies\n\nMy main app use 4 library: *SkiaSharp*, *SkiaSharp.HarfBuzz*, *SkiaSharp.NativeAssets.Linux.NoDependencies*, *HarfBuzzSharp.NativeAssets.Linux*.\n\nHow i found problem solve. I created simple console test app and this works. One diff - one library.\n\nSkiaSharp.NativeAssets.Linux.NoDependencies -\u003E SkiaSharp.NativeAssets.Linux\nWill be testing on real Unix server.",
+        "createdAt": "2026-09-03T13:06:03",
+        "reactions": []
+      },
+      {
+        "id": 5537108891,
+        "author": "dmitryvhf",
+        "body": "@jswolf19 , @bozhaohui , @davgia my problem solved.\nI changed reference \u0022**SkiaSharp.NativeAssets.Linux.NoDependencies**\u0022 to \u0022**SkiaSharp.NativeAssets.Linux**\u0022.\n\nCheck this variant. I want to close issue.",
+        "createdAt": "2026-09-04T07:18:47",
+        "reactions": []
+      },
+      {
+        "id": 5537727478,
+        "author": "jswolf19",
+        "body": "\u003E I changed reference \u0022**SkiaSharp.NativeAssets.Linux.NoDependencies**\u0022 to \u0022**SkiaSharp.NativeAssets.Linux**\u0022.\n\n@dmitryvhf I think this just means you must have the dependencies available in the runtime environment (i.e. install them separately). If that is the case, I don\u0027t think I would consider that a solution to the problem, although it might help narrow down why the problem is occurring.",
+        "createdAt": "2026-09-04T08:18:13",
+        "reactions": []
+      },
+      {
+        "id": 5569545325,
+        "author": "jswolf19",
+        "body": "In skia m119 [\u0060skia/src/c/sk_typeface.cpp\u0060](https://github.com/mono/skia/blob/7dbfc07dd33181f84e0958afb7ee805c6c769f0b/src/c/sk_typeface.cpp#L133) uses \u0060SkFontMgr::MakeDefault()\u0060 which delegates to some \u0060SkFontMgr::Factory()\u0060, which have all been removed.\n\nThere are multiple definitions of \u0060SkFontMgr::Factory()\u0060, and a build script likely chooses which one is actually used, but one such factory is [\u0060skia/src/ports/skFontMgr_custom_directory_factory.cpp\u0060](https://github.com/mono/skia/blob/7dbfc07dd33181f84e0958afb7ee805c6c769f0b/src/ports/SkFontMgr_custom_directory_factory.cpp), which creates a font manager that loads fonts from /System/Library/Fonts on a mac or /usr/share/fonts on linux. My guess is that this was the default when using the Linux.NoDependencies library for v3.119.4 and previous.\n\nFrom m148, this [no longer appears to be the case](https://github.com/mono/skia/blob/1a155bae3ac86db6d3efbd996f00e774b6a7b722/src/c/sk_typeface.cpp#L173-L189), with a font manager that returns an empty typeface likely being the new default.\n\n@mattleibow\nIf this is \u0022expected\u0022 after updating to SkiaSharp 4.x, and there is documentation to the effect, then this is a non-issue/rtfm. If it does not already exist, it would also be nice to have documentation of how to replace the default font manager with one that works as the v3 default font manager did, if this is something that is possible to do. I could probably contribute such documentation once I know how to do it myself.",
+        "createdAt": "2026-09-07T10:53:57",
+        "reactions": []
+      },
+      {
+        "id": 5570232825,
+        "author": "dmitryvhf",
+        "body": "\u003EFrom m148, this [no longer appears to be the case](https://github.com/mono/skia/blob/1a155bae3ac86db6d3efbd996f00e774b6a7b722/src/c/sk_typeface.cpp#L173-L189), with a font manager that returns an empty typeface likely being the new default.\n\nInterested.\nBut do you changed reference (without NoDependencies)? Helped?\n",
+        "createdAt": "2026-09-07T11:54:29",
+        "reactions": []
+      },
+      {
+        "id": 5576727048,
+        "author": "jswolf19",
+        "body": "@dmitryvhf If I change the reference, then I get:\n\n\u003E System.TypeInitializationException: The type initializer for \u0027SkiaSharp.SkiaApi\u0027 threw an exception.\n\u003E  ---\u003E System.DllNotFoundException: Unable to load shared library \u0027libSkiaSharp\u0027 or one of its dependencies. In order to help diagnose loading problems, consider using a tool like strace. If you\u0027re using glibc, consider setting the LD_DEBUG environment variable:\n\u003E libfontconfig.so.1: cannot open shared object file: No such file or directory\n\u003E ...\n\nSince I don\u0027t have fontconfig installed in my container, I believe this is the expected result.",
+        "createdAt": "2026-09-07T23:31:20",
+        "reactions": []
+      },
+      {
+        "id": 5582828085,
+        "author": "dmitryvhf",
+        "body": "\u003E [@dmitryvhf](https://github.com/dmitryvhf) If I change the reference, then I get:\n\u003E \n\u003E \u003E System.TypeInitializationException: The type initializer for \u0027SkiaSharp.SkiaApi\u0027 threw an exception.\n\u003E \u003E ---\u003E System.DllNotFoundException: Unable to load shared library \u0027libSkiaSharp\u0027 or one of its dependencies. In order to help diagnose loading problems, consider using a tool like strace. If you\u0027re using glibc, consider setting the LD_DEBUG environment variable:\n\u003E \u003E libfontconfig.so.1: cannot open shared object file: No such file or directory\n\u003E \u003E ...\n\u003E \n\u003E Since I don\u0027t have fontconfig installed in my container, I believe this is the expected result.\n\nYou are principialy dont wanted to install fontconfig? Your Linux very clean, without additional packages? Because fontconfig installed commonly in endpoints.\n\nSo, check install both references - \u0022SkiaSharp.NativeAssets.Linux\u0022, \u0022SkiaSharp.NativeAssets.Linux.NoDependencies\u0022. Possible NoDependencies have problem with missing interface or implementation, what exists in other package.",
+        "createdAt": "2026-09-08T09:37:15",
+        "reactions": []
+      },
+      {
+        "id": 5583389540,
+        "author": "jswolf19",
+        "body": "@dmitryvhf If it ends up being the easiest workaround, then I may install fontconfig in my container, but that\u0027s one more issue for maintanence that I don\u0027t currently have with SkiaSharp 3.x.\n\nMore to the point, though, anyone using \u0022SkiaSharp.NativeAssets.Linux.NoDependencies\u0022 has the possibility of encountering this problem, and there may be someone who cannot add fontconfig for some reason.\n\nIn any case, my opinion is that it should either be considered a bug to be fixed to work as before, or the breaking change should be documented (if not already somewhere) and ideally have a documented workaround/migration that allows existing code using NoDependencies to work with only some additional setup code to register a custom default font manager (as opposed to going through the code looking for all font usages that need changing). This is especially because SkiaSharp uses this default in several places internally which may not be obvious at the api call site.",
+        "createdAt": "2026-09-08T10:07:47",
+        "reactions": [
+          {
+            "user": "davgia",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:26.3425985Z"
+          }
+        ]
+      },
+      {
+        "id": 5584950141,
+        "author": "dmitryvhf",
+        "body": "\u003E More to the point, though, anyone using \u0022SkiaSharp.NativeAssets.Linux.NoDependencies\u0022 has the possibility of encountering this problem, and there may be someone who cannot add fontconfig for some reason.\n\nYou are right. But this variant only for checking. If both libraries fix problem, so this is solve too.\nI mean variant - use both libraries, without install \u0022fontconfig\u0022.",
+        "createdAt": "2026-09-08T12:13:44",
+        "reactions": []
+      },
+      {
+        "id": 5585721830,
+        "author": "jswolf19",
+        "body": "@dmitryvhf I don\u0027t think using both nuget packages will do anything interesting, as they both just provide the libSkiaSharp library built with different options enabled/disabled. So either there would be an error, or one would \u0022win\u0022 depending on the order that they copy their version of the library to the execution environment. NoDependencies [just adds some extra options](https://github.com/mono/SkiaSharp/blob/11ec0df0cc6b03042ef78e06302c76802cfe972c/native/linuxnodeps/build.cake#L9-L12) to the linux build script, namely \u0060skia_use_fontconfig=false\u0060 to avoid taking a dependency on fontconfig.",
+        "createdAt": "2026-09-08T13:14:56",
+        "reactions": []
+      },
+      {
+        "id": 5587241115,
+        "author": "dmitryvhf",
+        "body": "\u003E [@dmitryvhf](https://github.com/dmitryvhf) I don\u0027t think using both nuget packages will do anything interesting, as they both just provide the libSkiaSharp library built with different options enabled/disabled. So either there would be an error, or one would \u0022win\u0022 depending on the order that they copy their version of the library to the execution environment. NoDependencies [just adds some extra options](https://github.com/mono/SkiaSharp/blob/11ec0df0cc6b03042ef78e06302c76802cfe972c/native/linuxnodeps/build.cake#L9-L12) to the linux build script, namely \u0060skia_use_fontconfig=false\u0060 to avoid taking a dependency on fontconfig.\n\nI just to find other resolve for this problem.\n\nYep! As you told - \u0022one would \u0022win\u0022 depending on the order that they copy their version of the library to the execution environment.\u0022\nAnd i hope what\n- .Linux.NoDependencies add no-fontconfig support\n- and .Linux correct implementation for reading font methods\n\nI may to tell what we have different problems. But previous version libraries works ok. What changed? I think only owners can explain it.",
+        "createdAt": "2026-09-08T15:02:04",
+        "reactions": []
+      },
+      {
+        "id": 5629503651,
+        "author": "jswolf19",
+        "body": "@dmitryvhf I don\u0027t think we have the same exact symptoms, but I think the underlying cause (the implementation of the default font manager in a linux environment when using SkiaSharp.NativeAssets.Linux.NoDependencies has changed) is the same. Since you are able to use  SkiaSharp.NativeAssets.Linux, that is a workaround available to you to solve your problem, but that does not fix what caused your (or my) problem.",
+        "createdAt": "2026-09-11T04:30:33",
+        "reactions": []
+      },
+      {
+        "id": 5710334410,
+        "author": "dmitryvhf",
+        "body": "@ramezgerges , Awesome! We waiting future update. Thanks for working!\n\n@mattleibow , found issues with FromFamilyName. One from it https://github.com/mono/SkiaSharp/issues/1058\n",
+        "createdAt": "2026-09-17T06:56:12",
+        "reactions": []
+      },
+      {
+        "id": 7186738067,
+        "author": "jswolf19",
+        "body": "I have confirmed that the directory loading from /usr/share/fonts/ has been restored as the default in 4.156.2 and 4.157.0.\n\nIt does not appear to have been included in 4.155.2 and earlier versions (4.155.2, 4.154.1, and 4.151.6 tested).\n\nThe relevant commit appears to be 7570c5e, which is included in 4.156.0 and above (including 4.156.0 prereleases)",
+        "createdAt": "2026-11-26T08:33:27",
+        "reactions": [
+          {
+            "user": "dmitryvhf",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:27.7583168Z"
+          }
+        ]
+      }
+    ]
+  }
 }

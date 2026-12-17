@@ -44,5 +44,45 @@
   "updatedAt": "2026-11-27T20:07:09",
   "closedAt": "2026-11-21T19:30:56",
   "commentCount": 4,
-  "reactionCount": 1
+  "reactionCount": 1,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:32:09.4062152Z",
+    "reactions": [
+      {
+        "user": "rgroenewoudt",
+        "content": "\u002B1",
+        "createdAt": "2026-12-17T13:32:09.4062235Z"
+      }
+    ],
+    "comments": [
+      {
+        "id": 6916976458,
+        "author": "rgroenewoudt",
+        "body": "We are running into the same issue.",
+        "createdAt": "2026-11-16T12:53:59",
+        "reactions": []
+      },
+      {
+        "id": 6972872375,
+        "author": "tmaroye",
+        "body": "Still reproduces on the **stable** releases **4.156.1** and **4.157.0** (not only 4.156.0-rc.1).\n\nSame repro as above (lazy \u0060SKImage.FromEncodedData\u0060 drawn on an \u0060SKDocument.CreatePdf\u0060 canvas), \u0060net10.0\u0060 console app with \u0060SkiaSharp\u0060 \u002B \u0060SkiaSharp.NativeAssets.Win32\u0060, Windows 11 x64:\n\n| Version | Lazy image on PDF canvas | Same image after \u0060ToRasterImage(true)\u0060 |\n|---|---|---|\n| 4.155.1 | OK (1346 bytes) | OK |\n| 4.156.1 | \u00600xC0000005\u0060 | OK |\n| 4.157.0 | \u00600xC0000005\u0060 | OK |\n\nIt is not specific to \u0060DrawImage\u0060: a lazy image used as a shader (\u0060image.ToShader(SKShaderTileMode.Repeat, SKShaderTileMode.Repeat, matrix)\u0060 then \u0060canvas.DrawRect(rect, paint)\u0060) crashes the same way inside \u0060sk_canvas_draw_rect\u0060, for \u0060Repeat\u0060 and \u0060Clamp\u0060 alike, with or without \u0060SKBlendMode.Multiply\u0060. The same draws on a raster \u0060SKSurface\u0060 are fine.\n\nThis blocks us from upgrading past 4.155.1.\n",
+        "createdAt": "2026-11-18T08:11:08",
+        "reactions": []
+      },
+      {
+        "id": 6974433663,
+        "author": "SolidRockProgrammer",
+        "body": "Also reproduces on the newest previews, and it is Windows-only.\n\nSame repro (lazy \u0060SKImage.FromEncodedData\u0060 drawn onto an \u0060SKDocument.CreatePdf\u0060 page canvas), \u0060net10.0\u0060 console, each mode run in its own process in CI on Windows 11 x64 and Linux x64 (2026-11-17):\n\n| SkiaSharp | Windows: lazy to PDF | Windows: raster to PDF | Windows: lazy to raster surface | Linux x64: all three |\n|---|---|---|---|---|\n| 3.119.4 | ok | ok | ok | ok |\n| 4.156.1 | **crash** | ok | ok | ok |\n| 4.157.0-rc.2.26563.19 | **crash** | ok | ok | ok |\n| 4.158.0-preview.3.26563.17 | **crash** | ok | ok | ok |\n| 4.159.0-preview.1.26563.22 | **crash** | ok | ok | ok |\n\n- Linux x64 (\u0060SkiaSharp.NativeAssets.Linux\u0060) never crashes on any of these versions, so it looks specific to the win-x64 native build.\n- Passing \u0060SKSamplingOptions\u0060 to \u0060DrawImage\u0060 makes no difference, and \u0060DrawBitmap\u0060 into the PDF is fine.\n- Workaround we use: \u0060.ToRasterImage(true)\u0060 before drawing into a PDF.\n",
+        "createdAt": "2026-11-18T09:26:38",
+        "reactions": []
+      },
+      {
+        "id": 7227192336,
+        "author": "tmaroye",
+        "body": "For anyone tracking this: the stable **4.158.0** (released 2026-11-27) still crashes on Windows. Our test host dies with the same access violation as soon as an image is drawn on an \u0060SKDocument.CreatePdf\u0060 canvas. Windows 11 x64, \u0060net10.0\u0060.\n\nAs far as I can tell, 4.158.0 does not include the fix. Comparing tags on GitHub, \u0060v4.158.0\u0060 is behind #5827 (commit 0cd43f16), while \u0060v4.159.0-rc.2\u0060 includes it. The 4.155 branch (4.155.3) still works.\n\nCould you confirm whether the fix will be in 4.159.0, or whether it will be backported to a 4.158.x release?\n",
+        "createdAt": "2026-11-27T20:07:08",
+        "reactions": []
+      }
+    ]
+  }
 }

@@ -52,5 +52,59 @@
       "state": "APPROVED",
       "submittedAt": "2026-11-21T19:30:41"
     }
-  ]
+  ],
+  "engagement": {
+    "syncedAt": "2026-12-17T13:32:06.721179Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 6975563834,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-pr-artifacts --\u003E\n### \uD83D\uDCE6 Try the packages from this PR\n\n\u003E [!WARNING]\n\u003E Do not run these scripts without first reviewing the code in this PR.\n\n**Step 1 \u2014 Download the packages**\n\n*bash / macOS / Linux:*\n\u0060\u0060\u0060bash\ncurl -fsSL https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.sh | bash -s -- 5827\n\u0060\u0060\u0060\n\n*PowerShell / Windows:*\n\u0060\u0060\u0060powershell\niex \u0022\u0026 { $(irm https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 5827\u0022\n\u0060\u0060\u0060\n\n**Step 2 \u2014 Add the local NuGet source**\n\n\u0060\u0060\u0060bash\ndotnet nuget add source ~/.skiasharp/hives/pr-5827/packages --name skiasharp-pr-5827\n\u0060\u0060\u0060\n\n\u003Cdetails\u003E\n\u003Csummary\u003EMore options\u003C/summary\u003E\n\n| Option | Description |\n|--------|-------------|\n| \u0060--successful-only\u0060 / \u0060-SuccessfulOnly\u0060 | Only use successful builds |\n| \u0060--force\u0060 / \u0060-Force\u0060 | Overwrite previously downloaded packages |\n| \u0060--list\u0060 / \u0060-List\u0060 | List available artifacts without downloading |\n| \u0060--build-id ID\u0060 / \u0060-BuildId ID\u0060 | Download from a specific build |\n\nOr download manually from [Azure Pipelines](https://dev.azure.com/dnceng-public/public/_build?definitionId=345\u0026_a=summary) \u2014 look for the \u0060nuget\u0060 artifact on the build for this PR.\n\n**Remove the source when you\u0027re done:**\n\n\u0060\u0060\u0060bash\ndotnet nuget remove source skiasharp-pr-5827\n\u0060\u0060\u0060\n\n\u003C/details\u003E",
+        "createdAt": "2026-11-18T10:16:19",
+        "reactions": []
+      },
+      {
+        "id": 6975569959,
+        "author": "dotnet-policy-service[bot]",
+        "body": "Hey there @SimonCropp! Thank you so much for your PR! Someone from the team will get assigned to your PR shortly and we\u0027ll get it reviewed.\n\u003C!-- Policy app identification https://img.shields.io/static/v1?label=PullRequestIssueManagement. --\u003E",
+        "createdAt": "2026-11-18T10:16:35",
+        "reactions": []
+      },
+      {
+        "id": 6975852123,
+        "author": "mattleibow",
+        "body": "I assume this will need to be backported to 156\u002B\n\nBut, does this affect harfbuzzsharp?",
+        "createdAt": "2026-11-18T10:28:55",
+        "reactions": []
+      },
+      {
+        "id": 7032196120,
+        "author": "mattleibow",
+        "body": "@dalexsoto review ",
+        "createdAt": "2026-11-20T06:22:51",
+        "reactions": [
+          {
+            "user": "dalexsoto",
+            "content": "eyes",
+            "createdAt": "2026-12-17T13:32:06.1049467Z"
+          }
+        ]
+      },
+      {
+        "id": 7251613270,
+        "author": "mattleibow",
+        "body": "/backport release/4.158.x",
+        "createdAt": "2026-11-29T06:02:48",
+        "reactions": []
+      },
+      {
+        "id": 7251614496,
+        "author": "github-actions[bot]",
+        "body": "Started backporting to \u0060release/4.158.x\u0060 ([link to workflow run](https://github.com/mono/SkiaSharp/actions/runs/46231728888))",
+        "createdAt": "2026-11-29T06:02:55",
+        "reactions": []
+      }
+    ]
+  }
 }

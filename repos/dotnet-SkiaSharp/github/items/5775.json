@@ -40,5 +40,52 @@
       "state": "APPROVED",
       "submittedAt": "2026-11-26T23:29:45"
     }
-  ]
+  ],
+  "engagement": {
+    "syncedAt": "2026-12-17T13:33:17.9498627Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 6931165564,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-pr-artifacts --\u003E\n### \uD83D\uDCE6 Try the packages from this PR\n\n\u003E [!WARNING]\n\u003E Do not run these scripts without first reviewing the code in this PR.\n\n**Step 1 \u2014 Download the packages**\n\n*bash / macOS / Linux:*\n\u0060\u0060\u0060bash\ncurl -fsSL https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.sh | bash -s -- 5775\n\u0060\u0060\u0060\n\n*PowerShell / Windows:*\n\u0060\u0060\u0060powershell\niex \u0022\u0026 { $(irm https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 5775\u0022\n\u0060\u0060\u0060\n\n**Step 2 \u2014 Add the local NuGet source**\n\n\u0060\u0060\u0060bash\ndotnet nuget add source ~/.skiasharp/hives/pr-5775/packages --name skiasharp-pr-5775\n\u0060\u0060\u0060\n\n\u003Cdetails\u003E\n\u003Csummary\u003EMore options\u003C/summary\u003E\n\n| Option | Description |\n|--------|-------------|\n| \u0060--successful-only\u0060 / \u0060-SuccessfulOnly\u0060 | Only use successful builds |\n| \u0060--force\u0060 / \u0060-Force\u0060 | Overwrite previously downloaded packages |\n| \u0060--list\u0060 / \u0060-List\u0060 | List available artifacts without downloading |\n| \u0060--build-id ID\u0060 / \u0060-BuildId ID\u0060 | Download from a specific build |\n\nOr download manually from [Azure Pipelines](https://dev.azure.com/dnceng-public/public/_build?definitionId=345\u0026_a=summary) \u2014 look for the \u0060nuget\u0060 artifact on the build for this PR.\n\n**Remove the source when you\u0027re done:**\n\n\u0060\u0060\u0060bash\ndotnet nuget remove source skiasharp-pr-5775\n\u0060\u0060\u0060\n\n\u003C/details\u003E",
+        "createdAt": "2026-11-16T22:22:31",
+        "reactions": []
+      },
+      {
+        "id": 6931171062,
+        "author": "dotnet-policy-service[bot]",
+        "body": "Hey there @ramezgerges! Thank you so much for your PR! Someone from the team will get assigned to your PR shortly and we\u0027ll get it reviewed.\n\u003C!-- Policy app identification https://img.shields.io/static/v1?label=PullRequestIssueManagement. --\u003E",
+        "createdAt": "2026-11-16T22:22:47",
+        "reactions": []
+      },
+      {
+        "id": 6959557097,
+        "author": "mattleibow",
+        "body": "@dalexsoto review",
+        "createdAt": "2026-11-17T20:08:58",
+        "reactions": [
+          {
+            "user": "dalexsoto",
+            "content": "eyes",
+            "createdAt": "2026-12-17T13:33:17.2225958Z"
+          }
+        ]
+      },
+      {
+        "id": 7051226433,
+        "author": "ramezgerges",
+        "body": "@dalexsoto Checked: Uno.Sdk 7.0.22 pins Uno.WinUI to exactly 7.0.65, the same version \u0060SkiaSharp.Views.Uno.WinUI\u0060 references, so the samples have no downgrade and no NU1605.",
+        "createdAt": "2026-11-20T21:37:45",
+        "reactions": []
+      },
+      {
+        "id": 7164320601,
+        "author": "dalexsoto",
+        "body": "In response to [@mattleibow\u0027s request](https://github.com/mono/SkiaSharp/pull/5775#issuecomment-6959557097): The Uno.Sdk 7.0.22 / Uno.WinUI 7.0.65 pins match independently verified SDK metadata. One reviewer coverage gap remains: I have not verified the targets that map UnoFeatures \u0060Skia\u0060 to implicit package references in Uno.Sdk 7.0.22 versus dev.79, including their interaction with the samples\u0027 in-repo ProjectReferences. \u0060unoplatform/uno.templates@a40be220/src/Uno.Sdk/targets\u0060 returned HTTP 404; the source search returned no matches and the API helper stopped at its code-search rate-limit reserve. This is a reviewer coverage gap, not a defect identified in this PR. I am retaining the completed five-file review and source evidence to continue from this exact point.\n\n\u003C!-- pr-review-monitor:deferral:95faccbd0522cc8e80bba778c4f55e73499862ceb0780c29bb34c0fdabd99cd9 --\u003E",
+        "createdAt": "2026-11-25T13:48:33",
+        "reactions": []
+      }
+    ]
+  }
 }

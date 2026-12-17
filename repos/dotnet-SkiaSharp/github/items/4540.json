@@ -76,5 +76,260 @@
       "state": "APPROVED",
       "submittedAt": "2026-11-13T08:03:45"
     }
-  ]
+  ],
+  "engagement": {
+    "syncedAt": "2026-12-17T13:33:38.5394766Z",
+    "reactions": [
+      {
+        "user": "charlesroddie",
+        "content": "heart",
+        "createdAt": "2026-12-17T13:33:38.5394828Z"
+      }
+    ],
+    "comments": [
+      {
+        "id": 5074723852,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-pr-artifacts --\u003E\n### \uD83D\uDCE6 Try the packages from this PR\n\n\u003E [!WARNING]\n\u003E Do not run these scripts without first reviewing the code in this PR.\n\n**Step 1 \u2014 Download the packages**\n\n*bash / macOS / Linux:*\n\u0060\u0060\u0060bash\ncurl -fsSL https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.sh | bash -s -- 4540\n\u0060\u0060\u0060\n\n*PowerShell / Windows:*\n\u0060\u0060\u0060powershell\niex \u0022\u0026 { $(irm https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 4540\u0022\n\u0060\u0060\u0060\n\n**Step 2 \u2014 Add the local NuGet source**\n\n\u0060\u0060\u0060bash\ndotnet nuget add source ~/.skiasharp/hives/pr-4540/packages --name skiasharp-pr-4540\n\u0060\u0060\u0060\n\n\u003Cdetails\u003E\n\u003Csummary\u003EMore options\u003C/summary\u003E\n\n| Option | Description |\n|--------|-------------|\n| \u0060--successful-only\u0060 / \u0060-SuccessfulOnly\u0060 | Only use successful builds |\n| \u0060--force\u0060 / \u0060-Force\u0060 | Overwrite previously downloaded packages |\n| \u0060--list\u0060 / \u0060-List\u0060 | List available artifacts without downloading |\n| \u0060--build-id ID\u0060 / \u0060-BuildId ID\u0060 | Download from a specific build |\n\nOr download manually from [Azure Pipelines](https://dev.azure.com/dnceng-public/public/_build?definitionId=345\u0026_a=summary) \u2014 look for the \u0060nuget\u0060 artifact on the build for this PR.\n\n**Remove the source when you\u0027re done:**\n\n\u0060\u0060\u0060bash\ndotnet nuget remove source skiasharp-pr-4540\n\u0060\u0060\u0060\n\n\u003C/details\u003E",
+        "createdAt": "2026-07-24T21:46:16",
+        "reactions": []
+      },
+      {
+        "id": 5094872484,
+        "author": "mattleibow",
+        "body": "@FoggyFinder can you have a look at the build errors.",
+        "createdAt": "2026-07-27T17:54:39",
+        "reactions": []
+      },
+      {
+        "id": 5095272878,
+        "author": "FoggyFinder",
+        "body": "\u003E @FoggyFinder can you have a look at the build errors.\r\n\r\n@mattleibow I wish I could but I don\u0027t have access to SkiaSharp azure. I thought I fixed all build errors today",
+        "createdAt": "2026-07-27T18:32:52",
+        "reactions": []
+      },
+      {
+        "id": 5095351889,
+        "author": "FoggyFinder",
+        "body": "seems like Copilot catched errors, I build locally as \u0060dotnet cake --target=nuget --skipExternals=all --configuration=Release\r\n\u0060 but probably mac/iOS is excluded by default",
+        "createdAt": "2026-07-27T18:40:24",
+        "reactions": []
+      },
+      {
+        "id": 5096620211,
+        "author": "FoggyFinder",
+        "body": "was managed to see error on a clean browser:\r\n\r\n\u003E Script contents:\r\n\u003E python3 scripts/infra/caching/repo-deps.py validate\r\n\u003E [FAIL] UNCOVERED FILES:\r\n\u003E native/uwp-angle/build.cake\r\n\r\nI haven\u0027t looked how to updates those properly. I\u0027ll try to sort it tomorrow",
+        "createdAt": "2026-07-27T20:44:34",
+        "reactions": []
+      },
+      {
+        "id": 5103459069,
+        "author": "github-actions[bot]",
+        "body": "\u003C!-- skiasharp-pr-artifact-sizes --\u003E\n## \uD83D\uDCE6 Artifact size report\n\nPackages from this PR (build [\u00601539412\u0060](https://dev.azure.com/dnceng-public/public/_build/results?buildId=1539412)) vs the latest nightly baseline \u00604.151.0-nightly.124\u0060 (observed 2026-08-04).\n\n**Total \u0060.nupkg\u0060 size:** 569.4 MB \u2192 651.6 MB (\u002B82.2 MB, \u002B14.4%)\n\n### Packages\n\n\u003E \u26A0\uFE0F marks growth over 500.0 KB or 2%. Changes under 50.0 KB are treated as noise.\n\n| Package | baseline | this PR | \u0394 | \u0394% |\n|:--|--:|--:|--:|--:|\n| \u0060SkiaSharp.NativeAssets.UWP\u0060 | _new_ | 82.6 MB | \u002B82.6 MB | \u0026middot; |\n| \u0060SkiaSharp.NativeAssets.WinUI\u0060 | 109.1 MB | 108.6 MB | \uD83D\uDFE2 \u2212535.4 KB | -0.5% |\n| \u0060SkiaSharp.Views.UWP\u0060 | _new_ | 82.3 KB | \u002B82.3 KB | \u0026middot; |\n| \u0060SkiaSharp.NativeAssets.WebAssembly\u0060 | 69.6 MB | 69.6 MB | \uD83D\uDD34 \u002B53.3 KB | \u002B0.1% |\n\n_\u002B38 package(s) unchanged (\u003C 50.0 KB)._\n\n\u003Cdetails\u003E\n\u003Csummary\u003EPer-file changes\u003C/summary\u003E\n\n#### \u0060SkiaSharp.NativeAssets.WinUI\u0060\n\n| File | Size |\n|:--|--:|\n| \u0060runtimes/win-x64/native/libGLESv2.pdb\u0060 | 66.6 MB \u2192 66.5 MB (\uD83D\uDFE2 \u2212112.0 KB) |\n| \u0060runtimes/win-arm64/native/libGLESv2.pdb\u0060 | 64.5 MB \u2192 64.4 MB (\uD83D\uDFE2 \u221280.0 KB) |\n| \u0060runtimes/win-x86/native/libGLESv2.pdb\u0060 | 67.3 MB \u2192 67.2 MB (\uD83D\uDFE2 \u221280.0 KB) |\n| \u0060runtimes/win-arm64/lib/net10.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.dll\u0060 | 24.5 KB \u2192 10.0 KB (\uD83D\uDFE2 \u221214.5 KB) |\n| \u0060runtimes/win-arm64/lib/net9.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.dll\u0060 | 24.5 KB \u2192 10.0 KB (\uD83D\uDFE2 \u221214.5 KB) |\n| \u0060runtimes/win-x64/lib/net10.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.dll\u0060 | 24.5 KB \u2192 10.0 KB (\uD83D\uDFE2 \u221214.5 KB) |\n| \u0060runtimes/win-x64/lib/net9.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.dll\u0060 | 24.5 KB \u2192 10.0 KB (\uD83D\uDFE2 \u221214.5 KB) |\n| \u0060runtimes/win-x86/lib/net10.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.dll\u0060 | 24.5 KB \u2192 10.0 KB (\uD83D\uDFE2 \u221214.5 KB) |\n| \u0060runtimes/win-x86/lib/net9.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.dll\u0060 | 24.5 KB \u2192 10.0 KB (\uD83D\uDFE2 \u221214.5 KB) |\n| \u0060runtimes/win-arm64/lib/net10.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.pdb\u0060 | 28.8 KB \u2192 16.1 KB (\uD83D\uDFE2 \u221212.7 KB) |\n| \u0060runtimes/win-arm64/lib/net9.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.pdb\u0060 | 28.8 KB \u2192 16.1 KB (\uD83D\uDFE2 \u221212.7 KB) |\n| \u0060runtimes/win-x64/lib/net10.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.pdb\u0060 | 28.8 KB \u2192 16.1 KB (\uD83D\uDFE2 \u221212.7 KB) |\n| \u0060runtimes/win-x64/lib/net9.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.pdb\u0060 | 28.8 KB \u2192 16.1 KB (\uD83D\uDFE2 \u221212.7 KB) |\n| \u0060runtimes/win-x86/lib/net10.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.pdb\u0060 | 28.8 KB \u2192 16.1 KB (\uD83D\uDFE2 \u221212.7 KB) |\n| \u0060runtimes/win-x86/lib/net9.0-windows10.0.19041.0/SkiaSharp.Views.WinUI.Native.Projection.pdb\u0060 | 28.8 KB \u2192 16.1 KB (\uD83D\uDFE2 \u221212.7 KB) |\n\u003C/details\u003E\n\n\u003Csub\u003EInformational only \u2014 this never blocks the PR. Native binaries are labelled by os/arch.\u003C/sub\u003E\n",
+        "createdAt": "2026-07-28T11:18:59",
+        "reactions": []
+      },
+      {
+        "id": 5115468028,
+        "author": "FoggyFinder",
+        "body": "still trying to figure out new build error for sample project\r\n\r\nbut almost out of ideas why does it happen",
+        "createdAt": "2026-07-29T09:04:18",
+        "reactions": []
+      },
+      {
+        "id": 5116171243,
+        "author": "FoggyFinder",
+        "body": "seems like dotnet build uwp limitation:\r\n\r\nhttps://github.com/microsoft/microsoft-ui-xaml/discussions/9983#discussioncomment-13376111",
+        "createdAt": "2026-07-29T10:01:16",
+        "reactions": []
+      },
+      {
+        "id": 5124028446,
+        "author": "mattleibow",
+        "body": "I see there is no UWP-specific build of libSkiaSharp and libHarfBuzzSharp? Is that expected?",
+        "createdAt": "2026-07-29T22:30:21",
+        "reactions": []
+      },
+      {
+        "id": 5124287682,
+        "author": "FoggyFinder",
+        "body": "\u003E I see there is no UWP-specific build of libSkiaSharp and libHarfBuzzSharp? Is that expected?\r\n\r\n@mattleibow yes, works just fine as is, at least no errors I noticed.\r\n\r\nThe single error from ci on a sample project - it\u0027s because dotnet cli limitation. I tried to workaround it with dotnet restore \u002B msbuild but it didn\u0027t work. Only newest msbuild supports uwp and sadly one from VS 2022 isn\u0027t good enough.\r\n\r\nI don\u0027t think there is anything I can do to make it green. At least I tried many options locally and none worked.",
+        "createdAt": "2026-07-29T23:06:24",
+        "reactions": []
+      },
+      {
+        "id": 5124632763,
+        "author": "mattleibow",
+        "body": "@FoggyFinder a few things on \u0060native/uwp-angle/build.cake\u0060:\r\n\r\n**1. \u0060VER_MAJORVERSION\u0060 and \u0060VER_MINORVERSION\u0060 are swapped in the ARM64 patch.** The shift index is the bit position of the flag (\u0060winnt.h\u0060):\r\n\r\n\u0060\u0060\u0060c\r\n#define VER_MINORVERSION                0x0000001   // -\u003E shift 0\r\n#define VER_MAJORVERSION                0x0000002   // -\u003E shift 1\r\n\u0060\u0060\u0060\r\n\r\nbut the reimplementation has \u0060VER_MINORVERSION\u0060 at 1 and \u0060VER_MAJORVERSION\u0060 at 0 (the \u0060else\u0060 fallthrough), so every major/minor condition lands in the wrong 3-bit slot and ANGLE\u0027s \u0060IsWindows*OrGreater()\u0060 checks would quietly return the wrong answer. The other six entries are correct.\r\n\r\n**2. The patch may not be needed at all.** ANGLE already handles this case \u2014 \u0060src/common/platform_helpers.cpp\u0060 has a \u0060#if defined(ANGLE_ENABLE_WINDOWS_UWP)\u0060 branch that skips \u0060VerifyVersionInfo\u0060 entirely and just treats UWP as Windows 10. That define comes from \u0060config(\u0022angle_enable_winuwp_config\u0022)\u0060 (\u0060src/libANGLE/renderer/d3d/BUILD.gn:61\u0060), which is applied to \u0060angle_backend_config\u0060 and \u0060libANGLE_no_vulkan\u0060 \u2014 but \u0060platform_helpers.cpp\u0060 lives in \u0060angle_common\u0060, which doesn\u0027t get it. For reference, vcpkg\u0027s ANGLE port sets \u0060-DANGLE_ENABLE_WINDOWS_UWP -DWINAPI_FAMILY=WINAPI_FAMILY_PC_APP\u0060 together and globally via \u0060add_definitions()\u0060, and carries no \u0060platform_helpers\u0060 patch.\r\n\r\nWould you mind trying a run with the patch dropped? The guard is \u0060#if defined(_M_ARM64)\u0060, so it is inert for x86/x64 \u2014 and those two legs build green today, which suggests the desktop declarations are reachable in this configuration regardless. Since the patch predates the CI jobs, we have never actually built ANGLE UWP without it.\r\n\r\nOne note in case it stays: the SDK gating isn\u0027t ARM-specific. It\u0027s \u0060WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP | ...)\u0060 in \u0060sysinfoapi.h\u0060/\u0060WinBase.h\u0060 with no architecture conditional, and both symbols are present in \u0060WindowsApp.lib\u0060 for x86, x64 and arm64 alike \u2014 so the code comment about x86/x64 getting an inline \u0060VerSetConditionMask\u0060 isn\u0027t quite right, and it\u0027d be worth understanding the real ARM64-only trigger before we carry the workaround long-term. If we do keep it, could it move out into a \u0060.patch\u0060 file applied with \u0060git apply\u0060 rather than a string splice? That gives us proper context matching and a clear failure when it stops applying after an ANGLE bump.\r\n\r\n**3. Could \u0060sync-ANGLE\u0060 move into a shared helper?** It\u0027s ~90 lines duplicated almost verbatim between \u0060native/uwp-angle/build.cake\u0060 and \u0060native/winui-angle/build.cake\u0060 \u2014 the clone, the submodule list, the \u0060toolchain.gni\u0060 output-name rewrite, \u0060gclient_args.gni\u0060, \u0060LASTCHANGE\u0060, the \u0060rc.exe\u0060 download and the llvm download are all identical. Something like \u0060scripts/infra/native/windows/angle-shared.cake\u0060 exposing \u0060SyncAngle(anglePath, version)\u0060 would leave each build.cake with just its own tail (WinAppSDK header generation for WinUI, the patch for UWP) plus its gn args. \u0060repo-deps.json\u0060 already covers \u0060scripts/infra/native/windows/**\u0060 for both cache jobs, so that part needs no change.\r\n",
+        "createdAt": "2026-07-29T23:59:42",
+        "reactions": [
+          {
+            "user": "FoggyFinder",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:33.6714617Z"
+          }
+        ]
+      },
+      {
+        "id": 5124961641,
+        "author": "mattleibow",
+        "body": "Separate from the ANGLE comment above \u2014 a few things on the C#/packaging side:\r\n\r\n**1. There are two copies of \u0060Egl.cs\u0060 / \u0060GlesContext.cs\u0060.** \u0060source/SkiaSharp.Views/GlesInterop/\u0060 and \u0060source/SkiaSharp.Views/SkiaSharp.Views.WinUI_UWP/GlesInterop/\u0060 both exist. Only the \u0060WinUI_UWP\u0060 pair is compiled (both \u0060SkiaSharp.Views.WinUI.csproj\u0060 and \u0060SkiaSharp.Views.UWP.csproj\u0060 glob \u0060..\\SkiaSharp.Views.WinUI_UWP\\**\\*.cs\u0060); nothing references the top-level pair, and it\u0027s the unmodified original. Could the top-level copy be deleted? Then all six files read as clean renames out of \u0060SkiaSharp.Views.WinUI/\u0060, which makes the diff a lot easier to review.\r\n\r\n**2. Could the shared folder be named \u0060SkiaSharp.Views.WinRT.Shared\u0060?** \u0060WinUI_UWP\u0060 doesn\u0027t match the repo convention \u2014 the existing source-only folders are \u0060SkiaSharp.Views.Shared\u0060 and \u0060SkiaSharp.Views.Uno.WinUI.Shared\u0060, and every folder under \u0060source/SkiaSharp.Views/\u0060 without a \u0060.Shared\u0060 suffix is a real project, so a bare \u0060SkiaSharp.Views.WinUI_UWP\u0060 sitting next to \u0060SkiaSharp.Views.WinUI\u0060 reads like a project that lost its csproj. WinRT is the accurate common denominator (UWP is \u0060Windows.UI.Xaml\u0060, WinUI 3 is \u0060Microsoft.UI.Xaml\u0060, both WinRT \u002B CsWinRT). It\u0027s five \u0060\u003CCompile Include\u003E\u0060 paths to update \u2014 the two views projects plus the three Uno ones that pull in \u0060UWPExtensions.cs\u0060.\r\n\r\n**3. \u0060SkiaSharp.Views.UWP\u0060 needs a different assembly name.** It currently sets\r\n\r\n\u0060\u0060\u0060xml\r\n\u003CRootNamespace\u003ESkiaSharp.Views.Windows\u003C/RootNamespace\u003E\r\n\u003CAssemblyName\u003ESkiaSharp.Views.Windows\u003C/AssemblyName\u003E\r\n\u0060\u0060\u0060\r\n\r\nwhich is byte-identical to \u0060SkiaSharp.Views.WinUI\u0060, but the types inside are in \u0060SkiaSharp.Views.UWP\u0060 (the \u0060#else\u0060 branch of the namespace switch), and the sample already does \u0060using SkiaSharp.Views.UWP;\u0060. Two packages shipping \u0060SkiaSharp.Views.Windows.dll\u0060 with different public surfaces will collide \u2014 including in the docs build, where both map to the \u0060skiasharp-views\u0060 moniker and the staging logic keeps whichever assembly has more types, so one package\u0027s API would silently vanish. \u0060SkiaSharp.Views.UWP\u0060 for both properties would match the namespace, the package id and the old package.\r\n\r\n**4. Could the CsWinRT versions be unified on \u00602.3.1\u0060?** Right now there are three different ones:\r\n\r\n| project | version |\r\n|---|---|\r\n| \u0060native/uwp/\u2026UWP.Native.Projection\u0060 | \u00602.3.0-prerelease.251115.2\u0060 |\r\n| \u0060source/\u2026/SkiaSharp.Views.UWP\u0060 | \u00602.3.0-prerelease.251115.2\u0060 |\r\n| \u0060native/winui/\u2026WinUI.Native.Projection\u0060 | \u00602.1.0\u0060 (bumped from \u00602.0.4\u0060 in this PR) |\r\n\r\n\u00602.3.1\u0060 is the stable release of that 2.3 line, so it supersedes both prereleases and we\u0027d avoid shipping a prerelease dependency in a public package. It also pairs with \u0060WindowsSdkPackageVersion\u0060 \u006010.0.26100.87\u0060 (the ref pack CsWinRT 2.3.1 ships for .NET 9/10) rather than the current \u006010.0.26100.57\u0060. Worth noting \u0060SkiaSharp.Views.UWP.Native.Projection.csproj\u0060 doesn\u0027t set \u0060WindowsSdkPackageVersion\u0060 at all, so it inherits the \u006010.0.19041.38\u0060 pinned in \u0060SkiaSharp.Build.props\u0060 for WinUI while targeting 26100 \u2014 might be cleaner to put the UWP value in \u0060SkiaSharp.Build.props\u0060 next to \u0060$(UWPTargetFramework)\u0060 and have both UWP projects reference it.\r\n\r\n**5. \u0060native/uwp/build.cake\u0060 doesn\u0027t copy the \u0060.winmd\u0060.** The vcxproj sets \u0060\u003CGenerateWindowsMetadata\u003Etrue\u003C/GenerateWindowsMetadata\u003E\u0060 and uses the same \u0060OutDir\u0060 as WinUI, so it is being produced \u2014 it\u0027s just not copied to the output directory the way \u0060native/winui/build.cake\u0060 does:\r\n\r\n\u0060\u0060\u0060csharp\r\nCopyFileToDirectory($\u0022{name}/bin/{nativeArch}/{CONFIGURATION}/{name}.winmd\u0022, outDir);\r\n\u0060\u0060\u0060\r\n",
+        "createdAt": "2026-07-30T00:43:48",
+        "reactions": [
+          {
+            "user": "FoggyFinder",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:34.0225648Z"
+          }
+        ]
+      },
+      {
+        "id": 5129500530,
+        "author": "FoggyFinder",
+        "body": "1. fixed\r\n2. done\r\n3. fixed, it\u0027s me overthinking. I thought people may confuse old and modern uwp :D\r\n4. stable package is finally released! I tried to bump version to \u00602.3.1\u0060/\u006010.0.26100.87\u0060 but then \u0060_SignAssemblyVerify\u0060 target fails. Not sure why yet\r\n5. done. At first I thought winmd is required for uwp as well but apparantly not.\r\n\r\nI\u0027ll try to address angle-related comment next.\r\nThere was build error which was a complete mystery to me for arm64 so I let Claude fix it - since build was green I didn\u0027t check patch and comment carefully. That\u0027s my bad.",
+        "createdAt": "2026-07-30T10:14:05",
+        "reactions": []
+      },
+      {
+        "id": 5134430004,
+        "author": "mattleibow",
+        "body": "no problem, that is why I got my copilot to review and judge your claude.",
+        "createdAt": "2026-07-30T17:57:38",
+        "reactions": []
+      },
+      {
+        "id": 5158712361,
+        "author": "FoggyFinder",
+        "body": "\u0060Microsoft.Windows.CsWinRT\u0060 is updated to 2.3.1 for uwp, it\u0027s not compatible with current sdk (\u006010.0.19041.38\u0060) for winui so I left it as is\r\n\r\n\u003E a few things on native/uwp-angle/build.cake:\r\n\r\n@mattleibow \r\n\r\n1. fixed\r\n2. patch was added because ninja failed with\r\n\r\n\u0060\u0060\u0060\r\n../../../src/common/platform_helpers.cpp(46): error C3861: VerSetConditionMask: identifier not found\r\n../../../src/common/platform_helpers.cpp(47): error C3861: VerSetConditionMask: identifier not found\r\n../../../src/common/platform_helpers.cpp(48): error C3861: VerSetConditionMask: identifier not found\r\n../../../src/common/platform_helpers.cpp(56): error C3861: VerifyVersionInfoW: identifier not found\r\n\u0060\u0060\u0060\r\n\r\nfor arm64.\r\n\r\nClaude isn\u0027t helpful here - contradicts itself with different version and I\u0027m not qualified to verify its claims. As long as it builds locally any explanation sounds plausible to me. Maybe it\u0027s something to look into carefully, not sure.\r\n\r\nNever used \u0060git apply\u0060 before, I\u0027ll try to check what it is\r\n\r\n3. done\r\n",
+        "createdAt": "2026-08-02T15:00:20",
+        "reactions": []
+      },
+      {
+        "id": 5575844305,
+        "author": "charlesroddie",
+        "body": "@mattleibow do you know what more this needs to go in?",
+        "createdAt": "2026-09-07T21:35:28",
+        "reactions": []
+      },
+      {
+        "id": 5675810682,
+        "author": "charlesroddie",
+        "body": "Updated this branch with some fixes, and CI is working now.\nTested on Windows 11 x64.\n\nChanges reported by Claude:\n\n\u0060\u0060\u0060\n- **Merged \u0060main\u0060** and resolved conflicts (\u0060.gitattributes\u0060, \u0060VERSIONS.txt\u0060, Windows solution filter).\n- **Copilot\u0027s review-summary comments:** restored null propagation in \u0060SKPicture.ToWriteableBitmap\u0060, removed the redundant wait in the UWP \u0060RenderLoop\u0060, fixed the \u0060AddSize\u0060 parameter name and the UWP native readme.\n- **Registration:** UWP binaries added to \u0060eng/Signing.props\u0060; \u0060SkiaSharp.NativeAssets.UWP\u0060 moved from obsoleted to supported NuGets and \u0060SkiaSharp.Views.UWP\u0060 added (tracking version 4.154.0); \u0060packages.md\u0060 and the Views package README updated.\n- **API Scan:** ARM64 surrogates for the UWP \u0060libEGL\u0060, \u0060libGLESv2\u0060 and \u0060SkiaSharp.Views.UWP.Native\u0060, copied to \u0060surrogate-binaries/uwp\u0060 to avoid name collisions with WinUI. Test updated.\n- **CI fixes:** UWP native jobs now install \u0060DOTNET_VERSION_WINUI\u0060 like WinUI (they failed to resolve the SDK after the merge), and the UWP sample restore uses the local NuGet sources.\n- **Sample README:** minimum OS is 1809 (17763), and it needs Visual Studio 2026 to run.\n\u0060\u0060\u0060",
+        "createdAt": "2026-09-15T06:30:51",
+        "reactions": []
+      },
+      {
+        "id": 5682524000,
+        "author": "charlesroddie",
+        "body": "Last two commits ensure that Uno keeps the UWPExtensions name, and document build symbols (which in the past I found one of the hardest tings about making changes in this repo).\r\n\r\nLocal claude opus 5 review is clean.\r\n\r\n@mattleibow need anything else?",
+        "createdAt": "2026-09-15T14:58:10",
+        "reactions": []
+      },
+      {
+        "id": 5857744112,
+        "author": "charlesroddie",
+        "body": "I updated the PR after #5155 @mattleibow . It simplified things as you intended, with iOS, macOS, Tizen identical to main.",
+        "createdAt": "2026-09-27T16:38:36",
+        "reactions": []
+      },
+      {
+        "id": 6226373631,
+        "author": "charlesroddie",
+        "body": "@mattleibow this is becoming a lot of maintenance to maintain this PR.\r\n\r\nI\u0027ve updated it again and it had accumulated large conflicts.\r\n\r\nCan you give a review/merge of this please?",
+        "createdAt": "2026-10-16T23:08:16",
+        "reactions": []
+      },
+      {
+        "id": 6560942792,
+        "author": "charlesroddie",
+        "body": "[claude] @mattleibow rebased this onto current main after the Uno 7, WindowsAppSDK 1.7 and VS 2026 / ANGLE chromium/8118 work.\n\n- **ANGLE**: ported the revision-pinned sync, VS LLVM junction, Windows SDK \u0060rc.exe\u0060 and the VS 2026 gn args into \u0060scripts/infra/native/windows/angle-shared.cake\u0060, which both \u0060winui-angle\u0060 and \u0060uwp-angle\u0060 use. Your gn config moved next to it so the two builds share one copy rather than duplicating a security config; \u0060native/winui-angle/build.cake\u0060 now carries only the WinAppSDK/WebView2 work.\n- **SDK pin**: dropped \u0060native/uwp/global.json\u0060 and the side-by-side SDK install from the UWP native jobs, matching what you did for the WinUI projection. Those jobs now also pass \u0060use1ESPipelineTemplates\u0060.\n- **Views**: re-added a \u0060WINDOWS_UWP\u0060 namespace branch to the shared event args after the legacy UWP conditionals were removed. \u0060Gles.cs\u0060 is identical to main again; the only UWP-specific bits left outside the UWP projects are that branch and the Uno project pointing at \u0060SkiaSharp.Views.WinRT.Shared\u0060.\n- **Uno 7**: followed the deletion of the Uno Skia and Wasm projects.\n- **Sample**: it now ships without a \u0060.slnx\u0060, so \u0060SkiaSharp.Tests.Samples\u0060 does not try to build it with the dotnet CLI, which cannot build UWP. It builds from Visual Studio. Happy to wire an MSBuild path into the test project instead if you want CI coverage for it.\n\nLocal builds pass (\u0060SkiaSharp.Views.UWP\u0060, the sample, \u0060SkiaSharp.Views.WinUI\u0060) and CI is running. The one thing I cannot check locally is whether \u0060native/uwp-angle/patches/0001-angle-uwp-arm64-version-helpers.patch\u0060 still applies to the new ANGLE revision.\n\nKeeping \u0060angle-shared.cake\u0060 in step with your ANGLE work has been a rewrite per merge. If you would rather it stayed out of your way, say so and I will make \u0060uwp-angle\u0060 self-contained again.\n",
+        "createdAt": "2026-11-01T16:51:45",
+        "reactions": []
+      },
+      {
+        "id": 6562083876,
+        "author": "mattleibow",
+        "body": "Thanks for continuing on this, I have been using a local branch and making sure it works. I just had a bunch of compliance work that needed to land ASAP. But I hope to merge this soon. ",
+        "createdAt": "2026-11-01T18:29:12",
+        "reactions": [
+          {
+            "user": "FoggyFinder",
+            "content": "rocket",
+            "createdAt": "2026-12-17T13:33:36.6731478Z"
+          }
+        ]
+      },
+      {
+        "id": 6792491186,
+        "author": "mattleibow",
+        "body": "@dalexsoto review",
+        "createdAt": "2026-11-11T09:42:57",
+        "reactions": [
+          {
+            "user": "dalexsoto",
+            "content": "eyes",
+            "createdAt": "2026-12-17T13:33:37.0033523Z"
+          }
+        ]
+      },
+      {
+        "id": 6819984971,
+        "author": "mattleibow",
+        "body": "[@dalexsoto](https://github.com/dalexsoto) review",
+        "createdAt": "2026-11-12T09:33:57",
+        "reactions": [
+          {
+            "user": "dalexsoto",
+            "content": "eyes",
+            "createdAt": "2026-12-17T13:33:37.2832371Z"
+          }
+        ]
+      },
+      {
+        "id": 7007673652,
+        "author": "charlesroddie",
+        "body": "Good to go @mattleibow ?",
+        "createdAt": "2026-11-19T11:22:57",
+        "reactions": [
+          {
+            "user": "mattleibow",
+            "content": "\u002B1",
+            "createdAt": "2026-12-17T13:33:37.5723351Z"
+          }
+        ]
+      },
+      {
+        "id": 7167956976,
+        "author": "mattleibow",
+        "body": "Review notes for Windows AI validation (reviewed at \u0060d33acec5825bb04546060e4254e5d260ef6818d3\u0060; I haven\u0027t run the UWP app or Windows builds):\n\n### Duplicate dependency check\n\n[\u0060CheckUwpDependencies\u0060](https://github.com/mono/SkiaSharp/blob/d33acec5825bb04546060e4254e5d260ef6818d3/native/uwp/build.cake#L8-L48) overlaps with [\u0060WindowsDependencies.ps1\u0060](https://github.com/mono/SkiaSharp/blob/d33acec5825bb04546060e4254e5d260ef6818d3/tests/SkiaSharp.Tests.Native/Cases/WindowsDependencies.ps1#L17-L32). The native tests already enumerate the UWP helper, ANGLE binaries and managed projection; for native UWP artifacts they require \u0060VCRUNTIME140_APP.dll\u0060 and reject desktop \u0060VCRUNTIME\u0060/\u0060MSVCP\u0060 imports. The Cake check doesn\u0027t require a CRT import and needs \u0060dumpbin\u0060.\n\nBefore removing the Cake check and both calls, preserve its remaining coverage: it also checks the \u0060MSVCR\u0060, \u0060CONCRT\u0060 and \u0060VCCORLIB\u0060 prefixes. Expand the native-test matching for UWP to include those prefixes, and check whether extending the stricter policy to the other Windows artifacts is intended. Confirm that the managed projection\u0027s native-test policy is appropriate too, then run the native tests against the produced artifacts.\n\n### ANGLE interface\n\n[\u0060SKSwapChainPanel\u0060](https://github.com/mono/SkiaSharp/blob/d33acec5825bb04546060e4254e5d260ef6818d3/source/SkiaSharp.Views/SkiaSharp.Views.WinRT.Shared/SKSwapChainPanel.cs#L63-L76) creates an ANGLE EGL context, so using \u0060GRGlInterface.CreateAngle()\u0060 for both UWP and WinUI looks more appropriate than the current conditional. \u0060GRGlInterface.Create()\u0060 tries the native GL interface before ANGLE; selecting that native interface when an unrelated WGL context is current could mismatch the ANGLE context. Please validate GPU rendering and suspend/resume on both platforms before making the change. The cause of the CFG crash noted in the TODO is not established by this review.\n\n### Reuse and Windows-specific questions\n\n- **Win32 Skia:** The modern UWP target appears to reuse \u0060SkiaSharp.NativeAssets.Win32\u0060 for \u0060libSkiaSharp\u0060, while building UWP-specific ANGLE for the in-box \u0060Windows.UI.Xaml\u0060 stack. Please verify deployment and Windows App Certification Kit/Store compatibility, including all supported architectures. A separate UWP ANGLE build looks justified; the shared ANGLE build logic is useful reuse.\n- **Native helper:** The underlying \u0060BufferExtensions\u0060 and \u0060PropertySetExtensions\u0060 implementation is already shared with WinUI, but the UWP component still has its own project, IDL, projection and builds. Since the helpers use WinRT foundation/streams rather than XAML, could the existing WinUI component/projection be reused, or could CsWinRT provide the functionality directly? Both options need validation, particularly UWP projection compatibility, buffer access, trimming and NativeAOT; this is an investigation, not a confirmed safe replacement.\n- **CRT and deployment:** The UWP helper and ANGLE use the \u0060_APP\u0060 CRT, whereas the reused Win32 Skia binaries use a static CRT. Please confirm the intended policy, AppContainer/WACK compatibility and whether the UWP SDK automatically supplies the \u0060Microsoft.VCLibs.140.00\u0060 framework dependency for clean-machine deployment. The sample manifest doesn\u0027t explicitly declare it. Also confirm the different Spectre settings are intentional.\n- **Toolchain consistency:** \u0060native/uwp/build.cake\u0060 does not use the same toolchain-validation dependency or explicitly pass the same VC tools, Windows SDK and CsWinRT metadata properties as the WinUI build. Please check whether the different SDK selection and projection output path are intentional and reproducible in CI.\n- **Packaging:** \u0060IncludeNativeAssets.SkiaSharp.UWP.targets\u0060 selects architecture-specific assets for \u0060win10-*\u0060 RIDs, whereas the UWP native package uses \u0060win-*\u0060. Please check local builds with modern \u0060win-x64\u0060, \u0060win-x86\u0060 and \u0060win-arm64\u0060 RIDs, including \u0060AnyCPU\u0060; also check whether adding the \u0060uwp/any\u0060 projection once per RID creates duplicate package entries.\n\nThese are review observations and validation requests, not claims that Windows deployment or any proposed simplification has already been tested.",
+        "createdAt": "2026-11-25T16:25:26",
+        "reactions": []
+      },
+      {
+        "id": 7177875179,
+        "author": "FoggyFinder",
+        "body": "@mattleibow a few comments on Windows AI validation\r\n\r\n\u003E [SKSwapChainPanel](https://github.com/mono/SkiaSharp/blob/d33acec5825bb04546060e4254e5d260ef6818d3/source/SkiaSharp.Views/SkiaSharp.Views.WinRT.Shared/SKSwapChainPanel.cs#L63-L76) creates an ANGLE EGL context, so using GRGlInterface.CreateAngle() for both UWP and WinUI looks more appropriate than the current conditional\r\n\r\nI used a condition to keep this PR\u0027s scope UWP-only. The same bug is (or, at least, was last time I checked) reproducible on WinUI as well so I left TODO.\r\n\r\n\u003E Since the helpers use WinRT foundation/streams rather than XAML, could the existing WinUI component/projection be reused, or could CsWinRT provide the functionality directly?\r\n\r\nWinUI projection could be reused and would work but it brings some unnecessary dependencies.\r\n\r\nComponent - I tried initially to reuse as much as possible but my attempts failed.\r\n\r\nAs for using CsWinRT directly: I haven\u0027t tried it. I preferred to stick with the approach that already works.\r\n\r\n\u003E Packaging: IncludeNativeAssets.SkiaSharp.UWP.targets selects architecture-specific assets for win10-* RIDs, whereas the UWP native package uses win-*.\r\n\r\ninteresting, pretty sure I tested that app is launching with locally built packages without errors. I\u0027ll try to double-check tomorrow",
+        "createdAt": "2026-11-25T23:39:46",
+        "reactions": []
+      },
+      {
+        "id": 7183402490,
+        "author": "mattleibow",
+        "body": "@FoggyFinder Thanks for this PR and sticking with it. It is great to have UWP back and the PR forced me to fix up a bunch of other things in the repo. So now it is just all in a better place. Thanks again.\n\nSorry it took so long, I had a stack of work that needed to get done behind the scenes for other reasons.\n\nThis package should appear on our preview feed in a few hours, so please test and let me know if it all works. ",
+        "createdAt": "2026-11-26T05:20:44",
+        "reactions": [
+          {
+            "user": "FoggyFinder",
+            "content": "rocket",
+            "createdAt": "2026-12-17T13:33:38.4892763Z"
+          },
+          {
+            "user": "charlesroddie",
+            "content": "rocket",
+            "createdAt": "2026-12-17T13:33:38.4892765Z"
+          }
+        ]
+      }
+    ]
+  }
 }

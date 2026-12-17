@@ -48,5 +48,25 @@
   "updatedAt": "2026-11-27T16:42:41",
   "closedAt": "2026-11-19T02:00:08",
   "commentCount": 2,
-  "reactionCount": 0
+  "reactionCount": 0,
+  "engagement": {
+    "syncedAt": "2026-12-17T13:32:56.3550642Z",
+    "reactions": [],
+    "comments": [
+      {
+        "id": 4425334730,
+        "author": "mattleibow",
+        "body": "Update: the Resizetizer crash affects **all four TFMs** on Windows, not just Android:\n\n| TFM | Resizetizer targets |\n|-----|---------------------|\n| \u0060net10.0-android\u0060 | \u0060Uno.Resizetizer.android.targets\u0060 |\n| \u0060net10.0-windows10.0.26100\u0060 | \u0060Uno.Resizetizer.windows.skia.targets\u0060 |\n| \u0060net10.0-desktop\u0060 | \u0060Uno.Resizetizer.targets\u0060 |\n| \u0060net10.0-browserwasm\u0060 | \u0060Uno.Resizetizer.targets\u0060 |\n\nAll four show the same error: \u0060The version of the native libSkiaSharp library (116.0) is incompatible with this version of SkiaSharp. Supported versions are in range [88.1, 89.0).\u0060\n\nThe same TFMs all build fine on macOS. The issue is Windows-specific native library resolution in the Resizetizer MSBuild task.",
+        "createdAt": "2026-05-11T21:28:42",
+        "reactions": []
+      },
+      {
+        "id": 4425373289,
+        "author": "mattleibow",
+        "body": "Workaround applied in PR #3835: added platform-specific \u0060.slnx\u0060 files for the Gallery sample. The Windows variant (\u0060SkiaSharpSample.Windows.slnx\u0060) excludes the Uno project so the Resizetizer crash does not block CI. Mac and Linux variants still include Uno since the Resizetizer works fine there.\n\nThe Uno Gallery will need to be re-added to the Windows build once a Resizetizer version compatible with SkiaSharp 4.x is available.",
+        "createdAt": "2026-05-11T21:34:46",
+        "reactions": []
+      }
+    ]
+  }
 }
