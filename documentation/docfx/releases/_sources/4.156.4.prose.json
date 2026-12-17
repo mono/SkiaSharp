@@ -1,29 +1,29 @@
 {
-  "theme": "Snapshot and decoding reliability",
-  "highlights_headline": "SkiaSharp 4.156.4 fixes Windows x64 decoding crashes and preserves surface snapshots during additional drawing operations.",
-  "highlights_body": "Native rendering fixes keep transformed path masks and image subsets within their intended bounds. Bundled dependencies are refreshed without changing managed APIs.",
+  "theme": "Decoding and snapshot reliability",
+  "highlights_headline": "SkiaSharp 4.156.4 fixes Windows x64 image-decoding crashes and preserves surface snapshot isolation.",
+  "highlights_body": "Native sampling and shader fixes accompany refreshed Brotli, Expat, libpng and zlib dependencies.",
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Windows x64 image recovery",
-          "detail": "Prevents process termination during libjpeg/libpng error recovery, including malformed JPEG decoding and lazy PNG rendering to PDF. The workaround retains indirect-call Control Flow Guard and affects only x64 Clang builds.",
+          "lead": "Windows x64 decoder error recovery",
+          "detail": "Works around LLVM's incorrect CFG long-jump targets, preventing process termination during malformed JPEG decoding and lazy PNG rendering to PDF. Indirect-call CFG remains enabled; other architectures and MSVC builds are unchanged.",
           "prs": [
             5902
           ]
         },
         {
-          "lead": "Snapshots remain isolated",
-          "detail": "Source-free saveLayer filters, saveBehind restoration and writable root-layer access now notify the surface, preserving copy-on-write protection for image snapshots.",
+          "lead": "Snapshots stay isolated from later surface writes",
+          "detail": "Restores copy-on-write notifications for source-free saveLayer filters, saveBehind restoration and writable root-layer access. SkSL inlining also preserves child symbol tables and loop-initializer scope.",
           "prs": [
             5900
           ]
         },
         {
-          "lead": "Transformed masks and shaders",
-          "detail": "Keeps Ganesh software path masks clamped under large cancelled translations, guards Graphite subset sampling against translation precision loss, and preserves declaration scope during SkSL inlining.",
+          "lead": "Large transforms retain texture-subset clamping",
+          "detail": "Prevents stale texels from entering Ganesh software path masks and guards Graphite subset sampling against precision loss when large translations cancel on the CPU but not in GPU arithmetic.",
           "prs": [
             5868,
             5900
@@ -35,7 +35,7 @@
       "heading": "Security",
       "bullets": [
         {
-          "lead": "Updated native dependencies",
+          "lead": "Bundled dependencies refreshed",
           "detail": "Skia bundles Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib copy is unchanged.",
           "prs": [
             5918

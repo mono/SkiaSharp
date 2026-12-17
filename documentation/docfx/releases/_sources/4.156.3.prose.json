@@ -1,6 +1,6 @@
 {
   "theme": "Native rendering reliability",
-  "highlights_headline": "SkiaSharp 4.156.3 corrects filtered images, glyph cropping and GPU drawing without changing managed APIs.",
+  "highlights_headline": "SkiaSharp 4.156.3 corrects filtered scratch-image sampling, glyph cropping and GPU drawing bounds.",
   "highlights_body": null,
   "breaking": [],
   "categories": [
@@ -8,14 +8,18 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Keep filtered output within initialized pixels",
-          "detail": "Ganesh image filters avoid mipmaps that could incorporate unwritten scratch-texture pixels. Destination reads are clipped to their bounds, and FreeType LCD glyph copies use consistent pixel-space bounds when consecutive loads produce different outlines.",
-          "prs": [5837]
+          "lead": "Cleaner image filters and LCD glyphs",
+          "detail": "Avoids unwritten scratch-texture texels when image filtering enters mipmap mode. FreeType LCD glyph copies use pixel-space bounds and crop both source and destination consistently when consecutive glyph loads differ.",
+          "prs": [
+            5837
+          ]
         },
         {
-          "lead": "Preserve GPU allocation and draw order",
-          "detail": "Ganesh rejects overflowing buffer sizes and skips draws when allocation fails. Graphite resets depth and bounds tracking after overwriting draws so repeated overwrites do not wrap depth and change painter order.",
-          "prs": [5837]
+          "lead": "GPU allocations and draw order guarded",
+          "detail": "Rejects overflowing Ganesh buffer allocations, clips destination reads to their bounds and resets Graphite depth tracking after overwriting draws so painter order is preserved.",
+          "prs": [
+            5837
+          ]
         }
       ]
     }

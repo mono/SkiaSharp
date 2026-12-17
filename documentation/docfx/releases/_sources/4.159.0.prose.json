@@ -1,18 +1,18 @@
 {
-  "theme": "Programmable meshes and image comparisons",
-  "highlights_headline": "SkiaSharp 4.159.0 introduces programmable GPU meshes and experimental image-comparison APIs on the Skia m159 engine.",
-  "highlights_body": "The release adds WebAssembly SIMD CPU rasterization and Windows font-loading improvements, fixes Windows x64 image-decoding crashes and zero-initializes runtime-effect uniforms. Review the WebAssembly and Linux architecture support changes before upgrading.",
+  "theme": "Programmable meshes and image testing",
+  "highlights_headline": "SkiaSharp 4.159.0 adds programmable GPU meshes and experimental image comparisons on Skia m159.",
+  "highlights_body": "The renderer gains WebAssembly SIMD CPU rasterization and Windows font-loading improvements. Native decoding, texture sampling and glyph fixes accompany zero-initialized runtime uniforms and corrected Apple device frameworks.",
   "breaking": [
     {
-      "title": "Upgrade WebAssembly consumers to .NET 9 or later",
-      "body": "SkiaSharp and HarfBuzzSharp no longer provide .NET 8 WebAssembly native assets. Upgrade WASM applications to .NET 9 or later: .NET 9/10 selects Emscripten 3.1.56, and .NET 11+ selects 6.0.2. Archives are not interchangeable across toolchains. Non-WebAssembly .NET 8 support is unchanged.",
+      "title": "Upgrade WebAssembly applications to .NET 9 or later",
+      "body": "SkiaSharp and HarfBuzzSharp no longer ship .NET 8 WebAssembly archives and reject unsupported WASM targets before building. Upgrade WASM consumers to .NET 9 or later and use matching native assets: .NET 9/10 select Emscripten 3.1.56, .NET 11+ select 6.0.2. Non-WASM .NET 8 support is unchanged.",
       "prs": [
         5700
       ]
     },
     {
-      "title": "Move Linux x86 applications to a supported architecture",
-      "body": "Linux x86 native builds and NuGet asset entries have been removed. Retarget 32-bit Linux applications to a supported architecture such as x64 or ARM64 before taking these native packages; Windows x86 support is unaffected.",
+      "title": "Move Linux x86 deployments to a supported architecture",
+      "body": "Linux x86 native builds and NuGet package entries are removed for SkiaSharp and HarfBuzzSharp. Retarget 32-bit Linux applications to a supported architecture, such as x64 or ARM64, before moving to this package line.",
       "prs": [
         5784
       ]
@@ -23,22 +23,10 @@
       "heading": "Engine",
       "bullets": [
         {
-          "lead": "Skia m159",
-          "detail": "Adds WebAssembly SIMD CPU rasterization, Windows font-loading improvements and native rendering corrections. HarfBuzzSharp's 15.0.0.100 package revision retains native HarfBuzz 15.0.0.",
+          "lead": "Skia m159 rasterization and font loading",
+          "detail": "Updates the bundled engine with WebAssembly SIMD CPU rasterization, Windows font-loading improvements and upstream image and rendering corrections. Native HarfBuzz stays at 15.0.0; its package revision is not an engine upgrade.",
           "prs": [
             5685
-          ]
-        }
-      ]
-    },
-    {
-      "heading": "Security",
-      "bullets": [
-        {
-          "lead": "Updated native dependencies",
-          "detail": "Skia bundles Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib copy is unchanged.",
-          "prs": [
-            5916
           ]
         }
       ]
@@ -47,15 +35,15 @@
       "heading": "API Surface",
       "bullets": [
         {
-          "lead": "Custom GPU meshes",
-          "detail": "SKMesh specifications compile SkSL vertex and fragment programs for indexed or non-indexed geometry drawn with SKCanvas.DrawMesh. Builders support uniforms and child effects, with CPU-backed and Ganesh GPU-backed buffers. Drawing is GPU-only: raster surfaces perform no mesh drawing.",
+          "lead": "Custom SkSL vertex meshes",
+          "detail": "SKMesh specifications, indexed and non-indexed builders, vertex/index buffers and SKCanvas.DrawMesh expose programmable GPU geometry. Built meshes retain required native resources after their source wrappers are disposed. Drawing on raster surfaces is a no-op; buffer updates require four-byte alignment.",
           "prs": [
             5760
           ]
         },
         {
-          "lead": "Experimental image comparisons",
-          "detail": "The new SkiaSharp.Testing package compares SKImage, SKBitmap and SKPixmap inputs with channel tolerances, masks, mismatch budgets and error metrics, and creates caller-owned difference images. Opt in to the experimental API through diagnostic SKIA4001; comparison results retain no native handles.",
+          "lead": "Experimental image-comparison package",
+          "detail": "SkiaSharp.Testing compares images, bitmaps and pixmaps with configurable tolerances, masks, mismatch budgets and error metrics, and can create difference images. Opt in to experimental diagnostic SKIA4001 with NoWarn or a pragma. Results retain no native handles; returned difference images belong to the caller.",
           "prs": [
             5293
           ]
@@ -66,74 +54,95 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Windows x64 image recovery",
-          "detail": "Prevents Windows x64 Clang image-error recovery crashes, including malformed JPEG decoding and lazy non-JPEG PDF images, while retaining indirect-call Control Flow Guard.",
+          "lead": "Windows x64 decoder error recovery",
+          "detail": "Fixes process termination during libjpeg/libpng error recovery, including malformed JPEGs and lazy PNG rendering to PDF. Indirect-call CFG remains enabled; other architectures and MSVC builds are unchanged.",
           "prs": [
             5827
           ]
         },
         {
-          "lead": "Correct Apple device frameworks",
-          "detail": "iOS/tvOS device frameworks now contain only device archives and metadata, avoiding simulator slices and platform declarations that could fail App Store validation. Simulator frameworks retain their own slices.",
-          "prs": [
-            5649
-          ]
-        },
-        {
-          "lead": "Predictable runtime-effect uniforms",
-          "detail": "New SKRuntimeEffectUniforms blocks start zeroed, and Reset clears the same buffer in place instead of allocating.",
-          "prs": [
-            5843
-          ]
-        },
-        {
-          "lead": "Trim-safe MAUI views",
-          "detail": "MAUI SKGLView uses a statically expressed Window binding to remove its string-path trimming warning without changing behavior.",
+          "lead": "MAUI SKGLView no longer emits a trimming warning",
+          "detail": "Uses a trim-safe Window binding instead of a string path, removing the warning when constructing SKGLView in a trimmed application without changing view behavior.",
           "prs": [
             5320
           ]
         },
         {
-          "lead": "Texture and glyph correctness",
-          "detail": "Ganesh insets linear subset sampling to avoid exterior texels and retains software-mask clamping under large translations. Graphite guards translated subset sampling and glyph-atlas lifetimes during picture-shader recording. Mask-filtered glyph reloads and image-filter cache equality are also corrected.",
+          "lead": "Texture sampling and shader scope corrected",
+          "detail": "Ganesh insets linear subset sampling to avoid exterior texels; software masks retain clamping and Graphite guards large-translation precision. Image-filter cache equality matches hashing, and SkSL inlining preserves declaration scope. Texture-edge pixels may change.",
           "prs": [
             5679,
-            5910,
-            5741,
-            5769
+            5769,
+            5910
           ]
         },
         {
-          "lead": "Native GPU and shader reliability",
-          "detail": "Adds an Imagination Vulkan descriptor-allocation workaround restricted to affected OOM paths. Ganesh completes pending submitted callbacks with false on disconnect, and SkSL preserves inlined declaration scope.",
+          "lead": "Glyph lifetimes and targeted GPU failures handled",
+          "detail": "Corrects divergent mask-filtered glyph reloads and Graphite glyph-atlas lifetimes during picture-shader recording. Imagination Vulkan descriptor allocation errors deliberately abandon unsafe pools instead of destroying them, and Ganesh completes pending submitted callbacks on disconnect.",
           "prs": [
             5741,
             5910
           ]
         },
         {
-          "lead": "Tizen CPU blur selection",
-          "detail": "Tizen's CPU blur configuration now reaches Skia itself, selecting the existing ThreeBoxApprox/Tent paths instead of the shader-based Gaussian candidate. Blur pixels and performance may differ.",
+          "lead": "Tizen CPU blur configuration takes effect",
+          "detail": "Applies the existing CPU blur-path selection while compiling Skia rather than only its wrapper. Tizen blur pixels and performance may differ; this is separate from the Ganesh-only texture-inset change.",
           "prs": [
             5679
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Lifecycle & Internals",
+      "bullets": [
+        {
+          "lead": "Runtime uniforms start and reset to zero",
+          "detail": "SKRuntimeEffectUniforms clears new buffers, and Reset clears the same buffer in place instead of replacing it with uninitialized memory. This fixes default uniform values for runtime effects and meshes and avoids a native block and wrapper allocation on each reset.",
+          "prs": [
+            5843
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Platform",
+      "bullets": [
+        {
+          "lead": "Apple device frameworks contain device slices only",
+          "detail": "SkiaSharp and HarfBuzzSharp iOS/tvOS device frameworks now contain ARM64 device binaries and matching metadata, not simulator slices that can trigger App Store validation errors. Separate simulator frameworks retain x86_64 and ARM64 support.",
+          "prs": [
+            5649
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "bullets": [
+        {
+          "lead": "Native dependencies updated",
+          "detail": "Skia bundles Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib dependency is unchanged.",
+          "prs": [
+            5916
           ]
         }
       ]
     }
   ],
   "contributor_summaries": {
-    "taublast": "Zero-initialized runtime-effect uniforms, allocation-free buffer reset and test snapshot disposal.",
-    "bhall-ctre": "Trim-safe Window binding for MAUI SKGLView.",
-    "kdpkke": "Correct device-only iOS/tvOS frameworks while retaining simulator outputs.",
-    "ramezgerges": "Restored the Uno Gallery in the Windows solution.",
-    "SimonCropp": "Windows x64 image-decoding longjmp crash workaround."
+    "taublast": "Corrected runtime-uniform initialization and in-place reset, and cleaned up test snapshot disposal.",
+    "bhall-ctre": "Made the MAUI SKGLView Window binding trim-safe.",
+    "kdpkke": "Corrected iOS and tvOS device framework slices and metadata while preserving simulator support.",
+    "ramezgerges": "Restored the Uno Gallery to the Windows sample solution.",
+    "SimonCropp": "Fixed Windows x64 crashes during JPEG and PNG decoder error recovery."
   },
   "preview_summaries": {
-    "v4.159.0-preview.1.26563.22": "Introduced Skia m159 with WebAssembly SIMD CPU rasterization and Windows font-loading improvements. WebAssembly consumers now require .NET 9 or later; non-WASM .NET 8 support is unchanged.",
-    "v4.159.0-rc.1.26567.13": "Added programmable GPU mesh drawing and corrected iOS/tvOS device frameworks. Native fixes addressed mask-filtered glyphs, image-filter cache equality and Imagination Vulkan descriptor-allocation failures.",
-    "v4.159.0-rc.2.26576.7": "Added experimental image comparisons, zeroed runtime-effect uniforms and the Windows x64 decoding fix. It also removed Linux x86 assets, corrected the MAUI SKGLView trimming warning and adjusted Ganesh edge sampling and Tizen CPU blur selection."
+    "v4.159.0-preview.1.26563.22": "Preview 1 introduced Skia m159, WebAssembly SIMD CPU rasterization and Windows font-loading improvements. WebAssembly consumers now require .NET 9 or later; non-WASM .NET 8 support is unchanged.",
+    "v4.159.0-rc.1.26567.13": "Release Candidate 1 added programmable GPU meshes and corrected Apple device frameworks, image-filter cache identity and mask-filtered glyph rendering. It also added the targeted Imagination Vulkan descriptor-pool workaround.",
+    "v4.159.0-rc.2.26576.7": "Release Candidate 2 added experimental image comparisons, zero-initialized uniforms and the MAUI trimming fix, and corrected Windows x64 decoding crashes. It also adjusted Ganesh sampling and Tizen blurs and removed Linux x86 assets."
   },
-  "harfbuzz_summary": "HarfBuzzSharp 15.0.0.100 retains native HarfBuzz 15.0.0. Its iOS/tvOS device frameworks now exclude simulator binaries and metadata; WebAssembly requires .NET 9 or later, and Linux x86 native assets are no longer packaged.",
+  "harfbuzz_summary": "HarfBuzzSharp 15.0.0.100 retains native HarfBuzz 15.0.0. Its iOS/tvOS device frameworks now contain device-only slices and metadata; WebAssembly requires .NET 9 or later, and Linux x86 native packaging is removed.",
   "release_summaries": {
     "v4.159.0-preview.1.26563.22": {
       "headline": "SkiaSharp 4.159.0 Preview 1 brings Skia m159 rasterization and font-loading improvements.",

@@ -1,30 +1,30 @@
 {
-  "theme": "Snapshot and GPU reliability",
-  "highlights_headline": "SkiaSharp 4.158.1 fixes Windows x64 decoding crashes, surface snapshot isolation and transformed texture sampling.",
-  "highlights_body": "The update also completes pending Ganesh submission callbacks during teardown and refreshes four bundled native dependencies.",
+  "theme": "Snapshots and decoder recovery",
+  "highlights_headline": "SkiaSharp 4.158.1 fixes Windows x64 decoder crashes and isolates image snapshots from subsequent surface changes.",
+  "highlights_body": "It also corrects transformed texture sampling, shader inlining and Ganesh callback teardown, and refreshes Skia's bundled dependencies.",
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Windows x64 image recovery",
-          "detail": "Prevents libjpeg/libpng error recovery from terminating the process, including malformed JPEG decoding and lazy non-JPEG image rendering to PDF. The workaround retains indirect-call Control Flow Guard and is limited to x64 Clang builds.",
+          "lead": "Windows x64 image error recovery restored",
+          "detail": "Works around incorrect LLVM CFG long-jump targets that terminated the process during malformed JPEG decoding and lazy non-JPEG image rendering to PDF. Indirect-call CFG stays enabled; ARM64, x86 and MSVC builds are unchanged.",
           "prs": [
             5893
           ]
         },
         {
-          "lead": "Snapshots and transformed sampling",
-          "detail": "Preserves snapshot copy-on-write protection for source-free saveLayer filters, saveBehind restoration and writable root-layer access. Ganesh software masks retain subset clamping, and Graphite guards subset sampling against large-translation precision loss.",
+          "lead": "Surface snapshots and transformed samples stay correct",
+          "detail": "Restores copy-on-write notifications for layer filters, saveBehind restoration and writable root layers. Ganesh software masks and Graphite subset sampling retain clamping when large transforms lose precision; SkSL inlining preserves declaration lifetimes and scope.",
           "prs": [
             5877,
             5907
           ]
         },
         {
-          "lead": "Shader and GPU teardown correctness",
-          "detail": "Preserves declaration scope during SkSL inlining. Ganesh delivers pending submitted callbacks with false when its GPU disconnects during abandonment or clean teardown, rather than deferring them until destruction.",
+          "lead": "Pending native submission callbacks complete on disconnect",
+          "detail": "Ganesh delivers pending submitted callbacks with false during abandonment or clean teardown instead of leaving them pending until object destruction.",
           "prs": [
             5907
           ]
@@ -35,8 +35,8 @@
       "heading": "Security",
       "bullets": [
         {
-          "lead": "Updated native dependencies",
-          "detail": "Skia bundles Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib copy is unchanged.",
+          "lead": "Bundled native libraries refreshed",
+          "detail": "Skia now uses Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's independently pinned zlib copy is unchanged.",
           "prs": [
             5915
           ]

@@ -1,23 +1,15 @@
 {
-  "theme": "GPU and glyph correctness",
-  "highlights_headline": "SkiaSharp 4.157.0 updates to Skia m157 with more reliable filtered images, glyph rendering and GPU geometry.",
-  "highlights_body": "Native fixes address clipped raster paths, texture-atlas selection, displacement precision and Vulkan synchronization. Managed API signatures are unchanged.",
-  "breaking": [
-    {
-      "title": "Check Graphite Metal deployment targets",
-      "body": "Graphite Metal adopts a native minimum of iOS/tvOS 15; macOS remains at 12. Raise deployment targets for applications using this backend where necessary, retaining any higher managed or framework requirement. This backend-specific change does not lower requirements for other targets.",
-      "prs": [
-        5542
-      ]
-    }
-  ],
+  "theme": "Skia m157 rendering corrections",
+  "highlights_headline": "SkiaSharp 4.157.0 brings Skia m157 with corrected image filtering, glyph rendering and GPU geometry.",
+  "highlights_body": "The line also makes generated LibraryImport bindings explicitly cdecl and improves native Vulkan failure handling without changing managed API signatures.",
+  "breaking": [],
   "categories": [
     {
       "heading": "Engine",
       "bullets": [
         {
-          "lead": "Skia m157",
-          "detail": "Updates the native renderer to milestone 157 without changing managed API signatures. HarfBuzzSharp 14.4.0.200 remains based on native HarfBuzz 14.4.0.",
+          "lead": "Skia milestone 157",
+          "detail": "Updates the renderer while retaining managed bindings. Graphite Metal's native minimum is iOS/tvOS 15 and macOS 12; existing higher managed or application requirements still apply.",
           "prs": [
             5542
           ]
@@ -28,46 +20,43 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Filtered images stay within their subsets",
-          "detail": "Prevents unrelated backing-texture pixels leaking into filtered images under minification, skew, antialiased clipping or MSAA. Image-filter cache equality now matches its bytewise hash, including signed-zero and matrix-metadata differences.",
+          "lead": "Image filtering respects texture subsets",
+          "detail": "Keeps antialiased and MSAA draws from sampling unrelated backing texels under minification or strong skew. Image-filter cache equality now matches its bytewise hash, including matrix metadata and floating-point representations.",
           "prs": [
             5770
           ]
         },
         {
-          "lead": "Glyph rasterization and replay",
-          "detail": "Uses regenerated glyph outlines and mask formats rather than stale state, rejects incompatible mask copies and preserves clipped emboss-plane strides. Direct-mask replay receives additional validation, and Graphite alpha-to-RGBx readback uses the correct pixel stride.",
+          "lead": "Glyph replay and mask reloads corrected",
+          "detail": "Validates direct-mask glyph replay and serialized data, uses reloaded glyph outlines and rejects incompatible mask copies. Clipped emboss masks retain full plane strides, and text-atlas sampler selection tolerates interpolation error.",
           "prs": [
-            5748,
+            5612,
             5630,
-            5612
+            5670,
+            5748
           ]
         },
         {
-          "lead": "Transformed drawing and clipping",
-          "detail": "Corrects clipped convex-path rasterization, reflected zero-length hairline caps, text-atlas sampler selection and transformed ellipse/rounded-rectangle geometry. Ganesh avoids stale atlas work after empty flushes; Graphite includes pending clips in render-pass capacity checks.",
+          "lead": "Path geometry and pixel transfers corrected",
+          "detail": "Fixes convex-path rasterization, reflected hairline caps and transformed ellipse and rounded-rectangle geometry. Graphite bounds clip recording and writes complete opaque pixels during alpha-to-RGBx readback.",
           "prs": [
+            5612,
             5630,
             5670,
             5688
           ]
         },
         {
-          "lead": "Displacement and Vulkan reliability",
-          "detail": "Displacement offsets use fp32 arithmetic to match filter bounds. Native synchronous Vulkan submission accounts for fence-wait failures, while GRContext.Submit remains void. A targeted cleanup delay applies to affected ARM proprietary Vulkan driver versions 42 through below 56 after device loss.",
+          "lead": "Displacement and Vulkan handling improved",
+          "detail": "Matches displacement offsets to float-precision bounds, corrects native synchronous fence-wait results and adds targeted device-loss cleanup timing for affected ARM Vulkan drivers. GRContext.Submit remains void and adds no managed failure result.",
           "prs": [
-            5710,
-            5670
+            5670,
+            5710
           ]
-        }
-      ]
-    },
-    {
-      "heading": "Lifecycle & Internals",
-      "bullets": [
+        },
         {
-          "lead": "Explicit cdecl imports",
-          "detail": "LibraryImport declarations now explicitly select cdecl, matching the existing DllImport and callback paths and preventing an unintended ABI selection on Windows x86.",
+          "lead": "Consistent generated calling conventions",
+          "detail": "LibraryImport declarations explicitly select cdecl, matching the existing DllImport and callback paths for SkiaSharp, HarfBuzzSharp and related bindings. This addresses the ABI mismatch associated with reported Windows x86 stack growth.",
           "prs": [
             5565
           ]
@@ -77,11 +66,11 @@
   ],
   "contributor_summaries": {},
   "preview_summaries": {
-    "v4.157.0-preview.1.26556.1": "Introduced Skia m157 and explicit cdecl LibraryImport bindings, with corrections for clipped raster paths, direct-mask glyph replay and Graphite readback. HarfBuzzSharp's package revision changed without upgrading native HarfBuzz.",
-    "v4.157.0-rc.1.26560.6": "Corrected reflected hairline caps and text-atlas selection. It also added a device-loss cleanup delay restricted to affected ARM proprietary Vulkan drivers.",
-    "v4.157.0-rc.2.26563.19": "Corrected transformed GPU geometry, stale atlas work and Graphite clip-capacity accounting. Displacement offsets now match fp32 bounds, and native synchronous Vulkan submission accounts for failed waits without adding a managed return value."
+    "v4.157.0-preview.1.26556.1": "Preview 1 introduced Skia m157, explicit cdecl LibraryImport bindings, and path rasterization, glyph replay and Graphite readback fixes.",
+    "v4.157.0-rc.1.26560.6": "Release Candidate 1 corrected reflected hairline caps and text-atlas selection, and added targeted Vulkan device-loss cleanup timing for affected ARM drivers.",
+    "v4.157.0-rc.2.26563.19": "Release Candidate 2 corrected transformed GPU geometry, Graphite clip-capacity accounting, displacement precision and native synchronous Vulkan wait handling."
   },
-  "harfbuzz_summary": "HarfBuzzSharp 14.4.0.200 keeps native HarfBuzz 14.4.0 and adds explicit cdecl metadata to LibraryImport declarations. The revision distinguishes the m157 package line rather than a new shaping-engine version.",
+  "harfbuzz_summary": "HarfBuzzSharp 14.4.0.200 retains native HarfBuzz 14.4.0. Generated LibraryImport declarations now explicitly use cdecl, matching the existing DllImport convention without changing public APIs.",
   "release_summaries": {
     "v4.157.0-preview.1.26556.1": {
       "headline": "SkiaSharp 4.157.0 Preview 1 introduces Skia m157 and more robust native drawing.",
