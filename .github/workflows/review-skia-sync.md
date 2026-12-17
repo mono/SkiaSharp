@@ -47,8 +47,18 @@ tools:
 network:
   allowed: []
 safe-outputs:
+  create-issue: false
   report-failure-as-issue: false
   noop:
+    report-as-issue: false
+  report-incomplete:
+    create-issue: false
+  report-missing-tool:
+    create-issue: false
+  report-missing-data:
+    create-issue: false
+  threat-detection:
+    continue-on-error: false
     report-as-issue: false
 steps:
   - name: Set up Python
@@ -80,6 +90,13 @@ steps:
       python3 .agents/skills/review-skia-update/scripts/automated_review.py prepare \
         /tmp/gh-aw/agent/skia-review-evidence \
         "$SKIA_PR" "$SKIASHARP_PR" "$SKIA_HEAD" "$SKIASHARP_HEAD" "$MILESTONE"
+  - name: Keep preparation diagnostics
+    if: failure() && steps.evidence.outcome == 'failure'
+    uses: actions/upload-artifact@v7.0.2
+    with:
+      name: skia-sync-review-diagnostics
+      path: /tmp/gh-aw/agent/skia-review-evidence/
+      if-no-files-found: ignore
 post-steps:
   - name: Validate and stage the skill's report
     if: steps.evidence.outputs.digest != ''
