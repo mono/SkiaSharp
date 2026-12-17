@@ -7,8 +7,6 @@ parameters:
     type: object
   - name: buildAgentLinuxNative
     type: object
-  - name: buildAgentLinuxTizen
-    type: object
   - name: use1ESPipelineTemplates
     type: boolean
   - name: enableCaching
@@ -42,7 +40,7 @@ stages:
 
   - template: /scripts/azure-templates-stages-native-tizen.yml@self
     parameters:
-      buildAgentLinuxTizen: ${{ parameters.buildAgentLinuxTizen }}
+      buildAgentLinuxNative: ${{ parameters.buildAgentLinuxNative }}
       use1ESPipelineTemplates: ${{ parameters.use1ESPipelineTemplates }}
       enableCaching: ${{ parameters.enableCaching }}
 
