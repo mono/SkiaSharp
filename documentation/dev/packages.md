@@ -106,6 +106,10 @@ apply when consuming the assets from older or platform-neutral managed TFMs.
 
 > **⚠️ WASM is NOT dynamic loading.** Unlike all other platforms, WebAssembly uses static linking at compile time. The `.a` files are passed to the Emscripten linker which embeds them into the final `dotnet.wasm` binary. `DllImport("libSkiaSharp")` still works — the .NET WASM runtime resolves it to statically linked symbols.
 
+`SkiaSharp.NativeAssets.WebAssembly` also supplies Dawn's JavaScript libraries to
+the Mono and CoreCLR browser linkers. These are Emscripten link inputs, not scripts
+that applications need to deploy or load separately.
+
 For .NET 11, use a package containing the Emscripten 6.0.2 assets and matching framework selection.
 SkiaSharp.Views.Blazor 4.153.1 selects older native assets and can fail to link with undefined
 `saveSetjmp` and `testSetjmp` symbols. Upgrade the SkiaSharp packages together, then delete the
