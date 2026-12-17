@@ -115,6 +115,8 @@ After applying classification labels, also add the `triage/triaged` label to mar
 
 Only apply labels that are non-null and non-empty. Skip any classification field that is absent or null.
 
+Each `add_labels` call accepts at most 10 labels; a larger call is rejected entirely. When more than 10 labels apply, split them across multiple `add_labels` calls with no more than 10 labels per call.
+
 ## Step 3 — Update project board fields
 
 Read the triage JSON and update the issue in the **SkiaSharp Backlog** project (https://github.com/orgs/mono/projects/1) with these custom fields:
