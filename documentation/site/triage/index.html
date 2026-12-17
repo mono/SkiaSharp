@@ -85,8 +85,10 @@
 
         const { issues } = await response.json();
         if (!Array.isArray(issues) || !issues.every(issue => Number.isSafeInteger(issue?.number) &&
-          issue.number > 0 && typeof issue.title === 'string' && Array.isArray(issue.platforms)))
+          issue.number > 0 && (issue.title === null || typeof issue.title === 'string') && Array.isArray(issue.platforms)))
           throw new Error('Unexpected triage index format.');
+        for (const issue of issues)
+          issue.title ??= '';
 
         const filters = ['type', 'area', 'severity', 'platforms'];
         const latest = Math.max(...issues.map(issue => Date.parse(issue.analyzedAt)).filter(Number.isFinite));
@@ -114,7 +116,7 @@
             const row = rows.appendChild(document.createElement('tr'));
             const github = row.insertCell().appendChild(document.createElement('a'));
             github.href = `https://github.com/dotnet/SkiaSharp/issues/${issue.number}`;
-            github.textContent = `#${issue.number} ${issue.title}`;
+            github.textContent = `#${issue.number} ${issue.title || '(untitled)'}`;
             for (const value of [display(issue.type), display(issue.area), issue.severity, issue.platforms.map(display).join(', ')])
               row.insertCell().textContent = value || '—';
             const analyzed = Date.parse(issue.analyzedAt);
