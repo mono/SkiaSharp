@@ -83,43 +83,16 @@ safe-outputs:
     max: 1
     github-token: ${{ secrets.GH_AW_WRITE_PROJECT_TOKEN }}
 # The compiler-generated `agent` artifact lists explicit files, so it no longer carries
-# /tmp/gh-aw/agent/ai-triage/. Publish the triage reports in a dedicated `aw-data`
-# artifact that persist-aw-data.yml downloads. The `agent/<key>/` layout and the
-# manifest at the artifact root keep the paths persist-aw-data.yml expects.
+# /tmp/gh-aw/agent/ai-triage/. Publish that (gh-aw redacted) directory in a dedicated
+# `aw-data` artifact under the agent/<key>/ layout persist-aw-data.yml expects.
+# `find -type f` neither follows nor returns symlinks, so only regular files are staged.
 post-steps:
   - name: Stage triage reports for aw-data
     run: |
-      set -euo pipefail
-      STAGE="$RUNNER_TEMP/aw-data"
-      rm -rf "$STAGE"
-      mkdir -p "$STAGE/agent/ai-triage"
-      for SRC in /tmp/gh-aw/agent/ai-triage "$GITHUB_WORKSPACE/output/ai-triage"; do
-        [ -d "$SRC" ] || continue
-        for DIR in "$SRC"/*/; do
-          NUM=$(basename "$DIR")
-          [[ "$NUM" =~ ^[0-9]+$ ]] || continue
-          [ -e "$STAGE/agent/ai-triage/$NUM" ] && continue
-          if [ ! -f "$DIR/triage.json" ]; then
-            echo "::warning::Skipping ai-triage/$NUM: triage.json is missing"
-            continue
-          fi
-          if ! jq -e --argjson n "$NUM" '.meta.number == $n' "$DIR/triage.json" >/dev/null; then
-            echo "::warning::Skipping ai-triage/$NUM: triage.json is not valid JSON for issue #$NUM"
-            continue
-          fi
-          mkdir -p "$STAGE/agent/ai-triage/$NUM"
-          for FILE in triage.json triage.md triage.html; do
-            if [ -f "$DIR/$FILE" ]; then cp "$DIR/$FILE" "$STAGE/agent/ai-triage/$NUM/"; fi
-          done
-        done
-      done
-      ITEMS=$(find "$STAGE/agent/ai-triage" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -n | paste -sd, -)
-      if [ -z "$ITEMS" ]; then
-        echo "::warning::No triage reports were produced for aw-data"
-        exit 0
-      fi
-      printf '{"run_id":"%s","ai-triage":[%s]}\n' "$GITHUB_RUN_ID" "$ITEMS" > "$STAGE/aw-data-manifest.json"
-      find "$STAGE" -type f | sort
+      mkdir -p "$RUNNER_TEMP/aw-data/agent"
+      [ -d /tmp/gh-aw/agent/ai-triage ] || exit 0
+      cd /tmp/gh-aw/agent
+      find ai-triage -type f -exec cp --parents -t "$RUNNER_TEMP/aw-data/agent" {} +
   - name: Upload aw-data artifact
     uses: actions/upload-artifact@v7.0.2
     with:
