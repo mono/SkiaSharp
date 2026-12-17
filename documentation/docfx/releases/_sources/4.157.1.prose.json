@@ -1,27 +1,17 @@
 {
-  "theme": "Imagination Vulkan allocation handling",
-  "highlights_headline": "SkiaSharp 4.157.1 avoids unsafe Vulkan descriptor-pool destruction after allocation failures on Imagination drivers.",
+  "theme": "Imagination Vulkan allocation recovery",
+  "highlights_headline": "SkiaSharp 4.157.1 avoids unsafe descriptor-pool destruction after allocation failures on Imagination Vulkan drivers.",
   "highlights_body": null,
   "breaking": [],
   "categories": [
-    {
-      "heading": "Bug Fixes",
-      "bullets": [
-        {
-          "lead": "Handle Imagination descriptor allocation failures",
-          "detail": "Ganesh and Graphite deliberately abandon affected Vulkan descriptor pools after host or device out-of-memory errors rather than destroy them unsafely. Graphite also rejects further allocation through a null pool handle. This targeted workaround trades pool cleanup for safety; managed APIs are unchanged.",
-          "prs": [5838]
-        }
-      ]
-    }
+    {"heading": "Bug Fixes", "bullets": [
+      {"lead": "Targeted Vulkan OOM handling", "detail": "Ganesh and Graphite deliberately abandon a descriptor pool after affected host/device out-of-memory allocation errors rather than destroy it unsafely. Graphite also rejects further allocation through the abandoned handle; the workaround trades pool cleanup for safety.", "prs": [5838]}
+    ]}
   ],
   "contributor_summaries": {},
   "preview_summaries": {},
   "harfbuzz_summary": null,
   "release_summaries": {
-    "v4.157.1": {
-      "headline": "SkiaSharp 4.157.1 corrects Vulkan descriptor-pool handling on Imagination drivers.",
-      "body": "After affected out-of-memory allocation failures, Ganesh and Graphite abandon the pool instead of destroying it unsafely. The workaround trades pool cleanup for safety without changing managed APIs."
-    }
+    "v4.157.1": {"headline": "SkiaSharp 4.157.1 corrects Vulkan descriptor-pool handling on Imagination drivers.", "body": "After affected out-of-memory allocation failures, Ganesh and Graphite abandon the pool instead of destroying it unsafely. The workaround trades pool cleanup for safety without changing managed APIs."}
   }
 }
