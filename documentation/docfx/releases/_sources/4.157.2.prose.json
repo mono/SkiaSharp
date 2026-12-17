@@ -1,6 +1,6 @@
 {
-  "theme": "Windows decoding reliability",
-  "highlights_headline": "SkiaSharp 4.157.2 prevents Windows x64 crashes during image-decoding error recovery and refreshes bundled native dependencies.",
+  "theme": "Windows codec crash recovery",
+  "highlights_headline": "SkiaSharp 4.157.2 repairs Windows x64 image-decoding recovery and refreshes bundled native dependencies.",
   "highlights_body": null,
   "breaking": [],
   "categories": [
@@ -8,8 +8,8 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Windows x64 image recovery",
-          "detail": "Prevents process termination during libjpeg/libpng error recovery, including malformed JPEG decoding and lazy PNG rendering to PDF. The x64 Clang workaround retains indirect-call Control Flow Guard; other architectures and toolchains are unchanged.",
+          "lead": "Windows x64 codec recovery",
+          "detail": "Avoids crashes when libjpeg or libpng recovers from malformed data, including malformed JPEG decoding and lazy PNG rendering to PDF. The workaround is limited to x64 Clang builds and keeps indirect-call Control Flow Guard enabled.",
           "prs": [
             5901
           ]
@@ -20,8 +20,8 @@
       "heading": "Security",
       "bullets": [
         {
-          "lead": "Updated native dependencies",
-          "detail": "Skia bundles Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib copy is unchanged.",
+          "lead": "Updated bundled dependencies",
+          "detail": "Skia uses Brotli 1.2.1, Expat 2.11.0, libpng 1.6.59 and zlib 1.4. ANGLE's separate zlib copy is unchanged.",
           "prs": [
             5917
           ]

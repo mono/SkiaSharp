@@ -1,6 +1,6 @@
 {
-  "theme": "GPU geometry and filter corrections",
-  "highlights_headline": "SkiaSharp 4.156.1 corrects GPU geometry, clip recording and displacement-filter precision without changing managed APIs.",
+  "theme": "GPU geometry and synchronization",
+  "highlights_headline": "SkiaSharp 4.156.1 corrects transformed GPU geometry, clip recording and displacement-filter precision.",
   "highlights_body": null,
   "breaking": [],
   "categories": [
@@ -8,14 +8,18 @@
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Transformed shapes and GPU bookkeeping",
-          "detail": "Corrects ellipse and rounded-rectangle axis mapping and clamps transformed corner radii to prevent overlap. Empty Ganesh flushes no longer leave stale atlas tokens. Graphite accounts for unrecorded clips and warns and skips draws whose clip stack cannot fit a fresh pass.",
-          "prs": [5687]
+          "lead": "Transformed shapes and clip capacity",
+          "detail": "Corrects transformed ellipse and rounded-rectangle radii and strokes, advances atlas bookkeeping after empty Ganesh flushes and accounts for pending Graphite clips before a render pass fills.",
+          "prs": [
+            5687
+          ]
         },
         {
-          "lead": "Displacement precision and Vulkan waits",
-          "detail": "Displacement offsets now use float precision to match filter bounds. Native synchronous Vulkan submission incorporates fence-wait failure while preserving timeout retries and asynchronous behavior; GRContext.Submit remains void and gains no managed failure result or exception.",
-          "prs": [5711]
+          "lead": "Displacement and Vulkan synchronization",
+          "detail": "Uses float-precision displacement offsets to match filter bounds and propagates failed synchronous Vulkan waits within native submission. GRContext.Submit remains void; no managed failure result is added.",
+          "prs": [
+            5711
+          ]
         }
       ]
     }
