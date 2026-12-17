@@ -12,7 +12,8 @@ internal static class Repo
 
     public static string PackagesDir => Path.Combine(RootDir, "output", "nugets");
     public static string ArtifactsDir => Path.Combine(RootDir, "output", "logs", "testlogs", "samples");
-    public static string WorkspacesDir => Path.Combine(RootDir, "output", "samples-test-workspaces");
+    // Kept short: WASM AOT publish fails on Windows when intermediate paths exceed MAX_PATH.
+    public static string WorkspacesDir => Path.Combine(RootDir, "output", "sw");
     public static string SamplesDir => Path.Combine(RootDir, "output", GetVersion().Contains('-') ? "samples-preview" : "samples");
 
     private static string GetVersion()
