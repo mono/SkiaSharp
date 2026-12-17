@@ -387,6 +387,10 @@ jobs:
           mkdir -p site/skia-sync
           cp scripts/infra/docs/skia-sync.html site/skia-sync/index.html
 
+          # Issue triage → /triage/ (live JSON from aw-data, shared report viewer)
+          cp -r documentation/site/triage site/triage
+          cp .agents/skills/issue-triage/scripts/viewer.html site/triage/report.html
+
           # Apps are only present if they built and passed their smoke test.
           # A missing app is left out of the site so the docs still publish.
           app_available() {
