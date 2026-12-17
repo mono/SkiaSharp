@@ -1,12 +1,12 @@
 name: Sync - Agentic Data
 
-# Downloads the agent artifact from a completed agentic workflow run and commits
+# Downloads the aw-data (or legacy agent) artifact from a completed workflow run and commits
 # files to the aw-data branch. The data-key (subfolder) is resolved from a
 # mapping of workflow names, or can be provided via manual dispatch with a run URL.
 #
 # Auto-persist (workflow_run) only fires for SUCCESSFUL runs on `main` from THIS repo,
 # so PR/branch/fork runs never write to aw-data even though they now upload the same
-# `agent` artifact (for download/preview). Manual workflow_dispatch bypasses the branch
+# data artifact (for download/preview). Manual workflow_dispatch bypasses the branch
 # gate on purpose (admin escape hatch to persist a specific run by URL).
 
 on:
@@ -94,9 +94,24 @@ jobs:
           echo "data_key=$DATA_KEY" >> "$GITHUB_OUTPUT"
           echo "Resolved: run=$RUN_ID, data-key=$DATA_KEY"
 
-      - name: Download artifact
-        id: download
+      # Agentic workflows publish their data in a dedicated `aw-data` artifact because
+      # the compiler-generated `agent` artifact only lists explicit files. Workflows that
+      # still upload their payload as `agent` (sizes, benchmarks) use the fallback. Both
+      # artifacts lay the data out as agent/<data-key>/.
+      - name: Download aw-data artifact
+        id: download-data
         if: steps.resolve.outputs.data_key != ''
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: aw-data
+          run-id: ${{ steps.resolve.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/agent-artifact
+
+      - name: Download agent artifact
+        id: download-agent
+        if: steps.resolve.outputs.data_key != '' && steps.download-data.outcome != 'success'
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -107,7 +122,7 @@ jobs:
 
       - name: Check for data
         id: check
-        if: steps.download.outcome == 'success'
+        if: steps.download-data.outcome == 'success' || steps.download-agent.outcome == 'success'
         env:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
         run: |
