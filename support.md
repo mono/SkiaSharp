@@ -1,4 +1,4 @@
-# Support Policy (Draft)
+# SkiaSharp Support Policy
 
 ## What's covered
 
