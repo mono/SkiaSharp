@@ -75,6 +75,10 @@ class ValidateSkiaReviewTests(unittest.TestCase):
                 self.assertEqual(1, result.returncode, result.stdout + result.stderr)
                 self.assertIn(f"Schema: meta.{field}", result.stdout)
 
+    def test_accepts_cached_pre_transfer_reviews(self):
+        result = self.validate("chrome/m159", "chrome/m160", repo="mono/skia")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

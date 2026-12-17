@@ -2488,8 +2488,18 @@ def _strip_prose_independent_data(data):
     ``_DATA_JSON_FORMAT_VERSION``'s docstring); ``shipments`` (format 5+) is
     exact-shipment data consumed by the GitHub Release summary updater. The
     preview NuGet URL is derived from those exact shipments. These facts can
-    change without changing website prose slots.
+    change without changing website prose slots. So can the owner in a
+    generated GitHub link when its path is unchanged. Leave PR bodies and
+    other source content untouched.
     """
+    def canonicalize_link(entry, field):
+        if isinstance(entry, dict):
+            url = entry.get(field)
+            legacy_prefix = "https://github.com/mono/SkiaSharp/"
+            if isinstance(url, str) and url.startswith(legacy_prefix):
+                return dict(entry, **{field: f"https://github.com/{REPO}/{url[len(legacy_prefix):]}"})
+        return entry
+
     stripped = {
         key: value for key, value in data.items()
         if key not in ("format", "shipments")
@@ -2498,7 +2508,13 @@ def _strip_prose_independent_data(data):
     if isinstance(banner, dict):
         banner = dict(banner)
         banner.pop("preview_nuget_url", None)
-        stripped["banner"] = banner
+        stripped["banner"] = canonicalize_link(banner, "github_release_url")
+    previews = stripped.get("previews")
+    if isinstance(previews, list):
+        stripped["previews"] = [canonicalize_link(p, "changelog_url") for p in previews]
+    prs = stripped.get("prs")
+    if isinstance(prs, dict):
+        stripped["prs"] = {n: canonicalize_link(pr, "url") for n, pr in prs.items()}
     return stripped
 
 
@@ -2533,8 +2549,8 @@ def _website_content_unchanged(data_path, new_data):
     Any change to the PRs, roster, previews, prose-relevant links, or a
     companion's folded sha256 flips this and the page must be re-polished
     (prose discarded, returned for the files-to-polish list). It stays True
-    across a bare format bump, a shipments-only change, or the exact preview
-    NuGet URL derived from those shipments. Those cases still need data.json
+    across a bare format bump, shipment metadata changes, or a repository URL
+    migration that preserves link targets. Those cases still need data.json
     rewritten, but the reviewed website prose remains valid and must be
     preserved. A missing or unparseable file counts as changed (matches
     ``_data_json_unchanged``).
