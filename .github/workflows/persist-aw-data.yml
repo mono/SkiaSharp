@@ -27,6 +27,8 @@ on:
 permissions:
   contents: write
   actions: read
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: persist-aw-data
@@ -137,6 +139,19 @@ jobs:
           find "$DATA_DIR" -type f | sort
           echo "has_data=true" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout persistence scripts
+        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'ai-triage'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts/build-ai-triage-index.py
+          sparse-checkout-cone-mode: false
+          path: persist-scripts
+          persist-credentials: false
+
+      - name: Move persistence scripts out of the workspace
+        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'ai-triage'
+        run: mv persist-scripts "$RUNNER_TEMP/persist-scripts"
+
       - name: Checkout data branch
         if: steps.check.outputs.has_data == 'true'
         run: |
@@ -163,6 +178,7 @@ jobs:
         env:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
           RUN_ID: ${{ steps.resolve.outputs.run_id }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           DATA_DIR="${RUNNER_TEMP}/agent-artifact/agent/$DATA_KEY"
 
@@ -175,6 +191,11 @@ jobs:
           fi
 
           ITEMS=$(git diff --cached --name-only | sed "s|^$DATA_KEY/||" | cut -d/ -f1 | sort -u | tr '\n' ', ' | sed 's/,$//')
+
+          if [ "$DATA_KEY" = "ai-triage" ]; then
+            python3 "$RUNNER_TEMP/persist-scripts/.github/scripts/build-ai-triage-index.py" ai-triage
+            git add ai-triage/index.json
+          fi
 
           git commit -m "$DATA_KEY: persist data ($ITEMS)
 
