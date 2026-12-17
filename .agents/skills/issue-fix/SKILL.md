@@ -68,7 +68,7 @@ pwsh --version    # Requires 7.5+
 # Cache worktree
 [ -d ".data-cache" ] || git worktree add .data-cache docs-data-cache
 git -C .data-cache pull --rebase origin docs-data-cache
-CACHE=".data-cache/repos/mono-SkiaSharp"
+CACHE=".data-cache/repos/dotnet-SkiaSharp"
 
 TRIAGE="$CACHE/ai-triage/NNNN.json"
 REPRO="$CACHE/ai-repro/NNNN.json"

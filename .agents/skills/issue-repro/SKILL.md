@@ -42,7 +42,7 @@ Phase 1 (Fetch) → Phase 2 (Assess) → Phase 3 (Reproduce) → Phase 4 (JSON +
 
 1. **Read the issue** (preferred):
    ```bash
-   CACHE=".data-cache/repos/mono-SkiaSharp"
+   CACHE=".data-cache/repos/dotnet-SkiaSharp"
    [ -d ".data-cache" ] || git worktree add .data-cache docs-data-cache
    git -C .data-cache pull --rebase origin docs-data-cache
    cat $CACHE/github/items/{number}.json

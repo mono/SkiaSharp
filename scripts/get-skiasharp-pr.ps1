@@ -84,7 +84,7 @@ param(
 # Constants
 $Script:Organization = "dnceng-public"
 $Script:Project = "public"
-$Script:PipelineId = 345  # mono-SkiaSharp pipeline (dnceng-public/public)
+$Script:PipelineId = 345  # dotnet-SkiaSharp pipeline (dnceng-public/public)
 $Script:NuGetArtifact = "nuget"
 $Script:BaseUrl = "https://dev.azure.com/$($Script:Organization)/$($Script:Project)/_apis"
 

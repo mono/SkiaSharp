@@ -12,7 +12,7 @@ Options:
     --no-issues     Skip fetching errors/warnings (faster)
 
 Queries Azure DevOps for:
-  Public CI:  mono-SkiaSharp — dnceng-public/public, def 345
+  Public CI:  dotnet-SkiaSharp — dnceng-public/public, def 345
   Internal:   skiasharp-package (1642) -> skiasharp-tests (1630)
 """
 
@@ -34,7 +34,7 @@ PROJECT_DNCENG_PUBLIC = "public"
 # Public CI pipeline — runs on every push/PR to main and release/*
 # Lives in the dnceng-public/public org
 PUBLIC_PIPELINES = [
-    {"name": "mono-SkiaSharp", "id": 345, "org": ORG_DNCENG_PUBLIC, "project": PROJECT_DNCENG_PUBLIC},
+    {"name": "dotnet-SkiaSharp", "id": 345, "org": ORG_DNCENG_PUBLIC, "project": PROJECT_DNCENG_PUBLIC},
 ]
 
 # Internal release pipeline chain - runs on release/* branches.

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS Persist a validated fix JSON to output/ai/.
-.DESCRIPTION Copies the fix JSON to output/ai/repos/mono-SkiaSharp/ai-fix/{number}.json.
+.DESCRIPTION Copies the fix JSON to output/ai/repos/dotnet-SkiaSharp/ai-fix/{number}.json.
 .EXAMPLE  pwsh persist-fix.ps1 /tmp/skiasharp/fix/20250101-120000/3400.json
 #>
 param(
@@ -17,7 +17,7 @@ if ($number -notmatch '^\d+$') {
     exit 2
 }
 
-$dest = "output/ai/repos/mono-SkiaSharp/ai-fix/$number.json"
+$dest = "output/ai/repos/dotnet-SkiaSharp/ai-fix/$number.json"
 New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
 Copy-Item $Path $dest -Force
 Write-Host "✅ Persisted to $dest"

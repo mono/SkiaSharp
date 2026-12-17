@@ -111,7 +111,7 @@ debugging from scratch.
 A .NET bump touches every stage, so both pipelines must pass on the **final head**.
 
 - **Public** (`dnceng-public/public`, definition 345) runs on the PR. If the
-  `mono-SkiaSharp` check never appears, the pipeline's GitHub service connection
+  `dotnet-SkiaSharp` check never appears, the pipeline's GitHub service connection
   may be broken. Tell the maintainer; it is not a code problem.
 - **Internal** (`dnceng/internal`) has package (1642) and tests (1630). They
   only trigger on `main`/`release/*`, so queue them for the branch:

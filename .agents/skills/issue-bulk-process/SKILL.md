@@ -68,10 +68,8 @@ Extract issue numbers from the output. Present the list to the user and confirm 
 
 ### 3. Skip already-processed issues
 
-Before launching triage/repro agents, check for existing result files. For
-`dotnet/SkiaSharp`, use `mono-SkiaSharp` as `{cache-key}`: the transfer kept the
-existing storage namespace on `docs-data-cache`. For other repositories, use
-`{owner}-{repo}`.
+Before launching triage/repro agents, check for existing result files.
+`{cache-key}` is `{owner}-{repo}` (for example `dotnet-SkiaSharp`).
 
 ```bash
 # Check for existing triage results

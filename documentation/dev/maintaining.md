@@ -39,9 +39,9 @@ Release branches need the matching `.gitmodules`, `cgmanifest.json`, and interna
 pipeline changes backported together so native checkout and its credentials use
 `internal/dotnet-skia`.
 
-The public Azure pipeline `mono-SkiaSharp` (definition 345) and the issue cache
-keys retain their existing names. Changing those destinations requires separate
-service or data migration.
+The public Azure pipeline is `dotnet-SkiaSharp` (definition 345), and its GitHub
+checks use that name. Local issue-pipeline cache data lives under
+`repos/dotnet-SkiaSharp` on the `docs-data-cache` branch.
 
 Issue triage uses the
 [SkiaSharp backlog](https://github.com/orgs/dotnet/projects/693).

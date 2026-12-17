@@ -51,7 +51,7 @@ The collector script requires:
 
 | Pipeline Name | Org/Project | Definition ID | URL |
 |---------------|-------------|---------------|-----|
-| `mono-SkiaSharp` | dnceng-public/public | 345 | [link](https://dev.azure.com/dnceng-public/public/_build?definitionId=345&_a=summary) |
+| `dotnet-SkiaSharp` | dnceng-public/public | 345 | [link](https://dev.azure.com/dnceng-public/public/_build?definitionId=345&_a=summary) |
 
 ### Internal Release Chain (dnceng/internal — triggers on release/* branches)
 
