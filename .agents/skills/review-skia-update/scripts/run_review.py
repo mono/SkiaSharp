@@ -59,7 +59,7 @@ def run_checks(repo_root, skia_root, pair, output_dir, *, local):
             results[key] = {"status": "ERROR", "error": str(exc)}
     source = results.pop("sourceIntegrity")
     for key in ("upstreamIntegrity", "interopIntegrity"):
-        results[key] = source if source["status"] == "ERROR" else source[key]
+        results[key] = source if source.get("status") == "ERROR" else source[key]
     return results, errors
 
 
