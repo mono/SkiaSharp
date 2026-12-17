@@ -186,14 +186,36 @@ jobs:
 
       # Native source builds only need the pinned Skia tree. Merge-only jobs use no submodules.
       - ${{ if and(startsWith(parameters.name, 'native_'), ne(parameters.skipSteps, 'true')) }}:
-        - pwsh: git $(SKIA_GIT_OPTIONS) submodule update --init --recursive --depth 1 externals/skia
+        - pwsh: |
+            # Transient clone failures (connection resets, throttling) are not retried by git's
+            # immediate submodule retry, so back off between attempts.
+            for ($attempt = 1; $attempt -le 5; $attempt++) {
+              git $(SKIA_GIT_OPTIONS) submodule update --init --recursive --depth 1 externals/skia
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              if ($attempt -lt 5) {
+                Write-Host "Submodule checkout failed (attempt $attempt of 5); retrying in $($attempt * 30)s."
+                Start-Sleep -Seconds ($attempt * 30)
+              }
+            }
+            exit 1
           displayName: Checkout native build submodules
           condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
           ${{ if eq(variables['System.TeamProject'], 'internal') }}:
             env:
               SKIA_MIRROR_AUTH_HEADER: 'AUTHORIZATION: bearer $(System.AccessToken)'
       - ${{ if and(not(startsWith(parameters.name, 'native_')), ne(parameters.skipSteps, 'true'), eq(parameters.checkoutSubmodules, 'true')) }}:
-        - pwsh: git $(SKIA_GIT_OPTIONS) submodule update --init --recursive
+        - pwsh: |
+            # Transient clone failures (connection resets, throttling) are not retried by git's
+            # immediate submodule retry, so back off between attempts.
+            for ($attempt = 1; $attempt -le 5; $attempt++) {
+              git $(SKIA_GIT_OPTIONS) submodule update --init --recursive
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              if ($attempt -lt 5) {
+                Write-Host "Submodule checkout failed (attempt $attempt of 5); retrying in $($attempt * 30)s."
+                Start-Sleep -Seconds ($attempt * 30)
+              }
+            }
+            exit 1
           displayName: Full checkout (submodules)
           condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
           ${{ if eq(variables['System.TeamProject'], 'internal') }}:
