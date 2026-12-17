@@ -1,14 +1,11 @@
-from __future__ import annotations
-
-import importlib.util
+import sys
+import tempfile
 from pathlib import Path
 from unittest import TestCase, main, mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-SCRIPT_PATH = Path(__file__).resolve().parents[1] / "check_companion.py"
-SPEC = importlib.util.spec_from_file_location("check_companion", SCRIPT_PATH)
-CHECK_COMPANION = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(CHECK_COMPANION)
+import check_companion as CHECK_COMPANION
 
 
 class GeneratedDocumentationChangeTests(TestCase):
@@ -23,12 +20,13 @@ class GeneratedDocumentationChangeTests(TestCase):
                 return name_status
             return diff
 
-        with mock.patch.object(CHECK_COMPANION, "git_run", side_effect=git_run):
+        with tempfile.TemporaryDirectory() as output, \
+                mock.patch.object(CHECK_COMPANION, "git", side_effect=git_run):
             result = CHECK_COMPANION.run_check(
                 repo_root="/repo",
                 base_ref="origin/main",
                 pr_ref="head",
-                output_dir="",
+                output_dir=output,
             )
         return result, calls
 

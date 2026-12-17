@@ -9,10 +9,7 @@ from pathlib import Path
 
 from check_deps import parse_deps
 from check_generated_files import PROJECTS, run_check
-
-
-def git(root, *args):
-    return subprocess.check_output(["git", "-C", str(root), *args])
+from common import SHA, git
 
 
 def unpack(root, sha, dest, *paths):
@@ -35,7 +32,7 @@ def input_dirs(repo, sha, root):
     for config, source_root, *_ in PROJECTS:
         if source_root != root:
             continue
-        text = git(repo, "show", f"{sha}:binding/{config}").decode()
+        text = git(["show", f"{sha}:binding/{config}"], repo)
         data = json.loads(re.sub(r"(?m)^\s*//.*$", "", text))
         dirs.update(data.get("headers", {}))
         dirs.update(data.get("source", {}))
@@ -47,10 +44,10 @@ def input_dirs(repo, sha, root):
 def check_pinned_bindings(repo, skia, companion_base, companion_head, skia_head, output, *, local):
     configs = [f"binding/{config}" for config, *_ in PROJECTS]
     tooling = ["utils/SkiaSharpGenerator", "global.json", "nuget.config", *configs]
-    if git(repo, "diff", "--name-only", companion_base, companion_head, "--", *tooling):
+    if git(["diff", "--name-only", companion_base, companion_head, "--", *tooling], repo):
         raise ValueError("Generator or configuration differs from the trusted companion base")
 
-    deps = parse_deps(git(skia, "show", f"{skia_head}:DEPS").decode())
+    deps = parse_deps(git(["show", f"{skia_head}:DEPS"], skia))
     harfbuzz = deps["harfbuzz"]
     url, revision = harfbuzz["url"], harfbuzz["revision"]
     if url.rstrip("/") not in {
@@ -58,22 +55,22 @@ def check_pinned_bindings(repo, skia, companion_base, companion_head, skia_head,
         "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz",
         "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz.git",
         "https://skia.googlesource.com/third_party/harfbuzz",
-    } or not re.fullmatch(r"[a-f0-9]{40}", revision):
+    } or not SHA.fullmatch(revision):
         raise ValueError("Unrecognized HarfBuzz input in Skia DEPS")
 
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         inputs, binary, trusted = (work / name for name in ("inputs", "generator", "trusted"))
-        expected = [f"binding/{project}/Generated" for _, _, project, _ in PROJECTS]
+        expected = [f"binding/{project}/Generated" for _, _, project in PROJECTS]
         unpack(repo, companion_head, inputs, *expected)
         native = inputs / "externals/skia"
         # Only the trusted configs' inputs: unrelated Skia trees may hold symlinks.
         unpack(skia, skia_head, native, *input_dirs(repo, companion_base, "externals/skia"))
         hb = work / "harfbuzz"
         hb.mkdir()
-        git(hb, "init", "--quiet")
-        git(hb, "fetch", "--depth=1", "--no-tags", url, revision)
-        if git(hb, "rev-parse", "FETCH_HEAD").decode().strip() != revision:
+        git(["init", "--quiet"], hb)
+        git(["fetch", "--depth=1", "--no-tags", url, revision], hb)
+        if git(["rev-parse", "FETCH_HEAD"], hb).strip() != revision:
             raise ValueError("HarfBuzz checkout does not match the recorded revision")
         hb_root = "externals/skia/third_party/externals/harfbuzz"
         unpack(hb, revision, inputs / hb_root, *input_dirs(repo, companion_base, hb_root))

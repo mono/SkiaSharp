@@ -1,85 +1,52 @@
-from __future__ import annotations
-
-import importlib.util
-import subprocess
+import sys
 import tempfile
 from pathlib import Path
-from unittest import TestCase, main, mock
+from unittest import TestCase, main
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-SCRIPT_PATH = Path(__file__).resolve().parents[1] / "check_generated_files.py"
-SPEC = importlib.util.spec_from_file_location("check_generated_files", SCRIPT_PATH)
-CHECK_GENERATED_FILES = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(CHECK_GENERATED_FILES)
+from check_generated_files import PROJECTS, run_check
 
 
 class GeneratedFilesTests(TestCase):
-    def test_accepts_string_paths_and_preserves_split_tree_documentation(self):
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            root = Path(temporary_directory)
-            repo_root = root / "repo"
-            output_dir = root / "output"
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.repo = Path(temporary.name, "repo")
+        self.output = Path(temporary.name, "output")
+        for _, _, project in PROJECTS:
+            generated = self.repo / "binding" / project / "Generated"
+            generated.mkdir(parents=True)
+            (generated / "Api.generated.cs").write_text("/// preserved\ncode\n")
 
-            for _, _, project, _ in CHECK_GENERATED_FILES.PROJECTS:
-                generated = repo_root / "binding" / project / "Generated"
-                generated.mkdir(parents=True)
-                (generated / "Documented.generated.cs").write_text("/// preserved")
+    def test_seeds_documentation_and_passes_identical_trees(self):
+        def generate(config, root, output, log):
+            self.assertEqual("/// preserved\ncode\n", (output / "Api.generated.cs").read_text())
 
-            def run_generator(args, **kwargs):
-                if "--output" in args:
-                    output_index = args.index("--output")
-                    generated = Path(args[output_index + 1])
-                    self.assertEqual(
-                        "/// preserved",
-                        (generated / "Documented.generated.cs").read_text(),
-                    )
-                return subprocess.CompletedProcess(args, 0)
+        result = run_check(self.repo, self.output, generate)
 
-            with mock.patch.object(
-                CHECK_GENERATED_FILES.subprocess,
-                "run",
-                side_effect=run_generator,
-            ):
-                result = CHECK_GENERATED_FILES.run_check(
-                    repo_root=str(repo_root),
-                    output_dir=str(output_dir),
-                )
+        self.assertEqual("PASS", result["status"])
+        self.assertEqual(len(PROJECTS), len(result["checked"]))
 
-            self.assertEqual("PASS", result["status"])
-            self.assertEqual(
-                "generator-output.log",
-                Path(result["generatorLog"]).name,
-            )
+    def test_reports_regenerated_differences(self):
+        def generate(config, root, output, log):
+            (output / "Api.generated.cs").write_text("/// preserved\nnew code\n")
+            (output / "Extra.generated.cs").write_text("")
 
-    def test_preserves_legacy_single_file_documentation(self):
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            root = Path(temporary_directory)
-            repo_root = root / "repo"
-            output_dir = root / "output"
+        result = run_check(self.repo, self.output, generate)
 
-            for _, _, project, legacy_file in CHECK_GENERATED_FILES.PROJECTS:
-                expected = repo_root / "binding" / project / legacy_file
-                expected.parent.mkdir(parents=True)
-                expected.write_text("/// preserved")
+        self.assertEqual("FAIL", result["status"])
+        self.assertIn("modified: Api.generated.cs", result["mismatches"][0]["diffSummary"])
+        self.assertIn("added: Extra.generated.cs", result["mismatches"][0]["diffSummary"])
 
-            def run_generator(args, **kwargs):
-                if "--output" in args:
-                    output_index = args.index("--output")
-                    generated = Path(args[output_index + 1])
-                    self.assertEqual("/// preserved", generated.read_text())
-                return subprocess.CompletedProcess(args, 0)
+    def test_reports_generator_errors(self):
+        def generate(config, root, output, log):
+            raise RuntimeError("boom")
 
-            with mock.patch.object(
-                CHECK_GENERATED_FILES.subprocess,
-                "run",
-                side_effect=run_generator,
-            ):
-                result = CHECK_GENERATED_FILES.run_check(
-                    repo_root=repo_root,
-                    output_dir=output_dir,
-                )
+        result = run_check(self.repo, self.output, generate)
 
-            self.assertEqual("PASS", result["status"])
+        self.assertEqual("FAIL", result["status"])
+        self.assertIn("boom", result["generatorError"])
 
 
 if __name__ == "__main__":

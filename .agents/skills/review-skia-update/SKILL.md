@@ -80,9 +80,11 @@ python3 .agents/skills/review-skia-update/scripts/automated_review.py prepare \
   /tmp/skiasharp-review-1234 SKIA_PR SKIASHARP_PR $SKIA_HEAD $SKIASHARP_HEAD $MILESTONE --local
 ```
 
-If preparation fails, it saves partial `raw-results.json` and the generator log
-in the output directory and exits non-zero. Stop there: report the failing step,
-and do not annotate, finalize, or rerun for a different result.
+If the pair, manifests, upstream commits or gitlink fail verification,
+preparation stops before collecting evidence. If a check fails, it still runs
+the others, saves `raw-results.json` with an `ERROR` section and the generator
+log in the output directory, and exits non-zero. Either way, stop there: report
+the failing step, and do not annotate, finalize, or rerun for a different result.
 
 Follow **Review prepared evidence** above, but write `annotations.json` next to
 `raw-results.json`. Then run the same finalizer:

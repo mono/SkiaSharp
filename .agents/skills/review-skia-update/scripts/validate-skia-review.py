@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate a skia-review JSON file against skia-review-schema.json.
 
-Usage: python3 validate-skia-review.py /tmp/skiasharp/skia-review/20260320-164500/170.json
+Usage: python3 validate-skia-review.py <review.json>
 Exit codes: 0=valid, 1=fixable, 2=fatal.
 Requires: pip install jsonschema
 """

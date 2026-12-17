@@ -12,21 +12,18 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
+from common import GROUPS, NUMBER, SHA, TRUSTED_BASE, public_pr
+
 HERE = Path(__file__).resolve().parent
 SECTIONS = ("generatedFiles", "upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr")
-GROUPS = ("added", "removed", "changed")
 RAW_DATA = "https://raw.githubusercontent.com/dotnet/SkiaSharp/aw-data/skia-sync"
 
 
 def select_sdk(number):
-    from run_review import public_pr
-
-    if not re.fullmatch(r"[1-9][0-9]*", number):
+    if not NUMBER.fullmatch(number):
         raise ValueError("Invalid companion PR number")
     pr = public_pr("dotnet/SkiaSharp", number)
-    if not re.fullmatch(r"[a-f0-9]{40}", pr["baseRefOid"]) or not re.fullmatch(
-        r"main|release/[0-9]+\.[0-9]+\.x", pr["baseRefName"]
-    ):
+    if not (SHA.fullmatch(pr["baseRefOid"]) and TRUSTED_BASE.fullmatch(pr["baseRefName"])):
         raise ValueError("Expected a trusted SkiaSharp base branch")
     url = f"https://raw.githubusercontent.com/dotnet/SkiaSharp/{pr['baseRefOid']}/global.json"
     with urlopen(url, timeout=30) as response:
@@ -104,8 +101,8 @@ def annotate(raw, notes):
 
 def prepare(work, args, *, local=False):
     pr, companion, skia_sha, companion_sha, milestone = args
-    if (not all(re.fullmatch(r"[1-9][0-9]*", value) for value in (pr, companion, milestone))
-            or not all(re.fullmatch(r"[a-f0-9]{40}", value) for value in (skia_sha, companion_sha))):
+    if (not all(NUMBER.fullmatch(value) for value in (pr, companion, milestone))
+            or not all(SHA.fullmatch(value) for value in (skia_sha, companion_sha))):
         raise ValueError("Expected positive PR numbers, milestone, and two full head SHAs")
     if not local:
         try:
