@@ -81,7 +81,7 @@ class AutomatedReviewTests(unittest.TestCase):
                 report.parent.mkdir(parents=True)
                 report.write_text(name)
                 with patch("publish_review.review_metadata", return_value=(report, {})), \
-                        patch("publish_review.is_current", return_value=current):
+                        patch("publish_review.current", return_value=current):
                     persist(source, publish)
             latest = json.loads((publish / "1234/latest.json").read_text())
             self.assertEqual(report_path(1234, "a" * 40, "b" * 40).name, latest["report"])
@@ -105,7 +105,7 @@ class AutomatedReviewTests(unittest.TestCase):
                 return [comments] if "--paginate" in args else {}
 
             with patch("publish_review.review_metadata", return_value=(None, meta)), \
-                    patch("publish_review.is_current", return_value=current), \
+                    patch("publish_review.current", return_value=current), \
                     patch("publish_review.api", side_effect=api):
                 notify(Path("unused"))
             writes = [call for call in calls if "-X" in call[1]]

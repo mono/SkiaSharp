@@ -90,8 +90,8 @@ def main(argv=None):
     pair = resolve_pair(repo_root, skia_root, args.skia_pr, args.skiasharp_pr, args.milestone,
                         args.skia_head, args.skiasharp_head, local=args.local)
     if pair is None:
-        eprint("Review skipped: the requested heads no longer identify an open PR pair.")
-        return 0
+        eprint("❌ The requested heads no longer identify an open PR pair; review the current heads instead.")
+        return 1
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     eprint(f"   Output: {args.output_dir}")

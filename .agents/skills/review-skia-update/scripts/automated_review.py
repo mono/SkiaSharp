@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
-from common import GROUPS, NUMBER, SHA, TRUSTED_BASE, public_pr
+from common import GROUPS, NUMBER, SHA, TRUSTED_BASE, is_current, public_pr
 
 HERE = Path(__file__).resolve().parent
 SECTIONS = ("generatedFiles", "upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr")
@@ -97,22 +97,43 @@ def annotate(raw, notes):
     return report
 
 
-def prepare(work, args, *, local=False):
-    pr, companion, skia_sha, companion_sha, milestone = args
-    if (not all(NUMBER.fullmatch(value) for value in (pr, companion, milestone))
+def checked(args):
+    pr, companion, skia_sha, companion_sha, *rest = args
+    if (not all(NUMBER.fullmatch(value) for value in (pr, companion, *rest))
             or not all(SHA.fullmatch(value) for value in (skia_sha, companion_sha))):
         raise ValueError("Expected positive PR numbers, milestone, and two full head SHAs")
-    if not local:
-        try:
-            with urlopen(f"{RAW_DATA}/{report_path(pr, skia_sha, companion_sha)}", timeout=30):
-                print("Review already published for this revision pair.")
-                return
-        except HTTPError as error:
-            if error.code != 404:
-                raise
-        if previously_uploaded(skia_sha, companion_sha):
-            print("A successful run already uploaded this pair; use persistence replay if needed.")
-            return
+    return args
+
+
+def published(pr, skia_sha, companion_sha):
+    try:
+        with urlopen(f"{RAW_DATA}/{report_path(pr, skia_sha, companion_sha)}", timeout=30):
+            return True
+    except HTTPError as error:
+        if error.code != 404:
+            raise
+        return False
+
+
+def gate(args):
+    """Decide in pre-activation whether this pair still needs a review."""
+    pr, companion, skia_sha, companion_sha = checked(args)
+    if not is_current(pr, companion, skia_sha, companion_sha):
+        reason = "the requested heads no longer identify an open PR pair"
+    elif published(pr, skia_sha, companion_sha):
+        reason = "a review is already published for this pair"
+    elif previously_uploaded(skia_sha, companion_sha):
+        reason = "a successful run already uploaded this pair; replay persistence if needed"
+    else:
+        reason = None
+    if reason:
+        print(f"Skipping review: {reason}.")
+    with open(os.environ["GITHUB_OUTPUT"], "a") as outputs:
+        print(f"skip={'true' if reason else 'false'}", file=outputs)
+
+
+def prepare(work, args, *, local=False):
+    pr, companion, skia_sha, companion_sha, milestone = checked(args)
     if work.exists():
         raise ValueError(f"Review evidence directory already exists: {work}")
     collected = subprocess.run(
@@ -120,18 +141,15 @@ def prepare(work, args, *, local=False):
          "--milestone", milestone, "--skia-head", skia_sha, "--skiasharp-head", companion_sha,
          "--output-dir", work, *(["--local"] if local else [])],
     )
-    if collected.returncode:
-        sys.exit(f"Preparation failed; diagnostics are in {work}")
     evidence = work / "raw-results.json"
-    if evidence.exists():
-        digest = hashlib.sha256(evidence.read_bytes()).hexdigest()
-        if local:
-            (work / "evidence.sha256").write_text(digest + "\n")
-        else:
-            with open(os.environ["GITHUB_OUTPUT"], "a") as outputs:
-                print(f"digest={digest}", file=outputs)
-    elif local:
-        raise ValueError("No evidence was collected for the requested heads")
+    if collected.returncode or not evidence.exists():
+        sys.exit(f"Preparation failed; diagnostics are in {work}")
+    digest = hashlib.sha256(evidence.read_bytes()).hexdigest()
+    if local:
+        (work / "evidence.sha256").write_text(digest + "\n")
+    else:
+        with open(os.environ["GITHUB_OUTPUT"], "a") as outputs:
+            print(f"digest={digest}", file=outputs)
 
 
 def finalize(evidence, notes, dest, digest=None):
@@ -162,6 +180,8 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     sdk = commands.add_parser("sdk")
     sdk.add_argument("skiasharp_pr")
+    check = commands.add_parser("gate")
+    check.add_argument("inputs", nargs=4)
     prep = commands.add_parser("prepare")
     prep.add_argument("work", type=Path)
     prep.add_argument("inputs", nargs=5)
@@ -173,6 +193,8 @@ def main():
     args = parser.parse_args()
     if args.command == "sdk":
         select_sdk(args.skiasharp_pr)
+    elif args.command == "gate":
+        gate(args.inputs)
     elif args.command == "prepare":
         prepare(args.work, args.inputs, local=args.local)
     else:

@@ -28,7 +28,32 @@ on:
         type: string
   bots: [github-actions]
   report-blocked-version: false
-if: github.ref == 'refs/heads/main'
+  # Pre-activation gate: a stale, already published, or already uploaded pair skips
+  # the agent job, so every agent run yields exactly one report for persist-aw-data.
+  steps:
+    - name: Check out the review gate
+      uses: actions/checkout@v7.0.1
+      with:
+        sparse-checkout: .agents/skills/review-skia-update/scripts
+        persist-credentials: false
+    - name: Check whether the pair still needs a review
+      id: gate
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SKIA_PR: ${{ inputs.skia_pr }}
+        SKIASHARP_PR: ${{ inputs.skiasharp_pr }}
+        SKIA_HEAD: ${{ inputs.skia_head }}
+        SKIASHARP_HEAD: ${{ inputs.skiasharp_head }}
+      run: |
+        python3 .agents/skills/review-skia-update/scripts/automated_review.py gate \
+          "$SKIA_PR" "$SKIASHARP_PR" "$SKIA_HEAD" "$SKIASHARP_HEAD"
+jobs:
+  pre-activation:
+    outputs:
+      skip: ${{ steps.gate.outputs.skip }}
+if: github.ref == 'refs/heads/main' && needs.pre_activation.outputs.skip == 'false'
+imports:
+  - shared/aw-data.md
 concurrency:
   group: skia-review-${{ inputs.skia_head }}-${{ inputs.skiasharp_head }}
   cancel-in-progress: false
@@ -99,26 +124,19 @@ steps:
       if-no-files-found: ignore
 post-steps:
   - name: Validate and stage the skill's report
-    if: steps.evidence.outputs.digest != ''
     env:
       EVIDENCE_DIGEST: ${{ steps.evidence.outputs.digest }}
     run: |
       python3 "$RUNNER_TEMP/trusted-skia-review/scripts/automated_review.py" finalize \
         /tmp/gh-aw/agent/skia-review-evidence/raw-results.json \
         /tmp/gh-aw/agent/skia-review-annotations.json \
-        "$RUNNER_TEMP/aw-data/skia-sync" "$EVIDENCE_DIGEST"
-  - name: Upload the validated report
-    if: steps.evidence.outputs.digest != ''
-    uses: actions/upload-artifact@v7.0.2
-    with:
-      name: aw-data
-      path: ${{ runner.temp }}/aw-data/
-      if-no-files-found: error
+        /tmp/gh-aw/outputs/skia-sync "$EVIDENCE_DIGEST"
 ---
 
 # Sync - Skia Review
 
 Follow the automated review instructions in `review-skia-update`. Use the prepared
 evidence to write review annotations only, then emit `noop` to indicate no GitHub
-mutation was requested. If preparation intentionally skipped the pair, emit
-`noop` and leave no report. Never approve, merge, or modify a PR.
+mutation was requested. Never write to `/tmp/gh-aw/outputs/`: a trusted post-step
+validates your annotations and writes the only report. Never approve, merge, or
+modify a PR.

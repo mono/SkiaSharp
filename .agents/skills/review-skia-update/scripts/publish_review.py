@@ -3,22 +3,14 @@
 import argparse
 import json
 import shutil
-import subprocess
 from pathlib import Path
 
 from automated_review import report_path, validated_report
+from common import gh_api as api, is_current
+from review_index import build_index
 
-SITE = "https://dotnet.github.io/SkiaSharp/skia-sync/"
+SITE = "https://dotnet.github.io/SkiaSharp/skia-sync/report.html"
 MARKER = "<!-- skia-sync-review -->"
-
-
-def api(endpoint, *args, data=None):
-    command = ["gh", "api", endpoint, *args]
-    if data is not None:
-        command.extend(["--input", "-"])
-    return json.loads(subprocess.check_output(
-        command, input=json.dumps(data) if data is not None else None, text=True,
-    ))
 
 
 def review_metadata(source):
@@ -35,15 +27,9 @@ def review_metadata(source):
     return path, meta
 
 
-def is_current(meta):
-    for repo, number, field in (
-        ("dotnet/skia", meta["skiaPrNumber"], "prHead"),
-        ("dotnet/SkiaSharp", meta["skiasharpPrNumber"], "companionHead"),
-    ):
-        pr = api(f"repos/{repo}/pulls/{number}")
-        if pr["state"] != "open" or pr["head"]["sha"] != meta["shas"][field]:
-            return False
-    return True
+def current(meta):
+    return is_current(meta["skiaPrNumber"], meta["skiasharpPrNumber"],
+                      meta["shas"]["prHead"], meta["shas"]["companionHead"])
 
 
 def persist(source, dest):
@@ -53,13 +39,14 @@ def persist(source, dest):
     if not path.exists():
         shutil.copyfile(report, path)
     latest = path.parent / "latest.json"
-    if not latest.exists() or is_current(meta):
+    if not latest.exists() or current(meta):
         latest.write_text(json.dumps({"report": path.name}) + "\n")
+    build_index(dest)
 
 
 def notify(source):
     _, meta = review_metadata(source)
-    if not is_current(meta):
+    if not current(meta):
         return
     pr = meta["skiaPrNumber"]
     shas = meta["shas"]

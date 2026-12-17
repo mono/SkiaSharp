@@ -45,6 +45,26 @@ def git_progress(args, cwd):
     return result.stdout
 
 
+def gh_api(endpoint, *args, data=None):
+    """Call the authenticated GitHub API through gh and return parsed JSON."""
+    command = ["gh", "api", endpoint, *args]
+    if data is not None:
+        command.extend(["--input", "-"])
+    return json.loads(subprocess.check_output(
+        command, input=json.dumps(data) if data is not None else None, text=True,
+    ))
+
+
+def is_current(skia_pr, skiasharp_pr, skia_head, skiasharp_head):
+    """True while both PRs are open at exactly the given heads."""
+    for repo, number, head in (("dotnet/skia", skia_pr, skia_head),
+                               ("dotnet/SkiaSharp", skiasharp_pr, skiasharp_head)):
+        pr = gh_api(f"repos/{repo}/pulls/{number}")
+        if pr["state"] != "open" or pr["head"]["sha"] != head:
+            return False
+    return True
+
+
 def public_pr(repo, number):
     with urlopen(f"https://api.github.com/repos/{repo}/pulls/{number}", timeout=30) as response:
         pr = json.load(response)

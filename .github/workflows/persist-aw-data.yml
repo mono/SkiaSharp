@@ -1,12 +1,12 @@
 name: Sync - Agentic Data
 
-# Downloads the agent artifact from a completed agentic workflow run and commits
+# Downloads the aw-data artifact from a completed workflow run and commits
 # files to the aw-data branch. The data-key (subfolder) is resolved from a
 # mapping of workflow names, or can be provided via manual dispatch with a run URL.
 #
 # Auto-persist (workflow_run) only fires for SUCCESSFUL runs on `main` from THIS repo,
 # so PR/branch/fork runs never write to aw-data even though they now upload the same
-# `agent` artifact (for download/preview). Manual workflow_dispatch bypasses the branch
+# data artifact (for download/preview). Manual workflow_dispatch bypasses the branch
 # gate on purpose (admin escape hatch to persist a specific run by URL).
 
 on:
@@ -28,11 +28,12 @@ on:
 permissions:
   contents: write
   actions: read
+  issues: read
+  # Skia reviews keep one advisory link comment on the companion SkiaSharp PR.
   pull-requests: write
 
 concurrency:
   group: persist-aw-data
-  queue: max
   cancel-in-progress: false
 
 env:
@@ -71,6 +72,16 @@ jobs:
             esac
           }
 
+          # --- Data-key → job that uploads the aw-data artifact ---
+          producer_job() {
+            case "$1" in
+              ai-triage) echo "agent" ;;
+              benchmarks) echo "report" ;;
+              sizes) echo "nightly" ;;
+              skia-sync) echo "agent" ;;
+            esac
+          }
+
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             # Extract run ID from URL: .../actions/runs/12345...
             RUN_ID=$(echo "$INPUT_URL" | grep -oE '/runs/[0-9]+' | grep -oE '[0-9]+')
@@ -86,6 +97,7 @@ jobs:
               echo "::error::No data-key mapping for workflow: $WF_NAME"
               exit 1
             fi
+            # Skia reviews link from PRs, so even manual replays must be trusted main runs.
             if [ "$DATA_KEY" = skia-sync ] && ! jq -e --arg repo "$GITHUB_REPOSITORY" \
               '.conclusion == "success" and .head_branch == "main" and .head_repository.full_name == $repo
                and .path == ".github/workflows/review-skia-sync.lock.yml"' <<<"$RUN" >/dev/null; then
@@ -101,76 +113,71 @@ jobs:
             fi
           fi
 
+          # A run can succeed without producing data (triage not activated, sizes in PR
+          # mode). Only runs whose producer job succeeded are eligible; for those, a
+          # missing artifact is an error.
+          JOB=$(producer_job "$DATA_KEY")
+          JOB_CONCLUSION=$(gh api --paginate "repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq ".jobs[] | select(.name == \"$JOB\") | .conclusion")
+          if [ "$JOB_CONCLUSION" != "success" ]; then
+            echo "::notice::Producer job '$JOB' of run $RUN_ID was '${JOB_CONCLUSION:-absent}' — nothing to persist"
+            exit 0
+          fi
+
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
           echo "data_key=$DATA_KEY" >> "$GITHUB_OUTPUT"
           echo "Resolved: run=$RUN_ID, data-key=$DATA_KEY"
 
-      - name: Check that the Skia review run produced a report
-        id: review-artifact
-        if: steps.resolve.outputs.data_key == 'skia-sync'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ steps.resolve.outputs.run_id }}
-        run: |
-          AVAILABLE=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?name=aw-data" \
-            --jq 'any(.artifacts[]; .expired == false)')
-          if [ "$AVAILABLE" = true ]; then
-            echo 'available=true' >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            echo "::error::Run $RUN_ID has no downloadable Skia review report"
-            exit 1
-          else
-            echo "::notice::Run $RUN_ID produced no Skia review report (stale or already reviewed pair)"
-          fi
-
-      - name: Download artifact
-        id: download
-        if: >
-          steps.resolve.outputs.data_key != '' &&
-          (steps.resolve.outputs.data_key != 'skia-sync' || steps.review-artifact.outputs.available == 'true')
+      # Every producer uploads an `aw-data` artifact laid out as <data-key>/ at its root:
+      # agentic workflows via .github/workflows/shared/aw-data.md (from
+      # /tmp/gh-aw/outputs/), plain workflows (sizes, benchmarks) directly.
+      - name: Download aw-data artifact
+        if: steps.resolve.outputs.data_key != ''
         uses: actions/download-artifact@v4
-        continue-on-error: ${{ steps.resolve.outputs.data_key != 'skia-sync' }}
         with:
-          name: ${{ steps.resolve.outputs.data_key == 'skia-sync' && 'aw-data' || 'agent' }}
+          name: aw-data
           run-id: ${{ steps.resolve.outputs.run_id }}
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/agent-artifact
-
-      - name: Check out trusted Skia review publisher
-        if: steps.download.outcome == 'success' && steps.resolve.outputs.data_key == 'skia-sync'
-        uses: actions/checkout@v7.0.1
-        with:
-          path: trusted-review
-          persist-credentials: false
-
-      - name: Install Skia review validation dependency
-        if: steps.download.outcome == 'success' && steps.resolve.outputs.data_key == 'skia-sync'
-        run: |
-          python3 -m venv "$RUNNER_TEMP/skia-review-venv"
-          "$RUNNER_TEMP/skia-review-venv/bin/python" -m pip install jsonschema
+          path: ${{ runner.temp }}/aw-data-artifact
 
       - name: Check for data
         id: check
-        if: steps.download.outcome == 'success'
+        if: steps.resolve.outputs.data_key != ''
         env:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
         run: |
-          DATA_DIR="${RUNNER_TEMP}/agent-artifact/agent/$DATA_KEY"
-          [ "$DATA_KEY" = skia-sync ] && DATA_DIR="${RUNNER_TEMP}/agent-artifact/skia-sync"
-          if [ ! -d "$DATA_DIR" ] || [ -z "$(ls -A "$DATA_DIR" 2>/dev/null)" ]; then
-            if [ "$DATA_KEY" = skia-sync ]; then
-              echo "::error::The Skia review artifact has no skia-sync/ data"
-              exit 1
-            fi
-            echo "::notice::No $DATA_KEY data found in artifact"
-            echo "has_data=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          DATA_DIR="${RUNNER_TEMP}/aw-data-artifact/$DATA_KEY"
+          if [ ! -d "$DATA_DIR" ] || [ -z "$(ls -A "$DATA_DIR")" ]; then
+            echo "::error::The aw-data artifact has no $DATA_KEY/ data"
+            exit 1
           fi
-
           echo "Found data to persist:"
           find "$DATA_DIR" -type f | sort
           echo "data_dir=$DATA_DIR" >> "$GITHUB_OUTPUT"
           echo "has_data=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout persistence scripts
+        if: steps.check.outputs.has_data == 'true' && contains(fromJSON('["ai-triage","skia-sync"]'), steps.resolve.outputs.data_key)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/scripts/build-ai-triage-index.py
+            .agents/skills/review-skia-update/scripts/
+            .agents/skills/review-skia-update/references/
+          sparse-checkout-cone-mode: false
+          path: persist-scripts
+          persist-credentials: false
+
+      - name: Move persistence scripts out of the workspace
+        if: steps.check.outputs.has_data == 'true' && contains(fromJSON('["ai-triage","skia-sync"]'), steps.resolve.outputs.data_key)
+        run: mv persist-scripts "$RUNNER_TEMP/persist-scripts"
+
+      # The Skia review publisher validates each report against the skill's schema.
+      - name: Install Skia review validation dependency
+        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'skia-sync'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/skia-review-venv"
+          "$RUNNER_TEMP/skia-review-venv/bin/python" -m pip install --quiet jsonschema
 
       - name: Checkout data branch
         if: steps.check.outputs.has_data == 'true'
@@ -201,10 +208,11 @@ jobs:
           DATA_DIR: ${{ steps.check.outputs.data_dir }}
           GH_TOKEN: ${{ github.token }}
         run: |
-
+          SKIA_REVIEW="$RUNNER_TEMP/persist-scripts/.agents/skills/review-skia-update/scripts/publish_review.py"
           if [ "$DATA_KEY" = skia-sync ]; then
-            "$RUNNER_TEMP/skia-review-venv/bin/python" \
-              trusted-review/.agents/skills/review-skia-update/scripts/publish_review.py "$DATA_DIR" "$DATA_KEY"
+            # Validates the single report, keeps per-pair history, advances latest.json
+            # only for the current pair, and rebuilds skia-sync/index.json.
+            "$RUNNER_TEMP/skia-review-venv/bin/python" "$SKIA_REVIEW" "$DATA_DIR" "$DATA_KEY"
           else
             cp -r "$DATA_DIR" .
           fi
@@ -217,6 +225,11 @@ jobs:
 
           ITEMS=$(git diff --cached --name-only | sed "s|^$DATA_KEY/||" | cut -d/ -f1 | sort -u | tr '\n' ', ' | sed 's/,$//')
 
+          if [ "$DATA_KEY" = "ai-triage" ]; then
+            python3 "$RUNNER_TEMP/persist-scripts/.github/scripts/build-ai-triage-index.py" ai-triage
+            git add ai-triage/index.json
+          fi
+
           git commit -m "$DATA_KEY: persist data ($ITEMS)
 
           Source: ${{ github.server_url }}/${{ github.repository }}/actions/runs/$RUN_ID"
@@ -226,8 +239,8 @@ jobs:
       - name: Link the persisted Skia review
         if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'skia-sync'
         env:
+          DATA_DIR: ${{ steps.check.outputs.data_dir }}
           GH_TOKEN: ${{ github.token }}
         run: |
           "$RUNNER_TEMP/skia-review-venv/bin/python" \
-            trusted-review/.agents/skills/review-skia-update/scripts/publish_review.py \
-            "$RUNNER_TEMP/agent-artifact/skia-sync"
+            "$RUNNER_TEMP/persist-scripts/.agents/skills/review-skia-update/scripts/publish_review.py" "$DATA_DIR"
