@@ -1,0 +1,29 @@
+{
+  "number": 5961,
+  "type": "pr",
+  "state": "closed",
+  "title": "Filter unsupported lines from open-ended release audits",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u00602efb7fe7bf52c02b6dcc083f046e5d0d83dad4e1\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8.5/10 | \u2191 494 publishing script tests pass, including new selector/filter/exit-code cases.\u003Cbr\u003E\u2191 Real read-only audits confirmed skipped, audited, IncludeUnsupported and exact-line behavior.\u003Cbr\u003E\u2193 CI not yet inspected.\u003Cbr\u003E\u2193 Pending-line detection relies on the skia-sync/mN branch existing on origin. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nThe release audit ignored \u0060versions.json\u0060 support, so a range like \u00604.150-4.160\u0060 audited lines Google no longer patches. This adds open-ended selectors and filters unsupported lines by default:\n\n- New \u0060A.B\u002B\u0060 (that line through current \u0060main\u0060 and a pending \u0060skia-sync/mN -\u003E main\u0060 line) and \u0060A.B*\u0060 (minor-prefix, up to current/pending \u0060main\u0060) selectors, resolved in the script instead of by the agent.\n- Ranges, \u0060\u002B\u0060 and \u0060*\u0060 skip lines missing from \u0060support.stable\u0060/\u0060support.preview\u0060. Empty/absent support keeps every 3.x\u002B line (legacy rule). Current \u0060main\u0060 and the pending line are always kept.\n- Skipped lines are reported: JSON entries with \u0060state: \u0022unsupported (skipped)\u0022\u0060, \u0060exitCode: 0\u0060; one closing note in text output. They never raise exit 1 or 2.\n- An exact \u0060-Version A.B\u0060 is always audited; \u0060-IncludeUnsupported\u0060 disables the filter.\n- Includes the \u0060versions.json\u0060 support cleanup from #5938 (drop 4.155 and 4.157, identical text) plus its support-policy wording in \u0060release-notes-and-api-diffs.md\u0060, so filter and cleanup can land and be tested together.\n- Updates the \u0060release-audit\u0060 skill\u0027s selector guidance.\n\n**Related issues**\n\nRelated to #5938\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone \u2014 release tooling and docs only; no public API or library behavior change.\n\n## Testing\n\n- \u0060pwsh -NoLogo -NoProfile -File scripts/infra/publishing/tests/Test-PublishingScripts.ps1\u0060 \u2014 passed (494 tests).\n- \u0060audit-release-state.ps1 -Version 4.155\u002B -Check Upstream -Json\u0060 \u2014 4.155 and 4.157 \u0060unsupported (skipped)\u0060; 4.156, 4.158, 4.159, 4.160 audited; exit 1 (real work on 4.156/4.158).\n- Same with \u0060-IncludeUnsupported\u0060 \u2014 all six lines audited.\n- \u0060-Version 4.155 -Check Upstream -Json\u0060 \u2014 audited, exit 0.\n- \u0060-Version 4.15* -Check Upstream -Json\u0060 against the pre-cleanup \u0060versions.json\u0060 (temporary, not committed) \u2014 4.15, 4.150-4.154 skipped; 4.155-4.159 audited.\n- \u0060-Version 4.150-4.160 -Check Upstream\u0060 text output ends with the skipped-lines note.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-03T00:02:00",
+  "updatedAt": "2026-12-03T00:44:48",
+  "closedAt": "2026-12-03T00:22:02",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-03T00:22:02",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-release-audit-support-filtering",
+  "additions": 212,
+  "deletions": 35,
+  "changedFiles": 5,
+  "commits": 1,
+  "reviews": []
+}

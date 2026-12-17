@@ -1,0 +1,33 @@
+{
+  "number": 5976,
+  "type": "pr",
+  "state": "open",
+  "title": "DocsSamplesApp: use freely licensed sample images (companion to #5975)",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060095362ab62006d2a0c91a52bfc9f399da310e21f\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8.5/10 | \u2191 DocsSamplesApp builds for iOS and Android (net10.0, SkiaSharp 3.119.1).\u003Cbr\u003E\u2191 All 45 pages that load a replaced image captured before and after on an iOS 26.5 simulator and a Pixel 10; each shows the new image where the old one was.\u003Cbr\u003E\u2191 The license file is in \u0060Resources/Raw\u0060, so it ships with the app.\u003Cbr\u003E\u2191 The \u0060docs/docs\u0060 commit is identical to the guide edits on \u0060main\u0060, which were reviewed by a second model.\u003Cbr\u003E\u2193 Windows and Mac Catalyst not run.\u003Cbr\u003E\u2193 Posterize Table crashes on this branch before and after this change (unrelated, see below). |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nSwaps the same freely licensed images into \u0060samples/DocsSamplesApp\u0060, the app the guides\u0027 code links to.\n\nThe guides\u0027 sample bitmaps were third-party photos: a Wikipedia GIF (DemonDeLuxe, Newton\u0027s cradle) and Xamarin-branded plush-monkey, banana, mountain-climber, brick, stone and wood photos. The .NET MAUI SkiaSharp samples in dotnet/maui-samples replaced the same files with freely licensed images, and this brings the guides and DocsSamplesApp in line with them:\n\n- Photos are composed from [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D (MIT); the license is added next to them. The brick, stone and wood textures and the Newton\u0027s cradle GIF were drawn for the samples.\n- Every image keeps its pixel size, and subjects sit where the code expects them: the moustache path on the monkey face, the 72-pixel square at (112, 238) over the climber\u0027s face for Pixelize Image, the mask centers at (180, 300), and the (94, 12)\u2013(212, 118) source rectangle over the monkey\u0027s head for Rectangle Subset.\n\nmaui-samples PRs: dotnet/maui-samples#864, dotnet/maui-samples#865, dotnet/maui-samples#866, dotnet/maui-samples#867, dotnet/maui-samples#868.\n\n**Why two PRs:** the published guides live on \u0060main\u0060 (\u0060documentation/docfx/guides\u0060), but the sample app the guides link to, \u0060samples/DocsSamplesApp\u0060, only exists on the \u0060docs\u0060 branch. One branch can\u0027t hold both, so this change is split in two and both should land together:\n\n- mono/SkiaSharp#5975: the published guides on \u0060main\u0060.\n\nThis PR has two commits:\n\n1. **docs/docs**: the same guide edits as the \u0060main\u0060 PR, applied to the older copy under \u0060docs/docs\u0060 so this branch stays consistent.\n2. **DocsSamplesApp**: replaces the images in \u0060Resources/Raw\u0060 at the same pixel sizes, renames \u0060Newtons_cradle_animation_book_2.gif\u0060 to \u0060newtons_cradle.gif\u0060 (and updates \u0060AnimatedGifPage\u0060\u0027s code and \u0060Label\u0060), and adds \u0060FluentEmoji-LICENSE.txt\u0060 to \u0060Resources/Raw\u0060 so it ships with the app.\n\n**Not changed, on purpose:** the guides\u0027 184 Xamarin.Forms-era page composites are left for a later state-by-state refresh (see the \u0060main\u0060 PR).\n\n**Related issues**\n\nNone.\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone \u2014 sample media and documentation only.\n\n## Testing\n\nBuilt DocsSamplesApp for iOS (simulator, iOS 26.5; \u0060ValidateXcodeVersion=false\u0060 because only Xcode 27 is installed) and Android, and captured each of the 45 pages that load a replaced image, before and after:\n\niOS:\n\n![iOS before and after: Animated GIF, Monkey Moustache, Pixelize Image, Rectangle Subset, Blue Banana, Photographic Brick Wall](https://github.com/user-attachments/assets/6bc00911-15e7-44bb-b34c-f3cfd45b3abd)\n\nAndroid (Pixel 10):\n\n![Android before and after: Animated GIF, Monkey Moustache, Pixelize Image, Rectangle Subset, Blue Banana, Photographic Brick Wall](https://github.com/user-attachments/assets/a569c6a3-19b8-44ac-808f-de0a82083b8e)\n\nThe Animated GIF canvas stays black on the Pixel in both builds (it plays on iOS, and the maui-samples version of the page plays on the same Pixel), so that\u0027s an existing Android issue in this app rather than something this change affects; I didn\u0027t investigate it further.\n\nFound while testing, not changed here: **Posterize Table** crashes before and after this PR. \u0060SKColorFilter.CreateTable(null, null, colorTable, colorTable)\u0060 throws \u0060ArgumentNullException\u0060 on SkiaSharp 3.x, which no longer treats \u0060null\u0060 as an identity table. The maui-samples fix passes an identity table instead; the \u0060effects/color-filters\u0060 article has the same code and text (\u0022you can use \u0060null\u0060 instead\u0022).\n\nNot tested: Windows, Mac Catalyst.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above) \u2014 sample media only\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "jfversluis",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-03T15:47:36",
+  "updatedAt": "2026-12-03T15:48:18",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "unstable",
+  "baseBranch": "docs",
+  "headBranch": "maui-samples-media-docsapp",
+  "additions": 57,
+  "deletions": 14,
+  "changedFiles": 29,
+  "commits": 2,
+  "reviews": []
+}

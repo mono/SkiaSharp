@@ -1,0 +1,43 @@
+{
+  "number": 4109,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] Text drawing location breaks for .Net 9/10 x86 release mode builds",
+  "body": "### Description\n\nThe position that text is rendered changes/corrupts when compiling for net9.0-windows or net10.0-windows target frameworks with x86 in release mode.\nDisabling optimizations as per the below fixes the problem\n\u0060\u003CPropertyGroup Condition=\u0022\u0027$(Configuration)\u0027==\u0027Release\u0027\u0022\u003E\n\t\u003COptimize\u003Efalse\u003C/Optimize\u003E\n\u003C/PropertyGroup\u003E\u0060\n\nUsing the sample app i have linked to, run it in debug and you will see the white text on the left, the red text on the right for all 4 render tests. Now run in release mode and you will see that the red text is left aligned, the x position is being ignored.\n\nIf the deprecated DrawText methods are used as well, for example\n\u0060canvas.DrawText($\u0022Max Potential FPS: {avgFps:F2}\u0022, 10, 30, paint);\u0060\ninstead of\n\u0060canvas.DrawText($\u0022Max Potential FPS: {avgFps:F2}\u0022, 10, 30, SKTextAlign.Left, _font, paint);\u0060\nthen the y positioning it also screwed too, all the text goes off screen to the top, the only thing you can see if the bits of the text that hang below the line level (eg the bottom of the g, y etc)\n\nIf i target .net8.0-windows then it works normally, .net 9\u002B has the issue. Using SkiaSharp 2.88.9 does not have this issue. The next versions i tested which all have the issue were 3.116.0, 3.119.4 and 4.147.0-preview3.\n\nI am using Visual Studio 2026 Professional 18.6.0\n\n### Code\n\nI have created a sample app to reproduce the issue [here](https://github.com/Craig-TSS/SkiaSharpDrawTextX86OptimizedBugReport)\n\n\n### Expected Behavior\n\nText should render in the same position in debug and release mode\n\n### Actual Behavior\n\nsee description\n\n### Version of SkiaSharp\n\n3.116.0 (Current)\n\n### Last Known Good Version of SkiaSharp\n\n2.88.9 (Previous)\n\n### IDE / Editor\n\nVisual Studio (Windows)\n\n### Platform / Operating System\n\nWindows\n\n### Platform / Operating System Version\n\nWindows 10, Windows 11\n\n### Devices\n\n_No response_\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\n\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "Craig-TSS",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-06-01T09:15:16",
+  "updatedAt": "2026-12-05T04:20:37",
+  "commentCount": 0,
+  "reactionCount": 0
+}

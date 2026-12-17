@@ -1,0 +1,41 @@
+{
+  "number": 5145,
+  "type": "pr",
+  "state": "closed",
+  "title": "[samples] Restore the Uno Gallery to the Windows solution (#3945)",
+  "body": "## Description\n\nRe-adds \u0060SkiaSharpSample.Uno\u0060 and the two \u0060SkiaSharp.Views.Uno\u0060 projects to \u0060SkiaSharpSample.Windows.slnx\u0060, undoing the workaround from #3835.\n\nThat workaround excluded the Uno Gallery from the Windows Samples build because \u0060Uno.Resizetizer\u0060 crashed while processing SVG assets:\n\n\u0060\u0060\u0060\nSystem.TypeInitializationException: The type initializer for \u0027SkiaSharp.SKColorSpace\u0027 threw an exception.\n ---\u003E System.InvalidOperationException: The version of the native libSkiaSharp library (116.0) is\n      incompatible with this version of SkiaSharp. Supported versions of the native libSkiaSharp\n      library are in the range [88.1, 89.0).\n\u0060\u0060\u0060\n\n**That no longer reproduces.** Building the Uno sample directly on Windows against this branch, each from a clean \u0060obj/\u0060\u002B\u0060bin/\u0060 so \u0060UnoResizetizeImages\u0060 actually executes instead of being skipped as up to date:\n\n| TFM | Result | Resizetizer |\n| --- | --- | --- |\n| \u0060net10.0-desktop\u0060 | build succeeded | ran \u2014 opened both SVGs, generated 52 PNGs \u002B \u0060icon.ico\u0060 |\n| \u0060net10.0-windows10.0.26100\u0060 | build succeeded | ran |\n| \u0060net10.0-android\u0060 | build succeeded | ran |\n| \u0060net10.0-browserwasm\u0060 | not completed locally \u2014 unrelated | ran, before the failure |\n\nNo \u0060TypeInitializationException\u0060 and no native-version error on any TFM. The issue reported all four failing.\n\nThe WASM leg failed locally only because this machine\u0027s \u0060wasm-tools\u0060 Emscripten is incomplete (\u0060Emscripten from the workload is missing some paths: $(EmscriptenUpstreamBinPath)=...\u0060), which is unrelated to the Resizetizer \u2014 it had already finished on that TFM. CI provides a working Emscripten, so this PR is also the check for that last TFM.\n\n### Correction to the issue\u0027s root cause\n\nFor the record, since #3945 currently points investigation the wrong way. It states the build \u0022resolves to an older native (116.0 = SkiaSharp 3.x) while the managed SkiaSharp.dll is 4.x\u0022. It is the other way round:\n\n- The assembly performing the check is **SkiaSharp 2.88.6.0**, bundled inside \u0060Uno.Resizetizer\u0060\u0027s MSBuild task folder. 2.88.6 is exactly what demands \u0060[88.1, 89.0)\u0060.\n- A 4.x managed assembly would demand \u0060[154.0, 155.0)\u0060 (\u0060VersionConstants.Milestone = 154\u0060).\n- So the native at 116 is **newer** than the managed assembly, not older, and SkiaSharp 4.x is not the thing raising the error.\n\n### This is not fixed upstream\n\nEvery published \u0060Uno.Resizetizer\u0060 \u2014 checked all 177 versions, including \u00601.13.0-dev.21\u0060 and the latest \u00602.0.0-dev.2\u0060 \u2014 still bundles managed **SkiaSharp 2.88.6.0**. Handing that assembly a SkiaSharp 3.x native still throws; I reproduced the exact error in isolation with both a \u0060116.0\u0060 and a \u0060119.0\u0060 native.\n\nWhat changed is the *trigger*, not the incompatibility. Each Resizetizer package ships a matching \u006088.1\u0060 native beside its own \u0060SkiaSharp.dll\u0060, and the task now resolves that one rather than a foreign native from the build. So this is safe today, but it could regress if native resolution around the Resizetizer changes again \u2014 worth keeping #3945 open, or closing it with that caveat recorded.\n\n**Related issues**\n\nFixes #3945\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone \u2014 solution-file only. No public API or behavior change; this only restores three projects to the Windows Gallery solution so they are built on Windows CI again.\n\n## Testing\n\nLocal, on Windows, with workloads pinned to the same set CI uses (\u006010.0.202\u0060, per \u0060scripts/azure-templates-variables.yml\u0060):\n\n- \u0060dotnet restore samples/Gallery/SkiaSharpSample.Windows.slnx\u0060 \u2014 succeeds with the three projects re-added (warnings are pre-existing \u0060NU1504\u0060/\u0060NU1701\u0060 from the Uno project).\n- Per-TFM builds of \u0060SkiaSharpSample.Uno.csproj\u0060 as tabulated above, each from a clean \u0060obj/\u0060\u002B\u0060bin/\u0060.\n\nThe clean-rebuild detail matters: an incremental build reports success while logging \u0060Skipping target \u0022UnoResizetizeImages\u0022 because all output files are up-to-date\u0060, which never loads SkiaSharp at all and so proves nothing. Every result above was confirmed to have actually opened the SVGs.\n\nNot verified locally: \u0060net10.0-browserwasm\u0060 to completion (local Emscripten gap, described above). That is what the Windows Samples job on this PR is expected to confirm.\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.2",
+  "createdAt": "2026-09-21T15:52:16",
+  "updatedAt": "2026-11-27T16:42:39",
+  "closedAt": "2026-11-19T02:00:07",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-19T02:00:07",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "dev/issue-3945-restore-uno-windows-gallery",
+  "additions": 3,
+  "deletions": 0,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": [
+    {
+      "author": "mattleibow",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-19T01:59:47"
+    }
+  ]
+}

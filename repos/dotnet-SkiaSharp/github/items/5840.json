@@ -1,0 +1,43 @@
+{
+  "number": 5840,
+  "type": "issue",
+  "state": "closed",
+  "title": "4.157.0 fails browser-wasm AOT on .NET 11.0.0: [UnmanagedCallConv] triggers a mono-aot-cross abort",
+  "body": "## Description\n\nPublishing a browser-wasm app that references \u0060SkiaSharp\u0060 **4.157.0** with \u0060RunAOTCompilation=true\u0060 fails: the Mono AOT compiler aborts while precompiling \u0060SkiaSharp.dll\u0060. Reverting to **4.156.0** publishes fine.\n\nThe one relevant difference I can see between the two assemblies is that 4.157.0 adds \u0060[UnmanagedCallConv]\u0060 to its native bindings: the string \u0060UnmanagedCallConv\u0060 is present in 4.157.0\u0027s \u0060lib/net10.0/SkiaSharp.dll\u0060 metadata and absent from 4.156.0 and 4.156.2.\n\nThat matches a known Mono AOT bug: dotnet/runtime#136351 - \u0022mono-aot-cross asserts at sgen-alloc.c:409 on a P/Invoke with [UnmanagedCallConv(CallConvs = ...)]\u0022. It is fixed for .NET 11 servicing by dotnet/runtime#136627, but users on the released .NET 11.0.0 wasm packs are blocked.\n\n## Reproduction\n\n1. .NET SDK 11.0.100 with the \u0060wasm-tools\u0060 workload.\n2. A \u0060net11.0\u0060 browser-wasm project (\u0060Microsoft.NET.Sdk.BlazorWebAssembly\u0060) referencing \u0060SkiaSharp\u0060 4.157.0, with \u0060RunAOTCompilation=true\u0060.\n3. \u0060dotnet publish -c Release\u0060.\n\n## Expected\n\nPublish succeeds, as it does with SkiaSharp 4.156.0 / 4.156.2.\n\n## Actual\n\n\u0060\u0060\u0060\nerror : Mono Ahead of Time compiler - compiling assembly .../for-publish/aot-in/SkiaSharp.dll\nerror : * Assertion at ...\\src\\mono\\mono\\sgen\\sgen-alloc.c:409, condition \u0060*p == NULL\u0027 not met\nerror : Aborted (core dumped)\nerror : Precompiling failed for .../aot-in/SkiaSharp.dll with exit code 134\nerror : Precompiling failed for .../aot-in/aot-instances.dll\nerror : AOT of image .../SkiaSharp.dll failed.\n\u0060\u0060\u0060\n\nReproduced with SDK 11.0.100 and \u0060Microsoft.NET.Runtime.WebAssembly.Sdk\u0060 11.0.0 on both Linux x64 (Emscripten 6.0.2 native assets) and Windows x64 (cross-AOT).\n\n## Ask\n\nEither avoid \u0060[UnmanagedCallConv]\u0060 on the bindings of the shipping line, or note in the 4.157.0 release notes that browser-wasm AOT needs a .NET 11 servicing runtime. Until then, apps pinning the 4.156 line are unaffected.\r\n",
+  "author": {
+    "login": "EricGarnier",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "os/WASM",
+      "color": "fbca04"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-20T01:08:36",
+  "updatedAt": "2026-12-08T20:55:35",
+  "closedAt": "2026-12-08T20:55:35",
+  "commentCount": 1,
+  "reactionCount": 1
+}

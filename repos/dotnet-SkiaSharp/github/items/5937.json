@@ -1,0 +1,38 @@
+{
+  "number": 5937,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156 bug fixes",
+  "body": "## Description\n\nAutomated upstream bug-fix sync for m156. Targeting release branch \u0060release/4.156.x\u0060 (mono/skia \u0060release/4.156.x\u0060).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/489\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [ ] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\n- Advanced \u0060externals/skia\u0060 to tested native merge \u0060bb4ef20d3261db6a34792be8b5825e8b395d80ae\u0060 and recorded upstream \u0060chrome/m156\u0060 commit \u0060cb12317334da12602f8c5eea76514e500f08c426\u0060.\n- Kept all release/package/native versions unchanged for the same-milestone release-line sync.\n- Preserved every dependency identity and enabled/commented state. Added missing source evidence for the legacy ANGLE-specific zlib registration; hydrated Skia zlib reports \u0060ZLIB_VERSION \u00221.4\u0022\u0060.\n- Regenerated all bindings with no generated changes or new native functions; no managed wrapper adaptation was required.\n- Made the Gallery test host use \u0060TFMCurrent\u0060 and its shared sample honor \u0060UsePreviewTFM\u0060, allowing the canonical net11 solution to execute that host instead of failing on a net10 assets mismatch.\n\n## Testing\n\n- Linux x64 native source build: passed.\n- Managed binding build with repository-pinned SDK 10.0.401 / workload set 10.0.202: passed.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 net11 run: passed.\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,493 passed, 33 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n- Linux-required raster, Ganesh GL, Ganesh Vulkan, and Graphite Vulkan backends executed with no failures; no required backend was skipped.\n- Dependency metadata and fork-patch audit gates passed against the committed parent \u006060eb11d78890fa77841698756e017cff2832f8a4\u0060 and native commit \u0060bb4ef20d3261db6a34792be8b5825e8b395d80ae\u0060.\n\n## Human review\n\n- Cross-platform CI remains required for Windows Direct3D/Dawn, Apple Metal/Dawn, Android Vulkan/Dawn, and browser Dawn coverage; these cannot execute on the Linux validation host.\n- Review the Gallery preview-TFM wiring as a validation-infrastructure fix required to run the fifth canonical host under net11.\n- See \u0060skia-validation-followup.md\u0060 for the dependency-evidence and Gallery-host findings discovered after independent review.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [x] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-12-02T13:22:34Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-02T13:22:46",
+  "updatedAt": "2026-12-02T22:00:58",
+  "closedAt": "2026-12-02T21:37:28",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 3,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 4,
+  "reviews": []
+}

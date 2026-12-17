@@ -1,0 +1,46 @@
+{
+  "number": 4598,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] macOS CI: virtualized Metal hangs the test host on shutdown, killing the whole leg (no results published)",
+  "body": "### Description\n\nThe macOS test leg (\u0060tests-netcore\u0060 on the Azure DevOps hosted macOS pool) **hangs** rather than failing. One run sat for 168 minutes producing no output at all and was killed at the 180-minute job timeout, publishing **no TRX** \u2014 so the entire leg is lost, not just its Metal tests. An unrelated regression on that leg would be equally invisible.\n\n\u0060\u0060\u0060\n21:13:14  Run tests: SkiaSharp.Tests.dll [net10.0|x64]\n00:01:25  ##[error]The Operation will be canceled.\n\u0060\u0060\u0060\n\n168 minutes of complete silence between those two lines. The \u0060Extract visual-regression images\u0060 step then reported \u0060No .trx files found.\u0060\n\n### Cause\n\nThe pool is **x64** and virtualizes Metal. Merely calling \u0060MTLCreateSystemDefaultDevice\u0060 \u002B \u0060newCommandQueue\u0060 on that driver leaves an internal dispatch queue that never signals, so the test host cannot complete shutdown \u2014 even when Skia never actually renders.\n\nThis was known and worked around before the GPU test policy landed. \u0060GaneshMetalRenderer\u0060 carried a runtime check:\n\n\u0060\u0060\u0060cs\nprivate static bool IsAzureDevOpsX64Host =\u003E\n    Environment.GetEnvironmentVariable(\u0022TF_BUILD\u0022) == \u0022True\u0022 \u0026\u0026\n    RuntimeInformation.OSArchitecture == Architecture.X64;\n\u0060\u0060\u0060\n\nguarding this, verbatim from the removed code:\n\n\u003E *\u0022the mere act of calling \u0060MTLCreateSystemDefaultDevice\u0060 \u002B \u0060newCommandQueue\u0060 on that device leaves state that hangs the test host\u0027s post-session shutdown for 2h\u002B\u0022*\n\n\u0060GraphiteMetalRenderer\u0060 deferred to the same reasoning. #4575 removed that sniff \u2014 runtime detection is exactly what it replaces \u2014 and declared the skip in CI instead. The observed 168 minutes is that comment coming true.\n\nThe silence is explained by output buffering: MSBuild\u0027s \u0060InvokeTestingPlatform\u0060 does not stream results, and the host never exits to flush them. The tests very likely ran fine.\n\n### Expected Behavior\n\nMetal works on the macOS CI pool, so \u0060ganesh-metal\u0060 and \u0060graphite-metal\u0060 can be required there rather than opted out.\n\n### Actual Behavior\n\nBoth are opted out on the macOS leg:\n\n\u0060\u0060\u0060yaml\nenv:\n  SKIASHARP_TEST_SKIP_GPU: ganesh-metal,graphite-metal\n\u0060\u0060\u0060\n\n\u0060scripts/azure-templates-stages-test.yml\u0060, with the reason recorded inline. Committed \u0060ganesh-metal.macos\u0060 and \u0060graphite-metal.macos\u0060 goldens exist but are only ever compared on developer machines with real hardware.\n\n### Likely fix\n\nAn **Apple Silicon macOS pool**. Apple Silicon agents run real Metal rather than a virtualized driver, which should resolve this without any code change. We already run device tests, so the infrastructure is not foreign to us.\n\nWorth isolating regardless: a driver that leaves a process unkillable for 2h\u002B is a sharp edge an app could plausibly hit. A minimal repro \u2014 create device \u2192 create queue \u2192 exit, with no Skia involved \u2014 would tell us whether this is Skia-related at all, and would be a useful bug report for Apple if not.\n\n### Related\n\n- #4555 \u2014 iOS simulator cannot compile Graphite\u0027s gradient pipeline (different cause)\n- #4599 \u2014 Mac Catalyst reports no usable \u0060MTLGPUFamily\u0060 (different cause)\n- #4591 \u2014 umbrella for re-enabling every GPU backend currently opted out\n- #4575 \u2014 made GPU backends required and declared this opt-out\n\n### Version of SkiaSharp\n\nNightly / CI.\n\n### IDE / Editor\n\nN/A \u2014 CI only (\u0060dnceng-public\u0060 \u2192 \u0060mono-SkiaSharp\u0060).\n\n### Platform / Operating System\n\nmacOS\n\n### Platform / Operating System Version\n\nAzure DevOps hosted macOS agents, x64",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/macOS",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "backend/Metal",
+      "color": "1acea7"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "area/Tests",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-30T20:19:18",
+  "updatedAt": "2026-11-20T04:21:32",
+  "commentCount": 0,
+  "reactionCount": 0
+}

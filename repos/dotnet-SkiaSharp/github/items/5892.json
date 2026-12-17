@@ -1,0 +1,38 @@
+{
+  "number": 5892,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream Skia main (tip)",
+  "body": "## Description\n\nAutomated bleeding-edge sync from the tip of upstream Skia (google/skia main).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/477\n\n**Areas affected**\n\n- [x] Managed API (\u0060binding/\u0060)\n- [x] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [x] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n- Updated the Skia submodule to tested native commit \u0060480ffa6748fa5f383ac3a5b637165ad22476e15d\u0060, which merges upstream \u0060main\u0060 at \u0060fc1ebdc9bf42428a86c44dd1234f15725a9d0a4e\u0060.\n- Updated Component Governance to the exact native commit and upstream ref, FreeType 2.15.0, and Vulkan-Headers 1.4.369 with reviewed identities and authoritative version sources.\n- Regenerated bindings and added the additive public \u0060SKColorType.Bgr888x\u0060 value, native conversions, pixel-size/alpha semantics, and OpenGL format mapping.\n- Final parent commit: \u006057de83e2006461887180d43a6339e938053c34c2\u0060.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060native-build-exit-code.txt\u0060: 0).\n- Managed binding build: passed (\u0060managed-build-exit-code.txt\u0060: 0).\n- Full unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 net10.0 run: passed (\u0060test-exit-code.txt\u0060: 0).\n- Testing host: 69 passed, 0 skipped.\n- Singleton initialization host: 1 passed, 0 skipped.\n- Gallery host: 53 passed, 0 skipped.\n- Core host: 6703 passed, 36 skipped.\n- Vulkan host: 23 passed, 2 skipped.\n- Direct3D host: 2 passed, 3 skipped.\n- No required backend was skipped on the provisioned Linux host.\n\n## Human review\n\n- Linux x64 is the only native platform built locally. CI should validate Windows, macOS, iOS/tvOS, Android, Tizen, and WASM, with particular attention to Direct3D, Metal, and browser Dawn paths.\n- Review \u0060Bgr888x\u0060 API naming/documentation and the Component Governance semantic-version evidence.\n- This parent commit points to the unpublished native branch commit; automated delivery must publish/cross-link both draft PRs, and the parent must be repinned after the native PR lands.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [ ] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-12-01T01:39:57Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-28T18:58:51",
+  "updatedAt": "2026-12-02T20:44:22",
+  "closedAt": "2026-12-02T20:44:21",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "main",
+  "headBranch": "skia-sync/main",
+  "additions": 22,
+  "deletions": 12,
+  "changedFiles": 6,
+  "commits": 1,
+  "reviews": []
+}

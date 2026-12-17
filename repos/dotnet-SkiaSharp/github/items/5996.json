@@ -1,0 +1,29 @@
+{
+  "number": 5996,
+  "type": "pr",
+  "state": "closed",
+  "title": "[4.159.x] Run internal macOS test jobs on AcesShared to fix iOS device-test crash",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u00602649015eec34291d8363f684ace63d792ae17bd0\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 9/10 | \u2191 Internal tests 1630 build 3151974 all green on this exact head, incl. iOS latest, iOS 18.6, Mac Catalyst, macOS, tvOS samples.\u003Cbr\u003E\u2191 Diff is 3 lines of CI YAML; no product code.\u003Cbr\u003E\u2193 Public CI not run for this head. |\n| Diagnosis confidence | 9/10 | \u2191 Crash stack (objc_msgSend in _runAlongsideCompletions) only on Intel hosted macos-26 agents.\u003Cbr\u003E\u2191 main recovered from the same crash after #5875 moved to AcesShared. |\n| Evidence fit | 9/10 | \u2191 Baseline failures (3151324, 3150710) show the app dying after 0-4 tests; same head on AcesShared passes. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nBackport of the iOS CI fix to \u0060release/4.159.x\u0060, so internal test runs on this release line go green again.\n\n**Root cause:** the hosted Azure Pipelines \u0060macos-26\u0060 agents are Intel x86_64 (Macmini6,2). The iOS 26.6 simulator crashes there with \u0060EXC_BAD_ACCESS\u0060 in \u0060objc_msgSend\u0060 \u2190 \u0060-[_UIViewControllerTransitionContext _runAlongsideCompletions]\u0060, so the iOS device-test app dies after 0-4 tests. This is pre-existing on \u0060release/4.159.x\u0060 (baseline internal tests builds 3151324 log 1467, 3150710 log 1455). \u0060main\u0060 hit the same crash and recovered after #5875 moved macOS tests to AcesShared.\n\n**Fix:**\n- \u0060scripts/azure-pipelines-tests.yml\u0060: move the internal tests pipeline macOS jobs to the \u0060AcesShared\u0060 pool with \u0060ImageOverride ACES_VM_SharedPool_Tahoe\u0060 (Xcode 26.6), matching 4.159 public CI.\n- \u0060scripts/azure-templates-jobs-samples.yml\u0060: remove the public-only guard on the existing tvOS simulator runtime installer, since AcesShared images also need it for internal builds (\u0060main\u0060 already does this).\n\nNo application, test, or native code changes.\n\n**Related issues**\n\nRelated to #5809\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone \u2014 CI-only, no public API or behavior change.\n\n## Testing\n\nValidated on internal CI against this exact head (\u00602649015e\u0060):\n- Package pipeline (1642) build [3151757](https://dev.azure.com/dnceng/internal/_build/results?buildId=3151757): succeeded.\n- Tests pipeline (1630) build [3151974](https://dev.azure.com/dnceng/internal/_build/results?buildId=3151974): succeeded, all jobs green incl. iOS latest, iOS 18.6, Mac Catalyst, macOS, samples (incl. tvOS), Windows.\n\nNot run: public CI for this head.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above) \u2014 N/A, CI configuration only\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-08T00:02:12",
+  "updatedAt": "2026-12-08T20:44:56",
+  "closedAt": "2026-12-08T20:44:54",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-08T20:44:54",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.159.x",
+  "headBranch": "mattleibow-backport-4159-ios-ci-pool",
+  "additions": 3,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

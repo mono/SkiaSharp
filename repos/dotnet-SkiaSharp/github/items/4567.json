@@ -1,0 +1,42 @@
+{
+  "number": 4567,
+  "type": "issue",
+  "state": "open",
+  "title": "[FEATURE] Expose Vulkan memory allocators for Ganesh and Graphite",
+  "body": "### Is your feature request related to a problem?\n\nSkia m152 changed its Vulkan embedding contract: clients must populate \u0060skgpu::VulkanBackendContext::fMemoryAllocator\u0060 before creating either a Ganesh or Graphite context.\n\nSkiaSharp\u0027s native C struct contains an opaque \u0060gr_vk_memory_allocator_t*\u0060 slot, but there is no public C API that creates an allocator and no managed \u0060GRVkMemoryAllocator\u0060 object that callers can assign. \u0060GRVkBackendContext.ToNative()\u0060 therefore always leaves the allocator null.\n\nTo preserve existing behavior, SkiaSharp now creates Skia\u0027s default VMA-backed allocator internally for **both Vulkan backends**:\n\n- **Graphite:** \u0060src/c/sk_graphite_vulkan.cpp\u0060\n- **Ganesh:** \u0060src/c/gr_context.cpp\u0060, added as part of mono/skia#300 / mono/SkiaSharp#4564 after m152 removed Ganesh\u0027s old \u0060SK_USE_VMA\u0060 fallback\n\nThis compatibility behavior is correct, but both paths currently depend on \u0060src/gpu/vk/vulkanmemoryallocator/VulkanMemoryAllocatorPriv.h\u0060. Google still maintains that implementation and uses it in examples/tools, but deliberately treats it as a private module because allocator policy belongs to the embedder.\n\n### Describe the solution you would like\n\nExpose a supported Vulkan allocator abstraction that can be shared by both Ganesh and Graphite while retaining automatic default creation for backward compatibility.\n\nA likely first API surface is:\n\n- a reference-counted native C API for creating/ref/unref of the default VMA-backed allocator;\n- a managed \u0060GRVkMemoryAllocator\u0060 wrapper, such as \u0060GRVkMemoryAllocator.CreateDefault(...)\u0060;\n- \u0060GRVkBackendContext.MemoryAllocator\u0060 support in the managed-to-native conversion;\n- equivalent allocator input for Graphite\u0027s Vulkan context creation;\n- explicit lifetime tests proving that Ganesh and Graphite retain the allocator safely;\n- platform coverage for Android, Linux, Windows and Apple Vulkan consumers.\n\nOn Android, investigate using Google\u0027s public \u0060SkiaVMA::Make()\u0060 wrapper. For other platforms, decide whether SkiaSharp should continue wrapping Skia\u0027s internal factory or own a small native VMA adapter so the public SkiaSharp API does not depend directly on a private upstream path.\n\nThe initial API should expose the ready-made native allocator, not managed allocation callbacks. A later API could permit fully custom native allocators if a concrete customer requires one.\n\n### Describe alternatives you have considered\n\n1. Continue creating the allocator only inside each C context factory. This is simple and preserves compatibility, but gives advanced users no control and duplicates allocator setup across Ganesh and Graphite.\n2. Restore Google\u0027s deleted \u0060SK_USE_VMA\u0060 fallback inside Ganesh. This would fight upstream\u0027s new embedder-owned contract and would not solve Graphite consistently.\n3. Implement a complete allocator in managed callbacks. This would require allocation, free, map, flush and invalidate callbacks across P/Invoke and native worker threads, creating substantial exception, lifetime and device-loss risk.\n4. Require every caller to implement a native allocator. This follows upstream literally but would break existing SkiaSharp users and is impractical for typical .NET applications.\n\n### Additional context\n\nGoogle\u0027s public contract is \u0060skgpu::VulkanMemoryAllocator\u0060, stored as \u0060sk_sp\u003C...\u003E\u0060 in \u0060VulkanBackendContext::fMemoryAllocator\u0060. Vulkan itself only provides raw \u0060vkAllocateMemory\u0060, \u0060vkFreeMemory\u0060, mapping and synchronization primitives; the allocator object is a Skia interface implemented by VMA or by an embedder-specific allocator.\n\nRelevant upstream behavior:\n\n- Google removed the legacy Ganesh VMA fallback in commit \u00605e183e5aea\u0060 (\u0060Remove legacy_ganesh_vulkan target that had VMA baked in\u0060).\n- Google examples now assign \u0060VulkanMemoryAllocators::Make(...)\u0060 before calling \u0060MakeVulkan\u0060.\n- Android exposes \u0060SkiaVMA::Make(...)\u0060 as a public convenience wrapper.\n- Skia\u0027s private VMA module explicitly states that it is not intended as a one-size-fits-all public allocator.\n\nRelated PRs:\n\n- Graphite C API and native allocator setup: https://github.com/mono/skia/pull/236\n- Graphite managed bindings: https://github.com/mono/SkiaSharp/pull/3968\n- m152 Ganesh allocator compatibility fix: https://github.com/mono/skia/pull/300\n- m152 SkiaSharp update: https://github.com/mono/SkiaSharp/pull/4564\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "backend/Vulkan",
+      "color": "1acea7"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-28T20:29:52",
+  "updatedAt": "2026-11-18T04:21:11",
+  "commentCount": 0,
+  "reactionCount": 0
+}

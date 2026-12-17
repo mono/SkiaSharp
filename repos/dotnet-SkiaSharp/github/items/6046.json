@@ -1,0 +1,28 @@
+{
+  "number": 6046,
+  "type": "pr",
+  "state": "open",
+  "title": "[skia-sync] Merge upstream chrome/m156 bug fixes",
+  "body": "## Description\n\nAutomated upstream bug-fix sync for m156. Targeting release branch \u0060release/4.156.x\u0060 (mono/skia \u0060release/4.156.x\u0060).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/dotnet/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/501\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n- Advanced the \u0060externals/skia\u0060 gitlink from \u0060ea645484ad890af18e1a8a46ff63fb4dc423e4d4\u0060 to tested native merge \u00600a5b4b6095b7f1f652723c9fa298ea88baf7c052\u0060.\n- Updated \u0060cgmanifest.json\u0060 to record the exact fork commit and upstream \u0060chrome/m156\u0060 commit \u0060964be38291b5e4b795b8e1f8c6dbefc3b6705117\u0060.\n- Kept all release-line package, assembly, file, native ABI, and SONAME versions unchanged for this same-milestone bug-fix sync.\n- Dependency registrations remain unchanged because the final Skia \u0060DEPS\u0060 identities match the release-line base. Binding regeneration produced no generated changes or new native functions.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060native-build-exit-code.txt\u0060 = \u00600\u0060).\n- Managed bindings build: passed with 0 errors in 34.36 seconds.\n- Singleton host: 1 passed, 0 skipped, 0 failed.\n- Gallery host: 50 passed, 0 skipped, 0 failed.\n- Core host: 6,493 passed, 33 skipped, 0 failed.\n- Direct3D host: 2 passed, 3 skipped, 0 failed.\n- Vulkan host: 23 passed, 2 skipped, 0 failed.\n- The canonical unfiltered solution passed, and no backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n- Final \u0060update_versions.py\u0060 and \u0060audit_fork_patches.py --validate\u0060 gates passed against the committed, tested mono/skia HEAD.\n\n## Human review\n\n- Confirm the coordinated native PR is merged first and then repin the parent gitlink to the actual merged native commit before merging the parent PR.\n- Native compilation and runtime validation were performed only on Linux x64. Windows, macOS, iOS, Android, WebAssembly, and other architecture-specific builds remain for CI/cross-platform review.\n- Platform-policy GPU skips occurred in the Direct3D and Vulkan hosts, but no backend required on this Linux validation host was skipped.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [x] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-12-17T06:54:25Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-17T06:54:37",
+  "updatedAt": "2026-12-17T06:54:37",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 3,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

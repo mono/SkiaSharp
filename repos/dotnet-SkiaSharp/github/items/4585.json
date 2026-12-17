@@ -1,0 +1,74 @@
+{
+  "number": 4585,
+  "type": "pr",
+  "state": "open",
+  "title": "Add GRVkMemoryAllocator managed binding (#4567)",
+  "body": "## Description\n\nWraps the new \u0060gr_vk_memory_allocator_make_default\u0060 C API so managed callers can supply a Vulkan memory allocator to both Ganesh and Graphite.\n\nMotivation: Skia m152 removes Ganesh\u0027s internal \u0060SK_USE_VMA\u0060 fallback (upstream commit \u00605e183e5aea\u0060), after which any null allocator slot causes \u0060gr_direct_context_make_vulkan\u0060 to fail. Graphite hits the same failure today via its own null check. Without a managed way to construct an allocator, SkiaSharp callers cannot fill the slot even though the C struct already exposes it.\n\n**Related issues**\n\nFixes #4567\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/307\n\n**Areas affected**\n\n- [x] Managed API (\u0060binding/\u0060)\n- [x] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [x] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n**Public API**\n\nABI-stable additive changes only.\n\n\u0060\u0060\u0060csharp\n// new type\npublic unsafe class GRVkMemoryAllocator : SKObject\n{\n    // Overloads rather than default parameters (default parameters are not ABI-safe).\n    public static GRVkMemoryAllocator CreateDefault(\n        IntPtr vkInstance, IntPtr vkPhysicalDevice, IntPtr vkDevice, IntPtr vkQueue,\n        uint maxApiVersion, GRVkGetProcedureAddressDelegate getProcedureAddress);\n    public static GRVkMemoryAllocator CreateDefault(\n        IntPtr vkInstance, IntPtr vkPhysicalDevice, IntPtr vkDevice, IntPtr vkQueue,\n        uint maxApiVersion, GRVkGetProcedureAddressDelegate getProcedureAddress,\n        bool threadSafe);\n    public static GRVkMemoryAllocator CreateDefault(\n        IntPtr vkInstance, IntPtr vkPhysicalDevice, IntPtr vkDevice, IntPtr vkQueue,\n        uint maxApiVersion, GRVkGetProcedureAddressDelegate getProcedureAddress,\n        bool threadSafe, bool protectedContent);\n}\n\n// new properties\npublic GRVkMemoryAllocator GRVkBackendContext.MemoryAllocator { get; set; }\npublic GRVkMemoryAllocator SKGraphiteVkBackendContext.MemoryAllocator { get; set; }\n\u0060\u0060\u0060\n\n**Behavior**\n\n- Contexts take an internal \u0060sk_ref_sp\u0060 on the supplied allocator, so callers can \u0060Dispose()\u0060 the managed wrapper immediately after \u0060GRContext.CreateVulkan\u0060 / \u0060SKGraphiteContext.CreateVulkan\u0060 returns.\n- When \u0060MemoryAllocator\u0060 is left null, the native shim continues to auto-create Skia\u0027s default VMA-backed allocator (same behavior as before this PR for Graphite; new safety net for Ganesh once m152 lands).\n- \u0060vkQueue\u0060 is **required**. \u0060skgpu::VulkanMemoryAllocators::Make\u0060 asserts the queue is set even though it does not currently read it; an earlier revision left it null, which aborted every Vulkan-enabled debug build (release CI compiles the assert out, so it never showed). The native side now also rejects a null queue, so invalid input returns \u0060null\u0060 in release builds rather than only aborting in debug ones.\n- \u0060GRContext.CreateVulkan\u0060 keeps the backend context (and so its allocator wrapper) alive with \u0060GC.KeepAlive\u0060 until the native factory has taken its own ref, matching \u0060CreateGl\u0060.\n- Get-proc delegate lifetime scoped to \u0060CreateDefault\u0060 only \u2014 VMA caches resolved Vulkan function pointers, so the \u0060GCHandle\u0060 is released before the method returns.\n\n## Testing\n\nNew \u0060tests/VulkanTests/GRVkMemoryAllocatorTest.cs\u0060:\n\n- \u0060CreateDefaultRejectsNullHandlesQueueAndGetProc\u0060: argument validation, including the required queue\n- \u0060CreateDefaultReturnsAllocator\u0060: happy path on a real Vulkan device\n- \u0060GaneshContextRetainsAllocatorAfterWrapperDispose\u0060: asserts the context raises this allocator\u0027s native ref count (Skia would otherwise fall back to its own default allocator unnoticed), then disposes the wrapper and draws \u002B flushes\n- \u0060GraphiteContextAcceptsCustomAllocator\u0060: the same ref-count check and pass-through on Graphite, plus a \u0060Sync\u0060 submit\n- \u0060AllocatorGetProcIsOnlyUsedDuringCreation\u0060: the get-proc delegate is not called after \u0060CreateDefault\u0060 returns\n- \u0060AllocatorSurvivesGetProcCollection\u0060: the allocator stays usable after the delegate is collected\n- \u0060ThreadSafeAllocatorCanBeSharedByContexts\u0060: one thread-safe allocator shared by several contexts\n\nCI covers the current head on all Vulkan-enabled platforms.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [x] New/changed public API? Filed a docs issue in [mono/SkiaSharp-API-docs](https://github.com/mono/SkiaSharp-API-docs/issues) so reference docs can be written later \u2014 mono/SkiaSharp-API-docs#234\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n\n\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-30T00:50:55",
+  "updatedAt": "2026-11-20T20:52:20",
+  "commentCount": 25,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "main",
+  "headBranch": "dev/issue-4567-vulkan-memory-allocator",
+  "additions": 640,
+  "deletions": 5,
+  "changedFiles": 11,
+  "commits": 6,
+  "reviews": [
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T10:09:22"
+    },
+    {
+      "author": "mattleibow",
+      "state": "CHANGES_REQUESTED",
+      "submittedAt": "2026-11-15T10:11:26"
+    },
+    {
+      "author": "ramezgerges",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T19:29:50"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-17T05:13:45"
+    },
+    {
+      "author": "ramezgerges",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-20T20:36:24"
+    },
+    {
+      "author": "ramezgerges",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-20T20:36:26"
+    },
+    {
+      "author": "ramezgerges",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-20T20:36:28"
+    },
+    {
+      "author": "ramezgerges",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-20T20:36:29"
+    }
+  ]
+}

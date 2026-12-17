@@ -1,0 +1,50 @@
+{
+  "number": 4707,
+  "type": "issue",
+  "state": "open",
+  "title": "[perf] Use Span\u003Cbyte\u003E instead of buffer, size nint pair in SKAbstractManagedStream",
+  "body": "### Is your feature request related to a problem?\n\nRight now in SKAbstractManagedStream method have the following declarations:\n\n\u0060\u0060\u0060C#\nprotected internal abstract IntPtr OnRead (nint buffer, nint size);\nprotected internal abstract IntPtr OnPeek (nint buffer, nint size);\n\u0060\u0060\u0060\n\n### Describe the solution you would like\n\nI suggest to change declarations to the following:\n\n\u0060\u0060\u0060c#\nprotected internal abstract int OnRead (Span\u003Cbyte\u003E buffer);\nprotected internal abstract int OnPeek (Span\u003Cbyte\u003E buffer);\n\u0060\u0060\u0060\n\nand map buffer, size pairs into Span\u003Cbyte\u003E, directly in DelegateProxies:\n\n\u0060\u0060\u0060C#\nprivate static partial /* size_t */\n\tIntPtr SKManagedStreamPeekProxyImplementation (IntPtr s, void* context, void* buffer, /* size_t */ IntPtr size)\n{\n\tvar stream = GetUserData\u003CSKAbstractManagedStream\u003E ((IntPtr)context, out _);\n\treturn stream.OnPeek (new Span\u003Cbyte\u003E(buffer, (int)size));\n}\n\nprivate static partial /* size_t */\n\tIntPtr SKManagedStreamReadProxyImplementation (IntPtr s, void* context, void* buffer, /* size_t */ IntPtr size)\n{\n\n\tvar stream = GetUserData\u003CSKAbstractManagedStream\u003E ((IntPtr)context, out _);\n\treturn stream.OnRead (new Span\u003Cbyte\u003E(buffer, (int)size));\n}\n\u0060\u0060\u0060\n\n### Describe alternatives you have considered\n\nThis is a breaking change for any other ancestor of SKAbstractManagedStream. For transitive period the following approach can be used:\n\n\u0060\u0060\u0060c#\npublic unsafe abstract class SKAbstractManagedStream : SKStreamAsset\n{\n\t...\n\n\tprotected internal abstract bool OnRead (Span\u003Cbyte\u003E buffer);\n\n\t[Obsolete]\n\tprotected unsafe virtual bool OnRead (nint buffer, nint size)\n\t{\n\t\tOnRead(new Span\u003Cbyte\u003E((void*)buffer, (int)size);\n\t}\n\n\t...\n}\n\u0060\u0060\u0060\n\n### Additional context\n\nRelated to #4706 \n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "arbiter7",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/performance",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "perf/allocations",
+      "color": "1D76DB"
+    },
+    {
+      "name": "perf/interop",
+      "color": "1D76DB"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-07T18:08:24",
+  "updatedAt": "2026-11-23T04:23:00",
+  "commentCount": 0,
+  "reactionCount": 0
+}

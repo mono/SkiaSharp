@@ -1,0 +1,30 @@
+{
+  "number": 5825,
+  "type": "pr",
+  "state": "closed",
+  "title": "Restore 4.155 release-notes and API-diff history floor",
+  "body": "## Description\n\n4.155 is still a supported stable line, but #5672 raised the release-notes/API-diff regeneration floor to m156, so 4.155.1, 4.155.2 and the open 4.155.3 servicing line had no pages or diffs. This lowers \u0060history_floor\u0060 to SkiaSharp 4.155.0 / HarfBuzzSharp 14.4.0 and regenerates the missing history.\n\n- \u0060scripts/infra/docs/versions.json\u0060: floor \u2192 4.155.0 / 14.4.0.\n- \u0060documentation/dev/release-notes-and-api-diffs.md\u0060: floor text updated.\n- New release pages and prose for 4.155.1, 4.155.2 and 4.155.3 (Unreleased); TOC/index re-rendered.\n- New API diffs for SkiaSharp 4.155.1/4.155.2 and HarfBuzzSharp 14.4.0.1/14.4.0.2.\n\nAlso includes and supersedes the automated sync #5826 (merged in, no conflicts): 4.156.2 marked shipped with its API diffs, HarfBuzzSharp 14.4.0.102 diffs, refreshed 4.157.0 / 4.159.0 (Unreleased) notes and mapping data.\n\nSupport metadata already includes 4.155 (#5695), and the bug-report template already lists 4.155.x, so neither changes. No release operations were performed.\n\n**Related issues**\n\nRelated to #5672\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone \u2014 documentation and release-notes data only, no public API or behavior change.\n\n## Testing\n\n- \u0060.agents/skills/release-notes/scripts/prepare.sh --min-version 4.155.0 --max-version 4.155.99\u0060: passed\n- After merging #5826: \u0060.agents/skills/release-notes/scripts/prepare.sh --min-version 4.155.0 --max-version 4.159.99\u0060: passed, 0 changed, 0 files to polish\n- \u0060dotnet cake --target=docs-api-diff --nugetDiffPrerelease=true --minVersion=14.4.0 --maxVersion=14.4.0.99\u0060: passed\n- \u0060python3 scripts/infra/docs/release-notes-render.py --all\u0060: passed, 112 pages rendered with no errors\n- New \u00604.155.*.prose.json\u0060 files validated against \u0060prose.schema.json\u0060: passed\n- \u0060python3 -m unittest discover -s scripts/infra/docs/release_notes/tests -p \u0022test_*.py\u0022\u0060: passed (192 tests)\n- \u0060pwsh -NoLogo -NoProfile -File ./scripts/infra/publishing/tests/Test-PublishingScripts.ps1\u0060: passed (449 tests)\n- \u0060python3 scripts/infra/caching/repo-deps.py validate\u0060: passed\n- \u0060git diff --check\u0060: clean\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above) \u2014 not needed; this is a config/data regeneration covered by existing validators\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "milestone": "4.159.0-rc.2",
+  "createdAt": "2026-11-18T09:57:04",
+  "updatedAt": "2026-11-27T16:43:13",
+  "closedAt": "2026-11-18T10:58:28",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-18T10:58:28",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "dev/retain-4-155-support",
+  "additions": 1310,
+  "deletions": 101,
+  "changedFiles": 103,
+  "commits": 3,
+  "reviews": []
+}

@@ -1,0 +1,51 @@
+{
+  "number": 5649,
+  "type": "pr",
+  "state": "closed",
+  "title": "Build Apple device frameworks from the device archive only",
+  "body": "## Description\n\nThis PR builds the iOS and tvOS device frameworks (\u0060output/native/ios\u0060 and \u0060output/native/tvos\u0060) from the device archive only, for both libSkiaSharp and libHarfBuzzSharp.\n\nUntil now, \u0060native/ios/build.cake\u0060 and \u0060native/tvos/build.cake\u0060 copied the \u0060x86_64\u0060 simulator archive next to the \u0060arm64\u0060 device archive. \u0060CreateFatFramework\u0060 then merged both binaries and copied the framework folder, \u0060Info.plist\u0060 included, from the simulator archive. As a result, the device framework contains a simulator slice and declares \u0060CFBundleSupportedPlatforms = iPhoneSimulator\u0060 (\u0060AppleTVSimulator\u0060 on tvOS). The .NET SDK removes the slice from device builds but keeps the \u0060Info.plist\u0060. Other consumers embed the framework as-is, such as Unity projects and Xcode projects, and their apps fail App Store validation (ITMS-90087).\n\nThe \u0060x86_64\u0060 slice in the device framework isn\u0027t used: every \u0060iossimulator-*\u0060 and \u0060tvossimulator-*\u0060 RID resolves to the simulator framework. The dSYM entries for that slice are removed from the four NativeAssets projects as well. \u0060Get-AppleArtifacts\u0060 in the native tests now expects only \u0060arm64\u0060 for the \u0060ios\u0060 and \u0060tvos\u0060 frameworks and archives.\n\n**Related issues**\n\nFixes #5648\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n**Behavior**\n\nThe \u0060runtimes/ios\u0060 and \u0060runtimes/tvos\u0060 frameworks in the SkiaSharp and HarfBuzzSharp NativeAssets packages contain only the \u0060arm64\u0060 device slice. Their \u0060Info.plist\u0060 now comes from the device build (\u0060iPhoneOS\u0060 / \u0060AppleTVOS\u0060). The simulator frameworks and the symbol packages for them are unchanged.\n\n## Testing\n\nI built libHarfBuzzSharp with \u0060dotnet cake native/ios/build.cake --target=libHarfBuzzSharp\u0060 and \u0060dotnet cake native/tvos/build.cake --target=libHarfBuzzSharp\u0060 on an Apple Silicon Mac with Xcode 27.2, then checked the output:\n\n| Output | Archives | Slices | \u0060CFBundleSupportedPlatforms\u0060 | \u0060MinimumOSVersion\u0060 |\n|---|---|---|---|---|\n| \u0060ios/libHarfBuzzSharp.framework\u0060 | \u0060arm64\u0060 | \u0060arm64\u0060 (IOS, minos 15.0) | \u0060iPhoneOS\u0060 | 15.0 |\n| \u0060iossimulator/libHarfBuzzSharp.framework\u0060 | \u0060arm64\u0060, \u0060x86_64\u0060 | \u0060x86_64\u0060, \u0060arm64\u0060 (IOSSIMULATOR) | \u0060iPhoneSimulator\u0060 | 15.0 |\n| \u0060tvos/libHarfBuzzSharp.framework\u0060 | \u0060arm64\u0060 | \u0060arm64\u0060 (TVOS, minos 15.0) | \u0060AppleTVOS\u0060 | 15.0 |\n| \u0060tvossimulator/libHarfBuzzSharp.framework\u0060 | \u0060arm64\u0060, \u0060x86_64\u0060 | \u0060x86_64\u0060, \u0060arm64\u0060 (TVOSSIMULATOR) | \u0060AppleTVSimulator\u0060 | 15.0 |\n\nBefore this change, the device frameworks in the published packages (for example \u0060SkiaSharp.NativeAssets.iOS\u0060 4.158.0-preview.1.26556.2 and \u0060HarfBuzzSharp.NativeAssets.iOS\u0060 14.4.0) contain \u0060x86_64\u0060 and \u0060arm64\u0060, and declare \u0060iPhoneSimulator\u0060 / \u0060AppleTVSimulator\u0060.\n\nlibSkiaSharp goes through the same \u0060CreateFatFramework\u0060 path. I didn\u0027t build it locally, because that needs the full Skia build. I couldn\u0027t test an App Store submission.\n\n",
+  "author": {
+    "login": "kdpkke",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.1",
+  "createdAt": "2026-11-08T12:02:59",
+  "updatedAt": "2026-11-18T08:03:04",
+  "closedAt": "2026-11-17T14:11:37",
+  "commentCount": 6,
+  "reactionCount": 1,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T14:11:37",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "dev/issue-5648-apple-device-frameworks",
+  "additions": 13,
+  "deletions": 27,
+  "changedFiles": 7,
+  "commits": 3,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T07:24:10"
+    },
+    {
+      "author": "kdpkke",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T10:49:06"
+    },
+    {
+      "author": "mattleibow",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-17T05:03:43"
+    }
+  ]
+}

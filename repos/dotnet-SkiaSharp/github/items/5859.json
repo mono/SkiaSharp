@@ -1,0 +1,17 @@
+{
+  "number": 5859,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] Direct3D 12 (Ganesh) backend triggers D3D12 debug-layer errors 1315, 1361 and 1422",
+  "body": "**Description**\n\nGanesh\u0027s Direct3D 12 backend triggers D3D12 debug-layer errors. Three separate causes, each confirmed with a source patch.\n\n**Repro** (Windows 11 26100, SkiaSharp \u002B SkiaSharp.NativeAssets.Win32 3.119.1; same with 3.119.4, 4.157.0, 4.158.0-rc.1 and 4.159.0-rc.1; Intel, NVIDIA and WARP adapters)\n\n1. \u0060D3D12GetDebugInterface\u0060 \u2192 \u0060EnableDebugLayer()\u0060. Then create the DXGI factory, an adapter, an \u0060ID3D12Device\u0060 (feature level 11_0) and a direct command queue.\n2. \u0060GRContext.CreateDirect3D(new GRD3DBackendContext { Adapter, Device, Queue })\u0060.\n3. Read \u0060ID3D12InfoQueue\u0060. **4\u00D7 ID 1315 (STATE_GETTING, error).**\n4. Draw an \u0060SKImage\u0060 with default sampling into a surface and flush. **1\u00D7 ID 1361 (STATE_CREATION, warning).**\n5. Draw with an image filter that allocates an internal render target (for example \u0060SKImageFilter.CreateDropShadow\u0060), then flush. **ID 1422 (EXECUTION, error)** for each new target.\n\n**Causes**\n\n| ID | Where | Why | Fix verified |\n|---|---|---|---|\n| 1315 | \u0060GrD3DDescriptorHeap.cpp\u0060 (constructor) | calls \u0060GetGPUDescriptorHandleForHeapStart\u0060 on heaps created with \u0060D3D12_DESCRIPTOR_HEAP_FLAG_NONE\u0060 (CPU-only) | call it only when the heap is \u0060SHADER_VISIBLE\u0060 |\n| 1361 | \u0060GrD3DCpuDescriptorManager.cpp\u0060 / sampler creation | non-comparison samplers use \u0060D3D12_COMPARISON_FUNC_ALWAYS\u0060 | use \u0060D3D12_COMPARISON_FUNC_NEVER\u0060 for non-comparison filters |\n| 1422 | new single-sample render targets | the first draw reads a freshly placed resource before any clear or discard | clear each new color target once, on allocation |\n\nWith all three, the debug layer reports **0 messages** on Intel, NVIDIA and WARP (source: mono/skia \u006040f75dc0051d141913c07c20d4c19590c7da0cb7\u0060).\n",
+  "author": {
+    "login": "mariuszhermansdorfer",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-24T14:16:03",
+  "updatedAt": "2026-11-24T14:16:03",
+  "commentCount": 0,
+  "reactionCount": 0
+}

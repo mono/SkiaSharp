@@ -1,0 +1,26 @@
+{
+  "number": 5962,
+  "type": "issue",
+  "state": "open",
+  "title": "Update ANGLE\u0027s bundled zlib to 1.4 (CVE-2026-85091)",
+  "body": "Follow-up split out of #5898.\n\nSkia\u0027s zlib was updated to 1.4 for CVE-2026-85091 on every supported release line (#5919, #5918, #5917, #5915, #5916) and on \u0060main\u0060 via #5909. ANGLE was intentionally not updated in those PRs: it is pinned at \u0060chromium/8118\u0060 (\u0060scripts/VERSIONS.txt\u0060) and its own DEPS still pins zlib \u0060456ae73\u0060 (1.3.2.1-motley). \u0060cgmanifest.json\u0060 now carries this as a separate ANGLE-only zlib registration.\n\nSo scanners may still report CVE-2026-85091 against the ANGLE component on platforms that ship ANGLE.\n\n**To do**\n\n- Decide whether the vulnerable zlib code paths are reachable through ANGLE in our builds (i.e. whether the registration is actually applicable).\n- Either move ANGLE to a revision whose zlib is 1.4\u002B, or override ANGLE\u0027s zlib pin, then update \u0060cgmanifest.json\u0060.\n- Backport to the supported release lines as needed.\n\nLower priority than the Skia zlib update, which has already shipped.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "area/libSkiaSharp.native",
+      "color": "0052cc"
+    },
+    {
+      "name": "dependencies",
+      "color": "0366d6"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-03T01:03:21",
+  "updatedAt": "2026-12-03T01:03:21",
+  "commentCount": 0,
+  "reactionCount": 0
+}

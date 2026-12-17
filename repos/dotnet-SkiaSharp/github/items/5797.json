@@ -1,0 +1,35 @@
+{
+  "number": 5797,
+  "type": "pr",
+  "state": "closed",
+  "title": "[4.155] Backport four Skia CVE fixes and the emdawnwebgpu link fix (#5316)",
+  "body": "## Description\n\nSecond 4.155 servicing backport, following #5793. It brings four more Skia CVE fixes and #5316 to \u0060release/4.155.x\u0060, so they ship in **4.155.2**.\n\n**Skia security fixes** (all Chrome-assigned and rated High by Chromium; already shipped in 4.156.x; backported to m155 in mono/skia#462):\n\n| CVE | Chromium bug | Upstream fix |\n|---|---|---|\n| [CVE-2026-118340](https://www.cve.org/CVERecord?id=CVE-2026-118340): integer overflow, cross-origin data | [568936530](https://issues.chromium.org/issues/568936530) | \u00608700229923\u0060 [skif] Update SkImageFilter_Base uniqueID to 64-bit |\n| [CVE-2026-119261](https://www.cve.org/CVERecord?id=CVE-2026-119261): buffer overflow | [574213633](https://issues.chromium.org/issues/574213633) | \u00600a8b2fc486\u0060 [SkSL] Reject invalid types when parsing |\n| [CVE-2026-121086](https://www.cve.org/CVERecord?id=CVE-2026-121086): heap OOB write | [569674218](https://issues.chromium.org/issues/569674218) | \u006050a301ac1c\u0060 Fix potential heap OOB write in SkRgnBuilder for conic paths |\n| [CVE-2026-126912](https://www.cve.org/CVERecord?id=CVE-2026-126912): heap-buffer-overflow | [569286603](https://issues.chromium.org/issues/569286603) | \u0060866b61ca92\u0060 Reland \u0022Fix heap-buffer-overflow in RunBasedAdditiveBlitter and AAA convex walker\u0022 |\n\n**#5316: ship emdawnwebgpu\u0027s \u0060webgpu.cpp\u0060 inside \u0060libSkiaSharp.a\u0060.** 4.155 includes #3968, so its WASM targets compile Dawn\u0027s \u0060webgpu.cpp\u0060 on the app\u0027s \u0060emcc\u0060 link line with \u0060-std=c\u002B\u002B20\u0060. Clang rejects that for any C source the app also links (\u0060invalid argument \u0027-std=c\u002B\u002B20\u0027 not allowed with \u0027C\u0027\u0060), which breaks every Uno Platform 7 WASM app (it links \u0060uno_gl_shim.c\u0060). The port is now built into \u0060libSkiaSharp.a\u0060 through mono/skia#396\u0027s GN argument (cherry-picked in mono/skia#462), and the source, \u0060-std=c\u002B\u002B20\u0060 and \u0060DEFAULT_TO_CXX\u0060 come off the link line. **The \u0060.targets\u0060 and \u0060native/wasm/build.cake\u0060 changes are identical, line for line, to #5316.** They applied cleanly despite the files having drifted on 4.155.x. Only the submodule and \u0060cgmanifest.json\u0060 pins differ.\n\nThis PR pins \u0060externals/skia\u0060 to mono/skia#462\u0027s head \u0060221ae11c53\u0060 and updates \u0060cgmanifest.json\u0060 to match. \u0060upstream_merge_commit\u0060 is unchanged. After mono/skia#462 merges, the pin should move to its merge commit, as was done when #5793 merged.\n\n**Related issues**\n\nRelated to #5793 and #5316\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/462\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [x] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone. Public API, C API, bindings and package versions are unchanged.\n\n**Behavior**\n\n- Skia rejects or clamps the malformed inputs behind the four CVEs instead of overflowing. This matches 4.156.x.\n- WASM apps no longer compile \u0060webgpu.cpp\u0060 at link time, and SkiaSharp no longer adds \u0060-std=c\u002B\u002B20\u0060 or \u0060DEFAULT_TO_CXX\u0060 to their link line, so apps that link C sources build. Apps must link the 4.155.2 \u0060libSkiaSharp.a\u0060, which contains the port. This is the same transition #5316 made on \u0060main\u0060.\n\n## Testing\n\n- Every Skia cherry-pick was checked against m155 for the symbols and call sites it relies on; details are in mono/skia#462. One check that matters: the AAA fix is guarded by \u0060SK_LEGACY_ALPHA_RUNS\u0060, which neither build defines, so it is active.\n- The #5316 file changes were verified identical to the original commit.\n- **Natives were not built locally** (no native toolchain is available on the authoring machine). This PR\u0027s CI builds them from the pinned commit on every platform, including WASM, and runs the test suites.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above). The upstream regression tests travel with the Skia backport (\u0060ImageFilterCacheTest\u0060, SkSL error tests, \u0060RegionTest\u0060, \u0060RasterizationTests\u0060). The managed suites cannot exercise these GPU and rasterizer internals with malicious inputs.\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated (no C API change, so there is nothing to regenerate)\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.155.2",
+  "createdAt": "2026-11-17T19:23:12",
+  "updatedAt": "2026-11-18T07:33:51",
+  "closedAt": "2026-11-17T21:46:22",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T21:46:21",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.155.x",
+  "headBranch": "dev/backport-4.155-security-batch-2",
+  "additions": 59,
+  "deletions": 20,
+  "changedFiles": 5,
+  "commits": 2,
+  "reviews": []
+}

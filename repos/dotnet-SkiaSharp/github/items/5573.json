@@ -1,0 +1,40 @@
+{
+  "number": 5573,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/4.151.x] Backport CVE-2026-119261 SkSL fix",
+  "body": "## Description\n\nBackports the **CVE-2026-119261** fix (upstream Skia [\u00600a8b2fc4864f\u0060](https://skia.googlesource.com/skia/\u002B/0a8b2fc4864f895efd170fc81fe780a6c77d0b9d) \u0022[SkSL] Reject invalid types when parsing\u0022) to the \u0060release/4.151.x\u0060 line. \u0060main\u0060 already has it through the m156 sync (#5489), but upstream never cherry-picked it to the milestone this line is on. Every published 4.151.x release accepts SkSL that declares a private type (\u0060sampler2D\u0060, \u2026) as a struct field or function parameter. That\u0027s reachable from untrusted input through \u0060SKRuntimeEffect\u0060 and Skottie\u0027s SkSL effects. Details and a repro are in #5572.\n\nThis only advances the submodule to the mono/skia backport, so a servicing release on this line would pick it up. Once mono/skia#423 merges, the gitlink may need re-pointing at the merge commit.\n\n**Related issues**\n\nFixes #5572 (for 4.151.x)\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/423\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n- \u0060externals/skia\u0060: \u006074fb56c9f097\u0060 \u2192 \u0060986ec06def12\u0060.\n- \u0060cgmanifest.json\u0060: the \u0022Main Skia repository reference\u0022 now points at the same commit.\n- The milestone and versions are unchanged, and there\u0027s no C API or binding change.\n\n**Behavior**\n\n\u0060SKRuntimeEffect.Create*\u0060 (and Skottie\u0027s SkSL effects) now reject SkSL that uses a private type such as \u0060sampler2D\u0060 as a struct field or function parameter, reporting \u0060invalid type\u0060. Those programs were never valid.\n\n## Testing\n\n- **Repro (managed, SkiaSharp 4.151.1, Windows x64):** in #5572, the struct-field and parameter programs are accepted and the plain declaration is rejected. With the fix, all three are rejected.\n- **Native:** the backported \u0060SkSLParser.cpp\u0060 / \u0060SkSLVarDeclarations.cpp\u0060 compile against this line\u0027s headers (MSVC, syntax-only). I didn\u0027t run a full native build of this line locally, so I\u0027m relying on CI for that.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above): the upstream SkSL test \u0060runtime_errors/InvalidTypeInStruct.rts\u0060 comes with the skia PR\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [x] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable (none)\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated (no binding changes)\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "MartinZikmund",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-02T17:22:32",
+  "updatedAt": "2026-11-10T00:13:33",
+  "closedAt": "2026-11-10T00:13:33",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "behind",
+  "baseBranch": "release/4.151.x",
+  "headBranch": "dev/mazi/4.151.x-cve-2026-119261",
+  "additions": 2,
+  "deletions": 2,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-02T17:24:44"
+    }
+  ]
+}

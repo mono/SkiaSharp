@@ -1,0 +1,29 @@
+{
+  "number": 5955,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/4.156.x] Skip ANGLE registrations in update-skia version sync",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u00600b881a893da1e88626b6d439320af906d76587e8\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 9.5/10 | \u2191 Identical 3-line skip and test from main (#5909) applied cleanly.\u003Cbr\u003E\u2191 update_versions_test.py: 19 passed; new test fails without the fix.\u003Cbr\u003E\u2191 Against this branch\u0027s cgmanifest.json, zlib now resolves to Skia 1.4 instead of ANGLE 1.3.2.\u003Cbr\u003E\u2193 Not exercised in a full update-skia run on this branch. |\n| Diagnosis confidence | 9.5/10 | \u2191 other_registrations() indexes by component name; both zlib registrations share the name and the later ANGLE one wins. |\n| Evidence fit | 9/10 | \u2191 Matches the ANGLE zlib contamination seen in #5937 and the shadowing fixed on main in #5909. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nBackport of the \u0060update_versions.py\u0060 ANGLE-skip fix from #5909 to \u0060release/4.156.x\u0060.\n\nThis branch\u0027s \u0060cgmanifest.json\u0060 has two registrations named \u0060zlib\u0060: Skia\u0027s zlib 1.4 (\u0060skia_dependency\u0060) and ANGLE\u0027s own zlib 1.3.2 (\u0060angle_dependency\u0060). The update-skia reconciler\u0027s \u0060other_registrations()\u0060 indexed registrations by component name, so the ANGLE entry shadowed Skia\u0027s, and a version sync could rewrite or contaminate the ANGLE registration (as seen in #5937). The fix skips \u0060angle_dependency\u0060 registrations; a regression test is included. ANGLE\u0027s zlib registration itself is untouched.\n\n**Related issues**\n\nRelated to #5909, #5937\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone \u2014 update-skia agent tooling only; no public API, native, cgmanifest or package change.\n\n## Testing\n\n- \u0060python3 -m pytest -q .agents/skills/update-skia/scripts/update_versions_test.py\u0060 \u2014 **19 passed** (without the fix: 1 failed, 18 passed).\n- Sanity check: \u0060other_registrations()\u0060 on this branch\u0027s \u0060cgmanifest.json\u0060 returns zlib **1.4 (skia_dependency)** with the fix; before the fix it returned ANGLE\u0027s zlib **1.3.2**.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-02T21:28:10",
+  "updatedAt": "2026-12-02T22:10:44",
+  "closedAt": "2026-12-02T21:35:42",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-02T21:35:42",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "dev/backport-angle-zlib-skip-4.156",
+  "additions": 52,
+  "deletions": 0,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

@@ -1,0 +1,39 @@
+{
+  "number": 5868,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156 bug fixes",
+  "body": "## Description\n\nAutomated upstream bug-fix sync for m156. Targeting release branch \u0060release/4.156.x\u0060 (mono/skia \u0060release/4.156.x\u0060).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/474\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n- Advanced \u0060externals/skia\u0060 from \u00608683c9d61cc19d51b33290c579ace5cc97c4de93\u0060 to tested native commit \u0060dfe0263cfd659c21b0ce4a489d97e09da0861e56\u0060 on \u0060skia-sync/release-4.156.x\u0060.\n- Updated \u0060cgmanifest.json\u0060 to the exact mono/skia commit and upstream \u0060chrome/m156\u0060 SHA \u0060afb64bc7315b45b6600ebc085881150716845ee9\u0060.\n- Kept milestone, SONAME, assembly, file, and package versions unchanged for this same-milestone release-line sync.\n- Dependency metadata remains unchanged because final Skia \u0060DEPS\u0060 identities match the parent base exactly. Hydrated source confirmed every tracked semantic-version citation, and \u0060update_versions.py\u0060 passed.\n- Binding regeneration found no generated changes or new native functions; no managed API, wrapper, or test source changes were required.\n\n## Testing\n\n- Linux x64 native source build passed: \u0060libSkiaSharp.so.156.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61440.0\u0060 built successfully in 17m34s.\n- Managed build passed with exit code 0.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed:\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,489 passed, 33 policy/capability skips, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan host: 23 passed, 2 platform-policy skips, 0 failed.\n- Mesa software OpenGL and Vulkan/lavapipe executed the Linux-required Ganesh GL, Ganesh Vulkan, and Graphite Vulkan coverage; no backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\n- Confirm the parent PR remains based on \u0060release/4.156.x\u0060 and is merged only after the native PR lands; repin the gitlink to the actual merged mono/skia commit if GitHub creates a different merge commit.\n- Cross-platform runtime coverage remains for Windows Direct3D and SharpVk Vulkan, Apple Metal, browser Dawn/Graphite, Android, and hardware-specific GPU drivers. This workflow executed Linux x64 only.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [x] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-11-26T07:12:00Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.156.4",
+  "createdAt": "2026-11-26T07:12:11",
+  "updatedAt": "2026-12-02T15:15:40",
+  "closedAt": "2026-11-27T19:35:48",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-27T19:35:48",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 3,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 3,
+  "reviews": []
+}

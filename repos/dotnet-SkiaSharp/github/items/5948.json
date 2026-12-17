@@ -1,0 +1,29 @@
+{
+  "number": 5948,
+  "type": "pr",
+  "state": "closed",
+  "title": "Keep backported issues on their first shipped milestone",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u006042bd9d6f6265e88066bd5c6a985b22483a3d2fc4\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 9/10 | \u2191 91 milestone tests pass; the new assertion fails on the old script.\u003Cbr\u003E\u2191 Live read-only 4.157.2 plan now keeps #5854 and plans #5871, #5901 and #5917 with no warnings.\u003Cbr\u003E\u2191 Live dry runs for 4.156.4, 4.158.1 and 4.159.0 report no warnings and no changes.\u003Cbr\u003E\u2193 The \u0060-Push\u0060 path was not run live; that needs separate approval after merge. |\n| Diagnosis confidence | 9.5/10 | \u2191 The 4.157.2 Finish warning and the read-only rerun 46925447872 both name #5854 via #5901 on shipped 4.156.4. |\n| Evidence fit | 9.5/10 | \u2191 The fixed dry run removes exactly that warning and plans the three missing assignments. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nMilestone reconciliation for 4.157.2 failed during Finish and left PRs #5871, #5901 and #5917 without a milestone.\n\n**Cause:**\n- Issue #5854 was fixed by backports into several servicing lines.\n- GitHub ignores \u0060Fixes #N\u0060 in PRs targeting non-default branches, so the issue has no closing references. As a result, reconciling 4.157.2 calculated 4.157.2 as its owner.\n- 4.156.4 had already, and correctly, assigned the issue to its own shipped milestone.\n- The forward-move guard refused to move it, which is correct. But it raised a warning, and any warning blocks every assignment for the release.\n\n**Fix:** an issue on an earlier closed or shipped milestone is now \u0060kept\u0060 there with a log line instead of a warning, and the rest of the release reconciles normally. Pull requests still block, because Git reachability determines their release exactly. This deliberately avoids adding cross-reference or timeline discovery.\n\n**Related issues**\n\nRelated to #5854\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone. This changes release tooling only; there is no public API or package behavior change.\n\n## Testing\n\n- \u0060pwsh -NoLogo -NoProfile -File scripts/infra/publishing/tests/Test-ReleaseMilestones.ps1\u0060: passed, all 91 tests. Against the previous script it fails with \u0060Expected: [\u0022kept\u0022] Actual: [\u0022blocked\u0022]\u0060.\n- \u0060pwsh ./scripts/infra/publishing/reconcile-release-assignments.ps1 -Version 4.157.2\u0060 (read-only, live GitHub): the run logs that it is keeping #5854 on 4.156.4, plans 3 assignments, and reports no warnings.\n- The same read-only command for 4.156.4, 4.158.1 and 4.159.0: no warnings and no assignments, with 6, 5 and 59 items respectively already correct.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-02T18:17:28",
+  "updatedAt": "2026-12-02T19:53:15",
+  "closedAt": "2026-12-02T18:27:35",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-02T18:27:35",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-release-audit-155-onward",
+  "additions": 55,
+  "deletions": 29,
+  "changedFiles": 3,
+  "commits": 1,
+  "reviews": []
+}

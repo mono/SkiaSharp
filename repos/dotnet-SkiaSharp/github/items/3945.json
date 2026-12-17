@@ -1,0 +1,52 @@
+{
+  "number": 3945,
+  "type": "issue",
+  "state": "closed",
+  "title": "Uno Gallery: Resizetizer crashes on Windows with SkiaSharp native version mismatch",
+  "body": "## Summary\n\nThe Uno Gallery sample fails to build on **Windows only** because \u0060Uno.Resizetizer 1.13.0-dev.17\u0060 crashes during the Android TFM build with a SkiaSharp native library version mismatch.\n\nThis is **Windows-specific** \u2014 the same Android TFM builds successfully on macOS.\n\n## Error\n\n\u0060\u0060\u0060\nUno.Resizetizer.android.targets(11,3): error MSB4018:\n  System.TypeInitializationException: The type initializer for \u0027SkiaSharp.SKColorSpace\u0027 threw an exception.\n  ---\u003E System.TypeInitializationException: The type initializer for \u0027SkiaSharp.SKObject\u0027 threw an exception.\n  ---\u003E System.InvalidOperationException: The version of the native libSkiaSharp library (116.0) is incompatible\n       with this version of SkiaSharp. Supported versions of the native libSkiaSharp library are in the range [88.1, 89.0).\n\u0060\u0060\u0060\n\n## Root cause\n\nThe Resizetizer MSBuild task runs at build time and loads SkiaSharp to process SVG assets. On Windows, it resolves to an older native \u0060libSkiaSharp.dll\u0060 (version 116.0 = SkiaSharp 3.x / Skia milestone 116) while the managed SkiaSharp.dll is 4.x (expects native version in [88.1, 89.0)). The version check in \u0060SKObject..cctor()\u0060 throws.\n\nOn macOS, the native library resolution finds the correct 4.x native, so the Android TFM builds fine there.\n\n## Key facts\n\n- **Windows**: Android TFM \u274C (Resizetizer crash), Windows TFM was also broken (missing Views.WinUI, fixed in PR #3835)\n- **macOS**: Android TFM \u2705, iOS \u2705, desktop \u2705\n- **Linux**: desktop \u2705, browserwasm \u2705\n- The \u0060\u003CSkiaSharpVersion\u003E\u0060 property from #3867 fixed the WASM link errors but did not fix this Resizetizer issue\n- \u0060Uno.Resizetizer 1.13.0-dev.17\u0060 is bundled in \u0060Uno.Sdk/6.6.0-dev.208\u0060\n\n## CI evidence\n\nADO Build [#157618](https://dev.azure.com/xamarin/6fd3d886-57a5-4e31-8db7-52a1b47c07a8/_build/results?buildId=157618) \u2014 Samples stage, Windows job.\n\n## Relation to #3841\n\nIssue #3841 covered both WASM link errors and the Resizetizer crash under one umbrella. The WASM part was fixed by #3867. This issue tracks the remaining Windows-only Resizetizer crash separately.\n\ncc @ramezgerges",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "partner/unoplatform",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "area/Gallery",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.2",
+  "createdAt": "2026-05-10T17:21:19",
+  "updatedAt": "2026-11-27T16:42:41",
+  "closedAt": "2026-11-19T02:00:08",
+  "commentCount": 2,
+  "reactionCount": 0
+}

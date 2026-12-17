@@ -1,0 +1,51 @@
+{
+  "number": 3776,
+  "type": "issue",
+  "state": "open",
+  "title": "[api] Add SkSL image filter support (SKRuntimeEffect.ToImageFilter)",
+  "body": "## Summary\n\n\u0060SkImageFilters::RuntimeShader\u0060 allows running custom SkSL shader programs as image filters, enabling users to write arbitrary GPU-accelerated image processing effects (custom blurs, distortions, color grading, edge detection, etc.) and compose them with built-in filters in the image filter graph.\n\nThis API was introduced in Skia m98 and enhanced with a \u0060maxSampleRadius\u0060 parameter in m116 for proper boundary handling when shaders sample neighboring pixels.\n\n## Why this matters\n\nToday, SkiaSharp users who want custom image filter effects must either:\n- Build a shader and wrap it manually with \u0060SKImageFilter.CreateShader\u0060 (which does not receive the filtered input image \u2014 it is a leaf filter)\n- Chain multiple built-in filters together, which is limited to pre-defined operations\n\n\u0060CreateRuntimeShader\u0060 bridges this gap: it lets any SkSL shader **receive the filtered image as a child shader input**, process it per-pixel on the GPU, and participate in the filter composition graph. This is the most powerful image filter factory \u2014 essentially \u0022run any SkSL as a filter.\u0022\n\n## Use cases\n\n- **Custom blur variants** \u2014 directional blur, tilt-shift, lens blur\n- **Distortion effects** \u2014 ripple, swirl, barrel distortion, heat haze\n- **Color grading** \u2014 film LUTs, split toning, selective color adjustment\n- **Edge detection and outline** \u2014 Sobel, Laplacian, artistic outlines\n- **Compositing** \u2014 custom blend modes beyond built-in options\n- **Post-processing pipelines** \u2014 chain with built-in blur/shadow/color filters\n\n## API surface\n\n\u0060\u0060\u0060csharp\n// Apply a runtime shader as an image filter\nSKImageFilter.CreateRuntimeShader(\n    SKRuntimeShaderBuilder builder,\n    string childShaderName,\n    SKImageFilter? input = null);\n\n// With explicit sample radius for shaders that read neighboring pixels\nSKImageFilter.CreateRuntimeShader(\n    SKRuntimeShaderBuilder builder,\n    float maxSampleRadius,\n    string childShaderName,\n    SKImageFilter? input = null);\n\u0060\u0060\u0060\n\n## Upstream references\n\n- [SkImageFilters::RuntimeShader](https://source.chromium.org/chromium/chromium/src/\u002B/main:third_party/skia/include/effects/SkImageFilters.h) (C\u002B\u002B header)\n- Added in Skia m98, \u0060maxSampleRadius\u0060 added in m116\n\nPart of #3680",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "cost/l",
+      "color": "bfdadc"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "priority/1",
+      "color": "f97316"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-04-28T03:11:06",
+  "updatedAt": "2026-12-07T04:24:56",
+  "commentCount": 0,
+  "reactionCount": 0
+}

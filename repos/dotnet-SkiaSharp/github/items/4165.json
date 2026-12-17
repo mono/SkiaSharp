@@ -1,0 +1,39 @@
+{
+  "number": 4165,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] SkiaSharp.NativeAssets.Win32 nuget package increased 5\u002B times in size since 3.119.1",
+  "body": "### Description\n\nNoticed that since v3.119.2 the SkiaSharp.NativeAssets.Win32 nuget packages are now including \u0060libSkiaSharp.pdb\u0060 file under \u0060\\runtimes\\win-arm64\\native\u0060, \u0060\\runtimes\\win-x64\\native\u0060 and \u0060\\runtimes\\win-x86\\native\u0060 paths. This drastically increased the package size, since each file (3x) is around ~80MB uncompressed. I suspect the issue might have been caused by [this change](https://github.com/mono/SkiaSharp/commit/6a7a452af8142fe2daa2f6160472790be7697af0#diff-9e674a2806512b46a3f193877f6fe969b838ab71a1aaab5bd2d48062de6bf59bR5) in \u0060source/SkiaSharp.NuGet.targets\u0060 (did not verify this). Based on the commit message this could have been unintentional side effect so raising this issue here.\n\n[SkiaSharp.NativeAssets.Win32 v3.119.1](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Win32/3.119.1)  is 12.74 MB.\n[SkiaSharp.NativeAssets.Win32 v3.119.2-preview.1 and later](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Win32/3.119.2-preview.1) are greater than 71MB.\n\n### Code\n\nhttps://www.nuget.org/packages/SkiaSharp.NativeAssets.Win32/3.119.2-preview.1\n\n### Expected Behavior\n\n_No response_\n\n### Actual Behavior\n\n_No response_\n\n### Version of SkiaSharp\n\nOther (Please indicate in the description)\n\n### Last Known Good Version of SkiaSharp\n\nOther (Please indicate in the description)\n\n### IDE / Editor\n\nVisual Studio (Windows)\n\n### Platform / Operating System\n\nWindows\n\n### Platform / Operating System Version\n\n_No response_\n\n### Devices\n\n_No response_\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\n\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "bernarden",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-06-15T12:06:19",
+  "updatedAt": "2026-12-02T16:00:52",
+  "commentCount": 2,
+  "reactionCount": 5
+}

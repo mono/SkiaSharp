@@ -1,0 +1,30 @@
+{
+  "number": 5915,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/4.158.x] Update brotli, expat, libpng and zlib",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060c31800ea61a56e9acff89e5affc87dc7169eb363\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8.5/10 | \u2191 DEPS pins and expat BUILD.gn match mono/skia#479 (head 48fe7d4) exactly.\u003Cbr\u003E\u2191 Generated expat.ninja ends with -fno-strict-aliasing after -fstrict-aliasing.\u003Cbr\u003E\u2191 macOS arm64 native source build passed; synced headers report the expected versions.\u003Cbr\u003E\u2191 Unfiltered test solution passed with 0 failures.\u003Cbr\u003E\u2191 ANGLE zlib pin 456ae73 verified against ANGLE chromium/8118 DEPS.\u003Cbr\u003E\u2191 Gitlink and manifest repinned to merged native commit d7c42e1; full native tree is identical to tested head 364984b and is reachable from release/4.158.x.\u003Cbr\u003E\u2193 No rebuild or test rerun for the tree-identical repin; Windows, Linux, Android, iOS and WASM natives not built locally; final-head CI not inspected. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nBackports the bundled native dependency updates from #5903 to the \u0060release/4.158.x\u0060 servicing line:\n\n| Dependency | Old | New |\n| --- | --- | --- |\n| brotli | 1.2.0 | 1.2.1 |\n| libexpat | 2.8.1 | 2.11.0 |\n| libpng | 1.6.58 | 1.6.59 |\n| zlib (Chromium fork) | 1.3.2.1-motley | 1.4 |\n\nThe skia PR updates \u0060DEPS\u0060 and adds the new expat sources (\u0060xcs.c\u0060 plus headers) and \u0060-fno-strict-aliasing\u0060 (upstream expat now requires it, applied via Skia\u0027s \u0060no_strict_aliasing\u0060 config so it follows the default \u0060-fstrict-aliasing\u0060) to \u0060third_party/expat/BUILD.gn\u0060. This PR bumps the submodule to the merged skia commit \u0060d7c42e1fa90e1c586172ca1c3d674b3515d1a5a1\u0060 and updates \u0060cgmanifest.json\u0060. ANGLE is not updated; it pins its own zlib revision (still 1.3.2.1-motley), so it now has a separate ANGLE-only zlib registration instead of sharing Skia\u0027s entry.\n\n**Related issues**\n\nNone.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/484 (merged).\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone.\n\n## Testing\n\n- \u0060dotnet cake --target=externals-macos --arch=arm64\u0060 (from source, native head \u0060364984b\u0060) \u2014 passed; \u0060obj/third_party/expat/expat.ninja\u0060 cflags end with \u0060-fstrict-aliasing \u2026 -fno-strict-aliasing\u0060\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060 \u2014 passed (0 failures; SkiaSharp.Tests: 6560 passed, 24 skipped; Gallery 50 passed; SingletonInit 1 passed; Vulkan 4 passed / 21 skipped; Direct3D 2 passed / 3 skipped \u2014 GPU skips are policy-declared)\n- \u0060git -C externals/skia diff --exit-code 364984bd931653f95d71d3dfdacd8eea44003622 d7c42e1fa90e1c586172ca1c3d674b3515d1a5a1\u0060 \u2014 passed; merged native tree is identical to the tested head. No rebuild or test rerun for this commit-only repin.\n- Other platforms not built locally; covered by CI.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above) \u2014 dependency bump only; existing tests cover codec/XML/compression paths\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "milestone": "4.158.1",
+  "createdAt": "2026-12-01T17:01:10",
+  "updatedAt": "2026-12-02T15:45:09",
+  "closedAt": "2026-12-01T19:29:50",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-01T19:29:49",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.158.x",
+  "headBranch": "mattleibow-dev/update-deps-4-158",
+  "additions": 36,
+  "deletions": 19,
+  "changedFiles": 2,
+  "commits": 3,
+  "reviews": []
+}

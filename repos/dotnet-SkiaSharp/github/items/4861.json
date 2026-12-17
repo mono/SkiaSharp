@@ -1,0 +1,46 @@
+{
+  "number": 4861,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] SKDocument.CreateXps() writes no image at all for DrawBitmap/DrawImage since 4.148.0 (works in 3.119.4)",
+  "body": "### Description\n\nSince **4.148.0**, the XPS backend silently drops every image draw. \u0060DrawBitmap\u0060 and both \u0060DrawImage\u0060\noverloads produce a fixed page containing no \u0060ImageBrush\u0060 and no image part in the package. There is no\nexception and no diagnostic \u2014 the document is written successfully, just without the image.\n\nTwo things narrow it down:\n\n- **Paths on the same page are written correctly**, so the page, the document and the backend are all\n  working.\n- **The identical drawing through \u0060CreatePdf\u0060 is correct on every version tested**, which rules out the\n  bitmap itself and the calling code.\n\nBisected across releases with the repro below:\n\n| SkiaSharp | XPS \u0060ImageBrush\u0060 | image parts in package | PDF \u0060/Subtype /Image\u0060 (control) |\n| --- | ---: | ---: | ---: |\n| 2.88.9 | 5 | 1 | 1 |\n| 3.119.2 | 5 | 1 | 1 |\n| **3.119.4** | **5** | **1** | **1** |\n| **4.148.0** | **0** | **0** | **1** |\n| 4.150.0 | 0 | 0 | 1 |\n| 4.151.1 | 0 | 0 | 1 |\n\n**Last good: 3.119.4. First bad: 4.148.0**, the first 4.x release.\n\nThe behaviour is the same for \u0060DrawBitmap(bitmap, x, y)\u0060, \u0060DrawImage(image, x, y)\u0060,\n\u0060DrawImage(image, srcRect, dstRect)\u0060, and a bitmap drawn inside an \u0060SKPicture\u0060 that is then replayed onto\nthe document canvas \u2014 so it does not depend on the call shape or on a destination rectangle.\n\nThe page markup shrinks from 3,864 characters to 707 between the two versions; what remains on 4.x is\nexactly the path geometry.\n\nThis affects any application using XPS for output \u2014 in our case a label designer where images and logos\nplaced on a label vanish from the exported document while text and barcodes survive.\n\n### Possibly related, but not the same\n\n- #1728 \u2014 XPS \u0060DrawBitmap\u0060 clipping on 2.80.2. There the image *is* emitted, just clipped.\n- #3400 \u2014 XPS images at ~30\u201340% of correct size on 3.116. There the image *is* emitted, just mis-scaled.\n\nNeither describes the image being absent entirely, which is what changed in 4.x.\n\n### Not part of this report\n\nBlur / \u0060SKImageFilter\u0060 is dropped by the XPS backend on **3.119.4 and 4.151.1 alike**, so that one is a\nlong-standing limitation rather than a regression. Mentioning it only so the two are not conflated.\n\n### Code\n\nSelf-contained and self-verifying \u2014 it writes the files, reads the \u0060.xps\u0060 package back (it is a zip) and\nprints what the backend actually wrote, so no manual inspection is needed.\n\n\u0060\u0060\u0060xml\n\u003CProject Sdk=\u0022Microsoft.NET.Sdk\u0022\u003E\n  \u003CPropertyGroup\u003E\n    \u003COutputType\u003EExe\u003C/OutputType\u003E\n    \u003CTargetFramework\u003Enet8.0\u003C/TargetFramework\u003E\n    \u003CImplicitUsings\u003Eenable\u003C/ImplicitUsings\u003E\n    \u003CNullable\u003Edisable\u003C/Nullable\u003E\n  \u003C/PropertyGroup\u003E\n  \u003CItemGroup\u003E\n    \u003C!-- swap for 3.119.4 to see the correct result --\u003E\n    \u003CPackageReference Include=\u0022SkiaSharp\u0022 Version=\u00224.151.1\u0022 /\u003E\n    \u003CPackageReference Include=\u0022SkiaSharp.NativeAssets.Win32\u0022 Version=\u00224.151.1\u0022 /\u003E\n  \u003C/ItemGroup\u003E\n\u003C/Project\u003E\n\u0060\u0060\u0060\n\n\u0060\u0060\u0060cs\nusing System.IO.Compression;\nusing System.Text.RegularExpressions;\nusing SkiaSharp;\n\nstring dir = AppContext.BaseDirectory;\nConsole.WriteLine($\u0022SkiaSharp assembly version: {typeof(SKDocument).Assembly.GetName().Version}\u0022);\n\n// A plain 64x64 bitmap - nothing exotic, no decoding, no external file.\nusing var bitmap = new SKBitmap(64, 64);\nusing (var bc = new SKCanvas(bitmap))\n{\n    bc.Clear(SKColors.Orange);\n    using var dot = new SKPaint { Color = SKColors.Blue };\n    bc.DrawCircle(32, 32, 20, dot);\n}\n\nvoid Draw(SKCanvas canvas)\n{\n    // A path, to prove the page and the backend are working at all.\n    using var stroke = new SKPaint { Color = SKColors.Black, IsStroke = true, StrokeWidth = 2 };\n    canvas.DrawRect(SKRect.Create(10, 10, 280, 280), stroke);\n\n    // The image.\n    canvas.DrawBitmap(bitmap, 40, 40);\n}\n\nstring xps = Path.Combine(dir, \u0022out.xps\u0022);\nstring pdf = Path.Combine(dir, \u0022out.pdf\u0022);\nforeach (var (path, isXps) in new[] { (xps, true), (pdf, false) })\n{\n    if (File.Exists(path)) File.Delete(path);\n    using var stream = new SKFileWStream(path);\n    using SKDocument doc = isXps ? SKDocument.CreateXps(stream, 72f) : SKDocument.CreatePdf(stream, 72f);\n    using SKCanvas canvas = doc.BeginPage(300, 300);\n    Draw(canvas);\n    doc.EndPage();\n    doc.Close();\n}\n\n// --- verify, so the result is visible without opening the files ---\nusing var zip = ZipFile.OpenRead(xps);\nvar page = zip.Entries.First(e =\u003E e.FullName.EndsWith(\u0022.fpage\u0022, StringComparison.OrdinalIgnoreCase));\nstring markup;\nusing (var r = new StreamReader(page.Open())) markup = r.ReadToEnd();\n\nint imageBrushes = Regex.Matches(markup, \u0022ImageBrush\u0022).Count;\nint paths = Regex.Matches(markup, \u0022\u003CPath\u0022).Count;\nint imageParts = zip.Entries.Count(e =\u003E\n    Regex.IsMatch(e.FullName, @\u0022\\.(png|jpe?g|tiff?|wdp)$\u0022, RegexOptions.IgnoreCase) \u0026\u0026\n    !e.FullName.Contains(\u0022Metadata\u0022, StringComparison.OrdinalIgnoreCase));\n\nstring pdfText = File.ReadAllText(pdf, System.Text.Encoding.Latin1);\nint pdfImages = Regex.Matches(pdfText, @\u0022/Subtype\\s*/Image\u0022).Count;\n\nConsole.WriteLine($\u0022XPS  \u003CPath\u003E={paths}  ImageBrush={imageBrushes}  image parts in package={imageParts}  page markup={markup.Length} chars\u0022);\nConsole.WriteLine($\u0022PDF  /Subtype /Image={pdfImages}   (control)\u0022);\nConsole.WriteLine(imageBrushes \u003E 0 \u0026\u0026 imageParts \u003E 0\n    ? \u0022RESULT: image present in XPS - OK\u0022\n    : \u0022RESULT: image MISSING from XPS - BUG\u0022);\n\u0060\u0060\u0060\n\nOutput on **3.119.4**:\n\n\u0060\u0060\u0060\nSkiaSharp assembly version: 3.119.0.0\nXPS  \u003CPath\u003E=50  ImageBrush=5  image parts in package=1  page markup=3864 chars\nPDF  /Subtype /Image=1   (control)\nRESULT: image present in XPS - OK\n\u0060\u0060\u0060\n\nOutput on **4.151.1**:\n\n\u0060\u0060\u0060\nSkiaSharp assembly version: 4.151.0.0\nXPS  \u003CPath\u003E=4  ImageBrush=0  image parts in package=0  page markup=707 chars\nPDF  /Subtype /Image=1   (control)\nRESULT: image MISSING from XPS - BUG\n\u0060\u0060\u0060\n\n\n### Expected Behavior\n\nThe XPS fixed page contains an \u0060ImageBrush\u0060 referencing an image part in the package, and the image is\nvisible when the document is opened \u2014 as it is on 3.119.4 and every earlier version tested.\n\n### Actual Behavior\n\nThe XPS fixed page contains only the path geometry. \u0060ImageBrush\u0060 count is 0 and the package holds no image\npart, so the image is absent from the rendered document. No exception is raised and \u0060CreateXps\u0060 reports\nsuccess.\n\nThe same drawing through \u0060CreatePdf\u0060 on the same version produces the image correctly.\n\n### Version of SkiaSharp\n\n4.151.1 (Current)\n\n### Last Known Good Version of SkiaSharp\n\n3.x (Obsolete)\n\n### IDE / Editor\n\nVisual Studio (Windows)\n\n### Platform / Operating System\n\nWindows\n\n### Platform / Operating System Version\n\nWindows 11 Pro, build 10.0.26200. The XPS output identifies its writer as\n\u0060Microsoft XPS Object Model, Version: 1.0, Build: 6.2.26100.8972\u0060.\n\n### Devices\n\nDesktop x64.\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\n\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "AndyDeFilippo",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "backend/XPS",
+      "color": "1acea7"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-25T12:08:14",
+  "updatedAt": "2026-12-13T04:24:26",
+  "commentCount": 0,
+  "reactionCount": 0
+}

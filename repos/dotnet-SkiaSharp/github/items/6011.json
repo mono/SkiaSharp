@@ -1,0 +1,22 @@
+{
+  "number": 6011,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] Encoding large images with SkiaSharp fails with an exception",
+  "body": "### Description\n\nHello,\nWhen trying to encode an Image thats larger than the field SKImage.Info.BytesSize can handle SKImage.encode() throws an exception - rightfully so, since the int32 is to smal to handle the image size.\nBut the function is not using the field SKImage64 at all.\nVisual Studio 2026 Targetin .NET 10 64bit CPU target.\n\n### Code\n\u0060\u0060\u0060cs\n                        using SKImage image = SKImage.FromEncodedData(filePath);\n                        if (image != null /*|| image.Info.BytesSize \u003E= 0*/)\n                        {                   \n                            SKData imgData = image.Encode(SKEncodedImageFormat.Jpeg, 95);  //// Wher the exception happens                   \n                            imgData.SaveTo(new FileStream(outputPath, FileMode.Create, FileAccess.Write));\n\n                            protocol.Add($\u0022{DateTime.Now}, Converted, {filePath}, {GetFileSize(filePath)}, {erweiterung}, {outputPath}, {GetFileSize(outputPath)}\u0022);\n                            Console.WriteLine($\u0022Converted File: \u0027{filePath}\u0027 to \u0027{outputPath}\u0027\u0022);\n                        }\n                        else\n                        {\n                            protocol.Add($\u0022{DateTime.Now}, Error, {filePath}, {GetFileSize(filePath)}, Skipped, Datei Ung\u00FCltig\u0022);\n                            Console.WriteLine($\u0022Skipping {Path.GetFileName(filePath)}: Datei Ung\u00FCltig\u0022);\n                        }\n\u0060\u0060\u0060\n\n\n### Expected Behavior\n\n_No response_\n\n### Actual Behavior\n\n_No response_\n\n### Version of SkiaSharp\n\n4.159.0 (Current)\n\n### Last Known Good Version of SkiaSharp\n\n4.159.0 (Current)\n\n### IDE / Editor\n\nVisual Studio (Windows)\n\n### Platform / Operating System\n\nWindows\n\n### Platform / Operating System Version\n\nWindows 11\n\n### Devices\n\n_No response_\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\n\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "bubbabenali",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-13T11:30:58",
+  "updatedAt": "2026-12-13T11:31:53",
+  "commentCount": 0,
+  "reactionCount": 0
+}

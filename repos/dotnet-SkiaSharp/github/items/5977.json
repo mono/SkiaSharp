@@ -1,0 +1,50 @@
+{
+  "number": 5977,
+  "type": "issue",
+  "state": "open",
+  "title": "Expose Ganesh Vulkan acquire and present synchronization through the public bindings",
+  "body": "### Is your feature request related to a problem?\n\nA consumer that owns its Vulkan device and swapchain can create a Ganesh context and render to an offscreen or wrapped Vulkan image through SkiaSharp. In the stable 4.158.1 and 4.159.0 package pairs, public Ganesh APIs lack the external semaphore wait/signal and final layout and queue family contract needed to present that image. Managed \u0060GRContext.Submit(bool)\u0060 also discards the native submission result.\n\nWe verified private-image rendering and platform surface support with Ganesh on Windows x64 (RTX 5090) and Android ARM64 (Adreno 750). Those experiments did not acquire or present swapchain images. We independently compared the managed signatures and actual Win32/Android native exports for both versions.\n\n### Reproduce\n\nRun the [standalone contract reproducer](https://github.com/ProGraMajster/ModernFormsNext/tree/e2b7520baba645fb72415aeb8ed2d5e25255ef4a/scripts/tests/fixtures/GpuQualification/GaneshVulkanContract) on Windows with .NET 10:\n\n\u0060\u0060\u0060powershell\ndotnet run -c Release -p:AuditSkiaVersion=4.158.1\ndotnet run -c Release -p:AuditSkiaVersion=4.159.0\n\u0060\u0060\u0060\n\nThe program prints the managed version, loaded native version and public Ganesh signatures. It enumerates the ordinary flush and void submit overloads without attempting an unsupported presentation path.\n\n### Proposed direction\n\nWould the maintainers consider an additive Ganesh API for one borrowed Vulkan acquire semaphore, a surface flush that queues a borrowed completion semaphore and requests the native present transition, and a checked submit? An explicit mutable image-state flush and query would complete the handoff contract for external ownership. The design should preserve non-dispatchable Vulkan handle width on 32-bit platforms and distinguish native flush success from semaphore enqueue. Existing public signatures would be retained.\n\nThe API shape is open for review. We propose a small native C API change in mono/skia and a matching managed binding change here, using the existing native Ganesh operations. We can help qualify the paired build through physical acquire and present, validation-layer checks, resize and resource retirement on both platforms.\n\n#4721, #4729 and #5810 concern Graphite\u0027s separate recording, insertion and submission contract. This issue concerns Ganesh consumers and can proceed independently. Related to the original Vulkan availability work in #252. [Technical evidence and draft contract](https://github.com/ProGraMajster/ModernFormsNext/blob/e2b7520baba645fb72415aeb8ed2d5e25255ef4a/docs/development/2.0.0/MODERNFORMSNEXT-2.0.0-VULKAN-INTEROP-STRATEGY.md)\r\n",
+  "author": {
+    "login": "ProGraMajster",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "os/Android",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "backend/Vulkan",
+      "color": "1acea7"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-03T19:03:58",
+  "updatedAt": "2026-12-06T16:25:02",
+  "commentCount": 2,
+  "reactionCount": 0
+}

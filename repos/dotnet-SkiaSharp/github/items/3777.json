@@ -1,0 +1,36 @@
+{
+  "number": 3777,
+  "type": "issue",
+  "state": "closed",
+  "title": "[api] Add SKMesh API for custom vertex mesh drawing with SkSL shaders",
+  "body": "## Summary\n\nAdd managed wrappers for Skia\u0027s \u0060SkMesh\u0060 API, enabling custom vertex mesh drawing with programmable SkSL vertex and fragment shaders. This is a major rendering capability from Skia milestone 106\u002B that has no SkiaSharp equivalent today.\n\n## What this enables\n\n**Custom mesh drawing** lets developers define their own vertex layouts, write SkSL programs that transform vertices and compute per-fragment colors, and draw the result with \u0060SKCanvas.DrawMesh()\u0060. This unlocks an entirely new class of applications:\n\n- **Particle systems** \u2014 thousands of sprites driven by vertex data, no individual draw calls\n- **Deformable geometry** \u2014 cloth simulation, ripple effects, terrain rendering with real-time vertex deformation\n- **Custom shading pipelines** \u2014 per-vertex attributes (color, UV, normals) interpolated by hardware and consumed by fragment shaders\n- **Advanced visual effects** \u2014 mesh morphing, procedural geometry, GPU-accelerated vertex animation via SkSL uniforms\n\n## API surface\n\n| C# Type | Wraps | Purpose |\n|---------|-------|---------|\n| \u0060SKMeshSpecification\u0060 | \u0060SkMeshSpecification\u0060 | Defines vertex attributes, varyings, stride, and SkSL vertex/fragment programs |\n| \u0060SKMesh\u0060 | \u0060SkMesh\u0060 | A drawable mesh from spec \u002B vertex buffer (\u002B optional index buffer and uniforms) |\n| \u0060SKMeshVertexBuffer\u0060 | \u0060SkMesh::VertexBuffer\u0060 | CPU-backed vertex data |\n| \u0060SKMeshIndexBuffer\u0060 | \u0060SkMesh::IndexBuffer\u0060 | CPU-backed index data |\n| \u0060SKCanvas.DrawMesh()\u0060 | \u0060SkCanvas::drawMesh\u0060 | Draws the mesh with an optional blender and paint |\n\nSupporting types: \u0060SKMeshMode\u0060, \u0060SKMeshSpecificationAttributeType\u0060, \u0060SKMeshSpecificationVaryingType\u0060, plus user-facing \u0060SKMeshSpecificationAttribute\u0060 and \u0060SKMeshSpecificationVarying\u0060 structs.\n\n## Why this matters\n\nSkMesh is the most significant new rendering primitive Skia has added in recent years. Unlike \u0060SKVertices\u0060 (which only supports fixed vertex formats and blend modes), \u0060SKMesh\u0060 lets you define arbitrary vertex attributes and write custom SkSL programs \u2014 making it the 2D equivalent of a programmable GPU pipeline. Without this API, SkiaSharp users who need custom vertex processing must resort to workarounds or leave the SkiaSharp ecosystem.\n\n## Known issues\n\n- **WASM**: The SkSL mesh shader compiler is very memory-intensive. On Blazor WASM, \u0060SKMeshSpecification.Make()\u0060 exhausts the WASM heap even with 512MB initial memory. The mesh API works correctly on all native platforms. This is a Skia/WASM memory limitation, not a SkiaSharp bug.\n\nPart of #3680",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "cost/l",
+      "color": "bfdadc"
+    },
+    {
+      "name": "priority/1",
+      "color": "f97316"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.1",
+  "createdAt": "2026-04-28T03:11:52",
+  "updatedAt": "2026-11-17T20:52:46",
+  "closedAt": "2026-11-17T14:09:42",
+  "commentCount": 0,
+  "reactionCount": 2
+}

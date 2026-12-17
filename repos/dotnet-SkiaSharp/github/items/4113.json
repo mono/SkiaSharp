@@ -1,0 +1,36 @@
+{
+  "number": 4113,
+  "type": "issue",
+  "state": "closed",
+  "title": "[obsolete] Deprecate DrawImage/DrawAtlas overloads that read paint.FilterQuality",
+  "body": "Part of #3681\n\n## Summary\n\nSeveral \u0060SKCanvas.DrawImage\u0060 and \u0060SKCanvas.DrawAtlas\u0060 overloads that take only \u0060SKPaint\u0060 (without explicit \u0060SKSamplingOptions\u0060) silently read \u0060paint.FilterQuality\u0060 to derive sampling options. Since \u0060FilterQuality\u0060 is already \u0060[Obsolete(error: true)]\u0060, these overloads should be marked \u0060[Obsolete]\u0060 (warning) to guide users toward the explicit \u0060SKSamplingOptions\u0060 overloads.\n\n## Methods to obsolete\n\n### DrawImage (4 overloads)\n\n\u0060\u0060\u0060csharp\n// These read paint.FilterQuality internally via GetLegacyFilterQualitySampling()\npublic void DrawImage(SKImage image, SKPoint p, SKPaint paint = null)\npublic void DrawImage(SKImage image, float x, float y, SKPaint paint = null)\npublic void DrawImage(SKImage image, SKRect dest, SKPaint paint = null)\npublic void DrawImage(SKImage image, SKRect source, SKRect dest, SKPaint paint = null)\n\u0060\u0060\u0060\n\n**Replacements (already exist):**\n\u0060\u0060\u0060csharp\npublic void DrawImage(SKImage image, SKPoint p, SKSamplingOptions sampling, SKPaint paint = null)\npublic void DrawImage(SKImage image, float x, float y, SKSamplingOptions sampling, SKPaint paint = null)\npublic void DrawImage(SKImage image, SKRect dest, SKSamplingOptions sampling, SKPaint paint = null)\npublic void DrawImage(SKImage image, SKRect source, SKRect dest, SKSamplingOptions sampling, SKPaint paint = null)\n\u0060\u0060\u0060\n\n### DrawAtlas (3 overloads)\n\n\u0060\u0060\u0060csharp\n// These read paint.FilterQuality internally via GetLegacyFilterQualitySampling()\npublic void DrawAtlas(SKImage atlas, SKRect[] sprites, SKRotationScaleMatrix[] transforms, SKPaint paint = null)\npublic void DrawAtlas(SKImage atlas, SKRect[] sprites, SKRotationScaleMatrix[] transforms, SKColor[] colors, SKBlendMode mode, SKPaint paint = null)\npublic void DrawAtlas(SKImage atlas, SKRect[] sprites, SKRotationScaleMatrix[] transforms, SKColor[] colors, SKBlendMode mode, SKRect cullRect, SKPaint paint = null)\n\u0060\u0060\u0060\n\n**Replacements (already exist):**\n\u0060\u0060\u0060csharp\npublic void DrawAtlas(SKImage atlas, SKRect[] sprites, SKRotationScaleMatrix[] transforms, SKSamplingOptions sampling, SKPaint paint = null)\npublic void DrawAtlas(SKImage atlas, SKRect[] sprites, SKRotationScaleMatrix[] transforms, SKColor[] colors, SKBlendMode mode, SKSamplingOptions sampling, SKPaint paint = null)\npublic void DrawAtlas(SKImage atlas, SKRect[] sprites, SKRotationScaleMatrix[] transforms, SKColor[] colors, SKBlendMode mode, SKSamplingOptions sampling, SKRect cullRect, SKPaint paint = null)\n\u0060\u0060\u0060\n\n## Migration guidance\n\n\u0060\u0060\u0060csharp\n// Before (obsolete):\ncanvas.DrawImage(image, 0, 0, paint);\n\n// After:\ncanvas.DrawImage(image, 0, 0, SKSamplingOptions.Default, paint);\n// Or for bilinear filtering:\ncanvas.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Linear), paint);\n\u0060\u0060\u0060\n\n## Impact\n\nThese are currently the \u0022convenience\u0022 overloads most users call. This is a significant but necessary deprecation \u2014 \u0060SKSamplingOptions\u0060 gives explicit control over filtering quality. The overloads without it silently default to whatever \u0060paint.FilterQuality\u0060 was set to (which defaults to \u0060None\u0060/nearest-neighbor), which is often not what users want.\n\n## Notes\n- Currently these use \u0060GetLegacyFilterQualitySampling()\u0060 internal bypass helper\n- The internal helper can remain for the deprecation period\n- Full removal in Phase 2 when \u0060SkCompatPaint\u0060 is removed (#3732)",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.148.0-rc.1",
+  "createdAt": "2026-06-03T18:23:11",
+  "updatedAt": "2026-12-02T19:43:59",
+  "closedAt": "2026-12-02T19:43:59",
+  "commentCount": 1,
+  "reactionCount": 0
+}

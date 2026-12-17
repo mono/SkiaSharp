@@ -1,0 +1,32 @@
+{
+  "number": 5975,
+  "type": "pr",
+  "state": "open",
+  "title": "Docs: replace third-party sample photos with freely licensed images",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060580befc67f835d374df0c3868e90e806aa047d83\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8/10 | \u2191 Same images as dotnet/maui-samples, where every page using them was captured on iOS and Android and checked.\u003Cbr\u003E\u2191 The 8 inline source photos keep their pixel sizes; prose that described the old photos was updated and reviewed by a second model.\u003Cbr\u003E\u2191 \u0060docfx.json\u0060 stays valid JSON; the license is added as a resource.\u003Cbr\u003E\u2193 DocFX site not built locally.\u003Cbr\u003E\u2193 Result screenshots still show the old photos (intentional, see below), so a few figures don\u0027t match the new source images until they\u0027re retaken. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nReplaces the third-party photos that the SkiaSharp guides show as sample bitmaps with freely licensed images, and updates the text that described them.\n\nThe guides\u0027 sample bitmaps were third-party photos: a Wikipedia GIF (DemonDeLuxe, Newton\u0027s cradle) and Xamarin-branded plush-monkey, banana, mountain-climber, brick, stone and wood photos. The .NET MAUI SkiaSharp samples in dotnet/maui-samples replaced the same files with freely licensed images, and this brings the guides and DocsSamplesApp in line with them:\n\n- Photos are composed from [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D (MIT); the license is added next to them. The brick, stone and wood textures and the Newton\u0027s cradle GIF were drawn for the samples.\n- Every image keeps its pixel size, and subjects sit where the code expects them: the moustache path on the monkey face, the 72-pixel square at (112, 238) over the climber\u0027s face for Pixelize Image, the mask centers at (180, 300), and the (94, 12)\u2013(212, 118) source rectangle over the monkey\u0027s head for Rectangle Subset.\n\nmaui-samples PRs: dotnet/maui-samples#864, dotnet/maui-samples#865, dotnet/maui-samples#866, dotnet/maui-samples#867, dotnet/maui-samples#868.\n\n**Why two PRs:** the published guides live on \u0060main\u0060 (\u0060documentation/docfx/guides\u0060), but the sample app the guides link to, \u0060samples/DocsSamplesApp\u0060, only exists on the \u0060docs\u0060 branch. One branch can\u0027t hold both, so this change is split in two and both should land together:\n\n- mono/SkiaSharp#5976: DocsSamplesApp media swap on \u0060docs\u0060, plus the same guide edits in the older \u0060docs/docs\u0060 copy.\n\n**Related issues**\n\nNone.\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone \u2014 documentation only.\n\n- Replaced the 8 inline source images: \u0060MountainClimbers.jpg\u0060, \u0060Banana.jpg\u0060, \u0060BananaMatte.png\u0060, \u0060SeatedMonkey.jpg\u0060, \u0060SeatedMonkeyMatte.png\u0060, \u0060BrickWallTile.jpg\u0060, \u0060StoneWallTile.jpg\u0060, \u0060WoodGrain.png\u0060.\n- Updated the prose and snippets that described them: the Newton\u0027s cradle file name, attribution and \u0060Label\u0060; the pixelization text (the climber instead of \u0022the monkey on the left\u0022); the Bitmap Flipper sentence about the shirt lettering; \u0022a photograph of a wood floor\u0022 and \u0022the photographic brick-wall tile\u0022.\n- Fixed the \u0022Hedecagram Animation\u0022 title typo in the translate article.\n\n**Not changed, on purpose:** the 184 Xamarin.Forms-era device composites (iOS \u002B Android \u002B UWP screenshots) still show the old app and photos. Many show a specific slider or picker state per device, and the text refers to them (\u0022the UWP screen on the right\u2026\u0022) in about 66 places, so swapping in new captures would make that text wrong. They\u0027re left for a later state-by-state refresh. Captures of every matching page on iOS and Android are ready for that.\n\n## Testing\n\n- Images: same files as the maui-samples SkiaSharpDemos and CatClock apps, where all 163 pages were captured on an iPhone 17 Pro simulator (iOS 27.2) and a Pixel 10, light and dark.\n- DocsSamplesApp with these images was built and every page that loads one (45 pages) was captured on iOS 26.5 and the Pixel 10 before and after; see the companion PR.\n- Not tested: a local DocFX build.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above) \u2014 docs only\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "jfversluis",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-03T15:47:07",
+  "updatedAt": "2026-12-03T15:47:44",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "maui-samples-media-guides",
+  "additions": 33,
+  "deletions": 11,
+  "changedFiles": 14,
+  "commits": 1,
+  "reviews": []
+}

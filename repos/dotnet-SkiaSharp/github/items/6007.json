@@ -1,0 +1,42 @@
+{
+  "number": 6007,
+  "type": "issue",
+  "state": "open",
+  "title": "[4.157.0] SKTypeface.FamilyName causes AccessViolationException in .NET 11 x86",
+  "body": "### Description\n\nReading SKTypeface.FamilyName crashes a (x86 .NET 11)32-bit process with a fatal System.AccessViolationException. The typeface is created successfully; the crash occurs when its family name is read.\n\nI reproduced this with SkiaSharp 4.157.0 on Windows. The same operation succeeds in an x64 .NET 11 process and an x86 .NET 10 process.\n\n### Code\n\nusing SkiaSharp;\n\nConsole.WriteLine($\u0022Process architecture: {(Environment.Is64BitProcess ? \u0022x64\u0022 : \u0022x86\u0022)}\u0022);\n\nusing var typeface = SKTypeface.FromFamilyName(\n    \u0022Arial\u0022,\n    SKFontStyleWeight.Normal,\n    SKFontStyleWidth.Normal,\n    SKFontStyleSlant.Upright);\n\nConsole.WriteLine($\u0022Typeface created: {typeface is not null}\u0022);\nConsole.WriteLine($\u0022Family name: {typeface?.FamilyName ?? \u0022\u003Cnull\u003E\u0022}\u0022);\n\n[Skia_Issue.zip](https://github.com/user-attachments/files/36157671/Skia_Issue.zip)\n\n### Expected Behavior\n\nThe process reports x86 and successfully creates the typeface, then terminates with AccessViolationException while evaluating FamilyName:\n\nProcess architecture: x86\nTypeface created: True\nFatal error.\nSystem.AccessViolationException: Attempted to read or write protected memory.\n   at System.Text.UTF8Encoding.GetCharCountFast(...)\n   ...\n   at SkiaSharp.SKString.ToString()\n   at SkiaSharp.SKTypeface.get_FamilyName()\n\nThe process exits with 0xC0000005.\n\n### Actual Behavior\n\nFamilyName should return the family name (for this example, Arial) without crashing the process.\n\n### Version of SkiaSharp\n\n4.157.0 (Deprecated)\n\n### Last Known Good Version of SkiaSharp\n\n4.150.1 (Deprecated)\n\n### IDE / Editor\n\nVisual Studio (Windows)\n\n### Platform / Operating System\n\nWindows\n\n### Platform / Operating System Version\n\n- OS: Windows 11\nSkiaSharp: 4.157.0\n.NET runtime: 11.0.0\nArchitecture: x86 (32-bit process)\nNative library: matching x86 libSkiaSharp.dll\n\n### Devices\n\n- Asus vivobook\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\nProcess architecture: x86\nTypeface created: True\nFatal error.\nSystem.AccessViolationException: Attempted to read or write protected memory.\n   at System.Text.UTF8Encoding.GetCharCountFast(...)\n   ...\n   at SkiaSharp.SKString.ToString()\n   at SkiaSharp.SKTypeface.get_FamilyName()\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "VinothSF5015",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/libSkiaSharp.native",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-10T10:54:15",
+  "updatedAt": "2026-12-11T04:26:25",
+  "commentCount": 1,
+  "reactionCount": 0
+}

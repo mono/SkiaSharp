@@ -1,0 +1,51 @@
+{
+  "number": 5843,
+  "type": "pr",
+  "state": "closed",
+  "title": "Fix SKRuntimeEffectUniforms starting with uninitialized memory; Reset() clears in place",
+  "body": "## Description\n\nFollow-up to the SKMesh feedback: making per-frame uniform updates cheap, and fixing what we found on the way.\n\n\u0060SKRuntimeEffectUniforms\u0060 gets its block from \u0060SKData.Create\u0060, which is \u0060sk_data_new_uninitialized\u0060. So a new uniforms object, and every \u0060Reset()\u0060, which allocated a fresh block, held leftover native memory instead of zeros. \u0060Reset()\u0060 documents \u0022Resets all uniform values to their default state (zero)\u0022. In practice a uniform you never set got whatever bytes were there: 30 of 80 bytes were non-zero in a quick check on the RC.\n\nThis PR:\n- clears the block when the uniforms object is created (effect and mesh-specification constructors);\n- makes \u0060Reset()\u0060 clear the block in place instead of allocating a new one. That\u0027s safe because every consumer copies the bytes: \u0060ToShader\u0060 / \u0060ToColorFilter\u0060 / \u0060ToBlender\u0060 go through \u0060ToData()\u0060 (a copy), and \u0060sk_mesh_make\u0060 / \u0060sk_mesh_make_indexed\u0060 use \u0060SkData::MakeWithCopy\u0060 (\u0060make_uniforms\u0060 in \u0060src/c/sk_mesh.cpp\u0060). Nothing else holds the block, so \u0060Reset()\u0060 no longer allocates a native block and a managed wrapper per call.\n\nThe per-frame path with a reused \u0060SKMeshBuilder\u0060 (set uniforms by name, \u0060Build()\u0060) already allocated only the \u0060SKMesh\u0060; with this change, clearing the previous frame\u0027s values first costs the same.\n\n**Related issues**\n\nNone.\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [x] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [x] Performance\n- [x] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n**Public API**\n\nNone.\n\n**Behavior**\n\nA new \u0060SKRuntimeEffectUniforms\u0060 starts with every value at zero, and \u0060Reset()\u0060 sets every value to zero, as documented, without allocating. Shaders, filters, blenders and meshes made before a \u0060Reset()\u0060 keep their own values (covered by a test).\n\n## Testing\n\nNew tests:\n- \u0060SKRuntimeEffectTest.Shaders.NewAndResetUniformsAreZero\u0060: new uniforms are all zero; after setting values, \u0060Reset()\u0060 makes them all zero again; still writable after it.\n- \u0060SKRuntimeEffectTest.Shaders.ResetDoesNotChangeShaderMadeBefore\u0060: a shader made before \u0060Reset()\u0060 keeps its color (drawn on a raster bitmap).\n- \u0060SKMeshSpecificationTest.MeshUniformsStartAtZeroAndResetToZero\u0060: same check for an \u0060SKMeshBuilder\u0060\u0027s uniforms.\n\nBoth zero tests fail on \u0060main\u0060 and pass with this change. \u0060ResetDisposesPreviousUniformBuffer\u0060 checked that the replaced block was disposed; with no replaced block it becomes \u0060ResetKeepsAndClearsUniformBuffer\u0060: the same block is kept, still registered, zeroed, and released on \u0060Dispose()\u0060.\n\nAll \u0060SKRuntimeEffectTest*\u0060, \u0060SKMeshTest\u0060, \u0060SKMeshSpecificationTest\u0060 and \u0060SKMeshBufferTest\u0060 tests pass: 200 total, 3 skipped (GPU), net10.0 x64, Windows 11, CPU.\n\nBenchmark: new \u0060SKMeshUniformsBenchmark\u0060, a mesh rebuilt every frame with one reused \u0060SKMeshBuilder\u0060, Count = float4 uniforms set per frame. The uniforms class keeps its state in private fields, so the old body can\u0027t run inline as an \u0060Old\u0060 baseline; the same benchmark was run on \u0060main\u0060 and on this branch. BenchmarkDotNet 0.13.5 InProcess, .NET 10.0.15 X64 RyuJIT AVX2, Windows 11:\n\n| Method | Count | main | this PR (2 runs) | Allocated main -\u003E PR |\n|---|---:|---:|---:|---:|\n| ResetSetAndBuild | 1 | 747 ns | 273 / 275 ns | 184 B -\u003E 80 B |\n| ResetSetAndBuild | 5 | 1,048 ns | 466 / 640 ns | 184 B -\u003E 80 B |\n| ResetSetAndBuild | 8 | 1,087 ns | 534 / 636 ns | 184 B -\u003E 80 B |\n| SetAndBuild (unchanged path) | 1 / 5 / 8 | 310 / 499 / 618 ns | 273-362 / 362-446 / 508-533 ns | 80 B -\u003E 80 B |\n\nThe remaining 80 B is the \u0060SKMesh\u0060 wrapper itself. \u0060SetAndBuild\u0060 doesn\u0027t touch the changed code; its spread is run-to-run noise on this machine. Not tested: GPU backends, macOS/Linux, .NET Framework.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "taublast",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.2",
+  "createdAt": "2026-11-20T08:08:29",
+  "updatedAt": "2026-11-27T16:43:26",
+  "closedAt": "2026-11-21T12:44:52",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-21T12:44:52",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "skmesh-uniforms-perf",
+  "additions": 181,
+  "deletions": 15,
+  "changedFiles": 4,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-21T11:59:21"
+    },
+    {
+      "author": "dalexsoto",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-21T12:12:10"
+    },
+    {
+      "author": "taublast",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-21T12:49:23"
+    }
+  ]
+}

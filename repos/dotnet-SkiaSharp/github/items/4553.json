@@ -1,0 +1,66 @@
+{
+  "number": 4553,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add the SKMesh API (custom vertex-mesh drawing)",
+  "body": "## Add the SKMesh API (custom vertex-mesh drawing)\n\nCompletes #3779 and resolves #3777. Wraps Skia\u0027s \u0060SkMesh\u0060 \u2014 custom vertex meshes driven\nby SkSL vertex/fragment programs \u2014 as \u0060SKMesh\u0060, \u0060SKMeshSpecification\u0060, \u0060SKMeshBuilder\u0060,\n\u0060SKMeshVertexBuffer\u0060, \u0060SKMeshIndexBuffer\u0060, and \u0060SKCanvas.DrawMesh\u0060, plus mesh-spec\nconstructors on \u0060SKRuntimeEffectUniforms\u0060/\u0060Children\u0060.\n\nRequires the companion native C API PR **mono/skia#297** (\u0060sk_mesh_*\u0060, \u0060sk_canvas_draw_mesh\u0060);\nthe submodule pointer in this PR references that commit.\n\n### What\u0027s in this PR\n\n- The original four feature commits from @mattleibow, rebased onto \u0060main\u0060 with authorship\n  preserved (SKMesh API, builder-pattern alignment, the deformable-grid \u0060MeshSample\u0060, and the\n  CPU/raster test handling).\n- **GPU render test** \u2014 verifies the mesh actually rasterizes red pixels on a GPU surface, not\n  just that objects construct (raster \u0060drawMesh\u0060 is a no-op upstream, so construction-only tests\n  passed even when nothing drew).\n- **Uno 6.x browser-wasm gallery wiring** \u2014 the single-project head no longer sets\n  \u0060UnoRuntimeIdentifier=WebAssembly\u0060, so the native library is now linked via\n  \u0060@(SkiaSharpStaticLibrary)\u0060 with a dedicated \u0060st,simd\u0060 binary-type property.\n\n### Two bugs fixed to make the sample actually work on WebAssembly\n\n1. **\u0060SKMeshSpecification\u0060 uniforms/children never enumerated.** The \u0060uniformNames\u0060/\u0060childNames\u0060\n   cache fields were initialized to \u0060Array.Empty\u003Cstring\u003E()\u0060, which defeated the \u0060??=\u0060 lazy-init\n   in the \u0060Uniforms\u0060/\u0060Children\u0060 properties \u2014 the enumerator was never called, so both always\n   returned empty and \u0060builder.Uniforms[\u0022uImageSize\u0022] = \u2026\u0060 always threw\n   \u0060ArgumentOutOfRangeException\u0060. Fields are now nullable; added a regression test that a spec with\n   a declared uniform enumerates and can be set.\n\n2. **Custom Mesh sample OOM on WebAssembly.** \u0060MeshSample\u0060 is animated but didn\u0027t override\n   \u0060OnUpdate\u0060. \u0060CanvasSampleBase\u0060\u0027s animation loop calls \u0060OnUpdate\u0060 then schedules a \u0060Refresh\u0060\n   each iteration; the default \u0060OnUpdate\u0060 returns instantly, so with no override the loop spun\n   with zero delay and flooded the UI task scheduler until the managed heap hit the 2 GB wasm cap\n   (*\u0022GC could not allocate \u2026 for major heap section\u0022*). Now overrides \u0060OnUpdate\u0060 with a ~60 FPS\n   delay, like every other animated sample.\n\n### Testing\n\nOriginally verified on a desktop-GPU host (llvmpipe via Xvfb): \u0060SKMeshTest\u0060 28/28, and the Custom Mesh\nsample headlessly (Chromium \u002B WebGL/SwiftShader) in both the Blazor and Uno WebAssembly galleries,\nrendering and memory-stable (previously OOM\u0027d within ~7 s).\n\n**Re-verified after rebasing onto \u0060main\u0060** (post chrome/m154, post the per-type binding split in #5056),\non Windows x64 with natives rebuilt from source:\n\n| Suite | \u0060main\u0060 baseline | This branch | Delta |\n| --- | --- | --- | --- |\n| Core (\u0060SkiaSharp.Tests\u0060) | 6152 pass / 169 fail / 31 skip / 6352 total | 6265 pass / 171 fail / 31 skip / 6467 total | \u002B113 pass, **\u002B2 fail** |\n| Vulkan | 4 pass / 21 fail | 4 pass / 21 fail | \u2014 |\n| Direct3D | 5 pass / 0 fail | 5 pass / 0 fail | \u2014 |\n| SingletonInit | 1 pass / 0 fail | 1 pass / 0 fail | \u2014 |\n\nThe \u002B115 new test cases reconcile exactly: **28 \u0060SKMeshTest\u0060 cases \u002B 87 \u0060ApiTests\u0060 theory cases**\n(3 theories x the 29 new P/Invokes \u2014 28 in \u0060sk_mesh.h\u0060 plus \u0060sk_canvas_draw_mesh\u0060). None of those 87\nmarshalling checks fail, which is the useful signal that the regenerated bindings are ABI-correct.\n\nAn exact name-level diff of the failing sets shows the branch introduces exactly two failures and\nresolves none:\n\n\u0060\u0060\u0060\nFAILING ON BRANCH BUT NOT ON MAIN:\n  SKMeshTest.MeshRendersRedPixelOnGpuSurface\n  SKMeshTest.DrawMeshDefaultPaintModulatesToBlack\nFAILING ON MAIN BUT NOT ON BRANCH:\n  (none)\n\u0060\u0060\u0060\n\n**Both are environmental, not regressions.** The rebase host has no usable OpenGL context, so all 169\npre-existing GPU failures reproduce identically on unmodified \u0060main\u0060 (\u0060System.Exception : DC does not\nhave extensions\u0060), and these two mesh tests fail the same way \u2014 they require a real GL context by\ndesign, since \u0060SkBitmapDevice::drawMesh\u0060 is a no-op upstream.\n\n### Confirmed on real GPU hardware\n\nThe suite was re-run on a machine with a working GL driver (Intel UHD Graphics 620, driver 31.0.101.2137) in an interactive console session \u2014 an SSH session is not enough, since Windows session 0 has no window station and reproduces the same \u0060DC does not have extensions\u0060:\n\n| Suite | Result |\n| --- | --- |\n| \u0060SKMeshTest\u0060 | **28 pass / 0 fail / 0 skip** |\n| Core (\u0060SkiaSharp.Tests\u0060), full run | 6429 pass / 7 fail / 31 skip / 6467 total |\n\n**Both GPU mesh tests pass on real hardware**, including \u0060MeshRendersRedPixelOnGpuSurface\u0060, which asserts actual red pixels on a GPU-backed surface rather than merely constructing objects. That reproduces this PR\u0027s original 28/28 result on the new m154 base.\n\nThe 7 remaining core failures on that host are all non-ASCII **path** tests (\u0060SKStreamTest\u0060, \u0060SKBitmapTest\u0060, \u0060SKDataTest\u0060, \u0060SKTypefaceTest\u0060, \u0060SKFontManagerTest\u0060, \u0060SKImageTest\u0060) \u2014 a locale/codepage artifact of that machine. They are unrelated to this change and pass on the other host on **both** \u0060main\u0060 and this branch, so the mesh work cannot be their cause.\nOne unrelated flake was observed and ruled out: \u0060SKTypefaceTest.GCStillCollectsTypeface\u0060 failed in the\nfirst full-suite run but passes 5/5 in isolation and passed on a clean re-run of the same commit. It is\na GC-timing assertion touching no mesh code; a second GC-sensitive test\n(\u0060SKObjectTest.PreventPublicDisposalOnDisposedWrapperThrows\u0060) independently moved between skipped and\nnot-skipped across two runs of identical \u0060main\u0060 code.\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n\n\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.158.0-rc.1",
+  "createdAt": "2026-07-27T17:52:17",
+  "updatedAt": "2026-11-17T21:03:27",
+  "closedAt": "2026-11-17T21:03:27",
+  "commentCount": 8,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "main",
+  "headBranch": "dev/issue-3777-skmesh",
+  "additions": 3691,
+  "deletions": 1,
+  "changedFiles": 22,
+  "commits": 11,
+  "reviews": [
+    {
+      "author": "mattleibow",
+      "state": "CHANGES_REQUESTED",
+      "submittedAt": "2026-11-15T22:29:55"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T22:54:31"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T22:54:31"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T22:54:32"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T22:54:32"
+    },
+    {
+      "author": "mattleibow",
+      "state": "DISMISSED",
+      "submittedAt": "2026-11-15T22:55:01"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "number": 4540,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add modern uwp (.net) support",
+  "body": "## Description\n\nAdd modern UWP (.NET) support, including adding a sample (mostly copy of WinUI 3 version).\n\nNew packages: SkiaSharp.Views.UWP (SKXamlCanvas, SKSwapChainPanel) and SkiaSharp.NativeAssets.UWP (UWP builds of ANGLE and the WinRT helper). The WinUI view code moved to SkiaSharp.Views.WinRT.Shared and is shared by both; the WinUI and UWP native projections likewise share their helper sources (\u0060native/winrt\u0060), with no behavior change intended for WinUI.\n\nNo UWP-specific libSkiaSharp/libHarfBuzzSharp: the Win32 native assets work.\n\n**Related issues**\n\nFixes #2746 \n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [x] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nPublic API \u2014 new packages, both net10.0-windows10.0.26100.0, minimum Windows 10 1809: SkiaSharp.Views.UWP (namespace SkiaSharp.Views.UWP: SKXamlCanvas, SKSwapChainPanel, AngleSwapChainPanel, UWPExtensions, SKPaintSurfaceEventArgs, SKPaintGLSurfaceEventArgs) and SkiaSharp.NativeAssets.UWP (reuses the obsolete 2.x package ID, last 2.88.9). No existing public API changes.\n\nBehavior \u2014 SkiaSharp.Views.WinUI: sources moved to SkiaSharp.Views.WinRT.Shared, define WINDOWS \u2192 WINUI (namespaces unchanged, Uno included). SkiaSharp.NativeAssets.WinUI: CsWinRT 2.0.4 \u2192 2.1.6, signing runs after CsWinRTReplaceForPatchedRuntime only when SignAfterCsWinRTIIDOptimizer is set. SkiaSharp.Views (iOS, macOS, Tizen): internal GLES P/Invokes take pointers instead of out/arrays, for AOT with disabled runtime marshalling; no behaviour change intended.\n\n## Testing\n\nCI builds the UWP native assets, ANGLE, SkiaSharp.Views.UWP and the sample. The native artifact tests (\u0060tests/SkiaSharp.Tests.Native\u0060: dependencies, runtime marker, symbols) now cover the UWP artifacts; there are no managed unit tests for the views, as WinUI has none either.\n\nThe sample was run from Visual Studio 2026 on Windows 11 x64 (Debug and Release, all three pages). It was also run packaged, driven with a real mouse, JIT and NativeAOT, on x64 and x86 (WOW64): CPU page, GPU page (ANGLE, 60 FPS) and Drawing page. arm64 builds (JIT and NativeAOT) but was not run on hardware. The sample builds with MSBuild rather than the dotnet CLI.\n\n## Checklist\n\n- [x] Tests added or updated\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes\n- [ ] New/changed public API?\n- [ ] Native change?\n",
+  "author": {
+    "login": "FoggyFinder",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-24T21:46:09",
+  "updatedAt": "2026-11-26T05:20:44",
+  "closedAt": "2026-11-26T05:13:43",
+  "commentCount": 28,
+  "reactionCount": 1,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-26T05:13:43",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "netUwpSupport",
+  "additions": 2466,
+  "deletions": 314,
+  "changedFiles": 92,
+  "commits": 45,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-07-27T18:02:42"
+    },
+    {
+      "author": "FoggyFinder",
+      "state": "COMMENTED",
+      "submittedAt": "2026-07-29T08:49:21"
+    },
+    {
+      "author": "FoggyFinder",
+      "state": "COMMENTED",
+      "submittedAt": "2026-07-29T08:50:09"
+    },
+    {
+      "author": "FoggyFinder",
+      "state": "COMMENTED",
+      "submittedAt": "2026-07-29T08:51:01"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-08-02T14:17:18"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-08-04T14:54:25"
+    },
+    {
+      "author": "dalexsoto",
+      "state": "DISMISSED",
+      "submittedAt": "2026-11-11T10:24:49"
+    },
+    {
+      "author": "dalexsoto",
+      "state": "DISMISSED",
+      "submittedAt": "2026-11-12T10:20:03"
+    },
+    {
+      "author": "dalexsoto",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-13T08:03:45"
+    }
+  ]
+}

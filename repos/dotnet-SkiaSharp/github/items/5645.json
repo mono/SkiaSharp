@@ -1,0 +1,48 @@
+{
+  "number": 5645,
+  "type": "issue",
+  "state": "closed",
+  "title": "[BUG] Access violation drawing a lazy SKImage on an SKDocument PDF canvas in 4.156.0-rc.1 (works in 4.156.0-preview.1)",
+  "body": "### Description\n\nDrawing a lazily decoded image (\u0060SKImage.FromEncodedData\u0060) onto the canvas of a PDF document (\u0060SKDocument.CreatePdf\u0060) crashes the process with an access violation inside \u0060sk_canvas_draw_image\u0060 in 4.156.0-rc.1.26553.11.\n\n- The same image converted with \u0060ToRasterImage(true)\u0060 first draws fine.\n- Drawing the lazy image onto a raster \u0060SKSurface\u0060 works.\n- The sampling options make no difference: default, linear and Mitchell cubic all crash.\n\n| Version | Lazy image on the PDF canvas |\n|---|---|\n| 4.156.0-rc.1.26553.11 | crashes |\n| 4.156.0-preview.1.26512.10 | works |\n| 4.155.0 | works |\n| 3.119.4 | works |\n\n### Code\n\n\u0060\u0060\u0060csharp\nusing SkiaSharp;\n\nusing var bitmap = new SKBitmap(64, 48);\nbitmap.Erase(SKColors.Red);\nusing var source = SKImage.FromBitmap(bitmap);\nusing var encoded = source.Encode(SKEncodedImageFormat.Png, 100);\n\n// Lazy: still encoded, decoded on draw. Calling .ToRasterImage(true) here avoids the crash.\nusing var image = SKImage.FromEncodedData(encoded);\n\nusing var stream = new SKDynamicMemoryWStream();\nusing (var document = SKDocument.CreatePdf(stream))\n{\n    var canvas = document.BeginPage(64, 48);\n    canvas.DrawImage(image, 0, 0); // crashes here\n    document.EndPage();\n    document.Close();\n}\n\nConsole.WriteLine($\u0022pdf {stream.BytesWritten} bytes\u0022);\n\u0060\u0060\u0060\n\nProject: a \u0060net10.0\u0060 console app with a single \u0060\u003CPackageReference Include=\u0022SkiaSharp\u0022 Version=\u00224.156.0-rc.1.26553.11\u0022 /\u003E\u0060.\n\n### Expected Behavior\n\nA one-page PDF is written with the image on it, as in 4.156.0-preview.1 and 4.155.0 (1346 bytes for the code above).\n\n### Actual Behavior\n\nThe process dies:\n\n\u0060\u0060\u0060\nFatal error.\n0xC0000005\n   at SkiaSharp.SkiaApi.sk_canvas_draw_image(IntPtr, IntPtr, Single, Single, SkiaSharp.SKSamplingOptions*, IntPtr)\n   at SkiaSharp.SKCanvas.DrawImage(SkiaSharp.SKImage, Single, Single, SkiaSharp.SKSamplingOptions, SkiaSharp.SKPaint)\n   at SkiaSharp.SKCanvas.DrawImage(SkiaSharp.SKImage, Single, Single, SkiaSharp.SKPaint)\n   at Program.\u003CMain\u003E$(System.String[])\n\u0060\u0060\u0060\n\n### Version of SkiaSharp\n\nOther: 4.156.0-rc.1.26553.11\n\n### Last Known Good Version of SkiaSharp\n\n4.156.0-preview.1.26512.10\n\n### IDE / Editor\n\nOther: \u0060dotnet\u0060 CLI, SDK 11.0.100-rc.3.26522.148\n\n### Platform / Operating System\n\nWindows 11 x64 (win-x64 native assets)\n\n### Relevant Log Output\n\nSee Actual Behavior.\n\n### Notes\n\nFound while adding an image-to-PDF conversion to a Blazor WebAssembly app (4.156.0-rc.1 is the first release with a \u0060libSkiaSharp.a\u0060 for emscripten 6.0.2). The repro above runs on desktop Windows; I haven\u0027t checked whether the wasm build crashes the same way.\n",
+  "author": {
+    "login": "SimonCropp",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "backend/PDF",
+      "color": "1acea7"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.2",
+  "createdAt": "2026-11-07T10:13:29",
+  "updatedAt": "2026-11-27T20:07:09",
+  "closedAt": "2026-11-21T19:30:56",
+  "commentCount": 4,
+  "reactionCount": 1
+}

@@ -1,0 +1,47 @@
+{
+  "number": 3936,
+  "type": "issue",
+  "state": "open",
+  "title": "[api] Expose JPEG metadata (XMP \u002B EXIF orientation) on encode",
+  "body": "Part of #3680\n\n**Review for v4 inclusion** \u2014 evaluate against time constraints and value. SkiaSharp\u0027s principle is to wrap Skia\u0027s C\u002B\u002B API, not add substantial custom code. This proposal exposes existing wiring that\u0027s already plumbed through all layers but not surfaced publicly.\n\n## Summary\n\nExpose JPEG XMP metadata and EXIF orientation fields that already exist in the C API (\u0060sk_jpegencoder_options_t\u0060) but have no public C# properties. This is the #1 most-voted codec feature request (\uD83D\uDC4D31 combined).\n\n## What exists today\n\n| Layer | Field | Status |\n|-------|-------|--------|\n| C\u002B\u002B | \u0060SkJpegEncoder::Options::xmpMetadata\u0060 | \u2705 Exists |\n| C\u002B\u002B | \u0060SkJpegEncoder::Options::fOrigin\u0060 | \u2705 Exists |\n| C API | \u0060sk_jpegencoder_options_t\u0060 fields | \u2705 Wired |\n| C# | \u0060SKJpegEncoderOptions\u0060 | \u274C Fields not exposed publicly |\n\nAlso: \u0060SkCodec::getOrigin()\u0060 for reading EXIF orientation on decode.\n\n## Proposed changes\n\n- Add \u0060XmpMetadata\u0060 (\u0060SKData?\u0060) and \u0060Origin\u0060 (\u0060SKEncodedOrigin\u0060) public properties to \u0060SKJpegEncoderOptions\u0060\n- Add constructor overload accepting them\n- Expose \u0060SKCodec.Origin\u0060 property if not already public\n- Tests for round-tripping orientation through encode/decode\n\n## Estimated effort\n\n~4 hours, ~80 lines. Pure C# change \u2014 no native/C API work needed.\n\n## Related issues\n\n- Partially resolves #1139 (\uD83D\uDC4D19 \u2014 JPEG metadata preservation on encode)\n- Partially resolves #2517 (\uD83D\uDC4D12 \u2014 EXIF metadata read/write)\n\nNote: ICC profile *write* support is not available in Skia\u0027s encoder \u2014 that\u0027s out of scope.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "cost/xs",
+      "color": "bfdadc"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "priority/2",
+      "color": "eab308"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-05-10T13:10:47",
+  "updatedAt": "2026-12-02T16:01:09",
+  "commentCount": 1,
+  "reactionCount": 0
+}

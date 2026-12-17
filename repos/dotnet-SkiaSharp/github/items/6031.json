@@ -1,0 +1,28 @@
+{
+  "number": 6031,
+  "type": "pr",
+  "state": "open",
+  "title": "[skia-sync] Merge upstream chrome/m159 bug fixes",
+  "body": "## Description\n\nAutomated upstream bug-fix sync for m159. Targeting release branch \u0060release/4.159.x\u0060 (mono/skia \u0060release/4.159.x\u0060).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/dotnet/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/499\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n- Advanced \u0060externals/skia\u0060 from \u0060b2cfee470d3dd16c94fdc84e68184795aead852e\u0060 to tested native merge \u0060e9b7ebed54613ab2a8472b30a0fe6b97dea04be9\u0060 on the shared \u0060skia-sync/release-4.159.x\u0060 branch.\n- Updated \u0060cgmanifest.json\u0060 to record upstream \u0060chrome/m159\u0060 commit \u00609512aca3e71f1f5b9d8148e3936b43e7213d3c91\u0060 and the new mono/skia gitlink.\n- Retained the 4.159 package, assembly, native, and C API versions because this is a same-milestone bug-fix sync.\n- Regenerated every maintained binding configuration; no generated declarations, native functions, managed wrappers, or tests required changes.\n- Dependency metadata remains unchanged because merged \u0060DEPS\u0060 is byte-for-byte identical to the fork base. Exact dependency decisions and target-version comparisons are recorded in the attached reports.\n\n## Testing\n\n- Linux/x64 native source build passed; downloaded native artifacts were not used.\n- Managed binding build passed.\n- Canonical unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed:\n  - \u0060SkiaSharp.Tests.SingletonInit.dll\u0060: 1 passed, 0 skipped, 0 failed.\n  - \u0060SkiaSharp.Testing.Tests.dll\u0060: 69 passed, 0 skipped, 0 failed.\n  - \u0060SkiaSharp.Gallery.Tests.Console.dll\u0060: 53 passed, 0 skipped, 0 failed.\n  - \u0060SkiaSharp.Tests.dll\u0060: 6695 passed, 36 skipped, 0 failed.\n  - \u0060SkiaSharp.Direct3D.Tests.dll\u0060: 2 passed, 3 skipped, 0 failed.\n  - \u0060SkiaSharp.Vulkan.Tests.dll\u0060: 23 passed, 2 skipped, 0 failed.\n- Linux policy-required Ganesh GL, Ganesh Vulkan, and Graphite Vulkan backends initialized and executed; no required backend was skipped.\n- Deterministic version/dependency validation and the final fork-patch audit both passed against the exact tested native commit.\n\n## Human review\n\n- Cross-platform CI remains required for Windows Direct3D, Apple Metal, browser Dawn, Android, and mobile fp16 rendering behavior.\n- Review the dependency preserve decisions: target upstream pins are older for brotli, expat, FreeType, HarfBuzz, libjpeg-turbo, libpng, libwebp, and zlib; no target fix requires those downgrades.\n- The native PR must merge first. The parent gitlink must then be repinned to the actual merged native commit before parent merge if GitHub produces a different branch-tip commit.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [x] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-12-15T19:08:35Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-15T19:08:48",
+  "updatedAt": "2026-12-15T19:08:48",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "behind",
+  "baseBranch": "release/4.159.x",
+  "headBranch": "skia-sync/release-4.159.x",
+  "additions": 3,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

@@ -1,0 +1,38 @@
+{
+  "number": 4559,
+  "type": "issue",
+  "state": "open",
+  "title": "[FEATURE] Improve SKGraphiteImageCache: configurable size, lock-free single-thread variant, mipmap/key improvements",
+  "body": "### Is your feature request related to a problem?\n\nFollow-up to the Graphite backend PR (#3968). \u0060SKGraphiteImageCache\u0060 is the managed default implementation of Skia\u0027s \u0060skgpu::graphite::ImageProvider\u0060 hook \u2014 the thing Graphite calls back into when it encounters a non-Graphite (raster) \u0060SKImage\u0060 and needs a GPU-backed version (Ganesh auto-uploads; Graphite deliberately does not, and drops the draw if no provider answers). The current implementation is intentionally minimal and correct, but rigid:\n\n- **Fixed size** \u2014 \u0060private const int MaxCacheEntries = 256;\u0060 is hardcoded; callers can\u0027t tune it for their working set (a heavy image gallery vs. a few icons want very different caps).\n- **Always locked** \u2014 every \u0060FindOrCreate\u0060 takes a global \u0060lock (cacheLock)\u0060. Graphite is a per-thread \u0060record \u2192 snap \u2192 insert \u2192 submit\u0060 model and Skia gives *each Recorder its own ImageProvider* precisely so no synchronization is needed; the lock is pure overhead in the common single-recorder-per-thread case.\n- **Entry-count eviction only** \u2014 LRU by count, not by GPU bytes, so 256 huge images and 256 tiny ones are treated the same.\n- **Coarse key** \u2014 keyed on \u0060(SKImage.UniqueId, mipmapped)\u0060. Fine for whole images, weaker for subsetted/derived images.\n- **No mipmap-superset reuse** \u2014 a non-mipmapped request misses even when a mipmapped version of the same image is already cached (a mipmapped image is a valid substitute), so it re-uploads.\n\n### Describe the solution you would like\n\nEnrich \u0060SKGraphiteImageCache\u0060 (all additive / new API \u2014 no ABI break), taking cues from Skia\u0027s own reference \u0060TestingImageProvider\u0060 (\u0060externals/skia/tools/graphite/GraphiteToolUtils.cpp\u0060):\n\n1. **Configurable capacity** \u2014 e.g. \u0060new SKGraphiteImageCache(int maxEntries)\u0060 (and/or a settable \u0060Capacity\u0060), defaulting to 256 to match Skia. Possibly a byte-budget eviction mode in addition to entry-count.\n2. **A lock-free, single-thread variant** for the recommended one-cache-per-recorder/thread usage \u2014 either a separate type (\u0060SKGraphiteImageCacheSingleThreaded\u0060?) or a \u0060threadSafe: false\u0060 constructor flag that skips the lock. This mirrors Skia\u0027s \u0022each Recorder gets its own ImageProvider, so no threading concerns\u0022 design and removes per-draw lock overhead on the hot path.\n3. **Mipmap-superset fallback** \u2014 on a non-mipmapped miss, probe the \u0060(id, mipmapped: true)\u0060 entry and reuse it (exactly what \u0060TestingImageProvider::findOrCreate\u0060 does). ~5 lines, free win.\n4. **Content-based key** \u2014 key on \u0060SkTiledImageUtils::GetImageKeyValues\u0060 (6\u00D7 \u0060uint32\u0060, public \u0060SK_API\u0060 in \u0060include/core/SkTiledImageUtils.h\u0060) instead of just \u0060UniqueId\u0060, for correct dedup of subset/derived images. Requires a small C-API addition (\u0060sk_image_get_key_values\u0060) in the skia submodule.\n5. **Optional niceties** \u2014 cache stats (hits/misses/evictions), and possibly an abstract \u0060SKGraphiteImageProvider\u0060 base class so consumers can supply a fully custom provider idiomatically (today it\u0027s the \u0060SKGraphiteFindOrCreateImageDelegate\u0060 delegate \u002B this one concrete impl, which is fine but less discoverable than a subclassable base).\n\n### Describe alternatives you have considered\n\n- **Leave it as-is.** Works and is correctly ref-counted (verified in review), but the fixed 256 cap \u002B always-on lock will bite anyone with a non-trivial image working set or a tight per-frame budget.\n- **Delegate-only, no built-in cache.** We already expose \u0060SKGraphiteFindOrCreateImageDelegate\u0060 and callers can hand-roll a provider \u2014 but a good batteries-included cache is exactly what Skia found worth writing for its own tools, and most consumers won\u0027t want to reimplement LRU \u002B native ref-counting correctly.\n- **Wrap Skia\u0027s \u0060TestingImageProvider\u0060 directly.** Not possible \u2014 it lives in \u0060tools/graphite/\u0060 and is not compiled into shipping \u0060libSkiaSharp\u0060; it\u0027s a design reference to port, not a symbol to bind.\n\n### Additional context\n\n- Current impl: \u0060binding/SkiaSharp/Gpu/Graphite/SKGraphiteImageCache.cs\u0060 (LRU via \u0060LinkedList\u0060 \u002B \u0060Dictionary\u0060, cap 256, global lock, \u0060sk_refcnt_safe_ref/unref\u0060 accounting).\n- Wired via \u0060SKGraphiteContext.CreateRecorder(long recorderBudgetBytes, SKGraphiteFindOrCreateImageDelegate)\u0060.\n- Skia reference: \u0060skgpu::graphite::ImageProvider\u0060 (\u0060include/gpu/graphite/ImageProvider.h\u0060, which notes *\u0022by default, Graphite will not perform any caching of images\u0022*) and \u0060TestingImageProvider\u0060 (\u0060tools/graphite/GraphiteToolUtils.cpp\u0060) \u2014 the latter uses \u0060SkLRUCache\u0060, \u0060kDefaultNumCachedImages = 256\u0060, an \u0060SkTiledImageUtils\u0060-based key, and the mipmap-superset fallback.\n- Items 1\u20133 and 5 are pure-managed; item 4 needs a small companion C-API export.\n\nFollow-up to #3968 (cc @ramezgerges).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/performance",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "perf/rendering",
+      "color": "1D76DB"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-28T01:51:44",
+  "updatedAt": "2026-11-14T04:22:07",
+  "commentCount": 0,
+  "reactionCount": 0
+}

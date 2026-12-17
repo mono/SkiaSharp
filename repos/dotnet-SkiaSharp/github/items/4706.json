@@ -1,0 +1,50 @@
+{
+  "number": 4706,
+  "type": "issue",
+  "state": "open",
+  "title": "[perf] Use ReadOnlySpan\u003Cbyte\u003E instead of buffer, size nint pair in SKAbstractManagedWStream",
+  "body": "### Is your feature request related to a problem?\n\nRight now in SKAbstractManagedWStream.OnWrite method using the following declaration:\n\n\u0060\u0060\u0060C#\nprotected internal abstract bool OnWrite(nint buffer, nint size);\n\u0060\u0060\u0060\n\nbecause of that in the SKManagedWStream there is huge overhead for renting a buffer and copy data over:\n\n\u0060\u0060\u0060C#\nprotected internal override bool OnWrite(IntPtr buffer, IntPtr size)\n{\n\tvar count = (int)size;\n\tusing var managedBuffer = Utils.RentArray\u003Cbyte\u003E (count);\n\tif (buffer != IntPtr.Zero) {\n\t\tMarshal.Copy (buffer, (byte[])managedBuffer, 0, count);\n\t}\n\tstream.Write ((byte[])managedBuffer, 0, count);\n\treturn true;\n}\n\u0060\u0060\u0060\n\n### Describe the solution you would like\n\nI suggest to map buffer, size pair into ReadOnlySpan, so the declaration in the SKAbstractManagedWStream.OnWrite will be following:\n\n\u0060\u0060\u0060C#\nprotected internal abstract bool OnWrite(ReadOnlySpan\u003Cbyte\u003E buffer);\n\u0060\u0060\u0060\n\nand DelegateProxies.SKManagedWStreamWriteProxyImplementation implementation:\n\n\u0060\u0060\u0060C#\nprivate static partial bool SKManagedWStreamWriteProxyImplementation (IntPtr s, void* context,\n\tvoid* buffer, /* size_t */ IntPtr size)\n{\n\tvar stream = GetUserData\u003CSKAbstractManagedWStream\u003E((IntPtr)context, out _);\n\treturn stream.OnWrite (new Span\u003Cbyte\u003E(buffer, (int)size));\n}\n\u0060\u0060\u0060\n\nand finally SKManagedWStream.OnWrite, clean and simple:\n\n\u0060\u0060\u0060C#\nprotected internal override bool OnWrite (ReadOnlySpan\u003Cbyte\u003E buffer)\n{\n\tstream.Write(buffer);\n\treturn true;\n}\n\u0060\u0060\u0060\n\n### Describe alternatives you have considered\n\nThis is a breaking change for any other ancestor of SKAbstractManagedWStream. For transitive period the following approach can be used:\n\n\u0060\u0060\u0060C#\npublic unsafe abstract class SKAbstractManagedWStream : SKWStream\n{\n\t...\n\n\tprotected internal abstract bool OnWrite (ReadOnlySpan\u003Cbyte\u003E buffer);\n\n\t[Obsolete]\n\tprotected unsafe virtual bool OnWrite (nint buffer, nint size)\n\t{\n\t\treturn OnWrite(new ReadOnlySpan\u003Cbyte\u003E((void*)buffer, (int)size);\n\t}\n\n\t...\n}\n\u0060\u0060\u0060\n\n### Additional context\n\nTechnically this approach without renting buffer is possible to do directly in SKManagedWStream (with unsafe), but in that case all other ancestors (I have several) will not benefit from proper approach and also require unsafe (right now forbidden in my context, that\u0027s why I also using renting buffer approach which is hugely ineffective).\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "arbiter7",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/performance",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "perf/allocations",
+      "color": "1D76DB"
+    },
+    {
+      "name": "perf/interop",
+      "color": "1D76DB"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-07T18:06:16",
+  "updatedAt": "2026-11-22T04:21:18",
+  "commentCount": 0,
+  "reactionCount": 0
+}

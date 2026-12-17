@@ -1,0 +1,28 @@
+{
+  "number": 5802,
+  "type": "pr",
+  "state": "open",
+  "title": "Add Android native SKGaneshView",
+  "body": "\u003C!--\nThanks for contributing to SkiaSharp!\n\n\u2022 Target the \u0060main\u0060 branch \u2014 maintainers backport to release branches.\n\u2022 Adding or changing API? See documentation/dev/adding-apis.md and documentation/dev/api-design.md.\n\u2022 Just fill in the Description \u2014 the other sections have sensible defaults. Each\n  section\u0027s comment holds a copy-paste block; drop it in only when you have something.\n--\u003E\n\n## Description\n\n\u003C!-- What does this change do, and why? Reviewers need the *why* most. --\u003E\n\nIntroduces the native Android \u0060SKGaneshView\u0060 in \u0060SkiaSharp.Views\u0060 (Layer 2 of the GPU views PR stack, stacked on #5800):\n\n- Adds \u0060SkiaSharp.Views.Android.SKGaneshView\u0060, a \u0060FrameLayout\u0060-based hardware-accelerated view backed by a private \u0060GLTextureView\u0060 OpenGL ES 2.0 presenter and Ganesh \u0060GRContext\u0060.\n- Updates the Basic Android sample (\u0060samples/Basic/Android/SkiaSharpSample/\u0060) so the first GPU fragment (\u0060GaneshFragment\u0060) uses \u0060SKGaneshView\u0060 while preserving \u0060GpuTextureFragment\u0060 (\u0060SKGLTextureView\u0060).\n- Adds native Android \u0060SKGaneshViewTests\u0060 in \u0060tests/SkiaSharp.Tests.Devices/Tests/Android/SKGaneshViewTests.cs\u0060.\n\n**Related issues**\n\nRelated to #5329\n\n\u003C!-- \u0022Fixes #123\u0022 / \u0022Closes #123\u0022 auto-closes the issue; use \u0022Related to #123\u0022 for context only. --\u003E\n\n**Required skia PR**\n\nNone.\n\n\u003C!--\nTouching the C API or the externals/skia submodule? Replace \u0022None.\u0022 above with:\n\nRequires https://github.com/mono/skia/pull/\u003Cnumber\u003E\n\nNative changes also require committing inside externals/skia (then \u0060git add externals/skia\u0060\nhere) and re-running \u0060pwsh ./utils/generate.ps1\u0060 to regenerate \u002B commit Generated/.\n--\u003E\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [x] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [ ] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\n**Public API**\n\n\u0060\u0060\u0060csharp\nnamespace SkiaSharp.Views.Android\n{\n\tpublic class SKGaneshView : FrameLayout\n\t{\n\t\tpublic SKGaneshView(Context context);\n\t\tpublic SKGaneshView(Context context, IAttributeSet? attrs);\n\t\tpublic SKGaneshView(Context context, IAttributeSet? attrs, int defStyleAttr);\n\t\tprotected SKGaneshView(IntPtr javaReference, JniHandleOwnership transfer);\n\n\t\tpublic SKSize CanvasSize { get; }\n\t\tpublic GRContext? GRContext { get; }\n\t\tpublic bool IgnorePixelScaling { get; set; }\n\t\tpublic bool HasRenderLoop { get; set; }\n\n\t\tpublic event EventHandler\u003CSKPaintGaneshSurfaceEventArgs\u003E? PaintSurface;\n\n\t\tpublic void InvalidateSurface();\n\t\tprotected virtual void OnPaintSurface(SKPaintGaneshSurfaceEventArgs e);\n\t\tprotected override void OnAttachedToWindow();\n\t\tprotected override void OnDetachedFromWindow();\n\t\tprotected override void Dispose(bool disposing);\n\t}\n}\n\u0060\u0060\u0060\n\n**Behavior**\n\nAdds an engine-specific Ganesh GPU view (\u0060SKGaneshView\u0060) for Android using an internal \u0060GLTextureView\u0060 OpenGL ES 2.0 presenter that manages the \u0060GRContext\u0060, \u0060GRBackendRenderTarget\u0060, and \u0060SKSurface\u0060 across window attach/detach and disposal.\n\n## Testing\n\n- \u0060dotnet build source/SkiaSharp.Views/SkiaSharp.Views/SkiaSharp.Views.csproj\u0060 \u2014 passed (0 errors across Android, iOS, Mac Catalyst, net462, net48)\n- \u0060dotnet build samples/Basic/Android/SkiaSharpSample/SkiaSharpSample.csproj\u0060 \u2014 passed (0 errors)\n- \u0060dotnet build tests/SkiaSharp.Tests.Devices/SkiaSharp.Tests.Devices.csproj -f net10.0-android\u0060 \u2014 passed (0 errors)\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060 \u2014 passed (\u0060SkiaSharp.Tests.dll\u0060: 6699 passed, 25 skipped, 0 failed; \u0060SkiaSharp.Gallery.Tests.Console.dll\u0060: 53 passed, 0 failed; \u0060SkiaSharp.Vulkan.Tests.dll\u0060: 4 passed, 21 skipped, 0 failed; \u0060SkiaSharp.Direct3D.Tests.dll\u0060: 2 passed, 3 skipped, 0 failed)\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [x] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-17T21:46:31",
+  "updatedAt": "2026-11-17T22:32:09",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "mattleibow-dev/apple-ganesh-view",
+  "headBranch": "mattleibow-dev/android-ganesh-view",
+  "additions": 606,
+  "deletions": 17,
+  "changedFiles": 8,
+  "commits": 1,
+  "reviews": []
+}

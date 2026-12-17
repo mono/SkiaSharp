@@ -1,0 +1,38 @@
+{
+  "number": 5490,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] PDFs over 2 GiB have corrupt cross-reference offsets (upstream Skia bug).",
+  "body": "### Description\n\nSKDocument.CreatePdf writes a broken cross-reference table once the PDF passes 2 GiB. Every xref entry and startxref past that point holds a wrapped negative offset, written as a 20-digit number, so strict readers reject the file. qpdf exits with overflow/underflow converting 18446744071834360163 to 64-bit integer. Nothing errors while writing.\n\nThe cause is in Skia\u0027s PDF backend, not SkiaSharp: SkPDFOffsetMap stores object offsets as int (std::vector\u003Cint\u003E fOffsets in src/pdf/SkPDFDocumentPriv.h, converted with SkToInt in src/pdf/SkPDFDocument.cpp). Reported upstream: https://issues.skia.org/issues/578762087\n\nFiling here so SkiaSharp can track the upstream fix and pick it up in a future Skia bump.\n\n### Code\n\nA standalone \u0060dotnet run\u0060 file. It writes 108 pages, each a 22 MB noise JPEG that Skia embeds unchanged, to a \u0060FileStream\u0060, then compares where the xref tablereally is with what \u0060startxref\u0060 says.\n\n\u0060\u0060\u0060csharp\n#:package SkiaSharp@4.153.1\n\nusing System.Text;\nusing SkiaSharp;\n\nvar output = Path.GetFullPath(args.Length \u003E 0 ? args[0] : \u0022large.pdf\u0022);\nconst long targetBytes = 2_400_000_000;\n\n// random noise barely compresses, so one 4000x4000 JPEG is tens of megabytes\nvar jpeg = NoiseJpeg(4000, 4000);\n\nvar pages = 0;\nusing (var file = File.Create(output))\nusing (var pdf = SKDocument.CreatePdf(file))\n{\n    while (file.Length \u003C targetBytes)\n    {\n        // bytes after the JPEG\u0027s end marker make each page\u0027s image distinct, so Skia embeds every one\n        using var image = SKImage.FromEncodedData([.. jpeg, .. BitConverter.GetBytes(pages)]);\n        using (var canvas = pdf.BeginPage(612, 612))\n        {\n            canvas.DrawImage(image, SKRect.Create(612, 612), new SKSamplingOptions(SKFilterMode.Linear));\n        }\n\n        pdf.EndPage();\n        pages\u002B\u002B;\n    }\n}\n\nusing (var file = File.OpenRead(output))\n{\n    var tailLength = (int) Math.Min(file.Length, 1 \u003C\u003C 20);\n    file.Seek(-tailLength, SeekOrigin.End);\n    var tail = new byte[tailLength];\n    file.ReadExactly(tail);\n    var text = Encoding.Latin1.GetString(tail);\n\n    var xrefAt = file.Length - tailLength \u002B text.LastIndexOf(\u0022\\nxref\\n\u0022, StringComparison.Ordinal) \u002B 1;\n    var startxref = text[(text.LastIndexOf(\u0022startxref\u0022, StringComparison.Ordinal) \u002B \u0022startxref\u0022.Length)..].Trim().Split(\u0027\\n\u0027)[0];\n\n    Console.WriteLine($\u0022File size:         {file.Length:N0} bytes\u0022);\n    Console.WriteLine($\u0022xref table is at:  {xrefAt:N0}\u0022);\n    Console.WriteLine($\u0022startxref says:    {startxref}\u0022);\n}\n\nstatic byte[] NoiseJpeg(int width, int height)\n{\n    var pixels = new byte[width * height * 4];\n    Random.Shared.NextBytes(pixels);\n    for (var i = 3; i \u003C pixels.Length; i \u002B= 4)\n    {\n        pixels[i] = 255;\n    }\n\n    using var image = SKImage.FromPixelCopy(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Opaque), pixels);\n    using var data = image.Encode(SKEncodedImageFormat.Jpeg, 100);\n\n    return data.ToArray();\n}\n\u0060\u0060\u0060\n\n### Expected Behavior\n\nThe xref table and \u0060startxref\u0060 hold the real byte offsets, so the PDF opens in strict readers. Past the 10-digit limit of a classic xref table (9,999,999,999 bytes), either cross-reference streams or an error instead of a broken file.\n\n### Actual Behavior\n\n\u0060\u0060\u0060\nFile size:         2,419,784,369 bytes\nxref table is at:  2,419,775,843\nstartxref says:    18446744071834360163\n\u0060\u0060\u0060\n\n\u0060startxref\u0060 is the real offset wrapped through a 32-bit int: 18446744071834360163 is \u22121,875,191,453 as an int64, and adding 2^32 gives 2,419,775,843. 151 of the 346 xref entries are wrapped the same way. qpdf rejects the file.\n\n### Version of SkiaSharp\n\n4.153.1 (Current)\n\n### Last Known Good Version of SkiaSharp\n\nOther (Please indicate in the description)\n\n### IDE / Editor\n\nOther (Please indicate in the description)\n\n### Platform / Operating System\n\nWindows\n\n### Platform / Operating System Version\n\nWindows 11 x64\n\n### Devices\n\nnone needed\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\n\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "etihwddot",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "area/libSkiaSharp.native",
+      "color": "0052cc"
+    },
+    {
+      "name": "backend/PDF",
+      "color": "1acea7"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-28T20:06:01",
+  "updatedAt": "2026-11-25T04:23:07",
+  "commentCount": 0,
+  "reactionCount": 0
+}

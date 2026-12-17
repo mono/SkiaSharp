@@ -1,0 +1,29 @@
+{
+  "number": 5932,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/4.156.x] Backport Windows disk cleanup and relax sample build timeout",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u00603ce3d429d7e35c13eb1a245e21d2cedf564a2bfd\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8/10 | \u2191 Script matches main\u0027s #5875 version, which left 9.65 GB free at the end of main Tests 3150559.\u003Cbr\u003E\u2191 pwsh parse check passes; timeout test passes locally.\u003Cbr\u003E\u2193 Not yet validated by an internal Tests run on this branch. |\n| Diagnosis confidence | 9/10 | \u2191 Timeline C: free-space measurements show exhaustion to ~2 GB on the 4.157/4.158/4.159 Docker jobs.\u003Cbr\u003E\u2191 Test log shows the timeout at the explicit 1-minute limit. |\n| Evidence fit | 8/10 | \u2191 Errors are literal disk-full and timeout messages.\u003Cbr\u003E\u2193 The 4.159 hcsshim path-not-found is inferred to be disk-related, not proven. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nFixes failing internal Tests runs for the release/4.156.x servicing cut.\n\n1. **Windows Docker samples run out of disk on C:.** Docker\u0027s image store is on C:, and the pre-#5875 \u0060free-disk-space.ps1\u0060 doesn\u0027t free enough room on hosted Windows agents. This backports **only** main\u0027s \u0060scripts/infra/native/shared/free-disk-space.ps1\u0060 from #5875 (not the SDK upgrade). It removes msys64, ghcup/ghc, conda/Miniconda, rustup/cargo and agent-tools go/Ruby/PyPy, and uses \u0060cmd rd\u0060 for faster deletion. That frees about 7 GB more: main had 28.6 GB after cleanup versus 21.7 GB on 4.158. The only adjustment is a comment that dropped main\u0027s .NET 11/ltsc2025 wording.\n2. **\u0060ExplicitFrameworkBuildKeepsDeclaredSharedReferencesAndFrameworkDiagnostics\u0060 timeout.** The test set an explicit 1-minute build timeout, which cold agents exceed during first restore and .NET first-run setup. This raises it to 10 minutes; the default build timeout is 30 minutes. The 100 ms timeout sub-case is unchanged.\n\nEvidence: Tests [3150656](https://dev.azure.com/dnceng/internal/_build/results?buildId=3150656): windows (Build) samples log 1434 \u2014 explicit-framework test timed out at its 1-minute limit during cold restore. Windows Docker samples passed but finished with only 3.33 GB free on C:.\n\nOther failures in the same runs are out of scope for this PR and were retried (attempt 2) rather than code-fixed. The lost macOS agent and the missing Docker daemon pipe on Nano Server look like infra. The 4.159 iOS incomplete/app-crashed runs and the Blazor GPU golden mismatch (6.4%) are still **unresolved**: they are not proven transient, and a rendering regression has not been ruled out.\n\n**Related issues**\n\nRelated to #5875\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone \u2014 CI/test-only, no public API or behavior change.\n\n## Testing\n\n- \u0060pwsh\u0060 \u0060[Parser]::ParseFile\u0060 on the backported \u0060free-disk-space.ps1\u0060: **0 errors**.\n- On macOS arm64, the main-equivalent test change was run with \u0060dotnet SkiaSharp.Tests.Samples.dll --filter-method \u0022*ExplicitFrameworkBuildKeepsDeclaredSharedReferencesAndFrameworkDiagnostics*\u0022\u0060: **passed** (1/1, 9.7 s).\n- Not run: full internal Tests 1630 on this branch; Windows Docker disk behavior is only verifiable on hosted CI agents.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-02T13:01:08",
+  "updatedAt": "2026-12-02T20:40:45",
+  "closedAt": "2026-12-02T20:40:42",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-02T20:40:42",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "dev/release-4.156.x-servicing-ci-fixes",
+  "additions": 28,
+  "deletions": 5,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

@@ -1,0 +1,29 @@
+{
+  "number": 6024,
+  "type": "pr",
+  "state": "closed",
+  "title": "Avoid temporary vectors when reading codec frame metadata",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060a3047b8ca11a705eb729d8dc85ef7e156cdbe093\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 9/10 | \u2191 Full console suite passed on a source-built candidate native (macOS arm64). The new parity test also passes on the baseline native.\u003Cbr\u003E\u2191 Native harness confirmed field and buffer parity on 6 fixtures.\u003Cbr\u003E\u2193 Pins an unmerged native commit, and only macOS arm64 was built and tested locally. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\n\u0060SKCodec.FrameCount\u0060 and \u0060SKCodec.FrameInfo\u0060 call \u0060sk_codec_get_frame_count\u0060 and \u0060sk_codec_get_frame_info\u0060. Both native functions used to build a temporary \u0060std::vector\u003CSkCodec::FrameInfo\u003E\u0060 through \u0060SkCodec::getFrameInfo()\u0060, and the bulk call also copied it again into the managed buffer. The companion native PR uses Skia\u0027s count and indexed \u0060getFrameInfo\u0060 calls directly. Results stay field-for-field the same, including the single-frame no-metadata rule and incomplete frames in truncated input.\n\nThis PR pins \u0060externals/skia\u0060 to that native commit (\u0060c24146e\u0060, parent \u00607ee3cab\u0060 is the current \u0060skiasharp\u0060 pin). It also replaces \u0060GetSingleGifFrame\u0060 with a test that checks bulk \u0060FrameInfo\u0060 against indexed \u0060GetFrameInfo\u0060 for a still JPEG, a complete 16-frame GIF and a truncated GIF.\n\n\u003E **Note:** if dotnet/skia#498 lands as a different commit (for example squash-merged), this pin must be updated to the actual merged commit before this PR merges.\n\nMeasured on the exact built libraries (median ns/op from two independent runs, baseline \u2192 candidate):\n\n| Workload | Run 1 | Run 2 |\n|---|---|---|\n| GIF 16 frames, cached count \u002B fill | 155 \u2192 58 | 154 \u2192 55 |\n| WebP 24 frames, cached count \u002B fill | 239 \u2192 92 | 204 \u2192 89 |\n| GIF 16 frames, open codec \u002B count \u002B fill (cold) | 2262 \u2192 2104 | 2167 \u2192 2055 |\n| WebP 24 frames, open codec \u002B count \u002B fill (cold) | 2008 \u2192 1818 | 2032 \u2192 1913 |\n\nThe cached metadata path is about 2.3\u20132.8x faster. On cold paths, where opening the codec dominates, the gain is about 5\u20139%. Static images see no meaningful change. Only the frame-metadata calls were measured. This PR does not claim end-to-end decode or rendering gains.\n\n**Related issues**\n\nNone. This is a performance follow-up found while scanning the C shim for unnecessary copies.\n\n**Required skia PR**\n\nRequires https://github.com/dotnet/skia/pull/498\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [x] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [x] Performance\n- [x] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone. No public API, export or behavior change.\n\n## Testing\n\n- Baseline and candidate natives were built from source with \u0060dotnet cake --target=externals-macos --arch=arm64\u0060 (never \u0060externals-download\u0060). The loaded library was confirmed by sha256, Mach-O UUID and export list.\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0\u0060 on the candidate passed: SkiaSharp.Tests 6718 passed, 25 skipped, 0 failed. Gallery 53/53, Testing 69/69, SingletonInit 1/1, Direct3D 2 passed \u002B 3 skipped, Vulkan 4 passed \u002B 21 skipped (existing platform policy). The baseline gave the same counts.\n- A native harness compared every \u0060FrameInfo\u0060 field and the raw buffer between baseline and candidate on JPEG, BMP, 1-frame GIF, 16-frame GIF, 24-frame WebP and truncated GIF. All matched.\n- Only macOS arm64 was tested locally. Other platforms rely on CI.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-15T17:25:52",
+  "updatedAt": "2026-12-15T18:07:48",
+  "closedAt": "2026-12-15T18:07:48",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-codec-frame-metadata",
+  "additions": 20,
+  "deletions": 11,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

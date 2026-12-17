@@ -1,0 +1,29 @@
+{
+  "number": 3701,
+  "type": "pr",
+  "state": "closed",
+  "title": "Update ANGLE to chromium/8074",
+  "body": "## Description\n\nMoves ANGLE revision ownership into Skia\u0027s Windows-specific \u0060DEPS\u0060 entries, updates ANGLE to \u0060chromium/8074\u0060 (\u00604cb3bebdc3b96723bb501328afe50f4f5cbc1de3\u0060), and centralizes selective preparation and native builds in a reusable Windows Cake helper.\n\nThe existing WinUI build consumes the shared helper. A UWP path validates \u0060libEGL.dll\u0060 and \u0060libGLESv2.dll\u0060 builds only; it is excluded from default externals, packaging, publication, and runtime assets.\n\n**Related issues**\n\nN/A.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/183\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [x] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone \u2014 build and dependency infrastructure only; no public API or runtime behavior change.\n\n## Testing\n\n- Built WinUI ANGLE x86, x64, and ARM64 for the existing \u0060libEGL\u0060 and Windows App SDK \u0060libGLESv2\u0060 configurations.\n- Built UWP ANGLE \u0060libEGL.dll\u0060 and \u0060libGLESv2.dll\u0060 for x86, x64, and ARM64 as validation-only outputs.\n- Verified WinUI binaries do not depend on \u0060VCRUNTIME\u0060 or \u0060MSVCP\u0060.\n- Verified selective synchronization initializes 11 required ANGLE top-level submodules and leaves 68 of 79 uninitialized.\n- Verified pinned GN, RC, Clang, and revision inputs refresh correctly on incremental preparation.\n- Built and dependency-verified Windows x64 \u0060libSkiaSharp.dll\u0060 from source.\n- Ran the .NET 10 console suite: singleton 1 passed; Direct3D 5 passed; Vulkan 25 passed; core 6,330 passed, 30 skipped, and 2 existing GPU pixel expectations differed by one red-channel value. Focused reruns reproduced those two results with Windows SDK 10.0.28000.0 and 10.0.26100.0.\n- Ran 19 dependency reconciliation tests successfully.\n- The aggregate Windows externals target could not build \u0060libHarfBuzzSharp\u0060 because this machine does not have its required Windows SDK 10.0.19041.0; \u0060libSkiaSharp\u0060 was rebuilt separately with SDK 10.0.26100.0.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [x] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-20T16:10:37",
+  "updatedAt": "2026-11-19T03:15:50",
+  "closedAt": "2026-11-19T03:15:50",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "main",
+  "headBranch": "mattleibow/dev-unify-angle-deps-into-skia-deps",
+  "additions": 392,
+  "deletions": 120,
+  "changedFiles": 12,
+  "commits": 3,
+  "reviews": []
+}

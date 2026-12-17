@@ -1,0 +1,43 @@
+{
+  "number": 4150,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] SkiaSharp.Views conversions ignore actual pixmap/bitmap stride (use Info.RowBytes instead of RowBytes)",
+  "body": "## Description\n\nWhile reviewing the fix for #4137 (\u0060SKPixmap.GetPixelSpan\u0060 using \u0060Width\u0060 instead of the actual \u0060RowBytes\u0060), a multi-model code review surfaced the **same class of stride bug** in several \u0060SkiaSharp.Views\u0060 platform conversions. These use the *packed* \u0060SKImageInfo.RowBytes\u0060 (= \u0060Width * BytesPerPixel\u0060) and \u0060SKImageInfo.BytesSize\u0060 instead of the object\u0027s **actual** stride (\u0060SKPixmap.RowBytes\u0060 / the native byte count). For a strided or subset image (e.g. created via \u0060ExtractSubset\u0060, which shares the parent buffer), this reads/writes rows at the wrong offsets and can under-size the buffer.\n\nThis is **separate from #4137** (which is about \u0060GetPixelSpan\u0060) and pre-existing.\n\n## Affected locations\n\n1. **Apple \u0060SKPixmap.ToCGImage()\u0060** \u2014 \u0060source/SkiaSharp.Views/SkiaSharp.Views/Platform/Apple/AppleExtensions.cs:~151\u0060\n   Uses \u0060info.BytesSize\u0060 for the \u0060CGDataProvider\u0060 length and \u0060info.RowBytes\u0060 for \u0060bytesPerRow\u0060. Both should use \u0060skiaPixmap.RowBytes\u0060 and the actual strided extent.\n\n2. **Apple \u0060SKBitmap.ToCGImage()\u0060** \u2014 same file, \u0060:~176\u0060\n   Length is correct (\u0060GetPixels(out size)\u0060 returns the native byte count), but \u0060bytesPerRow\u0060 still passes \u0060info.RowBytes\u0060 instead of \u0060skiaBitmap.RowBytes\u0060.\n\n3. **WPF \u0060BitmapSource.ToSKPixmap(SKPixmap)\u0060** \u2014 \u0060source/SkiaSharp.Views/SkiaSharp.Views.WPF/WPFExtensions.cs:~134\u0060\n   \u0060CopyPixels(..., pixmap.GetPixels(), info.BytesSize, info.RowBytes)\u0060 should use the destination pixmap\u0027s actual \u0060RowBytes\u0060 and capacity.\n\n4. **WinForms \u0060ToSKPixmap\u0060** \u2014 \u0060source/SkiaSharp.Views/SkiaSharp.Views.WindowsForms/Extensions.Desktop.cs:~152\u0060\n   Same pattern as WPF.\n\n## Expected Behavior\n\nConversions should honor the actual row stride of the source/destination \u0060SKPixmap\u0060/\u0060SKBitmap\u0060 so that strided and subset images convert correctly.\n\n## Actual Behavior\n\nRows are read/written at packed offsets; for strided/subset images this produces misaligned output and can under-size the data provider buffer.\n\n## Suggested tests\n\n- Convert a non-zero-origin subset of a larger bitmap (e.g. \u0060SKRectI(2, 2, 4, 4)\u0060) to \u0060CGImage\u0060 and verify row 1 pixels match the source subset.\n- Use a subset pixmap as the destination for \u0060ToSKPixmap\u0060 and verify row 1 lands at \u0060pixmap.RowBytes\u0060, not \u0060info.RowBytes\u0060.\n\n## Notes\n\nFound via background code review (GPT-5.5) during the #4137 fix; the core \u0060GetPixelSpan\u0060 issue is addressed in the PR for #4137. Filing separately to keep that PR focused.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "os/iOS",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp.Views",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-06-11T21:10:14",
+  "updatedAt": "2026-12-02T16:00:54",
+  "commentCount": 1,
+  "reactionCount": 2
+}

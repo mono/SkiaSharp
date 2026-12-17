@@ -1,0 +1,47 @@
+{
+  "number": 3940,
+  "type": "issue",
+  "state": "open",
+  "title": "[api] Add SKCubicMap for cubic bezier easing curves",
+  "body": "Part of #3680\n\n**Review for v4 inclusion** \u2014 evaluate against time constraints and value. This would be a pure C# implementation (like \u0060SKMatrix\u0060 math) rather than wrapping native code. The principle question: does this belong in SkiaSharp or should users bring their own easing library?\n\n## Summary\n\n\u0060SkCubicMap\u0060 provides cubic B\u00E9zier easing \u2014 the same math behind CSS \u0060cubic-bezier()\u0060 timing functions. Given two control points P1 and P2, it maps input T (0\u21921) to output Y (0\u21921) for animation easing (ease-in, ease-out, ease-in-out, custom curves).\n\n## What exists today\n\n| Layer | Status |\n|-------|--------|\n| C\u002B\u002B | \u2705 \u0060SkCubicMap\u0060 in \u0060include/core/SkCubicMap.h\u0060 \u2014 \u0060computeYFromX(float)\u0060, \u0060computeFromT(float)\u0060 |\n| C API | \u274C Not wrapped |\n| C# | \u274C Not exposed |\n\n## Proposed approach\n\n**Pure C# implementation** (no native P/Invoke). The math is polynomial evaluation \u002B Newton-Raphson root finding (~130 lines). This avoids P/Invoke overhead on what is typically called per-frame in animation loops.\n\nPrecedent: \u0060SKMatrix\u0060 already has pure C# math methods.\n\n## API shape\n\n\u0060\u0060\u0060csharp\npublic readonly struct SKCubicMap\n{\n    public SKCubicMap(SKPoint p1, SKPoint p2);\n    public float ComputeYFromX(float x);  // CSS cubic-bezier equivalent\n    public SKPoint ComputeFromT(float t); // Parametric evaluation\n}\n\u0060\u0060\u0060\n\n## Estimated effort\n\n~2-3 hours, ~130 lines. No native work needed.\n\n## Consideration\n\nThis is a convenience API that users could implement themselves or get from animation libraries. Its value is being available \u0022in the box\u0022 alongside other Skia drawing primitives, and matching the C\u002B\u002B API surface.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "cost/xs",
+      "color": "bfdadc"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "priority/2",
+      "color": "eab308"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-05-10T13:11:49",
+  "updatedAt": "2026-12-02T16:01:06",
+  "commentCount": 0,
+  "reactionCount": 0
+}

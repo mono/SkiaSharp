@@ -1,0 +1,79 @@
+{
+  "number": 6019,
+  "type": "pr",
+  "state": "open",
+  "title": "Migrate SkiaSharp and Skia references to the dotnet organization",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060df2d893db8d3acce76b128044097c2d13a88a9e2\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 7/10 | \u2191 Transfer tooling tests and an earlier exact-head internal package build passed.\u003Cbr\u003E\u2191 Each CI fix targets a failure diagnosed from logs (Node outage window, MAX_PATH, non-root AOT image, clone resets).\u003Cbr\u003E\u2193 Public and internal builds and tests for this head have not completed.\u003Cbr\u003E\u2193 Submodule sync and clone backoff are unexercised in CI. |\n\u003C!-- /copilot-assessment --\u003E\n\n\u003C!--\nThanks for contributing to SkiaSharp!\n\n\u2022 Target the \u0060main\u0060 branch \u2014 maintainers backport to release branches.\n\u2022 Adding or changing API? See documentation/dev/adding-apis.md and documentation/dev/api-design.md.\n\u2022 Just fill in the Description \u2014 the other sections have sensible defaults. Each\n  section\u0027s comment holds a copy-paste block; drop it in only when you have something.\n--\u003E\n\n## Description\n\n\u003C!-- What does this change do, and why? Reviewers need the *why* most. --\u003E\n\nSkiaSharp and its Skia fork moved to the \u0060dotnet\u0060 GitHub organization. Use the canonical repository and Pages URLs in tooling, workflows, package metadata and documentation. GitHub redirects alone do not repair exact owner checks, allowlists, or the Azure repository resource names.\n\nThe internal mirror has caught up to GitHub. All four package runs on the mirrored heads were canceled before jobs started: Azure\u0027s read-only YAML preview identifies the deleted \u0060internal/mono-skia\u0060 resource on every branch. Update the package/test resource, native checkout rewrite and scoped authorization header together, alongside \u0060.gitmodules\u0060 and the component manifest. The Skia gitlink and dependency pin are unchanged.\n\nKeep compatibility with pre-transfer servicing manifests, cached review reports, and historical release facts. Keep the existing data-cache keys and Azure public pipeline check name; they are still active external identities. Issue triage intentionally moves to the new backlog, [dotnet/projects/693](https://github.com/orgs/dotnet/projects/693): all 1296 issues, their Status and the 9 triage fields were migrated and verified, and \u0060mono/projects/1\u0060 is left read-only for history. \u0060GH_AW_WRITE_PROJECT_TOKEN\u0060 needs Projects write access in the \u0060dotnet\u0060 org; without it the project update fails while labels still apply. The internal build and submodule changes must be backported to \u0060release/4.156.x\u0060, \u0060release/4.158.x\u0060, and \u0060release/4.159.x\u0060.\n\nUse a shallow checkout for native builds, which need the pinned Skia tree rather than its history. Allow two retries of the Tizen Docker image build only; this mitigates intermittent image-build failures without hiding a persistent failure or retrying the native build.\n\nThe transfer runs also exposed CI failures that block a green signal, fixed here so the backports carry them too:\n\n- Run \u0060git submodule sync\u0060 before cloning Skia, so reused agents with a recorded pre-transfer submodule URL still use the internal mirror rewrite. Retry the Skia submodule clone up to five times with 30\u2013120 s backoff; large fan-outs intermittently hit connection resets or GitHub refusing anonymous clone bursts, and git\u0027s own retry is immediate.\n- Pin \u0060UseNode@1\u0060 to \u006024.24.0\u0060 with longer download retries. \u006024.x\u0060 resolves through \u0060nodejs.org/dist/index.json\u0060; during a short nodejs.org outage every Linux job starting in that window failed silently, while earlier and later jobs passed.\n- Shorten the sample-test workspace path so Windows WASM AOT publish stays under \u0060MAX_PATH\u0060.\n- Give the non-root user of the chiseled Linux Native AOT sample image ownership of \u0060/app\u0060 so it can write \u0060output.png\u0060.\n\nRelease-note generation still writes canonical links to its facts, but treats old and new repository URLs with identical targets as equivalent for prose change detection. This preserves existing reviewed prose and release summaries during the migration without ignoring actual changes to PR facts, link targets, or commit bodies.\n\n**Related issues**\n\nRelated to #6037. [Mirror recovery run](https://dev.azure.com/dnceng/internal/_build/results?buildId=3162378) and [canceled package run on main](https://dev.azure.com/dnceng/internal/_build/results?buildId=3162385).\n\n\u003C!-- \u0022Fixes #123\u0022 / \u0022Closes #123\u0022 auto-closes the issue; use \u0022Related to #123\u0022 for context only. --\u003E\n\n**Required skia PR**\n\nNone.\n\n\u003C!--\nTouching the C API or the externals/skia submodule? Replace \u0022None.\u0022 above with:\n\nRequires https://github.com/dotnet/skia/pull/\u003Cnumber\u003E\n\nNative changes also require committing inside externals/skia (then \u0060git add externals/skia\u0060\nhere) and re-running \u0060pwsh ./utils/generate.ps1\u0060 to regenerate \u002B commit Generated/.\n--\u003E\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone. No public API, ABI, or rendering behavior changes.\n\n\u003C!--\nScope: your PUBLIC API surface and any observable BEHAVIOR \u2014 NOT a file-by-file\nlist. The diff already shows which files changed; the \u0022what \u0026 why\u0022 narrative\nbelongs in Description above. A CI-only or refactor PR that changes neither can\njust leave \u0022None.\u0022 (a short qualifier is fine, e.g.\n\u0022None \u2014 CI-only, no public API or behavior change.\u0022).\n\nOtherwise copy the parts that apply over \u0022None.\u0022 and delete the rest:\n\n**Public API**\n\nSTRICT stable ABI \u2014 additive only: no removals, no signature or return-type\nchanges; deprecate with \u0060[Obsolete]\u0060 rather than removing. List the exact signatures:\n\n\u0060\u0060\u0060csharp\n// added\npublic bool TryGetTightBounds(out SKRect bounds);\n\n// deprecated (kept for compatibility)\n[Obsolete(\u0022Use TryGetTightBounds instead.\u0022)]\npublic SKRect GetTightBounds();\n\u0060\u0060\u0060\n\n**Behavior**\n\nWhat an app would notice after upgrading \u2014 rendering output, defaults, thrown\nexceptions, threading, or memory ownership \u2014 and the impact. Keep it to a line or two.\n--\u003E\n\n## Testing\n\n\u003C!--\nHow did you verify this? Add or update tests where relevant, and note which\nbackends/platforms you ran on (CPU, GPU/Metal/Vulkan/ANGLE, Windows/macOS/Linux/\nAndroid/iOS/tvOS/Tizen/WASM) and anything you could NOT test.\n\nRendering change? Mention golden-image updates (tests/Goldens/) and copy\nthis in to show the difference:\n\n\u003Cdetails\u003E\n\u003Csummary\u003EScreenshots (before / after)\u003C/summary\u003E\n\n| Before | After |\n| --- | --- |\n|  |  |\n\n\u003C/details\u003E\n--\u003E\n\n- \u0060gh aw compile --no-check-update --schedule-seed dotnet/SkiaSharp auto-skia-sync auto-triage merge-message memory-leak-fixer performance-fixer\u0060 \u2014 passed; five lockfiles regenerated, no warnings.\n- \u0060python3 -m unittest discover -s .github/scripts/tests -p \u0027test_*.py\u0027\u0060 \u2014 passed.\n- \u0060python3 -m unittest discover -s .agents/skills/ci-status/scripts/tests -p \u0027test_*.py\u0027\u0060 \u2014 passed.\n- \u0060(cd .agents/skills/update-skia/scripts \u0026\u0026 python3 -m unittest discover -p \u0027*_test.py\u0027)\u0060 \u2014 passed, including legacy-manifest input.\n- \u0060python3 -m unittest discover -s .agents/skills/review-skia-update/scripts -p \u0027*_test.py\u0027\u0060 \u2014 13 passed, including cached pre-transfer reports.\n- \u0060bash .github/scripts/tests/skia-sync-detect.test.sh\u0060 \u2014 passed.\n- \u0060python3 -m unittest discover -s scripts/infra/docs/release_notes/tests -p \u0027test_*.py\u0027\u0060 \u2014 197 passed, including the regression for preserving reviewed prose while rewriting URLs. Also verified all 22 affected on-disk release snapshots take the write-without-polish path for link-only changes and validated 97 historical compare URLs.\n- \u0060pwsh -NoLogo -NoProfile -File scripts/infra/publishing/tests/Test-PublishingScripts.ps1\u0060 \u2014 494 passed.\n- \u0060pwsh -NoLogo -NoProfile -File scripts/infra/publishing/tests/Test-ReleaseMilestones.ps1\u0060 \u2014 91 passed.\n- \u0060python3 scripts/infra/caching/repo-deps.py validate\u0060 \u2014 passed; no uncovered tracked files.\n- \u0060git diff --check\u0060 \u2014 passed. Also parsed changed YAML/JSON and PowerShell, checked the exact Git URL rewrite, and verified the canonical Pages URL.\n- Internal package [3163358](https://dev.azure.com/dnceng/internal/_build/results?buildId=3163358) passed on the preceding PR head. Its exact-package test run [3163600](https://dev.azure.com/dnceng/internal/_build/results?buildId=3163600) is in progress. These do not validate the current head.\n- Shallow native checkout passed in [3163485](https://dev.azure.com/dnceng/internal/_build/results?buildId=3163485) and [3163503](https://dev.azure.com/dnceng/internal/_build/results?buildId=3163503); the Tizen retry configuration passed both jobs in [3163544](https://dev.azure.com/dnceng/internal/_build/results?buildId=3163544) without needing a retry. Azure preview confirmed the internal wrapper applies retries to Docker build tasks.\n- Public build [1733907](https://dev.azure.com/dnceng-public/public/_build/results?buildId=1733907) on the preceding head had native checkout failures. The new head requires public and internal validation.\n- \u0060python3 -c \u0027import yaml; [yaml.safe_load(open(p)) for p in (\u0022scripts/azure-templates-jobs-bootstrapper.yml\u0022, \u0022scripts/azure-templates-stages-native-tizen.yml\u0022)]\u0027\u0060 \u2014 passed. \u0060git diff --check\u0060 \u2014 passed.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060dotnet/skia\u0060 PR linked above and bindings regenerated\n\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-15T16:20:53",
+  "updatedAt": "2026-12-17T12:50:06",
+  "commentCount": 9,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-dotnet-repository-transfer-bde",
+  "additions": 1074,
+  "deletions": 857,
+  "changedFiles": 195,
+  "commits": 8,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-16T09:36:31"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-16T12:22:42"
+    },
+    {
+      "author": "dalexsoto",
+      "state": "APPROVED",
+      "submittedAt": "2026-12-16T12:58:45"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-16T17:00:14"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-17T11:23:56"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-17T11:25:50"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-17T11:25:50"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-17T11:25:51"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-17T11:34:20"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-17T11:45:13"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "number": 5271,
+  "type": "issue",
+  "state": "open",
+  "title": "Track .NET 11 builds and Emscripten update, with follow-up CI fixes",
+  "body": "### Is your feature request related to a problem?\n\n.NET 11 Mono WASM needs matching Emscripten native archives for both SkiaSharp and HarfBuzzSharp. The investigation also exposed independent provisioning and CI issues. Prioritize the minimal .NET 11/Emscripten path; handle the remaining work afterward.\n\n### Describe the solution you would like\n\nUse small PRs targeting \u0060main\u0060, validating one change at a time. Check items off when landed and verified; existing branch fixes are not completion.\n\n**Core path \u2014 first**\n\n- [ ] Restore the WinUI SDK default to unblock internal \u0060main\u0060 Package (BinSkim BA2007) \u2014 [#5273](https://github.com/mono/SkiaSharp/pull/5273).\n- [ ] Verify the exact \u0060main\u0060 commit in public Complete and internal Package \u002B matching Tests.\n- [ ] Add workload-free .NET 11 desktop MSBuild lanes \u2014 [#5275](https://github.com/mono/SkiaSharp/pull/5275).\n- [ ] Add the minimum .NET 11 browser workload provisioning, without unrelated Apple/MAUI updates.\n- [x] Confirm the four required Mac ARM64 Emscripten 6.0.2 packs are available in the approved mirror.\n- [ ] Build/package Emscripten 6.0.2 native variants for both SkiaSharp and HarfBuzzSharp (single-threaded, multithreaded, SIMD combinations).\n- [ ] Select the matching archives for .NET 11 while preserving older target-framework behavior and HarfBuzz aliases.\n- [ ] Add a real-package .NET 11 Mono WASM link regression covering both package families \u2014 [#5283](https://github.com/mono/SkiaSharp/pull/5283) (draft; official console/Blazor WASM/MAUI template consumers, distinct build/publish tests, explicit .NET 10/11, default pinned workloads; real consumer/CI validation pending).\n- [ ] Preserve producer package identity across midnight in later jobs and downstream Tests.\n- [ ] Verify the isolated .NET 11/Emscripten path in public CI and internal Package \u002B matching Tests.\n\n**Follow-up work \u2014 defer unless a demonstrated core prerequisite**\n\n- [ ] Upgrade JDK 21 and verify real Java provisioning \u2014 [#5277](https://github.com/mono/SkiaSharp/pull/5277) (focused draft; real .NET 10 Android APK build with JDK 21 passed; CI pending, console test failures recorded).\n- [ ] Separate managed macOS host, Xcode, and stable workload updates where supported.\n- [ ] Correct Android API package naming (\u0060android-37.0\u0060) where required.\n- [ ] Prepare the compatible tvOS runtime for sample builds.\n- [ ] Report actual iOS simulator runtime in test titles/artifact names instead of stale \u006026.2\u0060 labels.\n- [ ] Add real-package desktop and MAUI consumer coverage, including the MacCatalyst bundle-name and .NET 11 minimum-OS fixes.\n- [ ] Investigate recurring internal x64 iOS UIKit crashes; compare \u0060main\u0060 and retry behavior without weakening tests.\n- [ ] Investigate the one-bit native-output corruption caught by Mac consumer SHA256 checks if it recurs.\n- [ ] Explain native tvOS build slowdown versus \u0060main\u0060 and the separate Component Governance initialization delay; retain security scans.\n- [ ] Address nonblocking Tizen container-patching timeouts with the owning security-task team.\n- [ ] Land the portable workload-mirror inventory helper \u2014 [#5272](https://github.com/mono/SkiaSharp/pull/5272) (local-only script; no CI wiring).\n- [ ] Finish GitHub Actions benchmark prerequisites (matching MSVC Spectre libraries) and investigate the Linux Expat checkout failure if it recurs.\n\n### Describe alternatives you have considered\n\nThree cumulative PRs mixed provisioning, consumer coverage, and WASM changes. Preserve that work as reference, but extract the core path into focused PRs against \u0060main\u0060. No feed fallbacks, security-gate bypasses, weakened assertions, or speculative crash workarounds.\n\n### Additional context\n\nExisting work: #5266 (provisioning), #5267 (consumer coverage), #5268 (WASM). These remain reference branches; their successful runs do not establish that current \u0060main\u0060 is internally green.\n\nUpstream context: [dotnet/runtime#131874](https://github.com/dotnet/runtime/issues/131874), [dotnet/runtime#133413](https://github.com/dotnet/runtime/pull/133413). The agreed path is matching native toolchains and .NET 11 build coverage, not a generator backport.\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct\r\n\r\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "os/WASM",
+      "color": "fbca04"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-05T14:59:31",
+  "updatedAt": "2026-11-16T17:32:45",
+  "commentCount": 7,
+  "reactionCount": 0
+}

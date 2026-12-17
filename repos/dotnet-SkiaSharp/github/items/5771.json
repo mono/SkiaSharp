@@ -1,0 +1,24 @@
+{
+  "number": 5771,
+  "type": "issue",
+  "state": "closed",
+  "title": "Pages - Deploy fails on main since Uno 7 migration: Uno smoke test expects removed package_*/uno-config.js",
+  "body": "## Summary\n\nThe production site at https://mono.github.io/SkiaSharp/ has not been updated since **2026-10-28** (live footer: \u0060main \u00B7 main \u00B7 e0e4797\u0060). Every push build of **Pages - Deploy** (\u0060.github/workflows/build-site.yml\u0060) on \u0060main\u0060 has failed since #5377 (Build SkiaSharp.Views.Uno.WinUI against Uno Platform 7) was merged.\n\ncc @ramezgerges \u2014 this started right after the Uno 7 migration in #5377. Could you take a look at the Uno WASM publish layout?\n\n## Evidence\n\n| Run | Commit | Result |\n|---|---|---|\n| [40737802517](https://github.com/mono/SkiaSharp/actions/runs/40737802517) | \u0060e0e47977\u0060 (parent of #5377) | \u2705 success \u2014 last deployed build |\n| [40741093628](https://github.com/mono/SkiaSharp/actions/runs/40741093628) | \u0060ccd441f8\u0060 (#5377) | \u274C first failure |\n| [43929517478](https://github.com/mono/SkiaSharp/actions/runs/43929517478) | \u0060324cae62\u0060 (latest \u0060main\u0060) | \u274C same failure |\n\nAll failing runs stop at **Smoke test Gallery Uno WASM** with:\n\n\u0060\u0060\u0060\nsmoke.sh: expected path missing: output/gallery-uno-publish/wwwroot/package_*/uno-config.js\n##[error]Process completed with exit code 1.\n\u0060\u0060\u0060\n\nDocFX, the native WASM build, the Blazor gallery publish, and the Uno gallery publish all succeed. Because the whole site is built in one job, the smoke-test failure skips SkiaFiddle, **Assemble site**, the upload, and **Deploy**. **Pages - Go Live!** still runs successfully, but it republishes the stale \u0060docs-live\u0060 branch (last commit 2026-10-28).\n\n## Root cause\n\nUno.Sdk 7 builds WASM through the .NET SDK (the \u0060WasmShell\u0060/Uno.Wasm.Bootstrap 2.x path was retired in #5377), so the published \u0060wwwroot\u0060 no longer contains \u0060package_\u003Chash\u003E/uno-config.js\u0060. Several site scripts still assume the old layout:\n\n- \u0060samples/Gallery/Uno/scripts/smoke.sh\u0060 (input check, lines 55-58)\n- \u0060samples/SkiaFiddle/scripts/smoke.sh\u0060 (same check, lines 52-55); the run has not reached it yet\n- \u0060.github/workflows/build-site.yml\u0060 **Assemble site** \u2192 \u0060uno_rewrite_dir\u0060, which rewrites absolute \u0060/package_*\u0060 paths and \u0060UNO_BOOTSTRAP_WEBAPP_BASE_PATH\u0060 in \u0060package_*/uno-config.js\u0060 so the apps work under \u0060/gallery-uno/\u0060, \u0060/fiddle/\u0060, and \u0060/staging/\u003CPR\u003E/\u2026\u0060\n\nThe browser part of the smoke test never ran, so it is not yet known whether the Uno 7 apps boot correctly once deployed under a sub-path.\n\n## What needs to happen\n\n1. Update both Uno smoke scripts to validate the Uno 7 / .NET SDK WASM publish layout.\n2. Update the \u0060uno_rewrite_dir\u0060 deployment-prefix rewrite (or replace it with a base-path property, if Uno 7 has one) so the Gallery and SkiaFiddle load under \u0060/SkiaSharp/gallery-uno/\u0060, \u0060/SkiaSharp/fiddle/\u0060, and the staging prefixes.\n3. Validate by publishing with the \u0060automation/staging\u0060 label and loading the staged apps.\n\nSeparately, the site workflow is being made resilient so a broken sample app no longer blocks documentation publishing; that change does not fix the Uno layout itself.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.1",
+  "createdAt": "2026-11-16T20:20:03",
+  "updatedAt": "2026-11-18T08:03:47",
+  "closedAt": "2026-11-17T16:57:18",
+  "commentCount": 0,
+  "reactionCount": 0
+}

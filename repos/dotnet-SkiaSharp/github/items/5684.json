@@ -1,0 +1,37 @@
+{
+  "number": 5684,
+  "type": "pr",
+  "state": "open",
+  "title": "Investigate Linux fontconfig startup hang",
+  "body": "## Description\n\nLinux startup reportedly hangs when user font directories contain WOFF/WOFF2 files. Investigation identified an infinite-loop path in Skia\u2019s family enumeration: patterns without a family return \u0060FcResultNoMatch\u0060, but the loop stops only on \u0060FcResultNoId\u0060.\n\n- **Finding:** Missing-family patterns can keep enumeration running indefinitely; the WOFF-specific trigger remains unverified.\n- **Blocker:** No changes made. A companion \u0060mono/skia\u0060 fix is needed before updating the SkiaSharp submodule.\n\n**Required skia PR**\n\nRequired; not yet opened.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone \u2014 investigation only; the reported issue remains unresolved.\n\n## Testing\n\nNo regression test added because no fix was implemented.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n\u003C!-- START COPILOT CODING AGENT SUFFIX --\u003E\n\n- Fixes #5210",
+  "author": {
+    "login": "Copilot",
+    "type": "Bot"
+  },
+  "labels": [],
+  "assignees": [
+    {
+      "login": "mattleibow",
+      "type": "User"
+    },
+    {
+      "login": "Copilot",
+      "type": "Bot"
+    }
+  ],
+  "createdAt": "2026-11-10T10:07:07",
+  "updatedAt": "2026-11-10T10:13:11",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "copilot/linux-fix-skfontmgr-cpu-hang",
+  "additions": 0,
+  "deletions": 0,
+  "changedFiles": 0,
+  "commits": 1,
+  "reviews": []
+}

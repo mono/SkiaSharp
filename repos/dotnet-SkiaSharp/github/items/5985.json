@@ -1,0 +1,40 @@
+{
+  "number": 5985,
+  "type": "pr",
+  "state": "closed",
+  "title": "Stop SKBitmap/SKPixmap scalar getters creating SKColorSpace wrappers",
+  "body": "## Description\n\n\u0060SKBitmap\u0060 and \u0060SKPixmap\u0060 scalar getters (\u0060Width\u0060, \u0060Height\u0060, \u0060ColorType\u0060, \u0060AlphaType\u0060, \u0060BytesPerPixel\u0060, \u2026) are implemented as \u0060Info.X\u0060. \u0060Info\u0060 calls \u0060SKImageInfoNative.ToManaged\u0060, which wraps the native color space in a new \u0060SKColorSpace\u0060 whenever the bitmap has one and no wrapper is currently alive. Nothing holds that wrapper, so it is only ever released by the finalizer, and the next read after a GC creates another.\n\nAn app that reads \u0060bitmap.Width\u0060/\u0060Height\u0060 during layout or drawing therefore pays, per read, a \u0060HandleDictionary\u0060 lock and lookup plus a ref/unref, and per GC cycle a finalizable \u0060SKColorSpace\u0060 for each distinct color space. This shows up for bitmaps from \u0060SKBitmap.Decode\u0060 (which carry a color space) unless the app happens to keep an \u0060SKColorSpace\u0060 alive, e.g. by having called \u0060SKColorSpace.CreateSrgb()\u0060.\n\nThis PR adds an internal \u0060SKImageInfoNative.ToManagedWithoutColorSpace\u0060, which releases the native color space reference with \u0060sk_colorspace_unref\u0060 instead of wrapping it, and uses it for members that only need the scalar fields:\n\n- \u0060SKBitmap\u0060: \u0060Width\u0060, \u0060Height\u0060, \u0060ColorType\u0060, \u0060AlphaType\u0060, \u0060BytesPerPixel\u0060, \u0060IsEmpty\u0060, \u0060Pixels\u0060, \u0060SetPixel\u0060, \u0060GetPixelSpan(x, y)\u0060\n- \u0060SKPixmap\u0060: \u0060Width\u0060, \u0060Height\u0060, \u0060Size\u0060, \u0060ColorType\u0060, \u0060AlphaType\u0060, \u0060BytesPerPixel\u0060, \u0060BitShiftPerPixel\u0060, \u0060BytesSize\u0060, \u0060BytesSize64\u0060, \u0060GetPixelSpan\u003CT\u003E(x, y)\u0060\n\n\u0060Info\u0060 and \u0060ColorSpace\u0060 are unchanged.\n\n**Related issues**\n\nNone.\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [x] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [x] Performance\n- [x] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n**Behavior**\n\nNo public API change. Reading the scalar properties listed above on a bitmap or pixmap with a color space no longer creates (or registers) an \u0060SKColorSpace\u0060 wrapper. Returned values are unchanged.\n\n## Testing\n\n- Added \u0060SKColorSpaceTest.BitmapAndPixmapScalarPropertiesDoNotWrapColorSpace\u0060: after disposing the only managed wrapper, reads every changed member and asserts that no \u0060SKColorSpace\u0060 is registered for the handle and the native reference count is unchanged. Confirmed it fails with the \u0060SKBitmap\u0060 getter reverted.\n- Ran \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx\u0060 (net11.0, Windows x64, pre-built natives from CI build \u00600.0.0-branch.main.771\u0060). SingletonInit, Testing, Gallery, Direct3D and Vulkan hosts pass. Core host: 6705 passed, 33 skipped, 3 failed, none related to this change:\n  - \u0060SKRuntimeEffectTest\u002BGpu.ImageCanClearBackground\u0060 (2 cases): off by one color level (\u0060#ffe88404\u0060 vs \u0060#ffe98404\u0060) on this machine\u0027s GPU; fails identically with the old getter behavior restored (checked on the m156 base this was first developed on).\n  - \u0060SKBitmapThreadingTest.ImageScalingMultipleThreadsTest(100, 1000)\u0060: \u0022Unable to allocate pixels\u0022; intermittent on this machine \u2014 1 pass / 1 fail in two runs each with and without this change.\n- Not tested: non-Windows platforms.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "charlesroddie",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-05T03:54:50",
+  "updatedAt": "2026-12-15T14:00:19",
+  "closedAt": "2026-12-15T14:00:19",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-15T14:00:19",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "dev/bitmap-scalar-getters-colorspace-wrapper",
+  "additions": 100,
+  "deletions": 20,
+  "changedFiles": 4,
+  "commits": 2,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-09T20:01:12"
+    }
+  ]
+}

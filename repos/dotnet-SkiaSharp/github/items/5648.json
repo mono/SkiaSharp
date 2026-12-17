@@ -1,0 +1,48 @@
+{
+  "number": 5648,
+  "type": "issue",
+  "state": "closed",
+  "title": "[BUG] iOS and tvOS device frameworks contain the x86_64 simulator slice and the simulator Info.plist",
+  "body": "### Description\n\nThe device frameworks for iOS and tvOS aren\u0027t device-only. \u0060runtimes/ios/native/libSkiaSharp.framework\u0060 in \u0060SkiaSharp.NativeAssets.iOS\u0060:\n\n- contains an \u0060x86_64\u0060 slice built for the iOS simulator next to the \u0060arm64\u0060 slice built for iOS.\n- has the \u0060Info.plist\u0060 of the simulator build: \u0060CFBundleSupportedPlatforms = [iPhoneSimulator]\u0060, \u0060DTPlatformName = iphonesimulator\u0060.\n\nThe same applies to \u0060SkiaSharp.NativeAssets.tvOS\u0060 (\u0060AppleTVSimulator\u0060) and to the HarfBuzzSharp packages. The \u0060iossimulator\u0060 and \u0060tvossimulator\u0060 frameworks are fine.\n\nThe cause is in \u0060native/ios/build.cake\u0060 and \u0060native/tvos/build.cake\u0060:\n\n1. Both copy the \u0060x86_64\u0060 simulator archive next to the \u0060arm64\u0060 device archive in \u0060output/native/ios/\u0060 or \u0060output/native/tvos/\u0060. For iOS this dates back to #2468.\n2. \u0060CreateFatFramework\u0060 merges both binaries with \u0060lipo\u0060.\n3. It then copies the framework folder, \u0060Info.plist\u0060 included, from the first archive it finds, which is the simulator one.\n\n.NET apps don\u0027t notice the problem on the binary side, because the .NET SDK removes the \u0060x86_64\u0060 slice from device builds. It keeps the simulator \u0060Info.plist\u0060, though. Other consumers embed the framework as-is: Unity projects (I found this through PDFtoImage\u0027s Unity package) and Xcode projects. Their apps contain the \u0060x86_64\u0060 slice, which App Store Connect rejects with ITMS-90087. The \u0060iPhoneSimulator\u0060 value is what ITMS-90542 checks for nested bundles. I couldn\u0027t verify whether it\u0027s enforced when the binary itself is device-only.\n\nThe \u0060x86_64\u0060 slice in the device framework isn\u0027t used by .NET either: every \u0060iossimulator-*\u0060 RID resolves to \u0060runtimes/iossimulator\u0060.\n\n### Code\n\n\u0060\u0060\u0060sh\n# SkiaSharp.NativeAssets.iOS 4.158.0-preview.1.26556.2 (same in 4.155.0)\ncd runtimes/ios/native/libSkiaSharp.framework\nlipo -archs libSkiaSharp\n# x86_64 arm64\nvtool -arch x86_64 -show-build libSkiaSharp | grep platform\n# platform IOSSIMULATOR\nplutil -extract CFBundleSupportedPlatforms json -o - Info.plist\n# [\u0022iPhoneSimulator\u0022]\nplutil -extract DTPlatformName raw -o - Info.plist\n# iphonesimulator\n\u0060\u0060\u0060\n\n### Expected Behavior\n\nThe \u0060ios\u0060 and \u0060tvos\u0060 frameworks contain only the \u0060arm64\u0060 device slice, and their \u0060Info.plist\u0060 comes from the device build (\u0060iPhoneOS\u0060 and \u0060AppleTVOS\u0060).\n\n### Actual Behavior\n\nThe \u0060ios\u0060 and \u0060tvos\u0060 frameworks also contain the \u0060x86_64\u0060 simulator slice, and their \u0060Info.plist\u0060 comes from the simulator build (\u0060iPhoneSimulator\u0060 and \u0060AppleTVSimulator\u0060).\n\n### Version of SkiaSharp\n\nOther (Please indicate in the description)\n\n4.155.0 and 4.158.0-preview.1.26556.2, also 4.153.1. HarfBuzzSharp.NativeAssets.iOS 14.4.0.\n\n### Last Known Good Version of SkiaSharp\n\nOther (Please indicate in the description)\n\nNone that I know of.\n\n### IDE / Editor\n\nOther (Please indicate in the description)\n\nUnity 6000.3 with Xcode 27.2. The packages themselves show the problem.\n\n### Platform / Operating System\n\niOS, tvOS\n\n### Platform / Operating System Version\n\nAll\n\n### Devices\n\nNot device-specific. I checked the NuGet packages and an unsigned Unity device build.\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n_No response_\n\n### Code of Conduct\n\n- [X] I agree to follow this project\u0027s Code of Conduct\n",
+  "author": {
+    "login": "kdpkke",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/iOS",
+      "color": "fbca04"
+    },
+    {
+      "name": "os/tvOS",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/libSkiaSharp.native",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.1",
+  "createdAt": "2026-11-08T12:02:37",
+  "updatedAt": "2026-11-18T08:03:06",
+  "closedAt": "2026-11-17T14:11:38",
+  "commentCount": 2,
+  "reactionCount": 1
+}

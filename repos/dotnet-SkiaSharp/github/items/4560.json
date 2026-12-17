@@ -1,0 +1,38 @@
+{
+  "number": 4560,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] native/wasm/build.cake: contradictory \u002B likely-wrong comments about WASM archive naming (.a / .a.wasm / .wasm.a)",
+  "body": "### Description\n\n\u0060native/wasm/build.cake\u0060 contains **two comment blocks that give contradictory explanations for the same archive-naming variation**, and at least one of them is provably wrong against a real build. The code defensively globs every naming variant so builds currently succeed, but the comments are misleading and the *actual* naming rule is undocumented/unverified. This needs investigation for truth, then the comments (and possibly the glob logic) corrected.\n\nThe two conflicting theories, both in this one file:\n\n**Block A \u2014 the archive-merge step (~lines 208\u2013216):** attributes the suffix to **build mode**:\n\u0060\u0060\u0060\n// Archive naming differs by build mode:\n//   * Default WASM build \u2192 \u0060*.a.wasm\u0060 (set by gn/toolchain/BUILD.gn).\n//   * canvaskit / Graphite-on-WebGPU build (is_canvaskit=true) \u2192 \u0060*.a\u0060 (no .wasm\n//     suffix), because that\u0027s the canvaskit convention upstream.\n// ... skip libHarfBuzzSharp.a.wasm ...\n\u0060\u0060\u0060\nthen globs: \u0060*.a.wasm\u0060, \u0060*.wasm.a\u0060, and \u0060*.a\u0060 (three patterns).\n\n**Block B \u2014 the HarfBuzz copy step (~lines 289\u2013293):** attributes the suffix to **emsdk version**:\n\u0060\u0060\u0060\n// Emsdk 3.1.56 emits \u0060libHarfBuzzSharp.wasm.a\u0060; newer versions emit\n// \u0060libHarfBuzzSharp.a.wasm\u0060. Take whichever exists.\nvar hb = ... \u0022out/wasm/libHarfBuzzSharp.a.wasm\u0022;\nif (!FileExists(hb))\n    hb = ... \u0022out/wasm/libHarfBuzzSharp.wasm.a\u0022;\n\u0060\u0060\u0060\n\nThese can\u0027t both be right: A says \u0060.a.wasm\u0060 vs \u0060.a\u0060 is driven by **is_canvaskit**, B says \u0060.wasm.a\u0060 vs \u0060.a.wasm\u0060 is driven by **emsdk version**. They also freely mix three distinct strings \u2014 \u0060.a.wasm\u0060, \u0060.wasm.a\u0060, and \u0060.a\u0060 \u2014 as if interchangeable.\n\n### Code\n\n\u0060native/wasm/build.cake\u0060, the merge glob (~line 221) and the HarfBuzz copy (~line 289).\n\n### Expected Behavior\n\nThe comments should state the *real* rule that determines the archive suffix (\u0060.a\u0060 vs \u0060.a.wasm\u0060 vs \u0060.wasm.a\u0060), verified against actual builds, and the glob/fallback logic should match that rule (or be explicitly documented as \u0022defensively accept all known variants because X\u0022).\n\n### Actual Behavior\n\nGround truth from a local **emsdk 3.1.56** build of this branch (Graphite/emdawnwebgpu enabled), \u0060externals/skia/out/wasm/\u0060:\n\n- **Skia archives are plain \u0060.a\u0060**: \u0060libSkiaSharp.a\u0060, \u0060libskia.a\u0060, \u0060libskottie.a\u0060, \u0060libbrotli.a\u0060, \u0060libpng.a\u0060, etc. **No \u0060*.a.wasm\u0060 files exist at all.**\n- **HarfBuzz is \u0060libHarfBuzzSharp.wasm.a\u0060** (the \u0060.wasm.a\u0060 form), copied to \u0060output/native/wasm/.../libHarfBuzzSharp.wasm.a\u0060 (\u002B a \u0060libHarfBuzzSharp.a\u0060 copy).\n\nThis contradicts the comments:\n- Block A\u0027s \u0022**Default WASM build \u2192 \u0060*.a.wasm\u0060**\u0022 \u2014 not observed; every Skia archive here is plain \u0060.a\u0060 (consistent with the \u0060is_canvaskit=true\u0060 / Graphite path, but the \u0060.a.wasm\u0060 \u0022default\u0022 claim is unverified and may be stale/wrong).\n- Block B\u0027s emsdk-version theory \u2014 the \u00223.1.56 \u2192 \u0060libHarfBuzzSharp.wasm.a\u0060\u0022 half is **confirmed**, but the \u0022newer versions \u2192 \u0060libHarfBuzzSharp.a.wasm\u0060\u0022 half is **unverified** and contradicts A\u0027s framing (A attributes \u0060.a.wasm\u0060 to build mode, not emsdk version).\n\nNotably, in the *same* 3.1.56 build the general Skia archives got \u0060.a\u0060 while HarfBuzz got \u0060.wasm.a\u0060 \u2014 the two libraries are built by **separate gn/task invocations**, which strongly suggests the suffix is driven by a **per-target gn setting (e.g. \u0060is_canvaskit\u0060)**, not by emsdk version. That would mean Block B\u0027s explanation is the wrong one. This is the hypothesis to confirm.\n\n### Version of SkiaSharp\n\nNightly / CI build (the Graphite backend branch, #3968).\n\n### IDE / Editor\n\nN/A \u2014 build-script comment/correctness issue.\n\n### Platform / Operating System\n\nAll (WASM native build; observed locally on macOS via the Docker emsdk 3.1.56 build).\n\n### Additional context\n\n- Investigate the *actual* determinant: build a couple of configurations (default vs \u0060is_canvaskit=true\u0060; ideally two emsdk versions) and record the real archive names for both Skia and HarfBuzz. Check \u0060gn/toolchain/BUILD.gn\u0060 / the emsdk toolchain for where the \u0060.a\u0060 vs \u0060.a.wasm\u0060 suffix is actually set.\n- Once known, rewrite both comment blocks to the single true rule, and tighten the globs/fallback (drop patterns that can never occur, or keep them with an accurate \u0022defensive: accept all known variants\u0022 note).\n- The code works today (it accepts all variants), so this is a correctness/maintainability bug in the comments, not a build break \u2014 but the misleading comments will cost the next person real time.\n- Follow-up to #3968. cc @ramezgerges. (The comments were touched during the Graphite native-build reconcile, commits \u0060a76a006057b\u0060 / \u0060892eb9a0987\u0060 / \u0060c72d840f32a\u0060, but the underlying naming ambiguity predates and needs a definitive answer.)\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "os/WASM",
+      "color": "fbca04"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-28T01:58:05",
+  "updatedAt": "2026-11-15T04:21:11",
+  "commentCount": 0,
+  "reactionCount": 0
+}

@@ -1,0 +1,42 @@
+{
+  "number": 4781,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] SKTypeface.Default throws NullReferenceException on Windows 7 SP1 x64",
+  "body": "### Description\n\nOn Windows 7 SP1 x64 (6.1.7601), accessing \u0060SKTypeface.Default\u0060 terminates the application with a \u0060NullReferenceException\u0060.\n\nThe native \u0060libSkiaSharp.dll\u0060 is present and loads successfully; an earlier native-library loading issue was resolved. The remaining failure occurs while \u0060LazyInitializer\u0060 evaluates \u0060SKTypeface.Default\u0060. The stack trace suggests that the current default-typeface path receives no usable default font manager on Windows 7 and then dereferences it.\n\nThis blocks applications that rely on the default typeface during startup.\n\nEnvironment notes:\n- Windows 7 SP1 x64, build 6.1.7601\n- x64 self-contained NativeAOT publish\n- SkiaSharp 4.151.x family\n- IDE is not relevant to the runtime failure\n- No last-known-good SkiaSharp version has been confirmed\n\nRequest: please make \u0060SKTypeface.Default\u0060 null-safe and provide a compatible fallback on Windows 7 if possible. If Windows 7 is intentionally unsupported, please return a descriptive \u0060PlatformNotSupportedException\u0060 (and document the limitation) instead of throwing \u0060NullReferenceException\u0060.\n\n### Code\n\n\u0060\u0060\u0060cs\nusing SkiaSharp;\n\nvar typeface = SKTypeface.Default;\nConsole.WriteLine(typeface.FamilyName);\n\u0060\u0060\u0060\n\n### Expected Behavior\n\n\u0060SKTypeface.Default\u0060 should return a usable system default typeface on Windows 7. If the platform is intentionally unsupported, it should fail deterministically with a descriptive \u0060PlatformNotSupportedException\u0060 rather than a \u0060NullReferenceException\u0060.\n\n### Actual Behavior\n\nThe application terminates immediately when \u0060SKTypeface.Default\u0060 is accessed. The exception originates in the lazy initializer used by \u0060SKTypeface.get_Default()\u0060.\n\n### Version of SkiaSharp\n\n4.151.0 (Current)\n\n### Last Known Good Version of SkiaSharp\n\nOther (Please indicate in the description)\n\n### IDE / Editor\n\nOther (Please indicate in the description)\n\n### Platform / Operating System\n\nWindows\n\n### Platform / Operating System Version\n\n- Windows 7 SP1 x64 (6.1.7601)\n\n### Devices\n\n- x64 desktop / virtual machine\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\nUnhandled Exception: System.NullReferenceException: Object reference not set to an instance of an object.\n   at SkiaSharp.SKTypeface.\u003C\u003Ec.\u003Cget_Default\u003Eb__10_0() \u002B 0x13\n   at System.Threading.LazyInitializer.EnsureInitializedCore[T](T\u0026, Boolean\u0026, Object\u0026, Func\u00601) \u002B 0x43\n   at SkiaSharp.SKTypeface.get_Default() \u002B 0x82\n   at TCYM.UI.Core.SDLPlatform.Initialize(...)\n   at TCYM.UI.Core.UISystem.Initialize(...)\n   at Program.Main(String[] args)\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "TKKChina",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-13T07:36:29",
+  "updatedAt": "2026-12-09T04:25:38",
+  "commentCount": 0,
+  "reactionCount": 0
+}

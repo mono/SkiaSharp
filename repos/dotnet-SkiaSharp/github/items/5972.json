@@ -1,0 +1,26 @@
+{
+  "number": 5972,
+  "type": "issue",
+  "state": "open",
+  "title": "Better docs for DrawPicture",
+  "body": "In mono/SkiaSharp, update the XML documentation for every SKCanvas.DrawPicture overload that accepts an optional or explicit SKPaint.\n\nSkia\u2019s drawPicture documentation states that any non-null paint draws the picture into a temporary layer before compositing it. This also happens with a default SKPaint, and can add significant rendering cost\u2014especially on GPU-backed surfaces. Layering can also change the appearance of picture elements that use non-associative blend modes.\n\nAdd a prominent warning-style note, following the repository\u2019s existing XML/Markdown documentation conventions, and recommend omitting paint or passing null when picture-wide paint effects aren\u2019t needed. Keep this documentation-only; don\u2019t change runtime behavior. Check for existing related documentation or changes first, then validate the edited XML docs and run the narrowest applicable check. Open a PR with a concise summary of the change.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [
+    {
+      "login": "mattleibow",
+      "type": "User"
+    },
+    {
+      "login": "Copilot",
+      "type": "Bot"
+    }
+  ],
+  "createdAt": "2026-12-03T11:15:38",
+  "updatedAt": "2026-12-03T11:22:14",
+  "commentCount": 0,
+  "reactionCount": 1
+}

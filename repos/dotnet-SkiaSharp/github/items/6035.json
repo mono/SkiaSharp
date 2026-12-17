@@ -1,0 +1,28 @@
+{
+  "number": 6035,
+  "type": "pr",
+  "state": "open",
+  "title": "Enable full RELRO for Linux libSkiaSharp and libHarfBuzzSharp",
+  "body": "## Description\n\nI enabled full RELRO for Linux libSkiaSharp and libHarfBuzzSharp on every glibc and musl arch. The published 4.159.0 SkiaSharp and 15.0.0.100 HarfBuzzSharp packages leave PLT slots writable on all of them. Results for each arch are in the comments.\n\n**Related issues**\n\nNone.\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNo API changes. Symbol resolution moves to load time on glibc. Musl already uses eager binding.\n\n## Testing\n\nI reproduced all four libraries byte for byte. After relinking, I verified read-only PLT slots and unchanged exports, dependencies and glibc 2.27 minimum.\n\nI used existing tests because only linker flags changed. All four console suites passed before and after with Ganesh GL skipped. Both musl builds used the same verified Alpine bootstrap override.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n",
+  "author": {
+    "login": "DicksonWu654",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-16T02:18:56",
+  "updatedAt": "2026-12-16T16:37:25",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "full-relro-linux-x64",
+  "additions": 3,
+  "deletions": 2,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

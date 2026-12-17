@@ -1,0 +1,41 @@
+{
+  "number": 5835,
+  "type": "pr",
+  "state": "closed",
+  "title": "[4.155] Pass -sUSE_WEBGPU to Uno WASM heads only on net8.0",
+  "body": "## Description\n\nAn Uno Platform 6.x WebAssembly app on the native renderer that uses SkiaSharp fails to link on 4.155 with:\n\n\u0060\u0060\u0060\nTo use Dawn\u0027s library_webgpu.js, disable -sUSE_WEBGPU\n\u0060\u0060\u0060\n\nOn .NET 9\u002B the WebAssembly block of \u0060SkiaSharp.targets\u0060 links Dawn\u0027s emdawnwebgpu port. Uno 6.x builds on the .NET WebAssembly SDK, so that block applies to Uno heads too, but the Uno block also added \u0060-s USE_WEBGPU=1\u0060 unconditionally (since #3968). emsdk\u0027s built-in WebGPU port and Dawn\u0027s \u0060library_webgpu.js\u0060 can\u0027t be linked together.\n\nOnly \u0060net8.0\u0060 (emsdk 3.1.34) still uses the built-in port, so the Uno block now adds the flag only there. This mirrors the .NET block, which already passes \u0060-s USE_WEBGPU=1\u0060 only when emdawnwebgpu isn\u0027t used.\n\nThis is 4.155-only. On \u0060main\u0060 the Uno block was removed with the Uno 7 move (#5377) and .NET 8 WebAssembly is no longer built, so \u0060USE_WEBGPU\u0060 no longer appears there. #5377 itself isn\u0027t backportable because 4.155 still supports Uno 6.x.\n\n**Related issues**\n\nRelated to #5797 (reported while testing the 4.155 backports with Uno Platform 6.7; the block is unchanged since 4.155.0, so that PR didn\u0027t introduce it).\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [x] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n**Behavior**\n\nUno WASM heads targeting \u0060net9.0\u0060/\u0060net10.0\u0060 no longer get \u0060-s USE_WEBGPU=1\u0060 and link again. \u0060net8.0\u0060 heads are unchanged.\n\n## Testing\n\nEvaluated the targets with \u0060dotnet msbuild -getItem:WasmShellExtraEmccFlags\u0060 for an Uno WASM head (\u0060IsUnoHead=True\u0060, \u0060UnoRuntimeIdentifier=WebAssembly\u0060):\n\n| TFM | .NET WebAssembly SDK | \u0060-s USE_WEBGPU=1\u0060 |\n|---|---|---|\n| net8.0 | yes / no | added |\n| net9.0 | yes / no | not added |\n| net10.0 | yes / no | not added |\n\n\u0060-s USE_WEBGL2=1\u0060 and the other Uno flags are unchanged in every case. I didn\u0027t run a full Uno link locally; the reporter confirmed that removing only this flag makes the Uno 6.7 app link and run. 4.155 has no MSBuild targets test project to add a regression test to (main\u0027s \u0060WasmNativeReferenceTests\u0060 already asserts the flag is absent).\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.155.3",
+  "createdAt": "2026-11-19T03:14:39",
+  "updatedAt": "2026-11-27T13:34:58",
+  "closedAt": "2026-11-19T05:27:42",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-19T05:27:42",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.155.x",
+  "headBranch": "dev/backport-4.155-uno-wasm-webgpu",
+  "additions": 4,
+  "deletions": 1,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "mattleibow",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-19T03:19:30"
+    }
+  ]
+}

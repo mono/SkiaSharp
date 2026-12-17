@@ -1,0 +1,30 @@
+{
+  "number": 5897,
+  "type": "pr",
+  "state": "closed",
+  "title": "Raise release-notes PR file limit to 150",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060f4c808d17be3dc3c92b072fc65fd992bee227c0f\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 9/10 | \u2191 Recompiled with gh-aw v1.0.1, which matches the lock header.\u003Cbr\u003E\u2191 The lock diff only changes the frontmatter hash and \u0060max_patch_files\u0060 from 100 to 150 in both safe-output configs.\u003Cbr\u003E\u2193 Not checked end to end. The next run on \u0060main\u0060 will confirm it. |\n| Diagnosis confidence | 10/10 | \u2191 Run 46363014762\u0027s \u0060safe-output-errors.json\u0060: \u0060E003: Cannot create pull request with more than 100 files (received 116)\u0060. |\n| Evidence fit | 9.5/10 | \u2191 Prepare, agent and detection all succeed. Only \u0060safe_outputs\u0060 fails, and it fails with E003.\u003Cbr\u003E\u2193 A forced full-catalogue regeneration could still go over 150. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nThe \u0022Sync - Release Notes \u0026 API Diffs\u0022 workflow has failed on every \u0060main\u0060 run since 2026-11-27. The Prepare, agent and detection jobs all succeed. Only \u0060safe_outputs\u0060 fails, because \u0060create-pull-request\u0060 caps a patch at 100 files by default. The release-line refresh touches more files than that: recent runs produced 116 and 131. Example: [run 46363014762](https://github.com/mono/SkiaSharp/actions/runs/46363014762), whose \u0060safe-output-errors.json\u0060 reports \u0060E003: Cannot create pull request with more than 100 files (received 116)\u0060.\n\nThis PR sets \u0060max-patch-files: 150\u0060 under \u0060safe-outputs.create-pull-request\u0060 in \u0060.github/workflows/update-release-notes.md\u0060, with a comment explaining why, and recompiles the lock with \u0060gh aw compile\u0060 (v1.0.1, matching the lock header).\n\nAfter this merges, the next scheduled or dispatched run on \u0060main\u0060 should open the pending release-notes PR itself. No manual content PR is needed.\n\nNote: a forced full-catalogue regeneration (\u0060force=true\u0060 across every version) could still go over 150 files. If that happens, raise the limit again or split the update.\n\n**Related issues**\n\nNone.\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone. This only changes the CI workflow config; no public API or runtime behavior changes.\n\n## Testing\n\n- \u0060gh aw compile update-release-notes\u0060: passed (1 succeeded, 0 warnings). The lock diff only changes the frontmatter hash and \u0060max_patch_files\u0060 100 \u2192 150.\n- \u0060python3 -m pytest -q .agents/skills/ci-status/scripts/tests/test_workflow_registry.py\u0060: passed (10 tests). The workflow display name is unchanged.\n- Not run: the workflow itself. The first \u0060main\u0060 run after merge will validate it.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above): none needed for a config value.\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-11-30T16:15:44",
+  "updatedAt": "2026-12-02T19:43:33",
+  "closedAt": "2026-11-30T16:52:43",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-30T16:52:43",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-manual-release-notes-pr",
+  "additions": 4,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

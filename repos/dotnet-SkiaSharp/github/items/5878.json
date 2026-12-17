@@ -1,0 +1,34 @@
+{
+  "number": 5878,
+  "type": "pr",
+  "state": "closed",
+  "title": "Use DllImport with Cdecl instead of LibraryImport for browser RIDs",
+  "body": "## Description\n\nThe .NET 11 Mono WebAssembly AOT compiler crashes in \u0060sgen-alloc.c:409\u0060 when compiling SkiaSharp\u2019s \u0060LibraryImport\u0060 bindings with explicit \u0060CallConvCdecl\u0060 metadata. Browser builds now use the existing cdecl \u0060DllImport\u0060 bindings and enable the runtime marshalling they require.\n\nHere is what the compiler output looks like:\n\n\u0060\u0060\u0060\n[SkiaSharp.dll] Exec (with response file contents expanded) in D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\obj\\Release\\net11.0-browser\\wasm\\for-publish\\aot-in: MONO_PATH=D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\obj\\Release\\net11.0-browser\\wasm\\for-publish\\aot-in;C:\\Program Files\\dotnet\\packs\\Microsoft.NETCore.App.Runtime.Mono.browser-wasm\\11.0.0\\runtimes\\browser-wasm\\native\\;C:\\Program Files\\dotnet\\packs\\Microsoft.NETCore.App.Runtime.Mono.browser-wasm\\11.0.0\\runtimes\\browser-wasm\\lib\\net11.0 MONO_ENV_OPTIONS= C:\\Program Files\\dotnet\\packs\\Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.browser-wasm\\11.0.0\\Sdk\\..\\tools\\mono-aot-cross.exe --wasm-exceptions --debug --llvm \u0022--aot=no-opt,static,direct-icalls,deterministic,mattr=simd,nodebug,llvm-path=C:\\Program Files\\dotnet\\packs\\Microsoft.NET.Runtime.Emscripten.6.0.2.Sdk.win-x64\\11.0.0\\tools\\bin\\,static,dwarfdebug,dedup-skip,trimming-eligible-methods-outfile=D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\obj\\Release\\net11.0-browser\\wasm\\for-publish\\tokens\\SkiaSharp_dll_compiled_methods.txt,llvmonly,interp,asmonly,llvm-outfile=D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\obj\\Release\\net11.0-browser\\wasm\\for-publish\\SkiaSharp.dll.bc.tmp,temp-path=D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\obj\\Release\\net11.0-browser\\wasm\\for-publish\\SkiaSharp.dll.tmp\u0022 \u0022SkiaSharp.dll\u0022\n  \nC:\\Program Files\\dotnet\\packs\\Microsoft.NET.Runtime.WebAssembly.Sdk\\11.0.0\\Sdk\\WasmApp.Common.targets(688,5): error : Precompiling failed for D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\obj\\Release\\net11.0-browser\\wasm\\for-publish\\aot-in\\SkiaSharp.dll with exit code -1073740791. [D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\WebConverter.csproj]\nC:\\Program Files\\dotnet\\packs\\Microsoft.NET.Runtime.WebAssembly.Sdk\\11.0.0\\Sdk\\WasmApp.Common.targets(688,5): error : Mono Ahead of Time compiler - compiling assembly D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\obj\\Release\\net11.0-browser\\wasm\\for-publish\\aot-in\\SkiaSharp.dll [D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\WebConverter.csproj]\nC:\\Program Files\\dotnet\\packs\\Microsoft.NET.Runtime.WebAssembly.Sdk\\11.0.0\\Sdk\\WasmApp.Common.targets(688,5): error : * Assertion at D:\\a\\_work\\1\\s\\src\\runtime\\src\\mono\\mono\\sgen\\sgen-alloc.c:409, condition \u0060*p == NULL\u0027 not met [D:\\a\\PDFtoImage\\PDFtoImage\\src\\WebConverter\\WebConverter.csproj]\n\u0060\u0060\u0060\n\n**Related issues**\n\n- [SkiaSharp PR #5565](https://github.com/mono/SkiaSharp/pull/5565)\n- [PDFtoImage PR #195](https://github.com/sungaila/PDFtoImage/pull/195)\n  - [Workflow run](https://github.com/sungaila/PDFtoImage/actions/runs/45640604129/job/139879137414?pr=195#step:7:53)\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [x] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNuGet selects the AOT-compatible assemblies for browser TFMs and for plain .NET TFMs that use the \u0060browser-wasm\u0060 RID.\n\n## Testing\n\n- The full .NET 11 WebAssembly AOT publish of the PDFtoImage WebConverter passed on Windows with locally built packages.\n- The new SkiaSharp browser interop regression test passed.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "sungaila",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-26T21:21:36",
+  "updatedAt": "2026-11-26T22:08:42",
+  "closedAt": "2026-11-26T22:08:42",
+  "commentCount": 4,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "webassembly-aot-libraryimport-fix",
+  "additions": 55,
+  "deletions": 19,
+  "changedFiles": 15,
+  "commits": 1,
+  "reviews": []
+}

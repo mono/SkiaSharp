@@ -1,0 +1,29 @@
+{
+  "number": 5882,
+  "type": "pr",
+  "state": "closed",
+  "title": "Compute ANGLE resource locations as unsigned in the warning patch",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u00602ca1b586c0b57c14207d478817c0ac9ec657054a\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 9.5/10 | \u2191 Patch is byte-identical to the verified PS7 artifact (SHA256 7383a99d\u202669f5); only delta from merged PS6 is GetResourceLocation.\u003Cbr\u003E\u2191 Applies cleanly at ANGLE d39da9a2 (13 files, \u002B27/\u221226), idempotent via the existing reverse-check, reverse-check passes.\u003Cbr\u003E\u2191 ANGLE session reports MSVC x64/x86 clean and 6063 macOS unit tests passing (reported, not run here).\u003Cbr\u003E\u2191 All six public Windows ANGLE UWP/WinUI x86/x64/arm64 jobs succeeded in build 1702724, with 0 MSVC warnings in ANGLE sources.\u003Cbr\u003E\u2193 Internal/BinSkim pipeline not run for this follow-up (not required). |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nFollow-up to #5872 (merged). Updates \u0060scripts/infra/native/windows/angle-warnings.patch\u0060 to match upstream review feedback on the ANGLE narrowing-conversion CL (PS7): \u0060GetResourceLocation\u0060 in \u0060src/libANGLE/ProgramExecutable.cpp\u0060 now computes in unsigned:\n\n\u0060\u0060\u0060cpp\nGLuint result = static_cast\u003CGLuint\u003E(location);\n...\nunsigned int arrayIndex = ParseArrayIndex(name, \u0026nameLengthWithoutArrayIndexOut);\n...\nresult \u002B= arrayIndex;\n...\nreturn result;\n\u0060\u0060\u0060\n\nThis replaces the PS6 form (\u0060location \u002B= static_cast\u003CGLint\u003E(arrayIndex)\u0060). Keeping \u0060size_t arrayIndex\u0060 would warn C4267 on x64, so it uses \u0060unsigned int\u0060, which matches \u0060ParseArrayIndex\u0060\u0027s return type. The warning flags, \u0060/WX\u0060, the \u0060/wd4334\u0060 suppression, the patch application mechanism, and compiler selection are unchanged.\n\n**Related issues**\n\nRelated to #5872\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone. This is a build-only ANGLE patch update with no public API or behavior change.\n\n## Testing\n\n- \u0060shasum -a 256\u0060 of the patch: \u00607383a99d3b5cc5f412c18a965977956a33e38b2ffaee67dfa9b572f60b0069f5\u0060 (matches the pinned PS7 artifact).\n- Ran the \u0060PatchAngleCompilerWarnings\u0060 logic (\u0060git apply --reverse --check\u0060, then \u0060git apply\u0060) twice against a clean ANGLE worktree at \u0060d39da9a2abc47fc5fee3711b18b461feab80d34c\u0060. Run 1 applied the patch, run 2 skipped it, and \u0060git apply --reverse --check\u0060 passed afterwards. **Passed.**\n- Windows ANGLE UWP/WinUI x86/x64/arm64 public CI, [build 1702724](https://dev.azure.com/dnceng-public/cbb18261-c48f-4abb-8651-8cdcb5474649/_build/results?buildId=1702724): all six **passed**. No MSVC warnings in ANGLE sources; the only warnings are in third_party/zlib.\n- Not run locally: Windows/MSVC builds. Reported by the ANGLE CL session (not run here): MSVC x64/x86 clean, presubmit, and 6063 macOS angle_unittests.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above): build-only patch; CI covers it\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-27T13:41:18",
+  "updatedAt": "2026-11-27T19:18:53",
+  "closedAt": "2026-11-27T19:18:50",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-27T19:18:50",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-angle-unsigned-resource-location",
+  "additions": 18,
+  "deletions": 4,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

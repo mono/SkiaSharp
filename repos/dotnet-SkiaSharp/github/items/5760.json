@@ -1,0 +1,96 @@
+{
+  "number": 5760,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add the SKMesh API (custom vertex-mesh drawing)",
+  "body": "## Description\n\nAdds the \u0060SKMesh\u0060 custom vertex-mesh API (\u0060SKMesh\u0060, \u0060SKMeshSpecification\u0060, \u0060SKMeshSpecificationBuilder\u0060, \u0060SKMeshBuilder\u0060, \u0060SKMeshVertexBuffer\u0060, \u0060SKMeshIndexBuffer\u0060, \u0060SKCanvas.DrawMesh\u0060, and \u0060SKRuntimeEffectUniforms\u0060/\u0060SKRuntimeEffectChildren\u0060 constructors for \u0060SKMeshSpecification\u0060), superseding #4553 and #3779.\n\n- Wraps \u0060SkMesh\u0060 directly via \u0060sk_mesh_make\u0060 and \u0060sk_mesh_make_indexed\u0060 using \u0060SKMeshMakeArgsNative\u0060 and \u0060SKMeshMakeIndexedArgsNative\u0060 structs (3-argument P/Invokes that avoid Mono WASM\u0027s 12-argument interpreter limit while keeping \u0060fChildCount\u0060 explicit and retaining a single \u0060sk_sp\u0060 reference per resource).\n- Provides \u0060SKMeshSpecificationBuilder\u0060 (requiring vertex and fragment shaders, with automatic attribute offset/stride calculation) and \u0060SKMeshBuilder\u0060 (with \u0060SetVertexBuffer\u0060/\u0060SetIndexBuffer\u0060 and parameterless \u0060Build()\u0060), while keeping a single canonical \u0060Create\u0060, \u0060ToMesh\u0060, and \u0060ToMeshIndexed\u0060 on \u0060SKMeshSpecification\u0060.\n- Optimizes the 60fps per-frame mesh building path (\u0060SKMeshBuilder.Build()\u0060 and \u0060ToMesh\u0060/\u0060ToMeshIndexed\u0060) to pass raw uniform pointer/size (\u0060fUniformData\u0060/\u0060fUniformSize\u0060) directly to native \u0060SkData::MakeWithCopy\u0060, read \u0060SKRuntimeEffectChildren.RawChildren\u0060 without cloning an array, and skip \u0060SKString\u0060 error allocation when \u0060out errors\u0060 is not requested.\n- Exposes separate CPU and Ganesh GPU-backed (\u0060GRContext\u0060) buffer creation, copy, and update overloads on \u0060SKMeshVertexBuffer\u0060 and \u0060SKMeshIndexBuffer\u0060.\n- Adds two interactive 3D mesh Gallery samples (\u0060MeshSample\u0060: 3D winding tunnel with collectible glowing orbs; \u0060MeshFlagSample\u0060: 3D waving SkiaSharp silk flag with Verlet cloth physics) and 38 unit and GPU rendering tests (including Ganesh OpenGL, Ganesh Metal, and Graphite Metal) in \u0060SKMeshTest\u0060.\n\n**Related issues**\n\nFixes #3777\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/456\n\n**Areas affected**\n\n- [x] Managed API (\u0060binding/\u0060)\n- [x] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [x] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [x] Performance\n- [x] Tests\n- [ ] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\n**Public API**\n\n\u0060\u0060\u0060csharp\n// added\npublic enum SKMeshMode { Triangles, TriangleStrip }\npublic enum SKMeshSpecificationAttributeType { Float, Float2, Float3, Float4, Ubyte4Unorm }\npublic enum SKMeshSpecificationVaryingType { Float, Float2, Float3, Float4, Half, Half2, Half3, Half4 }\n\npublic struct SKMeshSpecificationAttribute\n{\n    public SKMeshSpecificationAttribute(SKMeshSpecificationAttributeType type, int offset, string name);\n    public SKMeshSpecificationAttributeType Type { get; set; }\n    public int Offset { get; set; }\n    public string Name { get; set; }\n}\n\npublic struct SKMeshSpecificationVarying\n{\n    public SKMeshSpecificationVarying(SKMeshSpecificationVaryingType type, string name);\n    public SKMeshSpecificationVaryingType Type { get; set; }\n    public string Name { get; set; }\n}\n\npublic class SKMeshSpecificationBuilder\n{\n    public SKMeshSpecificationBuilder(string vertexShader, string fragmentShader);\n\n    public IList\u003CSKMeshSpecificationAttribute\u003E Attributes { get; }\n    public IList\u003CSKMeshSpecificationVarying\u003E Varyings { get; }\n    public int VertexStride { get; set; }\n    public SKColorSpace? ColorSpace { get; set; }\n    public SKAlphaType AlphaType { get; set; }\n\n    public void AddAttribute(string name, SKMeshSpecificationAttributeType type);\n    public void AddAttribute(string name, SKMeshSpecificationAttributeType type, int offset);\n    public void AddVarying(string name, SKMeshSpecificationVaryingType type);\n\n    public SKMeshSpecification? Build();\n    public SKMeshSpecification? Build(out string? errors);\n}\n\npublic class SKMeshSpecification : SKObject\n{\n    public const int MaxStride = 1024;\n    public const int MaxAttributes = 8;\n    public const int StrideAlignment = 4;\n    public const int OffsetAlignment = 4;\n    public const int MaxVaryings = 6;\n\n    public static SKMeshSpecification? Create(\n        ReadOnlySpan\u003CSKMeshSpecificationAttribute\u003E attributes,\n        int vertexStride,\n        ReadOnlySpan\u003CSKMeshSpecificationVarying\u003E varyings,\n        string vertexShader,\n        string fragmentShader,\n        SKColorSpace? colorSpace,\n        SKAlphaType alphaType,\n        out string? errors);\n\n    public int Stride { get; }\n    public int UniformSize { get; }\n    public SKColorSpace? ColorSpace { get; }\n    public IReadOnlyList\u003Cstring\u003E Uniforms { get; }\n    public IReadOnlyList\u003Cstring\u003E Children { get; }\n\n    public SKMesh? ToMesh(\n        SKMeshMode mode,\n        SKMeshVertexBuffer vertexBuffer,\n        int vertexCount,\n        int vertexOffset,\n        SKRuntimeEffectUniforms? uniforms,\n        SKRuntimeEffectChildren? children,\n        SKRect bounds,\n        out string? errors);\n\n    public SKMesh? ToMeshIndexed(\n        SKMeshMode mode,\n        SKMeshVertexBuffer vertexBuffer,\n        int vertexCount,\n        int vertexOffset,\n        SKMeshIndexBuffer indexBuffer,\n        int indexCount,\n        int indexOffset,\n        SKRuntimeEffectUniforms? uniforms,\n        SKRuntimeEffectChildren? children,\n        SKRect bounds,\n        out string? errors);\n}\n\npublic class SKMesh : SKObject\n{\n    public bool IsValid { get; }\n    public SKMeshMode Mode { get; }\n    public int VertexCount { get; }\n    public int VertexOffset { get; }\n    public int IndexCount { get; }\n    public int IndexOffset { get; }\n    public SKRect Bounds { get; }\n}\n\npublic class SKMeshBuilder : IDisposable\n{\n    public SKMeshBuilder(SKMeshSpecification specification);\n\n    public SKMeshSpecification Specification { get; }\n    public SKRuntimeEffectUniforms Uniforms { get; }\n    public SKRuntimeEffectChildren Children { get; }\n    public SKMeshMode Mode { get; set; }\n    public SKRect Bounds { get; set; }\n\n    public SKMeshVertexBuffer? VertexBuffer { get; }\n    public int VertexCount { get; }\n    public int VertexOffset { get; }\n\n    public SKMeshIndexBuffer? IndexBuffer { get; }\n    public int IndexCount { get; }\n    public int IndexOffset { get; }\n\n    public void SetVertexBuffer(SKMeshVertexBuffer buffer);\n    public void SetVertexBuffer(SKMeshVertexBuffer buffer, int count);\n    public void SetVertexBuffer(SKMeshVertexBuffer buffer, int count, int offset);\n\n    public void SetIndexBuffer(SKMeshIndexBuffer? buffer);\n    public void SetIndexBuffer(SKMeshIndexBuffer buffer, int count);\n    public void SetIndexBuffer(SKMeshIndexBuffer buffer, int count, int offset);\n\n    public SKMesh? Build();\n    public SKMesh? Build(out string? errors);\n    public void Dispose();\n}\n\npublic class SKMeshVertexBuffer : SKObject\n{\n    public static SKMeshVertexBuffer? Create(ReadOnlySpan\u003Cbyte\u003E data);\n    public static SKMeshVertexBuffer? Create(GRContext context, ReadOnlySpan\u003Cbyte\u003E data);\n    public static SKMeshVertexBuffer? Create(IntPtr data, int size);\n    public static SKMeshVertexBuffer? Create(GRContext context, IntPtr data, int size);\n    public static SKMeshVertexBuffer? Create(int size);\n    public static SKMeshVertexBuffer? Create(GRContext context, int size);\n    public SKMeshVertexBuffer? Copy();\n    public SKMeshVertexBuffer? Copy(GRContext context);\n    public bool Update(ReadOnlySpan\u003Cbyte\u003E data, int offset);\n    public bool Update(GRContext context, ReadOnlySpan\u003Cbyte\u003E data, int offset);\n    public bool Update(IntPtr data, int offset, int size);\n    public bool Update(GRContext context, IntPtr data, int offset, int size);\n    public int Size { get; }\n}\n\npublic class SKMeshIndexBuffer : SKObject\n{\n    public static SKMeshIndexBuffer? Create(ReadOnlySpan\u003Cbyte\u003E data);\n    public static SKMeshIndexBuffer? Create(GRContext context, ReadOnlySpan\u003Cbyte\u003E data);\n    public static SKMeshIndexBuffer? Create(IntPtr data, int size);\n    public static SKMeshIndexBuffer? Create(GRContext context, IntPtr data, int size);\n    public static SKMeshIndexBuffer? Create(int size);\n    public static SKMeshIndexBuffer? Create(GRContext context, int size);\n    public SKMeshIndexBuffer? Copy();\n    public SKMeshIndexBuffer? Copy(GRContext context);\n    public bool Update(ReadOnlySpan\u003Cbyte\u003E data, int offset);\n    public bool Update(GRContext context, ReadOnlySpan\u003Cbyte\u003E data, int offset);\n    public bool Update(IntPtr data, int offset, int size);\n    public bool Update(GRContext context, IntPtr data, int offset, int size);\n    public int Size { get; }\n}\n\npublic class SKCanvas\n{\n    public void DrawMesh(SKMesh mesh, SKPaint paint);\n    public void DrawMesh(SKMesh mesh, SKBlender? blender, SKPaint paint);\n}\n\npublic class SKRuntimeEffectUniforms\n{\n    public SKRuntimeEffectUniforms(SKMeshSpecification specification);\n}\n\npublic class SKRuntimeEffectChildren\n{\n    public SKRuntimeEffectChildren(SKMeshSpecification specification);\n}\n\u0060\u0060\u0060\n\n## Testing\n\n- \u0060dotnet cake --target=externals-macos --arch=arm64\u0060 \u2014 passed (built from source on macOS arm64).\n- \u0060dotnet cake --target=externals-maccatalyst --arch=arm64\u0060 \u2014 passed (built from source on Mac Catalyst arm64).\n- \u0060pwsh -NoLogo -NoProfile -File ./utils/generate.ps1\u0060 \u2014 passed.\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060 \u2014 passed (6,758 passed, 49 skipped, 0 failed across all 5 test projects, including 37 \u0060SKMeshTest\u0060 CPU, Ganesh GL/Metal, and Graphite Metal tests and 52 \u0060SkiaSharp.Gallery.Tests.Console\u0060 tests).\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [x] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "milestone": "4.159.0-rc.1",
+  "createdAt": "2026-11-16T14:47:28",
+  "updatedAt": "2026-11-18T08:03:31",
+  "closedAt": "2026-11-17T14:09:40",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T14:09:40",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "dev/issue-3777-skmesh",
+  "additions": 6262,
+  "deletions": 10,
+  "changedFiles": 40,
+  "commits": 39,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T16:44:47"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T16:48:36"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T16:48:36"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T16:48:36"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T16:48:36"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T16:48:36"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T17:17:06"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T17:19:05"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T19:54:15"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T19:59:15"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T19:59:15"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T20:07:39"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T20:31:43"
+    }
+  ]
+}

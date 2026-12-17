@@ -1,0 +1,28 @@
+{
+  "number": 6026,
+  "type": "pr",
+  "state": "open",
+  "title": "Build libSkiaSharp without retpoline and Control Flow Guard",
+  "body": "## Description\n\nBuild \u0060libSkiaSharp\u0060 without \u0060-mretpoline\u0060 on Linux x64 and without \u0060/guard:cf\u0060 on Windows. Both slow down rendering: in our measurements, removing them cut CPU raster time by about 38% on Linux x64 and 8% on Windows x64. Method, full numbers and limits are in #6025.\n\nThis is a draft because both flags are security hardening, and removing them needs a maintainer decision. **Without \u0060/guard:cf\u0060, \u0060libSkiaSharp.dll\u0060 will fail BinSkim BA2008.**\n\nThe \u0060/guard:cf,nolongjmp\u0060 workaround from #5827 goes too, since it only adjusted CFG\u0027s long-jump table. HarfBuzz, ANGLE and the WinUI/UWP helper libraries keep CFG, and Linux ARM keeps \u0060-mharden-sls=all\u0060.\n\n**Related issues**\n\nRelated to #6025\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [x] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone to the public API. \u0060libSkiaSharp.dll\u0060 no longer has Control Flow Guard, and the Linux x64 \u0060libSkiaSharp.so\u0060 no longer has retpolines.\n\n## Testing\n\nI built the \u0060externals/skia\u0060 commit pinned by this branch twice per platform, with and without the flag, using local toolchains. Then I ran \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 on \u0060net11.0\u0060 against each build.\n\n| | With flag | Without flag |\n|---|---|---|\n| Windows x64, core tests | 6535 passed, 173 failed | 6535 passed, the same 173 failed |\n| Windows x64, other test projects | all passed | all passed |\n| Linux x64, core tests | 4 failed, then crashed before finishing | the same 4 failed, then crashed before finishing |\n| Linux x64, other test projects | all passed | all passed |\n\n- **No test failed only without the flag.** The malformed-JPEG tests from #5827 pass on Windows without CFG.\n- The 173 Windows failures are OpenGL tests; the machine has no OpenGL driver.\n- **The Linux core run is incomplete.** It segfaults in both builds in my WSL environment, with several hundred tests not reached. I have not found the cause.\n- Benchmarks are in #6025.\n\n**Still needs CI:** the cake scripts themselves (I passed the same flags to GN directly), the CI toolchains, a full Linux core run, and every other architecture.\n\nNo tests added: this only changes compiler and linker flags.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-15T18:10:34",
+  "updatedAt": "2026-12-15T20:15:06",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "dev/issue-6025-native-hardening-flags",
+  "additions": 3,
+  "deletions": 13,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

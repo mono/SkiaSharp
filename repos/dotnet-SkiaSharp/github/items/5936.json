@@ -1,0 +1,29 @@
+{
+  "number": 5936,
+  "type": "pr",
+  "state": "closed",
+  "title": "Relax explicit-framework sample build timeout",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060efcef7fc3b554f1f7bff5bdc7cd915c9a784a500\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 9/10 | \u2191 One-value change; targeted test passes locally (macOS arm64).\u003Cbr\u003E\u2193 Not yet run in internal Tests on main. |\n| Diagnosis confidence | 9/10 | \u2191 release/4.156.x Tests 3150656 log 1434 shows the build killed at exactly the explicit 1-minute limit after only restore and first-run setup. |\n| Evidence fit | 8/10 | \u2191 Same test and same 1-minute value exist on main.\u003Cbr\u003E\u2193 Not yet observed failing on main itself. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\n\u0060SampleInfrastructureTests.ExplicitFrameworkBuildKeepsDeclaredSharedReferencesAndFrameworkDiagnostics\u0060 gives its sample build an explicit 1-minute timeout. On a cold Windows agent (release/4.156.x Tests [3150656](https://dev.azure.com/dnceng/internal/_build/results?buildId=3150656), windows (Build) log 1434), the build only got through restore, the .NET first-run welcome and \u0060Library.dll\u0060 before it was killed. This raises the limit to 10 minutes, still below the 30-minute default build timeout. The 100 ms timeout sub-case, which deliberately exercises timeout handling, is unchanged.\n\nMain already has the Windows disk-cleanup fix from #5875; the release-line backports are #5932, #5933, #5934 and #5935.\n\n**Related issues**\n\nRelated to #5932\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone \u2014 CI/test-only, no public API or behavior change.\n\n## Testing\n\n- On macOS arm64, this change was run with \u0060dotnet SkiaSharp.Tests.Samples.dll --filter-method \u0022*ExplicitFrameworkBuildKeepsDeclaredSharedReferencesAndFrameworkDiagnostics*\u0022\u0060: **passed** (1/1, 9.7 s).\n- Not run: full internal Tests 1630 on this branch.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-02T13:01:34",
+  "updatedAt": "2026-12-02T20:45:22",
+  "closedAt": "2026-12-02T20:45:19",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-02T20:45:19",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "dev/samples-explicit-framework-test-timeout",
+  "additions": 1,
+  "deletions": 1,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

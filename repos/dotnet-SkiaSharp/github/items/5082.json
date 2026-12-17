@@ -1,0 +1,40 @@
+{
+  "number": 5082,
+  "type": "issue",
+  "state": "closed",
+  "title": "[BUG] SkiaSharp.NativeAssets.WebAssembly no longer compatible with .NET 11 WASM",
+  "body": "### Description\n\nOne of the previous PRs added support for .NET 11 by enabling EMSDK Skia builds: https://github.com/mono/SkiaSharp/pull/4459\nThese changes were included in several versions, [4.151.0](https://www.nuget.org/packages/SkiaSharp.NativeAssets.WebAssembly/4.151.0) for example.\n\nUnfortunatelly, later [PR reverted](https://github.com/mono/SkiaSharp/pull/3968) these EMSDK changes, possibly a merge conflict.\nAnd latest stable [4.152.0](https://www.nuget.org/packages/SkiaSharp.NativeAssets.WebAssembly/4.152.0) no longer includes Skia compiled for EMSDK 5.\n\n### Expected Behavior\n\nLatest SkiaSharp works with .NET 11.\n\n### Actual Behavior\n\nLatest SkiaSharp doesn\u0027t work with .NET 11\n\n### Version of SkiaSharp\n\n4.151.2 (Current)\n\n### Last Known Good Version of SkiaSharp\n\n4.151.0 (Deprecated)\n\n### IDE / Editor\n\nVisual Studio Code (Windows)\n\n### Platform / Operating System\n\nWindows\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "maxkatz6",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "os/WASM",
+      "color": "fbca04"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.156.0-preview.1",
+  "createdAt": "2026-09-15T08:11:22",
+  "updatedAt": "2026-12-02T19:44:17",
+  "closedAt": "2026-12-02T19:44:17",
+  "commentCount": 4,
+  "reactionCount": 0
+}

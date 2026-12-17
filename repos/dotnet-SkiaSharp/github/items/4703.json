@@ -1,0 +1,43 @@
+{
+  "number": 4703,
+  "type": "issue",
+  "state": "open",
+  "title": "[FEATURE] Why doesn\u0027t the SkiaSharp NuGet reference SkiaSharp.NativeAssets.WebAssembly?",
+  "body": "### Is your feature request related to a problem?\n\nContext: https://github.com/dotnet/runtime/issues/131874\n\nThe SkiaSharp NuGet package has dependencies on SkiaSharp.NativeAssets.X, where X includes Android, iOS, MacCatalyst, macOS, Tizen, tvOS, Win32: https://www.nuget.org/packages/SkiaSharp#dependencies-body-tab\n\nNotably absent are:\n\n  * [Linux](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux)\n  * [NanoServer](https://www.nuget.org/packages/SkiaSharp.NativeAssets.NanoServer)\n  * [WebAssembly](https://www.nuget.org/packages/SkiaSharp.NativeAssets.WebAssembly)\n  * [UWP](https://www.nuget.org/packages/SkiaSharp.NativeAssets.UWP)\n\nThe question: Why are these packages not dependencies of SkiaSharp?\n\n*Why do I ask*? In dotnet/runtime#131874 I was trying to use SkiaSharp for WebAssembly, I initially didn\u0027t add the SkiaSharp.NativeAssets.WebAssembly package, which (1) *built*, but (2) suffered from a exception during startup. with console.log containing:\n\n\u003E ManagedError: AggregateException_ctor_DefaultMessage (TypeInitialization_Type, SkiaSharp.SkiaApi)\n\nWhy did I need to explicitly add a reference to SkiaSharp.NativeAssets.WebAssembly? Why isn\u0027t it brought in by default with SkiaSharp?\n\n### Describe the solution you would like\n\nSkiaSharp should include dependencies for all supported targets, including Linux and WebAssembly.\n\n### Describe alternatives you have considered\n\nUpdate SkiaSharp to emit an error when required native assets are missing?\n\n### Additional context\n\n_No response_\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "jonpryor",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "os/Linux",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "os/WASM",
+      "color": "fbca04"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-08-06T13:47:44",
+  "updatedAt": "2026-12-02T16:00:42",
+  "commentCount": 0,
+  "reactionCount": 0
+}

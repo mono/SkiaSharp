@@ -1,0 +1,58 @@
+{
+  "number": 4604,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] Mesa llvmpipe crashes compiling Skia\u0027s runtime-blender shader, so the GL legs must use softpipe",
+  "body": "### Description\n\nWith \u0060ganesh-gl\u0060 enabled on a software Mesa stack, the test host **segfaults** while \u0060SKBlenderTest\u002BGpu\u0060 draws with an \u0060SKRuntimeEffect\u0060-built \u0060SKBlender\u0060. The crash is inside Mesa\u0027s LLVM shader JIT, not in Skia and not in the bindings.\n\nReproduced on two independent platforms, Mesa versions and LLVM versions:\n\n| Host | Mesa | LLVM | \u0060GALLIUM_DRIVER=llvmpipe\u0060 | \u0060GALLIUM_DRIVER=softpipe\u0060 |\n| --- | --- | --- | --- | --- |\n| Linux (Ubuntu 24.04, Xvfb, GLX) | 25.2.8 | 20.1.2 | \u274C SIGSEGV, exit 139 | \u2705 116/116 |\n| Windows (mesa-dist-win, WGL) | 26.1.3 | 22.1.8 | \u274C 0xC0000005 | \u2705 116/116 |\n\nNative backtrace from the Linux repro (\u0060gdb\u0060, \u0060GALLIUM_DRIVER=llvmpipe\u0060):\n\n\u0060\u0060\u0060\nThread \u0022.NET TP Worker\u0022 received signal SIGSEGV\n#0  LLVMTypeOf ()                                        from libLLVM.so.20.1\n#1..#7 (llvmpipe/gallivm frames)                         from libgallium-25.2.8.so\n#8  GrGLOpsRenderPass::onDraw(int, int)                  from libSkiaSharp.so\n#9  (anonymous namespace)::FillRectOpImpl::onExecute(...) from libSkiaSharp.so\n#10 skgpu::ganesh::OpsTask::onExecute(GrOpFlushState*)    from libSkiaSharp.so\n...\n#17 SkSurface::readPixels(...)                           from libSkiaSharp.so\n#18 sk_surface_read_pixels ()                            from libSkiaSharp.so\n\u0060\u0060\u0060\n\nSkia issues an ordinary draw; llvmpipe\u0027s \u0060gallivm\u0060 shader compiler faults inside LLVM\u0027s C API while building the fragment shader.\n\n### Code\n\nThe failing cases are \u0060SKBlenderTest\u002BGpu.BlenderMatchesBlendModeWhenUsingOpaqueShader\u0060 and \u0060\u2026WhenUsingransparentShader\u0060 \u2014 the two that combine \u0060SKShader.CreateColor\u0060 with a runtime blender:\n\n\u0060\u0060\u0060csharp\nusing var builder = SKRuntimeEffect.BuildBlender(\n    \u0022\u0022\u0022\n    uniform blender b;\n    half4 main(half4 src, half4 dst) {\n        return b.eval(src, dst);\n    }\n    \u0022\u0022\u0022);\nbuilder.Children[\u0022b\u0022] = SKBlender.CreateBlendMode(mode);\npaint.Blender = builder.Build();\npaint.Shader = SKShader.CreateColor(new SKColor(0x00, 0x00, 0xFF, alpha));\n\u0060\u0060\u0060\n\n\u0060BlenderMatchesBlendMode\u0060 (no shader) does **not** crash \u2014 only the shader \u002B runtime-blender combinations do.\n\nRuled out during investigation:\n\n- **not** thread parallelism (\u0060--parallel none --max-threads 1\u0060 crashes identically, and a trace shows every GL context created, used and destroyed on one thread)\n- **not** managed thread stack size (\u0060DOTNET_Thread_DefaultStackSize\u0060 at 2 MB, 16 MB and 64 MB all crash)\n- **not** the number of llvmpipe rasterizer threads (\u0060LP_NUM_THREADS=0\u0060 and \u0060=1\u0060 both crash)\n- **not** file-descriptor exhaustion (identical at \u0060ulimit -n\u0060 256, 1024 and 65536)\n- **not** GL context churn (400 create/use/destroy cycles are fine)\n\n### Expected Behavior\n\n\u0060ganesh-gl\u0060 renders on Mesa llvmpipe, the software GL driver every distro ships and the one the Linux leg already uses for the rest of its GPU work.\n\n### Actual Behavior\n\nThe process dies with no test failure and no results published. CI legs that force \u0060GALLIUM_DRIVER=llvmpipe\u0060 lose everything.\n\n**Workaround in place:** the GL legs select \u0060GALLIUM_DRIVER=softpipe\u0060 \u2014 the non-JIT gallium reference rasterizer, which runs the identical tests green on both platforms and is fast enough (165 GPU tests in ~10 s). softpipe caps at GL 3.3, comfortably above the GL 3.0 Ganesh requires, so nothing is lost in coverage terms.\n\nMoving back to llvmpipe needs either an upstream Mesa fix or a narrowed reproducer showing Skia emits something llvmpipe legitimately rejects. A standalone C reproducer (capturing the GLSL Skia generates for the runtime blender and compiling it under llvmpipe) would be the right next step before filing upstream at https://gitlab.freedesktop.org/mesa/mesa.\n\n### Version of SkiaSharp\n\nNightly / CI (\u0060main\u0060).\n\n### Last Known Good Version of SkiaSharp\n\nN/A \u2014 \u0060ganesh-gl\u0060 has never run on Linux or Windows CI, so this has never been green.\n\n### IDE / Editor\n\nN/A \u2014 CI and local software-GL reproduction only.\n\n### Platform / Operating System\n\nLinux, Windows\n\n### Platform / Operating System Version\n\nUbuntu 24.04 (Mesa 25.2.8, LLVM 20.1.2) under Xvfb; Windows with mesa-dist-win 26.1.3 (LLVM 22.1.8).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "os/Linux",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "backend/OpenGL",
+      "color": "1acea7"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "area/Tests",
+      "color": "ededed"
+    },
+    {
+      "name": "os/Windows",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-30T23:30:27",
+  "updatedAt": "2026-11-21T04:21:10",
+  "commentCount": 0,
+  "reactionCount": 0
+}

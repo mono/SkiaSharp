@@ -1,0 +1,56 @@
+{
+  "number": 5827,
+  "type": "pr",
+  "state": "closed",
+  "title": "Fix win-x64 crash on libjpeg/libpng longjmp error recovery",
+  "body": "## Description\n\nSince 4.156, win-x64 processes crash whenever libjpeg (or libpng) recovers from a decode error with \u0060longjmp\u0060. The issue reports it as a crash when drawing a lazy \u0060SKImage\u0060 on a PDF canvas, but it\u0027s broader: a malformed JPEG passed to plain \u0060SKCodec.Create\u0060 kills the process the same way (4.155.0 returns \u0060null\u0060, 4.157.0 dies with \u00600xC0000005\u0060).\n\n**Root cause**\n\n- 4.156 moved the Windows natives from standalone LLVM 19.1.1 to the clang bundled with VS 2026 (LLVM 22\u002B).\n- LLVM 22 pads some x64 calls with a 1-byte \u0060nop\u0060 for Windows EH IP2State tables (llvm/llvm-project#144745). It does this when \u0060setjmp\u0060 is emitted as an \u0060invoke\u0060 while C\u002B\u002B destructors are live, e.g. the \u0060AutoPushJmpBuf\u0060 sites in \u0060SkJpegCodec\u0060.\n- \u0060CFGuardLongjmp\u0060 attaches the long-jump target label as the call\u0027s post-instruction symbol, and \u0060AsmPrinter\u0060 emits that label only after \u0060X86AsmPrinter::emitInstruction\u0060 has already emitted the \u0060nop\u0060. The \u0060.gljmp\u0060 entry therefore points one byte past the real \u0060setjmp\u0060 return address.\n- On \u0060longjmp\u0060, the CRT unwinds with \u0060STATUS_LONGJUMP\u0060, and Windows rejects the target because it isn\u0027t in the long-jump table. With .NET\u0027s default CET shadow stacks, \u0060RtlUnwindEx\u0060 returns, \u0060longjmp\u0060 loops with a clobbered \u0060rcx\u0060, and the process AVs (\u00600xC0000005\u0060). Without CET, it fast-fails instead (\u00600xC0000409\u0060).\n- In the shipped 4.157.0 \u0060win-x64/libSkiaSharp.dll\u0060, 10 of the 21 long-jump targets are off by one, all in the JPEG codec. The current \u0060main\u0060 natives have the same 10. 4.155.0 and the 4.157.0 arm64 DLL have none.\n- The PDF backend hits this for every lazy non-JPEG image because \u0060serialize_image\u0060 first offers \u0060refEncodedData()\u0060 to the JPEG decoder, which then errors out via \u0060longjmp\u0060. Raster images skip that step, which is why \u0060ToRasterImage(true)\u0060 was a workaround.\n\n**Fix**\n\nLink x64 clang builds with \u0060/guard:cf,nolongjmp\u0060. CFG stays enabled for indirect calls; only the miscomputed long-jump table is dropped. arm64, x86 and MSVC-built DLLs (HarfBuzzSharp, WinUI) don\u0027t have the problem and are unchanged. The trade-off is that Windows no longer validates \u0060longjmp\u0060 targets in x64 \u0060libSkiaSharp.dll\u0060. This can be reverted once LLVM places the label on the \u0060nop\u0060, tracked upstream in llvm/llvm-project#244137.\n\n**Related issues**\n\nFixes #5645\n\nUpstream LLVM bug: llvm/llvm-project#244137\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n**Behavior**\n\nOn win-x64, decoding a malformed JPEG/PNG and drawing lazy (encoded) images into a PDF document now fail gracefully or succeed instead of crashing the process. No public API change.\n\n## Testing\n\nNew regression tests:\n\n- \u0060SKCodecTest.Issue_5645_MalformedHeaderReturnsNull\u0060: a JPEG SOF0 with zero height and a PNG IHDR with zero width (valid CRC). Both force libjpeg\u0027s/libpng\u0027s \u0060setjmp\u0060/\u0060longjmp\u0060 error path and must return \u0060null\u0060 with \u0060InvalidInput\u0060 / \u0060IncompleteInput\u0060.\n- \u0060SKDocumentTest.Issue_5645_LazyImageCanBeDrawnOnPdf\u0060 and \u0060Issue_5645_LazyImageShaderCanBeDrawnOnPdf\u0060: the repro from the issue, plus the shader variant from its comments.\n\nVerification on Windows 11 x64, .NET 10:\n\n- Reproduced with the issue\u0027s code on the SkiaSharp 4.157.0 NuGet (\u00600xC0000005\u0060 in \u0060sk_canvas_draw_image\u0060); 4.155.0 writes the 1346-byte PDF.\n- Patching only the 10 off-by-one table entries in a copy of the 4.157.0 DLL fixes both repros. So does dropping the long-jump table, which is what \u0060nolongjmp\u0060 produces, with CET on and off.\n- Against the current \u0060main\u0060 natives (\u0060externals-download\u0060), the new tests crash the test host with \u00600xC0000005\u0060 in \u0060sk_codec_new_from_stream\u0060.\n- With the long-jump table removed from that DLL: core 6695 passed, 0 failed, 33 skipped; Gallery, SingletonInit and Vulkan all pass.\n- 3 Direct3D tests fail on this machine with or without the change. \u0060VorticeDirect3DContext\u0060 calls \u0060CreateDXGIFactory2(debug: true)\u0060, which needs the Graphics Tools debug layer that isn\u0027t installed here.\n\nNot tested locally: a real native rebuild. This machine doesn\u0027t have VS 2026, so CI\u0027s Windows native build is the first real build with the flag. After it, the x64 DLL\u0027s load config should no longer have \u0060CF_LONGJUMP_TABLE_PRESENT\u0060, and the new tests should pass.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n",
+  "author": {
+    "login": "SimonCropp",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.2",
+  "createdAt": "2026-11-18T10:16:07",
+  "updatedAt": "2026-11-29T06:02:55",
+  "closedAt": "2026-11-21T19:30:54",
+  "commentCount": 6,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-21T19:30:54",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "dev/issue-5645-x64-longjmp-table",
+  "additions": 78,
+  "deletions": 1,
+  "changedFiles": 3,
+  "commits": 4,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-20T06:25:13"
+    },
+    {
+      "author": "dalexsoto",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-20T07:10:58"
+    },
+    {
+      "author": "mattleibow",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-20T08:07:44"
+    },
+    {
+      "author": "mattleibow",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-21T19:30:41"
+    }
+  ]
+}

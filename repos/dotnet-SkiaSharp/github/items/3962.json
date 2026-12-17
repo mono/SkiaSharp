@@ -1,0 +1,84 @@
+{
+  "number": 3962,
+  "type": "issue",
+  "state": "open",
+  "title": "[api] Add support for the Graphite GPU backend",
+  "body": "Part of #4015\n\n## Graphite: Skia\u0027s Next-Generation GPU Backend\n\nGraphite is Skia\u0027s new GPU rendering backend, designed from the ground up for modern graphics APIs. It replaces Ganesh, which has powered Skia\u0027s GPU rendering for over a decade.\n\n**Graphite is already in production** \u2014 Chrome ships it on Apple Silicon Macs with ~15% rendering performance improvement, and is expanding to other platforms.\n\n### Why Graphite?\n\nGanesh was built around OpenGL and incrementally adapted for Vulkan, Metal, and Direct3D. This legacy shows in its single-threaded immediate-mode design. Graphite starts fresh with:\n\n- **Deferred command submission** \u2014 draw calls are recorded, batched, and reordered for optimal GPU throughput\n- **Multi-threaded recording** \u2014 multiple Recorders can accumulate work in parallel, then submit to a single Context\n- **Pipeline precompilation** \u2014 \u0060PrecompileContext\u0060 eliminates shader compilation jank by building pipelines ahead of time on background threads\n- **Modern API-first** \u2014 built for Metal, Vulkan, and Dawn (WebGPU) from day one\n\n### How it works\n\nThe programming model changes from Ganesh\u0027s immediate context to a record-then-submit pattern:\n\n\u0060\u0060\u0060\nContext (owns GPU device and queue)\n  \u2514\u2500\u2500 Recorder (accumulates draw calls \u2014 exposes SkCanvas)\n        \u2514\u2500\u2500 Recording (immutable command snapshot)\n              \u2514\u2500\u2500 Context.insertRecording() \u2192 submit() to GPU\n\u0060\u0060\u0060\n\n**SkCanvas is still the drawing API.** All existing drawing code (paths, images, text, shaders, effects) works identically. What changes is how you create the context and surface, and how commands get to the GPU.\n\n### Supported backends\n\n| Backend | Platforms | Notes |\n|---------|----------|-------|\n| **Metal** | macOS, iOS | Most mature. Production in Chrome. |\n| **Vulkan** | Android, Linux, Windows | Direct access, largest implementation. |\n| **Dawn** | Windows, Linux, WASM, all platforms | WebGPU abstraction \u2014 wraps D3D12, Vulkan, or Metal underneath. Chrome\u0027s primary path for Windows. |\n\nGraphite does **not** support OpenGL or Direct3D directly. Dawn provides D3D12 coverage on Windows and Vulkan coverage on Linux \u2014 making it the cross-platform solution for platforms without native Metal or Vulkan.\n\n### Ganesh deprecation\n\nGoogle is actively deprecating Ganesh:\n- Dawn support was **removed from Ganesh** in Skia m118 \u2014 Dawn is Graphite-only\n- OpenGL and Direct3D remain in Ganesh but have no Graphite equivalent\n- Ganesh will be maintained for a while for non-Chrome consumers, but active development has shifted to Graphite\n\n### What this means for SkiaSharp users\n\n**Nothing changes today** \u2014 SkiaSharp v4 continues to use Ganesh for all GPU rendering. Existing code will keep working.\n\nBut if you\u0027re starting new GPU-accelerated work or evaluating rendering architecture, Graphite is where Skia\u0027s future investment is going. Benefits you\u0027d get from Graphite adoption:\n\n- Better GPU throughput from deferred command batching\n- Elimination of shader compilation hitches via precompilation\n- Multi-threaded recording for complex scenes\n- Access to Dawn for modern D3D12/WebGPU on Windows and WASM\n\n### Considerations\n\n- [ ] Design C API shims for Graphite core types (Context, Recorder, Recording)\n- [ ] Decide Dawn strategy \u2014 Dawn requires additional build dependencies but is the only path for Windows/Linux GPU in a post-Ganesh world\n- [ ] Plan coexistence: Graphite and Ganesh can run side-by-side, allowing gradual migration\n- [ ] Evaluate platform view changes needed for Graphite context creation\n- [ ] Consider which backends to prioritize: Metal (most mature) \u2192 Vulkan (Android) \u2192 Dawn (Windows/WASM)",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "os/Linux",
+      "color": "fbca04"
+    },
+    {
+      "name": "os/macOS",
+      "color": "fbca04"
+    },
+    {
+      "name": "os/iOS",
+      "color": "fbca04"
+    },
+    {
+      "name": "os/Android",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "backend/Vulkan",
+      "color": "1acea7"
+    },
+    {
+      "name": "backend/Metal",
+      "color": "1acea7"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "os/WASM",
+      "color": "fbca04"
+    },
+    {
+      "name": "partner/unoplatform",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "cost/xl",
+      "color": "bfdadc"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "priority/3",
+      "color": "94a3b8"
+    }
+  ],
+  "assignees": [
+    {
+      "login": "ramezgerges",
+      "type": "User"
+    }
+  ],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-05-11T21:23:54",
+  "updatedAt": "2026-12-02T16:01:03",
+  "commentCount": 0,
+  "reactionCount": 6
+}

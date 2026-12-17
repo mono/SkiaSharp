@@ -1,0 +1,35 @@
+{
+  "number": 5793,
+  "type": "pr",
+  "state": "closed",
+  "title": "[4.155] Backport CVE-2026-126871 and CVE-2026-126882 Skia fixes",
+  "body": "## Description\n\nBrings the fixes for **CVE-2026-126871** and **CVE-2026-126882** to the 4.155 servicing line, so they ship in **4.155.2**. 4.156.1 already contains both, through #5687.\n\nBoth are Chrome-assigned Skia vulnerabilities, rated High by Chromium and fixed in Chrome 157.0.8103.78. Google cherry-picked the fixes to chrome/m156\u2013m158 but not m155, so they are backported manually in mono/skia#461:\n\n| CVE | Chromium bug | Upstream fix |\n|---|---|---|\n| [CVE-2026-126871](https://www.cve.org/CVERecord?id=CVE-2026-126871): out-of-bounds read | [574218401](https://issues.chromium.org/issues/574218401) | \u006098b65969e9\u0060 [graphite] Gracefully handle pathological number of clip draws |\n| [CVE-2026-126882](https://www.cve.org/CVERecord?id=CVE-2026-126882): cross-origin information leak | [578685706](https://issues.chromium.org/issues/578685706) | \u00603ecdbc38a9\u0060 [ganesh] Fix skew matrix multiply in EllipticalRRectOp and avoid self intersections |\n\nThis PR pins \u0060externals/skia\u0060 to the backport head \u006074a1a34d40\u0060 and updates the mono/skia hash in \u0060cgmanifest.json\u0060, following the earlier 4.155 sync (#5701). \u0060upstream_merge_commit\u0060 is unchanged, because no new chrome/m155 commit is merged; the fixes are cherry-picks from M156. Once mono/skia#461 is merged, the gitlink and manifest should be repinned to its merge commit, as was done in #5687 and #5711.\n\n**Related issues**\n\nRelated to #5687\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/461\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [x] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone. Public API, C API, bindings and package versions are unchanged.\n\n**Behavior**\n\n- **Graphite:** a draw whose clip stack cannot fit in a single draw pass is skipped with a warning, instead of overflowing the pass.\n- **Ganesh:** elliptical rounded rectangles under skew or anisotropic transforms are drawn with corrected geometry.\n\nThese are the same behaviors 4.156.1 already ships.\n\n## Testing\n\n- The native backport was reviewed against the M156 cherry-picks; see mono/skia#461 for the conflict resolution and the m155 API checks.\n- **Natives were not built locally** (no native toolchain is available on the authoring machine). This PR\u0027s CI builds them from the pinned commit on all platforms and runs the test suites.\n- No new SkiaSharp test is added. The upstream regression test for the Graphite fix (\u0060DeviceTestClipRenderStepLimits\u0060) is carried in the Skia backport. The vulnerabilities depend on GPU-backend internals and malicious inputs, which the managed suites cannot exercise directly.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated (no C API change, so there is nothing to regenerate)\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.155.2",
+  "createdAt": "2026-11-17T16:11:28",
+  "updatedAt": "2026-11-18T07:33:49",
+  "closedAt": "2026-11-17T17:25:40",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T17:25:40",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.155.x",
+  "headBranch": "dev/backport-4.155-cve-2026-126871-126882",
+  "additions": 2,
+  "deletions": 2,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

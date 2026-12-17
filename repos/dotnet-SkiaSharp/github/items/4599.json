@@ -1,0 +1,46 @@
+{
+  "number": 4599,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] Mac Catalyst: MTLDevice reports no MTLGPUFamily that Ganesh or Graphite accepts (Apple7\u002B, Mac2)",
+  "body": "### Description\n\nOn Mac Catalyst, Metal bring-up fails outright for both Ganesh and Graphite:\n\n\u0060\u0060\u0060\nSystem.InvalidOperationException : MTLDevice does not support any MTLGPUFamily that Ganesh needs (Apple7\u002B, Mac2).\nSystem.InvalidOperationException : MTLDevice does not support a Skia-Graphite MTLGPUFamily (Apple7\u002B, Mac2).\n\u0060\u0060\u0060\n\nThe device is created, but reports none of the GPU families Skia requires, so nothing renders.\n\n### Cause\n\nA Mac Catalyst app sees **iOS-style Metal GPU families**, never \u0060Mac2\u0060 \u2014 even when running on a Mac whose native macOS side would report \u0060Mac2\u0060. Combined with the virtualized driver on the x64 CI pool (which does not advertise \u0060Apple7\u002B\u0060 either), the device satisfies neither branch of the family probe.\n\nThis is distinct from the other two Metal problems: the device comes up and answers queries, it simply does not claim a family Skia will accept. There is no hang, and no shader compilation involved.\n\n### Expected Behavior\n\nMac Catalyst reports a GPU family Skia accepts, so \u0060ganesh-metal\u0060 and \u0060graphite-metal\u0060 can be required there rather than opted out.\n\n### Actual Behavior\n\nBoth are opted out on the Mac Catalyst leg:\n\n\u0060\u0060\u0060yaml\nenv:\n  SKIASHARP_TEST_SKIP_GPU: ganesh-metal,graphite-metal\n\u0060\u0060\u0060\n\n\u0060scripts/azure-templates-stages-test.yml\u0060, with the reason recorded inline.\n\nThere are committed \u0060ganesh-metal.maccatalyst\u0060 goldens (5 scenes) but **no** \u0060graphite-metal.maccatalyst\u0060 directory, so re-enabling will also need goldens harvested for Graphite.\n\n### Worth checking\n\nWhether the family probe is too strict for Catalyst specifically. The probe requires \u0060Apple7\u002B\u0060 or \u0060Mac2\u0060; a Catalyst app on Apple Silicon would report an \u0060Apple*\u0060 family that may well be sufficient in practice. If so, the fix could be a probe change rather than an infrastructure change \u2014 but it needs verifying on real hardware, since the x64 CI pool cannot distinguish \u0022Catalyst reports iOS families\u0022 from \u0022the virtualized driver reports nothing useful\u0022.\n\nAn Apple Silicon pool (see #4598) would answer that question and may resolve this at the same time.\n\n### Related\n\n- #4555 \u2014 iOS simulator cannot compile Graphite\u0027s gradient pipeline (different cause)\n- #4598 \u2014 macOS: virtualized Metal hangs the test host on shutdown (different cause)\n- #4591 \u2014 umbrella for re-enabling every GPU backend currently opted out\n- #4575 \u2014 made GPU backends required and declared this opt-out\n\n### Version of SkiaSharp\n\nNightly / CI.\n\n### IDE / Editor\n\nN/A \u2014 CI only (\u0060dnceng-public\u0060 \u2192 \u0060mono-SkiaSharp\u0060).\n\n### Platform / Operating System\n\nMac Catalyst\n\n### Platform / Operating System Version\n\nAzure DevOps hosted macOS agents, x64",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/macOS",
+      "color": "fbca04"
+    },
+    {
+      "name": "backend/Metal",
+      "color": "1acea7"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "area/Tests",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-30T20:19:43",
+  "updatedAt": "2026-11-19T04:22:03",
+  "commentCount": 0,
+  "reactionCount": 0
+}

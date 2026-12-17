@@ -1,0 +1,29 @@
+{
+  "number": 5920,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add focused CI progress dashboard to the ci-status skill",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060aca36ac7748bf39ca469d071e0d7d1a2cec8a465\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8.5/10 | \u2191 15/15 ci-status skill unit tests pass, including 5 new focused cases (target parsing, non-success counting, stale public PR runs, exact package-resource Tests match, Tests waiting state).\u003Cbr\u003E\u2191 Live runs resolved PR 5909, release/4.157.x, commit, internal build and historical public build 1704056; dashboards visually checked in a browser.\u003Cbr\u003E\u2193 Lookups use heuristics (scan of 100 recent runs) that can miss older runs; such runs show as missing, not substituted.\u003Cbr\u003E\u2193 Existing broad CI-health mode untouched but not re-exercised live. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nAdds a focused progress mode to the repo \u0060ci-status\u0060 skill so you can ask \u0060/ci-status 5909\u0060, \u0060/ci-status release/4.123.x\u0060, \u0060/ci-status commit:\u003Csha\u003E\u0060 or \u0060/ci-status build:\u003Cid|url\u003E\u0060 and get one compact dashboard for the three CI units: **Public** (dnceng-public/public 345), **Package / Build** (dnceng/internal 1642) and **Tests** (dnceng/internal 1630). It reuses the existing \u0060ci-status.py\u0060 auth/discovery helpers instead of adding a second CI system.\n\n- \u0060scripts/ci-progress.py\u0060 resolves the target and collects each unit\u0027s run and timeline, writing \u0060output/ai/ci-progress/\u003Cslug\u003E.json\u0060 and \u0060.html\u0060 plus a console summary. \u0060--watch N\u0060 re-collects until the runs complete.\n  - PR public runs are matched by \u0060pr.number\u0060 and flagged *not current head* when \u0060pr.sourceSha\u0060 differs.\n  - Tests are matched to the exact package run through the \u0060SkiaSharp\u0060 pipeline resource, not \u0022latest on branch\u0022. Tests shows **waiting** while that package is still running.\n  - Missing and lookup-error units stay explicit; historical public CI is never shown as current PR success. A note appears when pipeline 345 is disabled.\n- \u0060scripts/progress-viewer.html\u0060 is a compact one-screen layout:\n  - unit and stage rows use light background fills (green success, red failed, blue running, grey pending, amber warning, plus distinct canceled/skipped/unknown)\n  - stages sit in a responsive grid; failed and running stages open by default with wrapping job tiles and inline errors (including task-level error issues)\n  - a footnote states that percentages are not time estimates\n- \u0060SKILL.md\u0060 and \u0060evals.json\u0060 document the syntax and output.\n\nRead-only: it never queues CI, merges, or changes pipeline configuration.\n\n**Related issues**\n\nNone.\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone \u2014 agent skill tooling only; no public API or library behavior change.\n\n## Testing\n\n- \u0060python3 -m unittest discover -s .agents/skills/ci-status/scripts/tests -p \u0022test_*.py\u0022\u0060 \u2014 passed: 15 tests, OK.\n- Live runs of \u0060python3 .agents/skills/ci-status/scripts/ci-progress.py \u003Ctarget\u003E\u0060 (all read-only):\n  - \u00605909\u0060 \u2014 passed. Public: no run, 345 disabled. Package 3150117 running (66/67 jobs). Tests: waiting for the package.\n  - \u0060release/4.157.x\u0060 \u2014 passed. Public 1701202 failed and is flagged not current head. Package 3149553 succeeded. Tests 3149773 failed, with inline \u0060windows (Build)\u0060 error.\n  - \u0060build:1704056\u0060 \u2014 passed. Historical public run, succeeded 101/101; internal units not inferred.\n  - \u0060build:3150096\u0060 \u2014 passed; resolved to package 3149530.\n  - \u0060commit:449c197d4bf2\u0060 \u2014 passed.\n- Dashboards visually checked in a browser canvas.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-01T18:21:38",
+  "updatedAt": "2026-12-01T19:35:59",
+  "closedAt": "2026-12-01T19:28:12",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-01T19:28:12",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-ci-progress-dashboard",
+  "additions": 918,
+  "deletions": 1,
+  "changedFiles": 5,
+  "commits": 2,
+  "reviews": []
+}

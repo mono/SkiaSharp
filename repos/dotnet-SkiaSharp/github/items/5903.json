@@ -1,0 +1,29 @@
+{
+  "number": 5903,
+  "type": "pr",
+  "state": "closed",
+  "title": "Update brotli, expat, libpng and zlib",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u00603eed004580e2f013d775808ab162b122c61583bb\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8.5/10 | \u2191 macOS arm64 native build from source passed at skia \u006048fe7d4\u0060.\u003Cbr\u003E\u2191 Generated expat ninja confirms \u0060-fno-strict-aliasing\u0060 follows \u0060-fstrict-aliasing\u0060.\u003Cbr\u003E\u2191 Full test solution passed with 0 failures.\u003Cbr\u003E\u2191 Internal package build 3149528 passed all stages on the earlier head.\u003Cbr\u003E\u2193 The expat flag change has not been through the internal package build or other platforms. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nUpdates the bundled native dependencies to their latest available versions:\n\n| Dependency | Old | New |\n| --- | --- | --- |\n| brotli | 1.2.0 | 1.2.1 |\n| libexpat | 2.8.1 | 2.11.0 |\n| libpng | 1.6.58 | 1.6.59 |\n| zlib (Chromium fork) | 1.3.2.1-motley | 1.4 |\n\nThe skia PR updates \u0060DEPS\u0060 and adds the new expat sources (\u0060xcs.c\u0060 plus headers) to \u0060third_party/expat/BUILD.gn\u0060 and applies Skia\u0027s \u0060no_strict_aliasing\u0060 config to expat (upstream expat now requires \u0060-fno-strict-aliasing\u0060). This PR bumps the submodule and updates \u0060cgmanifest.json\u0060, including the \u0060mono/skia\u0060 commit reference. ANGLE pins its own zlib revision (still 1.3.2.1-motley), so it now has a separate ANGLE-only zlib registration instead of sharing Skia\u0027s entry.\n\n**Related issues**\n\nNone.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/479\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone.\n\n## Testing\n\n- \u0060dotnet cake --target=externals-macos --arch=arm64\u0060 \u2014 passed at skia \u006048fe7d4\u0060; expat recompiled with \u0060-fno-strict-aliasing\u0060 after \u0060-fstrict-aliasing\u0060 in the generated ninja \u0060cflags\u0060\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060 \u2014 passed (0 failures; SkiaSharp.Tests: 6706 passed, 25 skipped; GPU skips are policy-declared; Testing 69, Gallery 53, SingletonInit 1 passed; Vulkan 4 passed / 21 skipped; Direct3D 2 passed / 3 skipped)\n- Internal package build 3149528 (\u0060skiasharp-package\u0060) \u2014 passed on earlier head \u006029edcb1\u0060; not rerun for the expat flag change\n- Other platforms not built locally; covered by CI.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above) \u2014 dependency bump only; existing tests cover codec/XML/compression paths\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-30T19:40:36",
+  "updatedAt": "2026-12-02T19:42:49",
+  "closedAt": "2026-12-02T19:42:49",
+  "commentCount": 4,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-update-native-deps",
+  "additions": 36,
+  "deletions": 19,
+  "changedFiles": 2,
+  "commits": 3,
+  "reviews": []
+}

@@ -1,0 +1,22 @@
+{
+  "number": 6012,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] png optimized with pngcrush can not be decoded",
+  "body": "### Description\n\nThis issue is slightly related to the issue I created on dotnet/maui - https://github.com/dotnet/maui/issues/41760\n\nIn the repro below there are 2 branches. \u0060main\u0060 is a .NET 10 build, \u0060net11\u0060 is a .NET 11 build. In the .NET 11 build the image is compressed with pngcrush (at least I think it is pngcrush doing it) due to [OptimizePNGs now being true by default](https://learn.microsoft.com/en-us/dotnet/ios/building-apps/build-properties#optimizepngs) (although, something else may be going on as enabling OptimizePNGs in the .NET 10 build does not cause the issue...)\n\nWhen a png has gone through this processed it can\u0027t be decoded by SkiaSharp. It can be decoded by the OS (\u0060Image\u0060 tag in MAUI), and when you look at the app bundle it can be opened in macOS.\n\nThis is from my other issue, explains what the app is doing.\n\n\u003E The app launches and it will draw 4 images. 2 have orange backgrounds, 2 have red backgrounds. One is from \u0060Assets/Raw/\u0060 and the other is from \u0060Assets/Images/\u0060. The first of the two backgrounds is a standard \u0060Image\u0060 element and the second is a \u0060SkiaSharp\u0060 drawn layer. I tested both \u0060SKGLView\u0060 and \u0060SKCanvasView\u0060 to see if the issue I was having was GPU/CPU related but I found it to be irrelevant. This can be toggled by changing \u0060#define USE_GPU\u0060. This image also displays how many bytes the image is.\n\n\n### Code\n\nReproduction repo: https://github.com/beeradmoore/MauiiOSSkiaSharpPngTest\n\n### Expected Behavior\n\nImage shows\n\n### Actual Behavior\n\nImage does not show. I think decoding is failing. Checking codec with \n\n\u0060\u0060\u0060\nusing (var codec = SKCodec.Create(buffer))\n{\n    Console.WriteLine(codec is null\n        ? \u0022Could not create codec\u0022\n        : $\u0022Decode result: {codec.GetPixels(out _)}\u0022);\n}\n\u0060\u0060\u0060\n\nresults in \u0060Decode result: IncompleteInput\u0060\n\n### Version of SkiaSharp\n\n4.159.0 (Current)\n\n### Last Known Good Version of SkiaSharp\n\nOther (Please indicate in the description)\n\n### IDE / Editor\n\nOther (Please indicate in the description)\n\n### Platform / Operating System\n\niOS\n\n### Platform / Operating System Version\n\nCompiled from macOS 27.2.1. \nTested on iOS 27.2 (both simulator and emulator)\n\n### Devices\n\niPhone 17e 27.2 simulator\niPhone Duo 27.2.1\n\n### Relevant Screenshots\n\n\u003Cimg width=\u00221170\u0022 height=\u00222532\u0022 alt=\u0022Screenshot iPhone 17e 12-12-2026 at 7 29 54\u202Fam\u0022 src=\u0022https://github.com/user-attachments/assets/4cb581d2-246e-4f12-9a12-c1e9ed1ce612\u0022 /\u003E\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\n\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "beeradmoore",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-13T21:10:51",
+  "updatedAt": "2026-12-13T21:10:51",
+  "commentCount": 0,
+  "reactionCount": 0
+}

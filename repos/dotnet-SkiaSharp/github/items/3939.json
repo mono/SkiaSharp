@@ -1,0 +1,43 @@
+{
+  "number": 3939,
+  "type": "issue",
+  "state": "open",
+  "title": "[api] Add SKCodec.IsAnimated property",
+  "body": "Part of #3680\n\n**Review for v4 inclusion** \u2014 evaluate against time constraints and value. This wraps an existing Skia C\u002B\u002B method that disambiguates a currently confusing API.\n\n## Summary\n\nExpose \u0060SkCodec::isAnimated()\u0060 (added in Skia m135) which returns a tri-state result: Yes, No, or Unknown. Currently \u0060SKCodec.RepetitionCount == 0\u0060 is ambiguous \u2014 it could mean \u0022not animated\u0022 or \u0022unknown\u0022 (e.g. partial GIF data).\n\n## What exists today\n\n| Layer | Status |\n|-------|--------|\n| C\u002B\u002B | \u2705 \u0060SkCodec::isAnimated()\u0060 returns \u0060enum {kYes, kNo, kUnknown}\u0060 |\n| C API | \u274C No \u0060sk_codec_is_animated\u0060 |\n| C# | \u274C Not exposed. Users rely on \u0060RepetitionCount\u0060 which is ambiguous. |\n\n## Proposed changes\n\n- Add \u0060SKCodecAnimationStatus\u0060 enum (\u0060Yes\u0060, \u0060No\u0060, \u0060Unknown\u0060)\n- Add \u0060sk_codec_is_animated()\u0060 to C API shim (~3 lines)\n- Regenerate bindings\n- Add \u0060SKCodec.IsAnimated\u0060 property returning the enum (~5 lines)\n- Tests with animated GIF/WebP and static images (~30 lines)\n\n## Estimated effort\n\n~2 hours, ~45 lines total.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "cost/xs",
+      "color": "bfdadc"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "priority/2",
+      "color": "eab308"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-05-10T13:11:30",
+  "updatedAt": "2026-12-02T16:01:08",
+  "commentCount": 0,
+  "reactionCount": 0
+}

@@ -1,0 +1,47 @@
+{
+  "number": 4130,
+  "type": "issue",
+  "state": "open",
+  "title": "SkiaSharp controls deadlock / freezing iOS app in MAUI .NET 10",
+  "body": "Using .NET 10 MAUI with target set to iOS 26, my apps deadlock freeze as soon as they should render a SkiaSharp control. Usually my app is using Mapsui but even a simple SKCanvasView deadlocks here. \n\nThings I tested so far: \n\n1. Setting UIDesignRequiresCompatibility to TRUE prevents this problem. \n2. This is exclusive to iOS 26 (probably iOS 27 later on as well). Works on iOS 18 and Android just fine. \n3. Not going to the site with the SkiaSharp component prevents the freeze. \n4. Using different versions of Mapsui 5.x.x and the SkiaSharp version that comes with it. \n5. Tested different versions of .NET 10 compatible MAUI versions. \n6. When my first page of the AppShell after data loading is not one with a SkiaSharp component, everything works until I navigate through the FlyoutMenu to a page with the SkiaSharp component (in that case the freeze is just later). \n\nIn my apps, I usually have to load a bunch of data so I have a LoadingPage before the actual AppShell is loaded. This data loading is done async with the AppShell generation on replacing the root page is done on the MainThread e.g. \u0060currentApp.Windows[0].Page = appShell; \u0060\n\nHowever, as soon as the app tries to render the SkiaSharp control, the app deadlock freezes. \n\nI have a reference to SkiaSharp.Extended.UI.Maui 3.0.0 in my project and if it\u0027s displayed correctly by Rider, then Mapsui brings 3.119.2 with it. ",
+  "author": {
+    "login": "Sebastian1989101",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/iOS",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp.Views.Maui",
+      "color": "0052cc"
+    },
+    {
+      "name": "partner/maui",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-06-09T17:24:44",
+  "updatedAt": "2026-12-04T04:21:36",
+  "commentCount": 0,
+  "reactionCount": 0
+}

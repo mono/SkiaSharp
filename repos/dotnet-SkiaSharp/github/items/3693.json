@@ -1,0 +1,36 @@
+{
+  "number": 3693,
+  "type": "issue",
+  "state": "closed",
+  "title": "[Android] SIGSEGV in sk_typeface_ref_default on Android API 36 (Android 16)",
+  "body": "## Summary\n\nSkiaSharp crashes with a \u0060SIGSEGV\u0060 (signal 11) during app startup on Android API 36 (Android 16). The crash occurs in \u0060sk_typeface_ref_default\u0060 when \u0060SKObject\u0060 static initialization calls through to the native default typeface/font-manager path. This blocks all Android test execution on API 36.\n\n## Crash Signature\n\n\u0060\u0060\u0060\nFatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x8\n    #01 pc 00000000003654ec  libSkiaSharp.so (sk_typeface_ref_default\u002B44)\n\u0060\u0060\u0060\n\n- **Signal:** 11 (SIGSEGV)\n- **Code:** SEGV_MAPERR (invalid memory access)\n- **Fault address:** \u00600x8\u0060 (null pointer  offset 8 from a null struct pointer)dereference \n- **Thread:** \u0060.NET TP Worker\u0060 (background thread pool worker during MAUI/SkiaSharp initialization)\n\n## Affected Platforms\n\n| Platform | Arch | API | Result |\n|----------|------|-----|--------|\n| Android emulator (CI) | x86_64 |  SIGSEGV |36 | \n| Android emulator (local) | arm64-v8a |  SIGSEGV |36 | \n| Android emulator (CI, previous) | x86_64 | 33 Works | | \n| All non Works |- | Android  | platforms | \n\n## Root Cause Analysis\n\n### Native call chain\n\n\u0060\u0060\u0060\nC#: SKObject..cctor()\n SKTypeface.EnsureStaticInstanceAreInitialized()\n SKTypeface..cctor()\n SkiaApi.sk_typeface_ref_default()\n\nNative: sk_typeface_ref_default()                    // sk_typeface.cpp:53\n sk_get_default_typeface()                        // sk_default_fontmgr.h:23\n sk_get_default_fontmgr()-\u003ElegacyMakeTypeface(\u0022\u0022, SkFontStyle::Normal())\n SkFontMgr_New_Android(nullptr)               // sk_default_fontmgr.cpp:36\n\u0060\u0060\u0060\n\n### What goes wrong\n\n1. \u0060sk_get_default_fontmgr()\u0060 creates an Android font manager via \u0060SkFontMgr_New_Android( this succeeds.nullptr)\u0060 \n2. \u0060legacyMakeTypeface(\u0022\u0022, SkFontStyle::Normal())\u0060 is called on the Android font  on API 36, this returns a **null** \u0060sk_sp\u003CSkTypeface\u003E\u0060.manager \n3. Back in \u0060sk_typeface_ref_default()\u0060, the code does:\n   \u0060\u0060\u0060cpp\n   static sk_sp\u003CSkTypeface\u003E defaultTf = sk_get_default_typeface();\n   defaultTf-\u003E CRASH: defaultTf is nullref();  // \n   return ToTypeface(defaultTf.get());\n   \u0060\u0060\u0060\n4. The unconditional \u0060-\u003Eref()\u0060 dereferences the null pointer, causing the SIGSEGV at fault address \u00600x8\u0060 (the ref-count field offset).\n\n### Why API 36?\n\nAndroid 16 (API 36) likely changed font system behavior such that \u0060legacyMakeTypeface(\u0022\u0022, Normal)\u0060 no longer returns a fallback typeface when given an empty family name. This worked on API 33 and earlier.\n\n## Reproduction\n\n### Local (ARM64 emulator on macOS)\n\n\u0060\u0060\u0060bash\n# Requires: API 36 emulator image, SkiaSharp repo with matching native/managed versions\ndotnet cake --target=tests-android --configuration=Release   --device=android-emulator-64 --deviceVersion=36 --skipExternals=\u0022all\u0022\n\u0060\u0060\u0060\n\n**XHarness exit code:** \u006080 (APP_CRASH)\u0060\n\n### CI\n\n- **Build 156765** (x86_64): SIGSEGV in \u0060sk_typeface_ref_default\u002B97\u0060\n- **Build 156767** (x86_64, with lazy-init workaround): APP_CRASH exit code 80\n- Pipeline: SkiaSharp (Public), job: Android (Linux), PR #3676\n\n## Potential Fixes\n\n1. **Null guard in \u0060sk_typeface_ref_ check if \u0060defaultTf\u0060 is null before calling \u0060-\u003Eref()\u0060, return nullptr instead of crashing:default\u0060** \n   \u0060\u0060\u0060cpp\n   sk_typeface_t* sk_typeface_ref_default(void) {\n       static sk_sp\u003CSkTypeface\u003E defaultTf = sk_get_default_typeface();\n       defaultTf-\u003Eref();\n       return ToTypeface(defaultTf.get());\n   }\n   \u0060\u0060\u0060\n   Plus corresponding null handling in the C# SKTypeface static constructor.\n\n2. **Investigate \u0060legacyMakeTypeface\u0060 on API  determine why \u0060SkFontMgr_New_Android(nullptr)-\u003ElegacyMakeTypeface(\u0022\u0022, Normal)\u0060 returns null. The Android font manager may need a non-empty family name or a different API path on API 36.36** \n\n3. ** add the null guard as a defensive fix, and separately investigate the upstream Android font manager behavior.Both** \n\n## Related\n\n- PR # Android CI improvements (disk space, emulator hardening)3676 \n- Known issue # Android DEVICE_NOT_FOUND CI failures (resolved by disk space fix in #3676)3610 ",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Android",
+      "color": "fbca04"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "status/blocker",
+      "color": "B8EC4A"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.147.0-preview.1",
+  "createdAt": "2026-04-16T15:09:31",
+  "updatedAt": "2026-12-15T15:38:55",
+  "closedAt": "2026-04-25T19:30:19",
+  "commentCount": 1,
+  "reactionCount": 0
+}

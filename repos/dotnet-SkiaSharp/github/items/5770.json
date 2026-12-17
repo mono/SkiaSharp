@@ -1,0 +1,39 @@
+{
+  "number": 5770,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m157 bug fixes",
+  "body": "## Description\n\nAutomated upstream bug-fix sync for m157. Targeting release branch \u0060release/4.157.x\u0060 (mono/skia \u0060release/4.157.x\u0060).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/459\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n- Advance \u0060externals/skia\u0060 from \u00604c6bb29f2d638cbc60528c84e54f6a777a474a07\u0060 to the exact tested merge \u006074062f5aac6764114a2eaefd5078f40bc1fb4a07\u0060.\n- Update \u0060cgmanifest.json\u0060 to record the new mono/skia commit and upstream \u0060chrome/m157\u0060 commit \u0060aa9f1d23fa91f2557922e6d527d2378f0838adc1\u0060.\n- Keep all release-line package, assembly, native ABI, and milestone versions unchanged for this same-milestone bug-fix sync.\n- Binding regeneration reported no generated changes and no new native functions; no managed wrapper or managed test source changes were required.\n\n## Testing\n\n- Binding regeneration passed across all maintained generator configurations.\n- Managed build passed (\u0060managed-build-exit-code.txt\u0060: \u00600\u0060).\n- Full unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed (\u0060test-exit-code.txt\u0060: \u00600\u0060):\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6520 passed, 33 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skipped, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skipped, 0 failed.\n- Every backend required by Linux \u0060GpuPolicy\u0060 initialized and executed; no required backend was skipped.\n\n## Human review\n\n- Confirm the parent PR remains paired with the mono/skia merge and is repinned to the final base-branch commit after the native PR is merged.\n- Linux x64 was built and tested. Windows, macOS, Android, iOS/tvOS/Mac Catalyst, Tizen, Linux arm64, and WASM were not executed in this agent job.\n- The independent dependency review initially requested per-entry expansion; \u0060skia-validation-followup.md\u0060 records the resolution, and the final report lists all 41 preserved fork differences individually.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [x] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-11-16T19:54:05Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.157.0",
+  "createdAt": "2026-11-16T19:54:17",
+  "updatedAt": "2026-11-18T07:39:14",
+  "closedAt": "2026-11-17T02:05:23",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T02:05:23",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.157.x",
+  "headBranch": "skia-sync/release-4.157.x",
+  "additions": 3,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 3,
+  "reviews": []
+}

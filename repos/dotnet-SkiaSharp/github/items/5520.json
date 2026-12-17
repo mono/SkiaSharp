@@ -1,0 +1,43 @@
+{
+  "number": 5520,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] Security: update bundled native dependencies (libpng, libjpeg-turbo, zlib) flagged by Black Duck scan",
+  "body": "### Description\n\n## Summary\n\nA Black Duck security scan of a product that consumes the SkiaSharp native binaries (\u0060libSkiaSharp.so\u0060 / \u0060libSkiaSharp.dll\u0060) flagged vulnerabilities in the third-party libraries bundled into them. Could you please review these and update the bundled dependencies where a fixed version exists, or confirm whether the affected code is present or reachable in the SkiaSharp build?\n\nThe same findings apply to every native binary listed under \u0022Affected binaries\u0022 below.\n\n## Findings\n\n| # | Advisory | Component | Version in SkiaSharp | Scanner severity (score) | Our assessed risk | Recommended version |\n|---|----------|-----------|----------------------|--------------------------|-------------------|---------------------|\n| 1 | BDSA-2026-30445 (CVE-2026-75466) | libjpeg-turbo | 3.1.4 | MEDIUM (5.7) | HIGH | 3.2.1 |\n| 2 | BDSA-2026-3561 (CVE-2026-3713) | libpng | 1.6.58 | MEDIUM (6.4) | HIGH | 1.6.59 |\n| 3 | BDSA-2026-36908 | libpng | 1.6.58 | MEDIUM (4.6) | LOW | 1.6.59 (to be confirmed) |\n| 4 | BDSA-2026-31532 (CVE-2026-85091) | zlib | 1.3.2 | HIGH (8.2) | CRITICAL | None (1.3.2 is already the latest) |\n\n### 1. libjpeg-turbo 3.1.4 \u2013 BDSA-2026-30445 (CVE-2026-75466)\n- **Issue:** Integer division-by-zero from improper handling of \u0060cinfo-\u003Ein_color_space\u0060 in \u0060start_input_png\u0060 when processing a valid indexed-color PNG with a non-gray palette. A crafted file can trigger \u0060SIGFPE\u0060, causing a denial of service.\n- **CWE:** CWE-369, CWE-20, CWE-704\n- **Functions to check:** \u0060alloc_sarray\u0060, \u0060alloc_barray\u0060, \u0060JCS_UNKNOWN\u0060, \u0060start_input_png\u0060\n- **Reference:** https://github.com/libjpeg-turbo/libjpeg-turbo/issues/911\n- **Request:** Update to libjpeg-turbo **3.2.1**.\n\n### 2. libpng 1.6.58 \u2013 BDSA-2026-3561 (CVE-2026-3713)\n- **Issue:** Heap-based buffer overflow from improper handling of \u0060width\u0060 and \u0060height\u0060 in \u0060do_pnm2png\u0060 (\u0060pnm2png\u0060 component). It could lead to memory corruption, crashes or potentially arbitrary code execution.\n- **CWE:** CWE-122\n- **Function to check:** \u0060pnm2png\u0060\n- **Reference:** https://github.com/pnggroup/libpng/issues/794\n- **Request:** Update to libpng **1.6.59**.\n\n### 3. libpng 1.6.58 \u2013 BDSA-2026-36908\n- **Issue:** Use-after-free in \u0060pngrutil.c\u0060 that a crafted PNG can trigger for a denial of service. Per the vendor, only applications using the sequential read API that call \u0060png_read_end\u0060 before \u0060png_read_update_info\u0060, \u0060png_start_read_image\u0060, \u0060png_read_row\u0060, \u0060png_read_rows\u0060 or \u0060png_read_image\u0060 are affected. Applications using \u0060png_read_png\u0060, the simplified API (\u0060png_image_*\u0060) or the progressive reader (\u0060png_process_data\u0060) are not affected.\n- **CWE:** CWE-416\n- **Functions to check:** \u0060png_inflate_claim\u0060, \u0060png_read_end\u0060\n- **Reference:** https://github.com/pnggroup/libpng/security/advisories/GHSA-qvg3-h654-xq3j\n- **Request:** Please confirm whether SkiaSharp\u0027s libpng usage follows the affected call pattern. If it does not, this can likely be closed as not exploitable. Otherwise, please update libpng.\n\n### 4. zlib 1.3.2 \u2013 BDSA-2026-31532 (CVE-2026-85091)\n- **Issue:** Out-of-bounds write / heap buffer overflow via \u0060gz_vacate\u0060. A remote unauthenticated attacker could cause a denial of service, with potentially greater confidentiality, integrity or availability impact.\n- **CWE:** CWE-787\n- **Function to check:** \u0060gz_vacate\u0060\n- **Reference:** https://www.vulncheck.com/advisories/zlib-1.3.1.2-through-1.3.2-heap-buffer-overflow-via-gz-vacate\n- **Request:** zlib 1.3.2 is already the latest release, so there is no version to upgrade to. Please confirm whether the affected function (\u0060gz_vacate\u0060, part of the gz* file API) is present in the zlib build linked into SkiaSharp. If it is not (for example, it is compiled out), please say so and we can document it as not affected.\n\n## Affected binaries\n\nAll four findings were detected in each of the following:\n\n\u0060\u0060\u0060\nCore/arm/libSkiaSharp.so\nCore/arm64/libSkiaSharp.dll\nCore/arm64/libSkiaSharp.so\nCore/bionic-arm64/libSkiaSharp.so\nCore/bionic-x64/libSkiaSharp.so\nCore/loongarch64/libSkiaSharp.so\nCore/musl-arm/libSkiaSharp.so\nCore/musl-arm64/libSkiaSharp.so\nCore/musl-loongarch64/libSkiaSharp.so\nCore/musl-riscv64/libSkiaSharp.so\nCore/musl-x64/libSkiaSharp.so\nCore/riscv64/libSkiaSharp.so\nCore/x64/libSkiaSharp.dll\nCore/x64/libSkiaSharp.so\nCore/x86/libSkiaSharp.dll\nCore/x86/libSkiaSharp.so\n\u0060\u0060\u0060\n\n## Requested actions\n\n1. Bump libjpeg-turbo to 3.2.1 and libpng to 1.6.59 in the next SkiaSharp native build.\n2. Confirm whether the affected code paths (\u0060gz_vacate\u0060 in zlib, the \u0060png_read_end\u0060 ordering in libpng) are present or reachable in the shipped binaries.\n3. Let us know which release will carry the updated native dependencies.\n\n## Environment\n\n- Scan tool: Black Duck (scan dated 2026-10-29)\n- Scanned package: 4.153.2 (consumes SkiaSharp native binaries as direct dependency binaries)\n- Match type: Binary / Direct Dependency Binary\n\nThanks for your help.\n\n### Code\n\nThe best way to share code for larger projects is a link to a GitHub repository: https://github.com/user/repo/tree/bug-123\n\nBut, you can also share a short block of code here:\n\u0060\u0060\u0060cs\n// some C# code here\n\u0060\u0060\u0060\nYou can also share some XAML:\n\u0060\u0060\u0060xaml\n\u003C!-- xaml code here --\u003E\n\u0060\u0060\u0060\n\n\n### Expected Behavior\n\nBlack Duck finds no vulnerabilities\n\n### Actual Behavior\n\nBlack Duck finds indicated vulnerabilities\n\n### Version of SkiaSharp\n\n4.153.2 (Previous)\n\n### Last Known Good Version of SkiaSharp\n\nOther (Please indicate in the description)\n\n### IDE / Editor\n\nOther (Please indicate in the description)\n\n### Platform / Operating System\n\nAll\n\n### Platform / Operating System Version\n\nWindows Server 2022/2026\nLinux Alpine\n\n### Devices\n\n_No response_\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\n\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "jpswart-gh",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "area/libSkiaSharp.native",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [
+    {
+      "login": "mattleibow",
+      "type": "User"
+    },
+    {
+      "login": "Copilot",
+      "type": "Bot"
+    }
+  ],
+  "createdAt": "2026-10-30T12:49:29",
+  "updatedAt": "2026-12-15T04:26:07",
+  "commentCount": 0,
+  "reactionCount": 1
+}

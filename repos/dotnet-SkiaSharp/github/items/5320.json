@@ -1,0 +1,46 @@
+{
+  "number": 5320,
+  "type": "pr",
+  "state": "closed",
+  "title": "Update MAUI \u0060SKGLView\u0060 to use a compiled binding for \u0060ProxyWindowProperty\u0060",
+  "body": "The string-based \u0060Binding\u0060 constructor is not trim-safe, as it is marked with \u0060RequiresUnreferencedCodeAttribute\u0060. Instead, a compiled binding using \u0060BindingBase.Create\u0060 should be used.\n\n## Description\n\nThe string-based \u0060Binding\u0060 constructor is not trim-safe, as it is marked with \u0060RequiresUnreferencedCodeAttribute\u0060. This replaces the binding in the MAUI \u0060SKGLView\u0060 constructor with a [compiled binding](https://learn.microsoft.com/en-us/dotnet/maui/fundamentals/data-binding/compiled-bindings) using \u0060BindingBase.Create\u0060 (added in .NET MAUI 9), making the class trim-safe. Compiled bindings are also technically resolved faster, although the impact is insignificant in this case.\n\nThis requires that \u0060DisableMauiAnalyzers\u0060 is not enabled in the csproj settings, which already seems to be the case. There is also a way to check that at runtime if necessary.\n\n**Related issues**\n\nFixes #5319\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [X] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone.\n\n## Testing\n\nThe \u0060SkiaSharp.Views.Maui.Controls.SKGLView\u0060 class was copied into an existing .NET 11 MAUI project using \u0060SKGLView\u0060 and modified to include this change. No change in behavior was observed.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above)\n- [X] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n  - No changes to public API\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n  - No native changes\n",
+  "author": {
+    "login": "bhall-ctre",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.2",
+  "createdAt": "2026-10-09T18:19:57",
+  "updatedAt": "2026-11-27T16:42:45",
+  "closedAt": "2026-11-25T15:42:02",
+  "commentCount": 6,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-25T15:42:02",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "patch-1",
+  "additions": 1,
+  "deletions": 1,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-10-10T07:05:05"
+    },
+    {
+      "author": "mattleibow",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-06T12:44:41"
+    }
+  ]
+}

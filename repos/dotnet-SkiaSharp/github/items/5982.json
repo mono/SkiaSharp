@@ -1,0 +1,39 @@
+{
+  "number": 5982,
+  "type": "pr",
+  "state": "open",
+  "title": "Update gircore",
+  "body": "\u003C!--\nThanks for contributing to SkiaSharp!\n\n\u2022 Target the \u0060main\u0060 branch \u2014 maintainers backport to release branches.\n\u2022 Adding or changing API? See documentation/dev/adding-apis.md and documentation/dev/api-design.md.\n\u2022 Just fill in the Description \u2014 the other sections have sensible defaults. Each\n  section\u0027s comment holds a copy-paste block; drop it in only when you have something.\n--\u003E\n\n## Description\n\nThis PR updates the GTK4 View to GirCore 0.8.1 to keep up with upstream changes.\n\nThis GirCore version introduces a new way to create custom GObject based subclasses which allow a deeper integration which the GObject type system: It allows to reference a custom subclass (like \u0060CpuPage\u0060) inside a UI file. In this case the GObject type system is creating the dotnet instance automatically and executing any user defined C# code. This is not possible in 0.7.0.\n\nThis PR is only providing the minimal changes to use only non deprecated GirCore APIs. It is split into two commits. The first one is applying the actual changes. The second one is updating the sample.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [x] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\nConstructors starting with GirCore 0.8.0 should not be used for subclasses as the ownership of instance creation for GObjects must be on the native C side to allow deep integration with the GObject type system. Thus those constructors got marked as obsolete in \u0060SKDrawingArea\u0060 and \u0060SKGLArea\u0060. The original constructors in GirCore are marked as obsolete, too. They are subject to removal with GirCore version 1.0.\n\nNew static factory methods got added as an alternative way to create \u0060SKDrawingArea\u0060 and \u0060SKGLArea\u0060  instances.\n\nAdditionally the sample code got updated to use the new GirCore mechanic and avoid usage of obsolete APIs.\n\n\u003C!--\nScope: your PUBLIC API surface and any observable BEHAVIOR \u2014 NOT a file-by-file\nlist. The diff already shows which files changed; the \u0022what \u0026 why\u0022 narrative\nbelongs in Description above. A CI-only or refactor PR that changes neither can\njust leave \u0022None.\u0022 (a short qualifier is fine, e.g.\n\u0022None \u2014 CI-only, no public API or behavior change.\u0022).\n\nOtherwise copy the parts that apply over \u0022None.\u0022 and delete the rest:\n\n**Public API**\n\nSTRICT stable ABI \u2014 additive only: no removals, no signature or return-type\nchanges; deprecate with [Obsolete] rather than removing. List the exact signatures:\n\n\u0060\u0060\u0060csharp\n// added\npublic bool SKPath.TryGetTightBounds(out SKRect bounds);\n\n// deprecated (kept for compatibility)\n[Obsolete(\u0022Use TryGetTightBounds instead.\u0022)]\npublic SKRect SKPath.GetTightBounds();\n\u0060\u0060\u0060\n\n**Behavior**\n\nWhat an app would notice after upgrading \u2014 rendering output, defaults, thrown\nexceptions, threading, or memory ownership \u2014 and the impact. Keep it to a line or two.\n--\u003E\n\n## Testing\n\u003C!--\nHow did you verify this? Add or update tests where relevant, and note which\nbackends/platforms you ran on (CPU, GPU/Metal/Vulkan/ANGLE, Windows/macOS/Linux/\nAndroid/iOS/tvOS/Tizen/WASM) and anything you could NOT test.\n\nRendering change? Mention golden-image updates (tests/Goldens/) and copy\nthis in to show the difference:\n\n\u003Cdetails\u003E\n\u003Csummary\u003EScreenshots (before / after)\u003C/summary\u003E\n\n| Before | After |\n| --- | --- |\n|  |  |\n\n\u003C/details\u003E\n--\u003E\n\nI confirmed the behaviour of the original code a little unconventionally as I could not build the whole skiasharp project but used the newly released packages 4.159.0 and a custom nuget config as a base. (I only have a linux system at my disposal and could not install the android workload.)\n\nAfterwards I updated GirCore to 0.8.1 and tested the sample again.\n\nYou can check this test setup in my backup branch: https://github.com/badcel/SkiaSharp/tree/update-gircore-backup\n\nI did not add any tests as it\u0027s only a nuget update.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "badcel",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-04T19:41:58",
+  "updatedAt": "2026-12-08T20:50:04",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "update-gircore",
+  "additions": 91,
+  "deletions": 34,
+  "changedFiles": 9,
+  "commits": 2,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-08T20:38:36"
+    }
+  ]
+}

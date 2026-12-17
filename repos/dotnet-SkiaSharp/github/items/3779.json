@@ -1,0 +1,30 @@
+{
+  "number": 3779,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add SKMesh API for custom vertex mesh drawing with SkSL shaders",
+  "body": "Fixes #3777\n\n## Summary\n\nAdds the \u0060SKMesh\u0060 API to SkiaSharp, wrapping Skia\u0027s \u0060SkMesh\u0060 for custom vertex mesh drawing with SkSL shaders. This is a major new rendering capability that enables particle systems, deformable geometry, custom terrain rendering, and advanced visual effects.\n\n## New API surface\n\n| Type | Description |\n|------|-------------|\n| \u0060SKMeshSpecification\u0060 | Defines vertex attributes, varyings, stride, and SkSL vertex/fragment programs |\n| \u0060SKMesh\u0060 | A drawable mesh from spec \u002B vertex/index buffers \u002B optional uniforms |\n| \u0060SKMeshVertexBuffer\u0060 / \u0060SKMeshIndexBuffer\u0060 | CPU-backed buffer types |\n| \u0060SKCanvas.DrawMesh()\u0060 | Draws the mesh (with optional \u0060SKBlender\u0060) |\n| \u0060SKMeshMode\u0060 | Triangles, TriangleStrip |\n| \u0060SKMeshSpecificationAttributeType\u0060 / \u0060SKMeshSpecificationVaryingType\u0060 | Vertex data types |\n\n## Architecture\n\n\u0060\u0060\u0060\nC# (SKMesh.cs) \u2192 P/Invoke \u2192 C API (sk_mesh.h/cpp) \u2192 C\u002B\u002B (SkMesh.h)\n\u0060\u0060\u0060\n\n- **SKMeshSpecification**: \u0060ISKNonVirtualReferenceCounted\u0060 (wraps \u0060SkNVRefCnt\u0060)\n- **SKMesh**: Owned/heap-allocated, \u0060DisposeNative\u0060 calls \u0060sk_mesh_delete\u0060\n- **Buffers**: \u0060ISKReferenceCounted\u0060 (wraps \u0060SkRefCnt\u0060, uses generic \u0060sk_refcnt_safe_unref\u0060)\n\n## Changes\n\n### Skia submodule (companion PR: mono/skia#203)\n- \u0060include/c/sk_mesh.h\u0060 \u2014 15 C API function declarations\n- \u0060src/c/sk_mesh.cpp\u0060 \u2014 implementations\n- \u0060include/c/sk_types.h\u0060 \u2014 opaque types, 3 enums, 2 structs\n- \u0060sk_canvas.h/cpp\u0060 \u2014 \u0060sk_canvas_draw_mesh\u0060\n- \u0060sk_types_priv.h\u0060 \u2014 DEF_CLASS_MAP \u002B As/To helpers for nested buffer types\n- \u0060SkiaKeeper.c\u0060 \u2014 symbol retention for Xcode linking\n- \u0060gn/core.gni\u0060 \u2014 build entries\n\n### SkiaSharp\n- \u0060binding/SkiaSharp/SKMeshSpecification.cs\u0060 \u2014 spec wrapper with \u0060Make()\u0060 factories\n- \u0060binding/SkiaSharp/SKMesh.cs\u0060 \u2014 mesh wrapper with \u0060Make()\u0060 and \u0060MakeIndexed()\u0060 factories\n- \u0060binding/SkiaSharp/SKMeshVertexBuffer.cs\u0060 / \u0060SKMeshIndexBuffer.cs\u0060 \u2014 buffer wrappers\n- \u0060binding/SkiaSharp/SKCanvas.cs\u0060 \u2014 \u0060DrawMesh()\u0060 overloads\n- \u0060binding/libSkiaSharp.json\u0060 \u2014 type mappings\n- \u0060tests/Tests/SkiaSharp/SKMeshTest.cs\u0060 \u2014 18 tests\n- \u0060samples/Gallery/Shared/Samples/MeshSample.cs\u0060 \u2014 gallery sample with 4 visual modes\n\n## Tests\n\n18 tests covering specification creation, buffer creation, mesh creation (indexed and non-indexed), drawing, validation, error handling, and triangle strip mode. All pass on macOS arm64.\n\n## Known issues\n\n- [ ] **WASM**: \u0060SKMeshSpecification.Make()\u0060 exhausts the WASM heap during SkSL mesh shader compilation. The mesh API works correctly on all native platforms. This appears to be the Skia SkSL compiler\u0027s memory usage exceeding what the WASM GC can handle. The gallery sample currently crashes on Blazor WASM \u2014 needs investigation into whether initial heap size or GC tuning can resolve this.\n- [ ] **Gallery sample on WASM**: The 4 visual modes (Ripple Pond, Silk Fabric, Terrain Map, Aurora Borealis) work on native but the WASM gallery shows a GC OOM. May need a SKVertices-based fallback for WASM until the SkSL compiler memory issue is resolved.\n- [ ] **P/Invoke parameter mapping**: Struct pointer parameters (\u0060SKMeshSpecificationAttributeNative*\u0060) had to be mapped to \u0060IntPtr\u0060 in \u0060libSkiaSharp.json\u0060 for WASM interpreter compatibility. This is a workaround for a mono WASM interpreter limitation with complex P/Invoke signatures.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "milestone": "4.158.0-rc.1",
+  "createdAt": "2026-04-28T03:13:34",
+  "updatedAt": "2026-11-17T21:03:21",
+  "closedAt": "2026-11-17T21:03:21",
+  "commentCount": 4,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "main",
+  "headBranch": "mattleibow/dev-skmesh-api",
+  "additions": 2339,
+  "deletions": 1,
+  "changedFiles": 15,
+  "commits": 4,
+  "reviews": []
+}

@@ -1,0 +1,31 @@
+{
+  "number": 4250,
+  "type": "issue",
+  "state": "open",
+  "title": "Add System.Numerics bridges: SKMatrix\u2194Matrix3x2, SKColorF\u2194Vector4, and related",
+  "body": "## Motivation\n\nPR #4241 (issue #2779) moved \u0060SKMatrix\u0060 math into managed C# backed by \u0060System.Numerics.Vector4\u0060. That makes it natural to also let callers move data between SkiaSharp\u0027s math types and the BCL \u0060System.Numerics\u0060 types so they can reuse hardware-accelerated BCL helpers (lerp, transforms, etc.) without manual field copying. All proposals here are **purely additive \u2192 ABI-safe** (no existing signature changes).\n\n## What already exists (for reference)\n\n| SkiaSharp | System.Numerics | Direction | Location |\n|---|---|---|---|\n| \u0060SKPoint\u0060 | \u0060Vector2\u0060 | both (implicit) | \u0060MathTypes.cs\u0060 |\n| \u0060SKPointI\u0060 | \u0060Vector2\u0060 | \u2192 only (implicit) | \u0060MathTypes.cs\u0060 |\n| \u0060SKPoint3\u0060 | \u0060Vector3\u0060 | both (implicit) | \u0060MathTypes.cs\u0060 |\n| \u0060SKMatrix44\u0060 | \u0060Matrix4x4\u0060 | both (implicit) | \u0060SKMatrix44.cs\u0060 |\n\n(\u0060Quaternion\u0060 is already reachable today via \u0060SKMatrix44 \u2194 Matrix4x4\u0060 \u002B BCL \u0060Quaternion.CreateFromRotationMatrix\u0060, so no new API is needed for it.)\n\n## Proposed new bridges\n\n### 1. \u0060SKMatrix\u0060 \u2194 \u0060Matrix3x2\u0060 \u2014 highest value\n\u0060SKMatrix\u0060 is 3\u00D73 (affine **\u002B perspective**); BCL \u0060Matrix3x2\u0060 is 2\u00D73 (affine only).\n\n\u0060\u0060\u0060csharp\n// Lossy: drops the perspective row \u2192 must be explicit \u002B opt-in.\npublic static explicit operator Matrix3x2 (SKMatrix m) =\u003E\n    new (m.ScaleX, m.SkewY, m.SkewX, m.ScaleY, m.TransX, m.TransY);\n\n// Matrix3x2 is always affine \u2192 lossless, safe as implicit.\npublic static implicit operator SKMatrix (Matrix3x2 m) =\u003E\n    new (m.M11, m.M21, m.M31, m.M12, m.M22, m.M32, 0, 0, 1);\n\u0060\u0060\u0060\nCaveat: BCL stores translation in row 3 (\u0060M31\u0060/\u0060M32\u0060) vs Skia\u0027s layout \u2014 the field mapping above is the correct transpose and needs equivalence tests. Note \u0060SKMatrix \u2192 Matrix3x2\u0060 **silently drops perspective**, hence \u0060explicit\u0060.\n\n### 2. \u0060SKColorF\u0060 \u2194 \u0060Vector4\u0060 \u2014 good value\n\u0060SKColorF\u0060 is already laid out as 4 contiguous floats \u0060(R,G,B,A)\u0060, identical to \u0060Vector4 (X,Y,Z,W)\u0060. A bridge enables SIMD color math / lerping. Use **explicit** (color vs geometric vector are semantically different):\n\u0060\u0060\u0060csharp\npublic static explicit operator Vector4 (SKColorF c) =\u003E new (c.Red, c.Green, c.Blue, c.Alpha);\npublic static explicit operator SKColorF (Vector4 v) =\u003E new (v.X, v.Y, v.Z, v.W);\n\u0060\u0060\u0060\n\n### 3. \u0060SKSize\u0060 \u2194 \u0060Vector2\u0060 \u2014 minor convenience\n\u0060(Width, Height)\u0060 \u2192 \u0060Vector2\u0060. Explicit (semantically a size, not a point).\n\n## Considered and recommended against\n\n- **\u0060SKRect\u0060 \u2194 \u0060Vector4\u0060**: memory layout matches \u0060(L,T,R,B)\u0060, but a rect is not a 4-vector; an implicit/explicit cast invites bugs (e.g. component-wise add of two rects). Prefer named helpers if ever needed, not operators.\n- **\u0060System.Numerics.Plane\u0060**: no Skia analog.\n- **\u0060Vector\u003CT\u003E\u0060**: a SIMD primitive, not a data type to bridge.\n- **\u0060SKRotationScaleMatrix\u0060** (DrawAtlas similarity transform): already has \u0060ToMatrix()\u0060; a \u0060Matrix3x2\u0060 mapping is possible but niche.\n\n## Acceptance criteria\n- [ ] Add bridges #1 and #2 (and optionally #3)\n- [ ] Equivalence tests verifying round-trips and the field/transpose mapping (esp. \u0060Matrix3x2\u0060 translation row, and that \u0060explicit SKMatrix\u2192Matrix3x2\u0060 drops perspective as documented)\n- [ ] XML docs noting lossy conversions\n- [ ] API-review sign-off (this expands public surface)\n- [ ] No change to existing signatures\n\nRefs: #2779, #4241",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-06-25T19:44:33",
+  "updatedAt": "2026-12-02T16:00:45",
+  "commentCount": 0,
+  "reactionCount": 0
+}

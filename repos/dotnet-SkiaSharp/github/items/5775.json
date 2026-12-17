@@ -1,0 +1,44 @@
+{
+  "number": 5775,
+  "type": "pr",
+  "state": "open",
+  "title": "Fix the Pages deploy for the Uno 7 WASM layout and move Uno to stable 7.0",
+  "body": "## Description\n\nFixes the Pages deploy, which has failed on every \u0060main\u0060 push since the Uno 7 migration (#5377), and moves SkiaSharp.Views.Uno and the Uno samples from Uno 7 dev builds to stable Uno 7.\n\n**Why the deploy broke.** Uno.Sdk 7 ships Uno.Wasm.Bootstrap 10, which changed the published \u0060wwwroot\u0060 layout:\n\n- \u0060uno-config.js\u0060 moved from \u0060package_\u003Chash\u003E/\u0060 to the \u0060wwwroot\u0060 root, so both Uno smoke scripts failed their first input check (\u0060expected path missing: .../package_*/uno-config.js\u0060).\n- \u0060index.html\u0060 and \u0060service-worker.js\u0060 gained new root-absolute references (\u0060\u0022/uno-config.js\u0022\u0060, a \u0060/_framework/...\u0060 preload block, \u0060WEBAPP_PATH = \u0027/\u0027\u0060). The \u0060uno_rewrite_dir\u0060 sed in **Assemble site** did not cover them, so the apps would also have failed under \u0060/SkiaSharp/gallery-uno/\u0060, \u0060/SkiaSharp/fiddle/\u0060 and the staging prefixes once the smoke check was fixed.\n\n**Fix.**\n\n- Publish the Gallery and SkiaFiddle with \u0060WasmShellWebAppBasePath=./\u0060 (a supported Uno.Wasm.Bootstrap property, set in each project). Every bootstrapper-generated path becomes relative, so the same output works at \u0060/\u0060, under any deployment prefix, and in staging, without post-publish rewriting. The Gallery\u0027s \u0060manifest.webmanifest\u0060 \u0060start_url\u0060/\u0060scope\u0060 are made relative as well.\n- Remove the \u0060uno_rewrite_dir\u0060 sed rewrite and the now-unused \u0060uno_gallery_base_href\u0060/\u0060fiddle_base_href\u0060 outputs. Instead, each Uno app job checks that no root-absolute asset reference remains, so a future bootstrapper change cannot silently break the deployed apps again. Following #5772, a violation fails only that app, which the site then omits like any other failed app, so the docs still publish.\n- Both smoke scripts now check the Uno 7 layout and **serve the app from a sub-path** (\u0060/smoke-prefix/\u0060). A root-absolute reference therefore fails the smoke test, not just the deployed site. The cleanup trap is registered before the temporary serve root is created, so no exit path leaks it.\n- Both smoke drivers exempt the bootstrapper\u0027s handled \u0060only-if-cached\u0060 probe (\u0060net::ERR_CACHE_MISS\u0060), the same exemption \u0060BrowserRunningApp\u0060 already makes for the C# browser sample tests. Once the apps actually boot, this probe otherwise fails the smoke test.\n\n**Stable Uno 7.**\n\n| | From | To |\n|---|---|---|\n| \u0060Uno.WinUI\u0060 (SkiaSharp.Views.Uno.WinUI, \u0060scripts/VERSIONS.txt\u0060) | 7.0.0-dev.2333 | 7.0.65 |\n| \u0060Uno.Sdk\u0060 (Basic, Gallery and SkiaFiddle samples) | 7.0.0-dev.79 | 7.0.22 (pins Uno.WinUI 7.0.65) |\n| \u0060Uno.Monaco.Editor\u0060 (SkiaFiddle) | 7.0.0-dev.3 | 7.0.1 |\n\n\u003E [!IMPORTANT]\n\u003E **Blocked on feed mirroring.** These stable versions are not yet in \u0060dotnet-public\u0060, the only feed CI may restore from, so restore fails until they are ingested. The packages restore resolves that are missing from \u0060dotnet-public\u0060:\n\u003E\n\u003E - \u0060Uno.Sdk\u0060 7.0.22, \u0060Uno.Sdk.Extras\u0060 6.4.1\n\u003E - \u0060Uno.WinUI\u0060, \u0060Uno.WinRT\u0060, \u0060Uno.Foundation\u0060, \u0060Uno.Foundation.Logging\u0060, \u0060Uno.Foundation.Runtime.WebAssembly\u0060, \u0060Uno.UI.Adapter.Microsoft.Extensions.Logging\u0060, \u0060Uno.WinUI.Composition.Skia\u0060, \u0060Uno.WinUI.Composition.WebGpu.Init\u0060, \u0060Uno.WinUI.Graphics2DSK\u0060, \u0060Uno.WinUI.Runtime\u0060, \u0060Uno.WinUI.Runtime.{Android,AppleUIKit,Linux.FrameBuffer,MacOS,WebAssembly.Browser,Win32,X11}\u0060, all 7.0.65\n\u003E - \u0060Uno.Wasm.Bootstrap\u0060 10.1.1, \u0060Uno.Wasm.Bootstrap.DevServer\u0060 10.1.1\n\u003E - \u0060Uno.Resizetizer\u0060 2.0.1, \u0060Uno.Settings.DevServer\u0060 2.0.6, \u0060Uno.Monaco.Editor\u0060 7.0.1\n\u003E - \u0060Silk.NET.WebGPU\u0060 2.23.0, \u0060Silk.NET.WebGPU.Extensions.WGPU\u0060 2.23.0\n\n**Related issues**\n\nFixes #5771\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [x] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\nNone. SkiaSharp public API is unchanged.\n\n**Behavior**\n\nSkiaSharp.Views.Uno.WinUI now depends on stable Uno.WinUI 7.0.65 instead of 7.0.0-dev.2333 (non-Windows TFMs). The Uno samples now produce relative-path WASM output.\n\n## Testing\n\nRun locally on Windows, with current-milestone WASM natives (\u0060externals-download\u0060, since this change has no native component). nuget.org was added to \u0060nuget.config\u0060 temporarily for the stable packages and is **not** committed:\n\n- \u0060SkiaSharp.Views.Uno.WinUI\u0060 builds against Uno.WinUI 7.0.65 (all TFMs).\n- The Basic, Gallery and SkiaFiddle samples publish for \u0060net10.0-browserwasm\u0060 using the site workflow\u0027s publish arguments.\n- **Gallery and SkiaFiddle both pass the updated \u0060smoke.sh\u0060, served under \u0060/smoke-prefix/\u0060**: the loader is dismissed, the canvas renders, and there are no console errors. Screenshots show the full Gallery catalog, with the icon font, and SkiaFiddle compiling and running its animated sample with Roslyn.\n- The relative-path check passes on both real outputs. It fails, listing the offending paths, on a copy with root-absolute references restored, including the single-quoted \u0060WEBAPP_PATH = \u0027/\u0027\u0060 case the old sed rewrite missed.\n\nNot verified:\n\n- CI restore, which needs the mirroring above.\n- The deployed site under the real \u0060/SkiaSharp/...\u0060 prefixes. That needs a staging run (\u0060automation/staging\u0060) once restore works.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above): the Uno smoke tests now cover deployment-prefix independence\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "community \u2728",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-16T22:22:22",
+  "updatedAt": "2026-11-26T23:29:45",
+  "commentCount": 5,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "dev/issue-5771-uno7-site-layout",
+  "additions": 6,
+  "deletions": 6,
+  "changedFiles": 5,
+  "commits": 4,
+  "reviews": [
+    {
+      "author": "dalexsoto",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-17T20:46:46"
+    },
+    {
+      "author": "mattleibow",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-26T23:29:45"
+    }
+  ]
+}

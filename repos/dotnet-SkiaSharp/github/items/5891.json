@@ -1,0 +1,17 @@
+{
+  "number": 5891,
+  "type": "issue",
+  "state": "open",
+  "title": "SKFont.Embolden has no visible effect on macOS with default hinting",
+  "body": "On macOS, \u0060SKFont.Embolden = true\u0060 draws text no heavier than regular at small sizes when hinting is Normal (the default). With \u0060Hinting = None\u0060 it bolds as expected.\n\nLooks like the CoreText port dilates hinted regular glyphs while fake bold is rasterized from the path without that dilation, so the two cancel out.\n\n\u0060\u0060\u0060csharp\nusing SkiaSharp;\n\nusing var tf = SKTypeface.FromFile(\u0022LiberationSans-Regular.ttf\u0022);\n\nlong Ink(bool embolden, SKFontHinting hinting)\n{\n    using var s = SKSurface.Create(new SKImageInfo(400, 80));\n    s.Canvas.Clear(SKColors.Transparent);\n    using var font = new SKFont(tf, 14) { Embolden = embolden, Hinting = hinting, Edging = SKFontEdging.Antialias };\n    using var paint = new SKPaint { Color = SKColors.Black };\n    s.Canvas.DrawText(\u0022Dragon Armor\u0022, 5, 60, font, paint);\n    using var bmp = SKBitmap.FromImage(s.Snapshot());\n    long t = 0;\n    for (int y = 0; y \u003C bmp.Height; y\u002B\u002B)\n        for (int x = 0; x \u003C bmp.Width; x\u002B\u002B)\n            t \u002B= bmp.GetPixel(x, y).Alpha;\n    return t;\n}\n\nforeach (var h in new[] { SKFontHinting.Normal, SKFontHinting.None })\n    Console.WriteLine($\u0022{h}: bold/regular ink = {(double)Ink(true, h) / Ink(false, h):F3}\u0022);\n\u0060\u0060\u0060\n\nActual: Normal 0.991, None 1.503 (at 24px: Normal 1.088, None 1.527).\nExpected: Normal bolds about as much as None.\n\nSkiaSharp 4.153.1, macOS 26.5.1 (arm64).\n",
+  "author": {
+    "login": "vchelaru",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-28T12:30:42",
+  "updatedAt": "2026-11-28T12:30:42",
+  "commentCount": 0,
+  "reactionCount": 0
+}

@@ -1,0 +1,50 @@
+{
+  "number": 5895,
+  "type": "issue",
+  "state": "open",
+  "title": "[BUG] [Linux] CPU raster DrawVertices ~2x slower since 3.119 (3.116.1 is fast; 4.158 still slow)",
+  "body": "Since SkiaSharp 3.119, CPU (raster) rendering of a large per-vertex-colored triangle mesh with \u0060DrawVertices\u0060 is about 2x slower on Linux x64 than with 3.116.1. Windows x64 on the same machine shows little or no difference. 4.158.0 is as slow as 3.119.x on Linux, so this does not look like the m146 shader-context regression fixed in #4421 / #4428.\n\nIn our real application (terrain rendering, ~1280x720, one \u0060DrawVertices\u0060 call per frame plus a few rects and gradients) the difference is larger: about 11.7 ms per frame with 3.116.1 vs about 33 ms with 3.119.2 / 3.119.4 / 4.158.0 on Linux, on the same CPU. We also saw it on a Linux server VM in a Docker container (\u0060mcr.microsoft.com/dotnet/aspnet:9.0\u0060), where we had to pin 3.116.1 to keep up with 25 fps.\n\n### Code\n\nConsole app, \u0060net9.0\u0060, packages \u0060SkiaSharp\u0060 and \u0060SkiaSharp.NativeAssets.Linux\u0060 at the version under test:\n\n\u0060\u0060\u0060csharp\nusing System.Diagnostics;\nusing System.Runtime.InteropServices;\nusing SkiaSharp;\n\nconst int W = 1280, H = 720, Grid = 256, Frames = 100;\n\nSKImageInfo info = new(W, H, SKColorType.Bgra8888, SKAlphaType.Premul);\nusing SKBitmap bitmap = new(info);\nusing SKCanvas canvas = new(bitmap);\n\n// A 256x256 terrain grid in perspective: ~130k triangles, back to front, per-vertex colors with distance haze.\nList\u003CSKPoint\u003E pos = [];\nList\u003CSKColor\u003E col = [];\nRandom rnd = new(1);\ndouble Height(int i, int j) =\u003E 20 * Math.Sin(i * 0.11) * Math.Cos(j * 0.07) \u002B 8 * Math.Sin(i * 0.37 \u002B j * 0.23);\n(SKPoint P, bool Ok, double D) Project(int i, int j)\n{\n    double x = (i - Grid / 2) * 30.0, y = j * 30.0 \u002B 15, z = Height(i, j) - 30;\n    double tilt = -2 * Math.PI / 180, c = Math.Cos(tilt), s = Math.Sin(tilt);\n    double depth = y * c - z * s, up = y * s \u002B z * c;\n    double f = W / 2 / Math.Tan(30 * Math.PI / 180);\n    return (new SKPoint((float)(W / 2 \u002B f * x / depth), (float)(H / 2 - f * up / depth)), depth \u003E 1, depth);\n}\nSKColor Shade(double d)\n{\n    double haze = Math.Min(1, d / 7000);\n    byte v = (byte)rnd.Next(0, 25);\n    return new SKColor((byte)(120 \u002B v \u002B 70 * haze), (byte)(140 \u002B v \u002B 65 * haze), (byte)(70 \u002B v \u002B 155 * haze));\n}\nfor (int j = Grid - 2; j \u003E= 0; j--)\n{\n    for (int i = 0; i \u003C Grid - 1; i\u002B\u002B)\n    {\n        var a = Project(i, j); var b = Project(i \u002B 1, j); var c = Project(i \u002B 1, j \u002B 1); var d = Project(i, j \u002B 1);\n        if (!(a.Ok \u0026\u0026 b.Ok \u0026\u0026 c.Ok \u0026\u0026 d.Ok)) continue;\n        SKColor ca = Shade(a.D), cb = Shade(b.D), cc = Shade(c.D), cd = Shade(d.D);\n        pos.AddRange([a.P, b.P, c.P, a.P, c.P, d.P]);\n        col.AddRange([ca, cb, cc, ca, cc, cd]);\n    }\n}\n\nSKPoint[] positions = pos.ToArray();\nSKColor[] colors = col.ToArray();\nusing SKPaint sky = new() { Shader = SKShader.CreateLinearGradient(new SKPoint(0, 0), new SKPoint(0, H / 2f),\n    [new SKColor(90, 140, 210), new SKColor(200, 215, 230)], SKShaderTileMode.Clamp) };\nusing SKPaint mesh = new() { IsAntialias = false, Color = SKColors.White };\n\nvoid Frame()\n{\n    canvas.DrawRect(0, 0, W, H, sky);\n    using SKVertices v = SKVertices.CreateCopy(SKVertexMode.Triangles, positions, null, colors);\n    canvas.DrawVertices(v, SKBlendMode.Modulate, mesh);\n    canvas.Flush();\n}\n\nfor (int i = 0; i \u003C 10; i\u002B\u002B) Frame();\nStopwatch sw = Stopwatch.StartNew();\nfor (int i = 0; i \u003C Frames; i\u002B\u002B) Frame();\nConsole.WriteLine($\u0022SkiaSharp {typeof(SKCanvas).Assembly.GetName().Version} on {RuntimeInformation.OSDescription}: \u0022 \u002B\n                  $\u0022{positions.Length / 3} triangles, {sw.Elapsed.TotalMilliseconds / Frames:F1} ms/frame at {W}x{H}\u0022);\n\u0060\u0060\u0060\n\n### Expected Behavior\n\nSimilar CPU rendering speed on Linux with 3.119\u002B as with 3.116.1, and similar to Windows on the same machine.\n\n### Actual Behavior\n\nms per frame, 3 interleaved runs each, same machine (Intel Core i7-10700, AVX2), .NET 9:\n\n| SkiaSharp | Linux x64 (Ubuntu 20.04, WSL2) | Windows x64 |\n|---|---|---|\n| 3.116.1 | 25.5 / 23.2 / 26.5 | 25.5 / 27.4 / 26.2 |\n| 3.119.2 | 49.3 / 49.3 / 51.3 | 30.5 / 29.5 / 27.4 |\n| 4.158.0 | 51.1 / 49.5 / 64.6 | 32.2 / 28.1 / 27.4 |\n\nLinux is about 2x slower from 3.119 on; Windows changes little. With rendering clipped to an empty rect (nothing filled) the time is the same across versions, so the difference is in rasterization / pixel filling, not in our vertex preparation.\n\n### Version of SkiaSharp\n\n3.119.2 and 4.158.0 (slow); 3.116.1 (fast). Also slow: 3.119.4.\n\n### Last Known Good Version of SkiaSharp\n\n3.116.1\n\n### IDE / Editor\n\nOther (dotnet CLI)\n\n### Platform / Operating System\n\nLinux x64 (Ubuntu 20.04 under WSL2; also a Debian-based Docker image on a VMware VM)\n\n### Relevant Log Output\n\nNone (no errors; performance only).\n",
+  "author": {
+    "login": "megedsh",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Linux",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/libSkiaSharp.native",
+      "color": "0052cc"
+    },
+    {
+      "name": "backend/Raster",
+      "color": "1acea7"
+    },
+    {
+      "name": "tenet/performance",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "perf/rendering",
+      "color": "1D76DB"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-29T16:02:04",
+  "updatedAt": "2026-12-16T13:40:46",
+  "commentCount": 1,
+  "reactionCount": 0
+}

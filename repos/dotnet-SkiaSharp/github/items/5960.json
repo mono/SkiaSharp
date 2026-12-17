@@ -1,0 +1,38 @@
+{
+  "number": 5960,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156 bug fixes",
+  "body": "## Description\n\nAutomated upstream bug-fix sync for m156. Targeting release branch \u0060release/4.156.x\u0060 (mono/skia \u0060release/4.156.x\u0060).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/490\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nAdvanced the \u0060release/4.156.x\u0060 Skia submodule and Component Governance metadata from\n\u0060ea645484ad890af18e1a8a46ff63fb4dc423e4d4\u0060 / upstream\n\u0060ae11d28ad7211edac32d9c67f9cfddb0abdf6207\u0060 to tested native merge\n\u0060e69e8b850b7c2746eaa6a69956fe657fb4df712a\u0060 / upstream\n\u0060cb12317334da12602f8c5eea76514e500f08c426\u0060.\n\nThere is no public API or binding change. Observable behavior is limited to the upstream Graphite\nfix for glyph-atlas eviction/corruption during nested picture-shader recorder flushes. All existing\nfork dependency pins and enabled/commented states were preserved; deterministic comparison reports\nzero DEPS changes.\n\n## Testing\n\n- Linux x64 native source build passed from the merged Skia tree.\n- Binding regeneration passed with no generated changes or new native functions.\n- Managed build passed.\n- Full unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 run passed on \u0060net10.0\u0060 x64:\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,493 passed, 33 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n\nNo backend required by Linux \u0060GpuPolicy\u0060 was skipped. Native, managed, and test receipts all contain\nexit code 0.\n\n## Human review\n\n- Review the linked native merge first; this parent commit intentionally points to its original\n  local merge SHA for automated bundle delivery.\n- Linux x64 was built and tested. Windows, macOS, Android, iOS/tvOS, Tizen, and WASM remain for CI\n  and cross-platform review.\n- The independent validation report incorrectly counted seven changed upstream files; a parent\n  recheck proved the exact commit changes nine. The preserved report and follow-up evidence are\n  included in the automation artifacts.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [x] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-12-02T22:56:35Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-02T22:56:47",
+  "updatedAt": "2026-12-02T23:45:07",
+  "closedAt": "2026-12-02T23:27:53",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 3,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

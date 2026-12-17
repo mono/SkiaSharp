@@ -1,0 +1,39 @@
+{
+  "number": 5768,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m158 bug fixes",
+  "body": "## Description\n\nAutomated upstream bug-fix sync for m158. Targeting release branch \u0060release/4.158.x\u0060 (mono/skia \u0060release/4.158.x\u0060).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/457\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n- Advance \u0060externals/skia\u0060 to tested native merge\n  \u0060e2a971ae5c3fa202470993e93f08489bd5491451\u0060, containing upstream \u0060chrome/m158\u0060 commit\n  \u00609f8fb9da7e434d74187003c2431f13d0f11641f7\u0060.\n- Update the Skia Component Governance commit and \u0060upstream_merge_commit\u0060 identities.\n- Keep milestone, package/native versions, managed API, C API, dependency identities, and generated\n  P/Invoke bindings unchanged.\n- Observable behavior is limited to upstream rendering correctness: safer AA/MSAA texture subset\n  sampling and consistent image-filter cache key equality.\n\n## Testing\n\n- \u0060build_native.py --platform linux --arch x64\u0060: passed from merged source.\n- Binding regeneration: passed; no generated binding changes and no new native functions.\n- Managed SkiaSharp build: passed with 0 errors.\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060: passed.\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,547 passed, 33 skipped, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan host: 23 passed, 2 policy skips, 0 failed.\n- No backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\n- CI still needs to cover Windows/ANGLE/Direct3D, macOS/Metal, Android, iOS/tvOS, Tizen, WASM,\n  and other cross-platform package/build matrices not executable on this Linux x64 host.\n- Rendering reviewers should confirm the upstream AA subset-clamping fixes across hardware GPU\n  drivers; local GPU validation used deterministic Mesa software implementations.\n- The host publishing job must push both preserved commit graphs and create the cross-linked draft\n  PRs against \u0060release/4.158.x\u0060; this agent did not push or create GitHub objects.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [x] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-11-16T19:53:10Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.158.0-rc.1",
+  "createdAt": "2026-11-16T19:53:22",
+  "updatedAt": "2026-11-18T07:49:16",
+  "closedAt": "2026-11-17T02:06:56",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T02:06:56",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.158.x",
+  "headBranch": "skia-sync/release-4.158.x",
+  "additions": 3,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 3,
+  "reviews": []
+}

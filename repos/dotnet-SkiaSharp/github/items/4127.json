@@ -1,0 +1,35 @@
+{
+  "number": 4127,
+  "type": "issue",
+  "state": "open",
+  "title": "net48: managed wrapper GC-finalized during in-flight native call (use-after-free) \u2014 fix structurally with SafeHandle",
+  "body": "## Summary\n\nOn the .NET Framework (net48) test leg, the test host intermittently crashes (AccessViolation, different innocent victim each run) because a managed \u0060SKObject\u0060 wrapper can be **garbage-collected and finalized while an in-flight native call is still using its handle**.\n\nAfter a wrapper reads \u0060Handle\u0060 and enters the P/Invoke, nothing keeps \u0060this\u0060 (or wrapper arguments) rooted for the duration of the native call. Under concurrent GC the wrapper is finalized mid-call \u2192 \u0060DisposeNative\u0060 frees/unrefs the native object \u2192 the still-running native code dereferences freed memory.\n\nThis is a **pre-existing latent race** (retry-masked on \u0060main\u0060); the #4080 lifecycle rework amplifies GC/finalization pressure enough to make it near-deterministic on net48.\n\n## Evidence (full page-heap \u002B cdb)\n\n- \u0060SKPath.PointCount\u0060 \u2192 \u0060sk_path_count_points(this.Handle)\u0060 \u2192 \u0060SkPath::isFinite\u0060 reads a freed \u0060SkPathData\u0060 (the path\u0027s \u0060this\u0060 was collected mid-call).\n- \u0060SkiaSharp.Skottie.Animation.Version\u0060 \u2192 \u0060skottie_animation_get_version(Handle, \u2026)\u0060 \u2192 \u0060SkString::Rec::ref\u0060 (\u0060lock inc\u0060) on a freed Rec (the \u0060Animation\u0060\u0027s \u0060this\u0060 was collected mid-call).\n\nIt is **not** a managed refcount/over-unref bug \u2014 confirmed three independent ways:\n- a managed net-owned-ref ledger logged **zero** over-releases across a full crashing run;\n- a pre-\u0060SafeUnRef\u0060 refcount guard logged **zero** unrefs of already-freed objects;\n- the serialized threading/concurrency collection runs **clean in isolation** (the crash is the broad parallel tail, not a specific test).\n\n## Mitigation already in #4080\n\n\u0060GC.KeepAlive(this)\u0060 / \u0060GC.KeepAlive(arg)\u0060 added across the wrappers (incl. Skottie/SceneGraph/Resources), plus a fix \u002B regression test for the demonstrated \u0060SKPathMeasure\u0060 argument case. This cut net48 failures from 1\u20134/run to 0\u20131/run, but per-site \u0060KeepAlive\u0060 is whack-a-mole: any of the hundreds of instance native calls whose \u0060this\u0060 goes unrooted can still crash, and full coverage can\u0027t be reached or verified by hand.\n\n## Proposed structural fix\n\nBack \u0060SKObject\u0060\u0027s native handle with a \u0060SafeHandle\u0060. The P/Invoke marshaller performs \u0060DangerousAddRef\u0060/\u0060DangerousRelease\u0060 around every native call, so \u0060this\u0060 and wrapper arguments are automatically pinned across the call \u2014 closing the entire use-after-free class at the root (and improving finalization ordering), with no per-site work. Needs: evaluation of the generated P/Invoke changes (\u0060SkiaApi.generated.cs\u0060), per-native-type \u0060ReleaseHandle\u0060/ownership mapping, and hot-path perf measurement.\n\nFollow-up to #4080.",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-06-09T15:53:44",
+  "updatedAt": "2026-12-02T16:00:57",
+  "commentCount": 1,
+  "reactionCount": 0
+}

@@ -1,0 +1,47 @@
+{
+  "number": 3773,
+  "type": "issue",
+  "state": "open",
+  "title": "[api] Add gradient interpolation color space support (CSS Color Level 4)",
+  "body": "Part of #3680\n\n## Summary\n\nSkiaSharp gradient shaders currently interpolate colors in the destination color space (typically sRGB), which produces muddy, desaturated midpoints \u2014 especially visible in gradients between saturated colors like green-to-blue or red-to-cyan. This is a well-known limitation of sRGB interpolation.\n\nSkia\u0027s upstream C\u002B\u002B API supports gradient interpolation in perceptually uniform color spaces via \u0060SkGradientShader::Interpolation\u0060 (added in m114 and enhanced through m134). This enables interpolation in:\n\n- **OKLab / OKLCH** \u2014 Perceptually uniform spaces from CSS Color Level 4 that produce vibrant, natural-looking gradients\n- **Lab / LCH** \u2014 CIE perceptual color spaces\n- **sRGB Linear** \u2014 Linear light interpolation (physically correct blending)\n- **HSL / HWB** \u2014 Hue-based interpolation with configurable hue method (shorter, longer, increasing, decreasing arc)\n- **Srgb** \u2014 Explicit sRGB interpolation\n- **Gamut-mapped variants** \u2014 OKLabGamutMap and OKLCHGamutMap for wide-gamut display support (experimental)\n\nThe interpolation struct also supports premultiplied alpha interpolation and hue interpolation methods per the CSS spec.\n\n## Why this matters\n\n1. **Visual quality** \u2014 OKLab/OKLCH interpolation eliminates the gray/muddy midpoints that plague sRGB gradients. This is immediately visible to users.\n2. **CSS parity** \u2014 Web platforms now default to OKLab for gradients (CSS Color Level 4). SkiaSharp users building cross-platform UIs need matching capability.\n3. **Wide-gamut displays** \u2014 Display P3 and Rec2020 screens are standard on modern Apple and Android devices. Proper color space interpolation is essential to take advantage of them.\n4. **Hue control** \u2014 For angular color spaces (LCH, OKLCH, HSL, HWB), developers can control whether hue interpolation takes the shorter or longer arc, or monotonically increases/decreases \u2014 important for color wheel UIs, data visualization, and design tools.\n\n## Scope\n\n- New \u0060SKGradientInterpolationColorSpace\u0060 enum (11 color spaces)\n- New \u0060SKGradientInterpolationHueMethod\u0060 enum (4 hue methods)\n- New \u0060SKGradientInterpolation\u0060 struct\n- New overloads on \u0060CreateLinearGradient\u0060, \u0060CreateRadialGradient\u0060, \u0060CreateSweepGradient\u0060, \u0060CreateTwoPointConicalGradient\u0060 that accept the interpolation parameter\n- Tests and gallery sample update",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "cost/m",
+      "color": "bfdadc"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "priority/1",
+      "color": "f97316"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-04-28T03:06:41",
+  "updatedAt": "2026-12-08T04:21:50",
+  "commentCount": 0,
+  "reactionCount": 0
+}

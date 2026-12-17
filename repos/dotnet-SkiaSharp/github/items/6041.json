@@ -1,0 +1,44 @@
+{
+  "number": 6041,
+  "type": "pr",
+  "state": "open",
+  "title": "Keep the persisted benchmark index under GitHub\u0027s 100 MiB limit",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060280d9accaf11be0f83f8e15b7fc6c2209a33a4d3\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8.5/10 | \u2191 Thinning run against the real aw-data index: 6235 \u2192 1669 points, 16.2 MiB compact.\u003Cbr\u003E\u2191 Dashboard fetches JSON, so compact output is format-neutral.\u003Cbr\u003E\u2193 No live tracker/persist run yet; points older than 30 days lose intra-day resolution by design. |\n| Diagnosis confidence | 10/10 | \u2191 \u0060benchmarks/index.json\u0060 on aw-data is 104,604,081 bytes; persist runs fail with GH001 (file over 100 MB).\u003Cbr\u003E\u2191 Last successful persist commit 6d93ca58325 on Nov 16. |\n| Evidence fit | 9.5/10 | \u2191 Growth rate (15 legs \u00D7 4 runs/day, 365-day retention, indent=2) explains the threshold crossing. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\n\u0060benchmarks/index.json\u0060 on \u0060aw-data\u0060 reached 104,604,081 bytes on Nov 16. That\u0027s 15 legs \u00D7 a run every 6h \u00D7 365-day retention, pretty-printed. Since then every **Sync - Agentic Data** push has been rejected by GitHub (GH001, file over 100 MB), so no benchmark data has persisted for a month.\n\n- \u0060merge_summaries.py\u0060: write the persisted index compactly.\n- \u0060track.py\u0060: keep every point for 30 days; for older points keep the latest per UTC day (still 365 days of history).\n\nMeasured against the real index: 104.6 MB \u2192 16.2 MiB. A full year at the current cadence is ~66 MiB.\n\nNot related to the repository transfer.\n\n**Related issues**\n\nRelated to #6037\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone \u2014 CI-only, no public API or behavior change. The perf dashboard keeps one point per day for history older than 30 days.\n\n## Testing\n\n- Ran \u0060track.upsert_day\u0060 over every leg of the current \u0060aw-data\u0060 \u0060benchmarks/index.json\u0060 and serialized compactly: 6235 \u2192 1669 points, 16.2 MiB, chronological order preserved.\n- \u0060python3 -m py_compile\u0060 on both scripts: passed.\n- Not run: a live Track - Benchmarks / Sync - Agentic Data cycle.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above) \u2014 no existing tests for the perf scripts; validated against real data instead\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-16T12:06:17",
+  "updatedAt": "2026-12-16T12:44:09",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "dev/fix-benchmark-index-size",
+  "additions": 18,
+  "deletions": 4,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-16T12:08:11"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-16T12:20:20"
+    },
+    {
+      "author": "dalexsoto",
+      "state": "APPROVED",
+      "submittedAt": "2026-12-16T12:44:09"
+    }
+  ]
+}

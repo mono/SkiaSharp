@@ -1,0 +1,51 @@
+{
+  "number": 3859,
+  "type": "issue",
+  "state": "open",
+  "title": "[perf] Reduce allocations in SKRuntimeEffect ToShader/ToColorFilter/ToBlender/ToImageFilter",
+  "body": "The \u0060SKRuntimeEffectUniforms.ToData()\u0060 and \u0060SKRuntimeEffectChildren.ToArray()\u0060 methods allocate on every call to \u0060ToShader\u0060, \u0060ToColorFilter\u0060, \u0060ToBlender\u0060, and \u0060ToImageFilter\u0060. These are called in hot rendering paths.\n\n## Current allocations per call\n\n- \u0060uniforms.ToData()\u0060 \u2014 calls \u0060SKData.CreateCopy\u0060 which copies the entire uniform buffer into a new \u0060SKData\u0060\n- \u0060children.ToArray()\u0060 \u2014 allocates a new \u0060SKObject[]\u0060 copy\n- \u0060Utils.RentHandlesArray\u0060 then converts to \u0060IntPtr[]\u0060 (rented, OK)\n\n## Investigation needed\n\n1. **\u0060ToData\u0060 copy**: Does the C\u002B\u002B side (\u0060makeShader\u0060, \u0060makeColorFilter\u0060, \u0060makeBlender\u0060) take ownership or copy the uniform data? If it copies, we can pass the backing \u0060SKData\u0060 directly via an internal \u0060AsData()\u0060 that skips the copy.\n2. **\u0060ToArray\u0060 copy**: Can we pass the internal \u0060SKObject[]\u0060 directly and use \u0060RentHandlesArray\u0060 on it without the intermediate copy?\n3. **General pattern**: The new \u0060ToImageFilter\u0060 path already uses rented arrays for \u0060SKRuntimeEffectImageFilterInputs\u0060. The same pattern should be applied to uniforms and children across all \u0060To*\u0060 methods.\n\nPart of #3680",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/performance",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "cost/m",
+      "color": "bfdadc"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "priority/2",
+      "color": "eab308"
+    },
+    {
+      "name": "perf/allocations",
+      "color": "1D76DB"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-05-06T00:40:08",
+  "updatedAt": "2026-12-02T16:01:11",
+  "commentCount": 0,
+  "reactionCount": 0
+}

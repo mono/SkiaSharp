@@ -1,0 +1,38 @@
+{
+  "number": 5682,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream Skia main (tip)",
+  "body": "## Description\n\nAutomated bleeding-edge sync from the tip of upstream Skia (google/skia main).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/442\n\n**Areas affected**\n\n- [x] Managed API (\u0060binding/\u0060)\n- [x] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [x] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nUpdated the \u0060externals/skia\u0060 gitlink to validated mono/skia commit \u0060b9e833bebc34ad735e965884611fa6e7ddf797b8\u0060 and recorded upstream \u0060main\u0060 SHA \u0060243c0dc9f662b22ad9632d8711120663803152f1\u0060 in parent commit \u006062eadec914bd5de1e51d47477d6d314182ecceb7\u0060.\n\n- Added additive public \u0060SKColorType.Bgr888x = 29\u0060 without changing existing enum values.\n- Regenerated \u0060SKColorTypeNative\u0060, added managed/native conversion mappings, 4-byte/bit-shift/opaque-alpha metadata, and the BGRA8 GL sized-format mapping.\n- Updated Component Governance metadata for FreeType 2.15.0 and Vulkan-Headers 1.4.369, including exact DEPS identities and version sources.\n- Preserved all other 4.159 package, assembly, file, soname, and milestone versions for upstream-main mode.\n- The first full run exposed the missing exhaustive GL mapping; the focused diagnostic passed after the fix, followed by a green canonical run. See \u0060skia-validation-followup.md\u0060.\n\n## Testing\n\n- Binding regeneration: passed; only \u0060SKColorTypeNative.generated.cs\u0060 changed and no new native functions were generated.\n- Managed build: passed.\n- \u0060SkiaSharp.Tests.SingletonInit\u0060: 1 passed, 0 skipped, 0 failed.\n- \u0060SkiaSharp.Testing.Tests\u0060: 69 passed, 0 skipped, 0 failed.\n- \u0060SkiaSharp.Gallery.Tests.Console\u0060: 53 passed, 0 skipped, 0 failed.\n- \u0060SkiaSharp.Tests\u0060: 6,703 passed, 36 skipped, 0 failed.\n- \u0060SkiaSharp.Direct3D.Tests\u0060: 2 passed, 3 skipped, 0 failed.\n- \u0060SkiaSharp.Vulkan.Tests\u0060: 23 passed, 2 skipped, 0 failed.\n- Canonical unfiltered solution exit code: 0.\n- No backend required by Linux \u0060GpuPolicy\u0060 was skipped; Ganesh GL and Vulkan/Graphite Vulkan coverage executed successfully.\n\n## Human review\n\nReview the additive BGR888x API name/documentation and the GL \u0060BGRA8\u0060 mapping. Linux x64 is fully validated. Windows Direct3D, macOS Metal, Apple platforms, Android, and WASM remain for CI/cross-platform review; Graphite Dawn is not required on Linux and was skipped by platform policy.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [ ] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-11-24T21:17:58Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-10T01:23:40",
+  "updatedAt": "2026-11-24T22:55:32",
+  "closedAt": "2026-11-24T22:21:23",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "skia-sync/main",
+  "additions": 22,
+  "deletions": 12,
+  "changedFiles": 6,
+  "commits": 1,
+  "reviews": []
+}

@@ -1,0 +1,29 @@
+{
+  "number": 3775,
+  "type": "pr",
+  "state": "open",
+  "title": "Add gradient interpolation color space support (CSS Color Level 4)",
+  "body": "Fixes #3773\n\n## Summary\n\nAdds CSS Color Level 4 gradient interpolation support to SkiaSharp\u0027s gradient shader APIs, wrapping Skia\u0027s \u0060SkGradient::Interpolation\u0060.\n\n### New API surface\n\n| Type | Description |\n|------|-------------|\n| \u0060SKGradientInterpolationColorSpace\u0060 | 11 color spaces: Destination, SrgbLinear, Lab, OKLab, OKLabGamutMap, LCH, OKLCH, OKLCHGamutMap, Srgb, HSL, HWB |\n| \u0060SKGradientInterpolationHueMethod\u0060 | 4 hue methods: Shorter, Longer, Increasing, Decreasing |\n| \u0060SKGradientInterpolation\u0060 | Struct with ColorSpace, HueMethod, InPremul fields |\n| \u0060SKShader.CreateLinearGradient\u0060 | \u002B2 overloads (\u00B1localMatrix) with interpolation |\n| \u0060SKShader.CreateRadialGradient\u0060 | \u002B2 overloads (\u00B1localMatrix) with interpolation |\n| \u0060SKShader.CreateSweepGradient\u0060 | \u002B2 overloads (\u00B1localMatrix) with interpolation |\n| \u0060SKShader.CreateTwoPointConicalGradient\u0060 | \u002B2 overloads (\u00B1localMatrix) with interpolation |\n\n### Why\n\nOKLab/OKLCH interpolation eliminates the muddy gray midpoints that plague sRGB gradient blending. Web platforms now default to OKLab (CSS Color Level 4). Display P3 and Rec2020 wide-gamut displays need proper color space interpolation.\n\n### Notes\n\n- \u26A0\uFE0F **Companion PR:** mono/skia#201 (C API changes, must merge first)\n- \u26A0\uFE0F **Draft** \u2014 needs CI validation across all platforms\n- ReadOnlySpan overloads for the new methods can be added as a follow-up (existing gradient APIs also use arrays)\n\n### Tests\n\n39 tests covering all 4 gradient types, all 11 color spaces, all 4 hue methods, struct equality/defaults, premul, error cases, and a perceptual quality comparison (OKLab vs sRGB midpoint saturation).\n\n### Gallery sample\n\nUpdated \u0060GradientSample.cs\u0060 with an \u0022Interpolation Color Space\u0022 picker (9 non-experimental options).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-04-28T03:09:40",
+  "updatedAt": "2026-12-02T16:01:17",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "main",
+  "headBranch": "mattleibow/dev-gradient-interpolation-colorspace",
+  "additions": 645,
+  "deletions": 7,
+  "changedFiles": 6,
+  "commits": 3,
+  "reviews": []
+}

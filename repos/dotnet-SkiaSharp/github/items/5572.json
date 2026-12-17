@@ -1,0 +1,18 @@
+{
+  "number": 5572,
+  "type": "issue",
+  "state": "closed",
+  "title": "[BUG] Backport CVE-2026-119261 SkSL fix (Skia 0a8b2fc4864f) to 4.151.x and 3.119.x",
+  "body": "### Description\n\nCVE-2026-119261 (CVSS 9.6, fixed in Chrome 156.0.8078.79) is an input-validation bug in Skia\u0027s SkSL compiler. In runtime effects, private types (\u0060sampler2D\u0060, \u0060texture2D\u0060, \u2026) are aliased to the invalid type, but only variable declarations rejected that type. A struct field or a function parameter declared with a private type got through.\n\nUpstream fixed it in Skia [\u00600a8b2fc4864f\u0060](https://skia.googlesource.com/skia/\u002B/0a8b2fc4864f895efd170fc81fe780a6c77d0b9d) \u0022[SkSL] Reject invalid types when parsing\u0022 (crbug 574213633). It was cherry-picked to \u0060chrome/m156\u0060 and \u0060chrome/m157\u0060, and SkiaSharp \u0060main\u0060 picked it up through the m156 sync (#5489). It was **not** backported to \u0060chrome/m151\u0060 or older, so the automated release-line syncs can\u0027t bring it to \u0060release/4.151.x\u0060 or \u0060release/3.119.x\u0060. Every published SkiaSharp release is affected today.\n\nThis is reachable from untrusted input. \u0060SKRuntimeEffect.Create*\u0060 takes SkSL directly, and Skottie compiles SkSL embedded in Lottie JSON (\u0060SkSL Shader\u0060 / \u0060SkSL Color Filter\u0060 effects, enabled by \u0060SK_ENABLE_SKOTTIE_SKSLEFFECT\u0060), so an app that plays a third-party Lottie file feeds attacker SkSL to the compiler.\n\nCould the fix be backported to the release lines downstream consumers pin (4.151.x, 3.119.x)? Backport PRs follow.\n\n### Code\n\n\u0060\u0060\u0060csharp\n#:package SkiaSharp@4.151.1\n#:package SkiaSharp.NativeAssets.Win32@4.151.1\nusing SkiaSharp;\n\nstring[] programs =\n{\n    \u0022uniform sampler2D t; half4 main(float2 p) { return half4(1); }\u0022,\n    // resources/sksl/runtime_errors/InvalidTypeInStruct.rts from the upstream fix\n    \u0022struct S { sampler2D x; }; half4 main(float2 p) { return half4(1); }\u0022,\n    \u0022half4 f(sampler2D s) { return half4(1); } half4 main(float2 p) { return half4(1); }\u0022,\n};\n\nforeach (var sksl in programs)\n{\n    using var effect = SKRuntimeEffect.CreateShader(sksl, out var errors);\n    Console.WriteLine($\u0022{(effect is null ? \u0022REJECTED\u0022 : \u0022ACCEPTED\u0022)}: {sksl}\u0022);\n}\n\u0060\u0060\u0060\n\n### Expected Behavior\n\nAll three programs are rejected with \u0060invalid type\u0060.\n\n### Actual Behavior\n\nOn 4.151.1 (Windows x64):\n\n\u0060\u0060\u0060\nREJECTED: uniform sampler2D t; half4 main(float2 p) { return half4(1); }\nACCEPTED: struct S { sampler2D x; }; half4 main(float2 p) { return half4(1); }\nACCEPTED: half4 f(sampler2D s) { return half4(1); } half4 main(float2 p) { return half4(1); }\n\u0060\u0060\u0060\n\n3.119.x (m119) has the same private-type aliasing (\u0060kPrivateTypes\u0060 in \u0060src/sksl/SkSLModuleLoader.cpp\u0060) and the same \u0060Parser::type()\u0060, so it is affected by inspection.\n\n### Version of SkiaSharp\n\nOther (Please indicate in the description)\n\n4.151.x and 3.119.x (all releases up to 4.156.0-preview.1)\n\n### Last Known Good Version of SkiaSharp\n\nOther (Please indicate in the description)\n\n### IDE / Editor\n\nOther (Please indicate in the description)\n\n### Platform / Operating System\n\nAll\n",
+  "author": {
+    "login": "MartinZikmund",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-02T17:21:11",
+  "updatedAt": "2026-11-12T02:26:38",
+  "closedAt": "2026-11-12T02:26:38",
+  "commentCount": 1,
+  "reactionCount": 0
+}

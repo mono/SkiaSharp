@@ -1,0 +1,29 @@
+{
+  "number": 4230,
+  "type": "pr",
+  "state": "open",
+  "title": "Add SKCodec.AnimationStatus property",
+  "body": "## Summary\n\nAdds the \u0060SKCodec.AnimationStatus\u0060 property to disambiguate the meaning of \u0060RepetitionCount == 0\u0060, which currently could mean either \u0022not animated\u0022 (static image) or \u0022play once\u0022 (single-loop animation).\n\nCloses #3939\n\n## Changes\n\n### C# API\n- **New property**: \u0060SKCodec.AnimationStatus\u0060 returns \u0060SKCodecAnimationStatus\u0060 enum with values:\n  - \u0060Animated\u0060 - Image is animated (FrameCount \u003E 1)\n  - \u0060NotAnimated\u0060 - Image is static (FrameCount == 0 or 1)\n  - \u0060Unknown\u0060 - Animation status cannot yet be determined (may change after reading frames)\n\n### C API (mono/skia#263)\n- Added \u0060sk_codec_animation_status_t\u0060 enum (YES=0, NO=1, UNKNOWN=2)\n- Added \u0060sk_codec_is_animated()\u0060 function wrapping \u0060SkCodec::isAnimated()\u0060\n- **CRITICAL FIX**: Uses explicit \u0060static_cast\u003Cint\u003E()\u0060 to convert C\u002B\u002B \u0060enum class\u0060 to C enum. Original C-style cast was broken - all codecs were returning incorrect values.\n\n### Tests\nTests validate the property works correctly and strictly assert expected values:\n- \u0060AnimatedGifReturnsAnimated\u0060 - Animated GIF with multiple frames MUST return \u0060Animated\u0060, not \u0060Unknown\u0022\n- \u0060StaticImageReturnsNotAnimated\u0060 - Static images must NOT return \u0060Animated\u0060\n- \u0060AnimationStatusDisambiguatesRepetitionCount\u0060 - Validates disambiguation behavior\n- \u0060PngGivesDefinitiveAnswerImmediately\u0060 - Documents PNG immediate answer behavior\n- \u0060GifMayReturnUnknownWithPartialInput\u0060 - Documents GIF partial input behavior\n\nPer Skia\u0027s own tests (\u0060tests/CodecAnimTest.cpp\u0060): \u0060FrameCount \u003E 1\u0060 returns \u0060IsAnimated::kYes\u0060, \u0060FrameCount == 1\u0060 returns \u0060IsAnimated::kNo\u0060.\n\n## Dependencies\n\n**Requires**: mono/skia#263 to be merged first (C API changes)\n\n## Testing\n\nAll tests pass: \u0060Failed: 0, Passed: 5730, Skipped: 13\u0060 \u2705\n\n---\n\n\u003Cdetails\u003E\n\u003Csummary\u003EMerge commit message\u003C/summary\u003E\n\n\u0060\u0060\u0060\nAdd SKCodec.AnimationStatus property (#4230)\n\nContext: https://github.com/mono/SkiaSharp/issues/3939\nFixes: #3939\nChanges: https://github.com/mono/skia/pull/263\n\nBefore this change, \u0060SKCodec.RepetitionCount == 0\u0060 was ambiguous: it could mean\neither \u0022not animated\u0022 (a static image like PNG or JPEG) or \u0022loop once\u0022 (an\nanimated GIF configured to play a single time). Users had no reliable way to\ndistinguish between these cases, forcing them to guess based on file extension\nor to attempt decoding frames unnecessarily.\n\nSkia upstream added \u0060SkCodec::isAnimated()\u0060 in milestone 135, returning a\ntri-state result: \u0060kYes\u0060, \u0060kNo\u0060, or \u0060kUnknown\u0060. This PR exposes that API through\nthe existing SkiaSharp layers, allowing C# code to definitively identify whether\na codec represents an animated image.\n\n~~ C API (mono/skia#263) ~~\n\nAdded \u0060sk_codec_animation_status_t\u0060 enum with values \u0060YES\u0060, \u0060NO\u0060, and \u0060UNKNOWN\u0060,\nand the \u0060sk_codec_is_animated()\u0060 function wrapping \u0060SkCodec::isAnimated()\u0060.\n\nCRITICAL: Initial implementation used C-style cast which does not work correctly\nfor C\u002B\u002B enum class types. Fixed to use explicit \u0060static_cast\u003Cint\u003E()\u0060 conversion.\nWithout this fix, all codecs returned incorrect values making the API non-functional.\n\n~~ C# Wrapper ~~\n\nAdded \u0060SKCodecAnimationStatus\u0060 enum (Animated=0, NotAnimated=1, Unknown=2) matching\nthe Skia enum order exactly, and a read-only \u0060AnimationStatus\u0060 property to \u0060SKCodec\u0060.\n\n~~ Tests ~~\n\nFive tests validate correct behavior with strict assertions:\n\n  * \u0060AnimatedGifReturnsAnimated\u0060 \u2014 animated GIF MUST return Animated (not Unknown)\n  * \u0060StaticImageReturnsNotAnimated\u0060 \u2014 static images must NOT return Animated\n  * \u0060AnimationStatusDisambiguatesRepetitionCount\u0060 \u2014 resolves RepetitionCount==0 ambiguity\n  * \u0060PngGivesDefinitiveAnswerImmediately\u0060 \u2014 documents PNG immediate answer\n  * \u0060GifMayReturnUnknownWithPartialInput\u0060 \u2014 documents GIF partial input behavior\n\nAll 5730 tests pass (baseline: 11 pre-existing failures unrelated to this change).\n\nCo-authored-by: Copilot \u003C223556219\u002BCopilot@users.noreply.github.com\u003E\nCo-authored-by: Matthew Leibowitz \u003Cmattleibow@live.com\u003E\n\u0060\u0060\u0060\n\n\u003C/details\u003E",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-06-23T21:53:20",
+  "updatedAt": "2026-12-02T16:00:50",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-dev-issue-3939-codec-isanimated",
+  "additions": 143,
+  "deletions": 4,
+  "changedFiles": 6,
+  "commits": 10,
+  "reviews": []
+}

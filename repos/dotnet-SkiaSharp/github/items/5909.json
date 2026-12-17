@@ -1,0 +1,42 @@
+{
+  "number": 5909,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Update skia to milestone 160",
+  "body": "## Description\n\nAutomated Skia milestone bump from m159 to m160.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/482\n\n**Areas affected**\n\n- [x] Managed API (\u0060binding/\u0060)\n- [x] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [x] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n- Updated the Skia submodule from \u0060ea813f0e2f9468406babdc1ee589d41eddd48167\u0060 to tested native commit \u0060002f273add7b0d87873df66e4b5371283dbaec70\u0060, based on upstream \u0060chrome/m160\u0060 commit \u00605e3eff0d7fc48e7eeb2d6da3750671d3712551b3\u0060.\n- Advanced milestone/package/native metadata from m159 to m160 and synchronized \u0060cgmanifest.json\u0060 with the exact final Skia identity.\n- Regenerated bindings and added the ABI-additive public \u0060SKColorType.Bgr888x\u0060 value, native mappings, byte/shift/alpha helpers, OpenGL sized-format mapping, and regression coverage.\n- Updated native dependency pins to the newest across \u0060main\u0060, upstream \u0060chrome/m160\u0060 and #5903 (mono/skia#479): brotli 1.2.1, Expat 2.11.0, libpng 1.6.59, zlib 1.4 (with #5903\u0027s separate ANGLE-only zlib registration), FreeType 2.15.0 and Vulkan-Headers 1.4.369. HarfBuzz 15.0.0, libwebp 1.6.0 and libjpeg-turbo 3.1.4.1 are unchanged. Submodule now \u0060b102063fbf672a5c875478111945d91edcf95c0c\u0060; \u0060cgmanifest.json\u0060 reconciled from checked-out headers.\n- \u0060update_versions.py\u0060 now ignores ANGLE-only \u0060cgmanifest.json\u0060 registrations, which otherwise shadowed the Skia \u0060zlib\u0060 registration of the same name (new regression test).\n- Final parent commit is \u0060d3434ef0fcfdd65722c7acc8558eec73653c71c1\u0060; its gitlink exactly matches the tested native commit.\n\n## Testing\n\n- Linux x64 native source build: passed; \u0060libSkiaSharp.so.160.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61500.0\u0060 produced successfully.\n- Binding regeneration: passed; generated change limited to \u0060SKColorTypeNative.Bgr888x\u0060, with no new native functions.\n- Managed build: passed.\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0\u0060: passed unfiltered.\n- Host totals: singleton 1 passed/0 skipped; testing 69/0; gallery 53/0; core 6,704 passed/36 skipped; Direct3D 2 passed/3 skipped; Vulkan 23 passed/2 skipped. No required Linux backend was skipped.\n\n### Dependency pin update (macOS arm64)\n\n- \u0060build_native.py --platform macos --arch arm64\u0060: passed from source (no downloaded natives).\n- \u0060update_versions.py\u0060 gate: passed; \u0060update_versions_test.py\u0060: 19 passed.\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0\u0060: passed unfiltered. Singleton 1/0 skipped; testing 69/0; gallery 53/0; core 6,715 passed/25 skipped; Direct3D 2/3 policy skips; Vulkan 4/21 policy skips.\n- Internal package build 3150862 queued on \u0060d3434ef0\u0060; linked Tests run pending.\n\n## Human review\n\n- Validate macOS/iOS Metal, Windows Direct3D/ANGLE, Android, and WebAssembly through normal CI; only Linux x64 was built locally.\n- Review the new public color-type naming/documentation and platform-specific BGR upload/read behavior.\n- The native PR must land first; the parent gitlink must then be repinned to the actual merged \u0060skiasharp\u0060 commit before the parent PR merges.\n- Detailed dependency, breaking-change, validation, and fork-patch evidence is included in the automated handoff artifacts.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [ ] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-12-02T11:46:09Z_\n\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-01T08:52:24",
+  "updatedAt": "2026-12-02T22:09:37",
+  "closedAt": "2026-12-02T20:39:17",
+  "commentCount": 3,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-02T20:39:17",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "skia-sync/m160",
+  "additions": 171,
+  "deletions": 82,
+  "changedFiles": 11,
+  "commits": 4,
+  "reviews": []
+}

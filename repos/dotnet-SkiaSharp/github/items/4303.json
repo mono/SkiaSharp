@@ -1,0 +1,44 @@
+{
+  "number": 4303,
+  "type": "issue",
+  "state": "closed",
+  "title": "[BUG] (4.150.0\u002B) SKTypeface.FromFamilyName method result is incorrect on linux/wsl",
+  "body": "### Description\n\nIn 3.119.4 method return exists font on any familyName (correct or not).\nIn 4.150.0 method return \u0022something\u0022 empty, not null. But not usefull.\n\nProblem changes: [#3730](https://github.com/mono/SkiaSharp/pull/3730)\n\n**SKFontManager.FontFamilyCount** return **1**,\nbut **SKFontManager.GetFontFamilies()** return **empty data** (\u0022No message provided\u0022 on ToString())\n\n### Code\n\nLinux: \n\n\u0060\u0060\u0060cs\n            return SKTypeface.FromFamilyName(\u0022Arial\u0022);\n\u0060\u0060\u0060\n\n3.119.4  FamilyName = DejaVu Sans Mono\nbut\n4.150.0  IsEmpty = True\n\nWindows:\n\u0060\u0060\u0060cs\n            return SKTypeface.FromFamilyName(\u0022UbuntuMono-RI\u0022);\n\u0060\u0060\u0060\n\n3.119.4  FamilyName = Segoe UI\n4.150.0  FamilyName = Segoe UI\n\nMethod SKTypeface.FromFile working good if set full path to font:\nLinux:\n\u0060\u0060\u0060cs\n            return SKTypeface.FromFile(\u0022/usr/share/fonts/truetype/ubuntu/UbuntuMono-RI.ttf\u0022);\n\u0060\u0060\u0060\n4.150.0  FamilyName = UbuntuMono\n\n### Expected Behavior\n\n_No response_\n\n### Actual Behavior\n\nThe consequence of this result in my code:\n\n\u0060SKShaper shaper = new SKShaper(font.Typeface)\u0060\n\n\u003E   Error Message:\n\u003E    System.ArgumentNullException : Value cannot be null. (Parameter \u0027asset\u0027)\n\u003E   ParamName: asset\n\u003E   Stack Trace:\n\u003E      at SkiaSharp.HarfBuzz.BlobExtensions.ToHarfBuzzBlob(SKStreamAsset asset)\n\u003E    at SkiaSharp.HarfBuzz.SKShaper..ctor(SKTypeface typeface)\n\n\nfc-list\n\u003E /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf: DejaVu Serif:style=Bold\n\u003E /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf: DejaVu Sans Mono:style=Book\n\u003E /usr/share/fonts/truetype/ubuntu/UbuntuMono-RI.ttf: Ubuntu Mono:style=Italic\n\u003E /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf: DejaVu Sans:style=Book\n\u003E /usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf: Ubuntu Mono:style=Bold\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-L.ttf: Ubuntu,Ubuntu Light:style=Light,Regular\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-BI.ttf: Ubuntu:style=Bold Italic\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-Th.ttf: Ubuntu,Ubuntu Thin:style=Thin,Regular\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-RI.ttf: Ubuntu:style=Italic\n\u003E /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf: DejaVu Sans:style=Bold\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-MI.ttf: Ubuntu,Ubuntu Light:style=Medium Italic,Bold Italic\n\u003E /usr/share/fonts/truetype/ubuntu/UbuntuMono-BI.ttf: Ubuntu Mono:style=Bold Italic\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf: Ubuntu:style=Bold\n\u003E /usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf: Ubuntu Mono:style=Regular\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-LI.ttf: Ubuntu,Ubuntu Light:style=Light Italic,Italic\n\u003E /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf: DejaVu Sans Mono:style=Bold\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf: Ubuntu:style=Regular\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-M.ttf: Ubuntu,Ubuntu Light:style=Medium,Bold\n\u003E /usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf: Ubuntu Condensed:style=Regular\n\u003E /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf: DejaVu Serif:style=Book\n\n### Version of SkiaSharp\n\n4.150.0 (Current)\n\n### Last Known Good Version of SkiaSharp\n\n3.119.4 (Previous)\n\n### IDE / Editor\n\nVisual Studio (Windows)\n\n### Platform / Operating System\n\nWindows, Linux\n\n### Platform / Operating System Version\n\n_No response_\n\n### Devices\n\n_No response_\n\n### Relevant Screenshots\n\n_No response_\n\n### Relevant Log Output\n\n\u0060\u0060\u0060shell\n\n\u0060\u0060\u0060\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct",
+  "author": {
+    "login": "dmitryvhf",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Linux",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.156.0-preview.1",
+  "createdAt": "2026-07-01T09:51:43",
+  "updatedAt": "2026-11-26T08:45:19",
+  "closedAt": "2026-09-30T05:42:29",
+  "commentCount": 18,
+  "reactionCount": 1
+}

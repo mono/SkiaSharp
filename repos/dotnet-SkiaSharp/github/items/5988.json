@@ -1,0 +1,42 @@
+{
+  "number": 5988,
+  "type": "issue",
+  "state": "open",
+  "title": "Expose a checked Ganesh presentation handoff for Direct3D 12 swapchains",
+  "body": "## Scenario\n\nSkiaSharp 4.158.1 can render to a wrapped D3D12 render target. A DXGI client also needs native Ganesh presentation access and a checked submit before calling \u0060IDXGISwapChain::Present\u0060. The shipped surface flush does not expose \u0060BackendSurfaceAccess::kPresent\u0060, and managed \u0060GRContext.Submit\u0060 discards the existing C export\u0027s boolean.\n\nThis is related to [SkiaSharp #5977](https://github.com/mono/SkiaSharp/issues/5977) and [ModernFormsNext #578](https://github.com/ProGraMajster/ModernFormsNext/issues/578). Vulkan\u0027s semaphore and queue ownership requirements remain separate.\n\n## Minimal reproducer\n\nThe [isolated Windows x64 fixture and source patches](https://github.com/ProGraMajster/ModernFormsNext/tree/4119e98cd1e614b150c891041e6da31382aaca88/scripts/tests/fixtures/GpuQualification/Direct3D12/Presentation) can run without the framework. In its focused path, it creates a direct queue and two-buffer flip-discard swapchain, wraps the current RGBA8 backbuffer, draws markers via \u0060SKCanvas\u0060, and attempts this handoff:\n\n1. Flush the Ganesh surface with native presentation access.\n2. Check the flush result and read the tracked D3D12 state.\n3. Check native submit, call DXGI present, and signal the per-buffer fence on the same queue.\n4. Verify pixels from the composed desktop. Retire the buffers, resize, and repeat.\n\nThe released 4.158.1 pair (managed \u00604688bfed95637af9e0e4e5b3bf43da6459601aae\u0060, Skia \u0060d7c42e1fa90e1c586172ca1c3d674b3515d1a5a1\u0060) supports the separate offscreen readback reproducer. The DXGI experiment used SkiaSharp \u006058b5ae4d17cc995b35a4596d8e99bd920baeb41c\u0060 and Skia \u0060324024938fc25799c3eb57f9665106c1d96a1a6f\u0060 plus the linked patches. On RTX 5090, Windows x64, .NET 10.0.15, it presented four frames each at 448 \u00D7 336 and 560 \u00D7 400 in standard, Debug Layer, and GPU-based validation modes. Both debug modes had zero errors and one sampler warning after a separate CPU descriptor heap fix. [Qualification details](https://github.com/ProGraMajster/ModernFormsNext/blob/4119e98cd1e614b150c891041e6da31382aaca88/docs/development/2.0.0/MODERNFORMSNEXT-2.0.0-DIRECT3D12-PRESENTATION.md)\n\n## API discussion\n\nWould an additive present flush, a checked submit that forwards the current C boolean, and a D3D render-target state snapshot fit the binding design? Both audited native pins expose separate \u0060FlushResult.fSuccess\u0060 and \u0060fSubmitted\u0060 values. Without signal semaphores, a successful flush may report no scheduled semaphore signals. A state notification for externally transitioned resources could be reviewed separately, with caller-managed synchronization documented. Ganesh performs all resource transitions in this reproducer. Naming and ABI are open to maintainer feedback.",
+  "author": {
+    "login": "ProGraMajster",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "os/Windows-Classic",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "backend/Direct3D",
+      "color": "1acea7"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-05T18:59:44",
+  "updatedAt": "2026-12-17T04:20:44",
+  "commentCount": 0,
+  "reactionCount": 0
+}

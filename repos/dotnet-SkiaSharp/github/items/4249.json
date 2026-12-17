@@ -1,0 +1,39 @@
+{
+  "number": 4249,
+  "type": "issue",
+  "state": "open",
+  "title": "[perf] Port perspective SKMatrix.MapRect to managed (remove last SKMatrix native interop)",
+  "body": "## Background\n\nPR #4241 (issue #2779) ported all of \u0060SKMatrix\u0060\u0027s math to faithful, bit-exact managed C#. After that work, **exactly one** native P/Invoke remains in \u0060SKMatrix.cs\u0060:\n\n\u0060\u0060\u0060csharp\n// binding/SkiaSharp/SKMatrix.cs ~line 307, inside the perspective branch of MapRect\nSkiaApi.sk_matrix_map_rect(...)\n\u0060\u0060\u0060\n\nThe identity/translate/scale/affine \u0060MapRect\u0060 paths are all managed now. Only the **perspective** case still calls native.\n\n## Why it\u0027s still native\n\nFor a perspective matrix, mapping a rect\u0027s 4 corners and taking the bounds is **incorrect** \u2014 corners can cross behind the camera plane (homogeneous \u0060w \u2264 0\u0060), so Skia maps the rect to a path and runs a homogeneous clip. Traced at the pinned Skia commit, the dependency chain is:\n\n\u0060\u0060\u0060\nSkMatrix::mapRect (perspective)\n\u2514\u2500 SkPathBuilder.addRect \u2192 transform \u2192 computeBounds\n   \u2514\u2500 SkPathBuilder::transform (perspective branch)\n      \u2514\u2500 SkPathPriv::PerspectiveClip            // homogeneous w=0 half-plane clip\n         \u251C\u2500 SkHalfPlane (normalize / test / eval)   (~50 lines)\n         \u2514\u2500 clip() \u2192 SkEdgeClipper::ClipPath        // full edge-clipper engine (quad/cubic chopping)\n\u0060\u0060\u0060\n\nA faithful, bit-exact port would need to bring across \u0060SkHalfPlane\u0060, \u0060clip()\u0060, and the entire \u0060SkEdgeClipper::ClipPath\u0060 machine \u2014 many hundreds of lines of path-clipping infrastructure \u2014 to eliminate a single P/Invoke that only fires on the relatively rare perspective-matrix path.\n\n## Recommendation\n\n**Low priority / high effort.** Keeping this one call native is the pragmatic choice. This issue tracks the option in case we later port \u0060SkPath\u0060/\u0060SkEdgeClipper\u0060 to managed for other reasons, at which point perspective \u0060MapRect\u0060 could ride along.\n\n### Acceptance criteria (if pursued)\n- [ ] Managed perspective \u0060MapRect\u0060 bit-exact vs native across a fuzz corpus (incl. matrices that send corners behind \u0060w=0\u0060)\n- [ ] Tests covering: rect fully in front, fully behind, and straddling the \u0060w=0\u0060 plane\n- [ ] No public API change\n- [ ] Benchmark before/after\n\nRefs: #2779, #4241",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/enhancement",
+      "color": "84b6eb"
+    },
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/performance",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "perf/interop",
+      "color": "1D76DB"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-06-25T19:44:33",
+  "updatedAt": "2026-12-02T16:00:47",
+  "commentCount": 0,
+  "reactionCount": 0
+}

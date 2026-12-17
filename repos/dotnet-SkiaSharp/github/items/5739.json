@@ -1,0 +1,39 @@
+{
+  "number": 5739,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m158 bug fixes",
+  "body": "## Description\n\nAutomated upstream bug-fix sync for m158. Targeting release branch \u0060release/4.158.x\u0060 (mono/skia \u0060release/4.158.x\u0060).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**Related issues**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required skia PR**\n\nRequires https://github.com/mono/skia/pull/452\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [x] Native dependency or Skia update\n- [ ] Views \u0026 integrations\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [ ] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n- Advanced \u0060externals/skia\u0060 from \u0060c8c6d08ae1ce0578c4e440dd2fe7449460f513f5\u0060 to tested native merge \u006032d6e44d3a89dbb684fcf83b27db4d9fac638433\u0060.\n- Updated \u0060cgmanifest.json\u0060 to record native commit \u006032d6e44d3a89dbb684fcf83b27db4d9fac638433\u0060 and upstream \u0060chrome/m158\u0060 commit \u0060707e33875fb45f2997a4d781128bec122fb777b4\u0060.\n- Kept milestone, SONAME, assembly, file, and package versions unchanged for the same-milestone release-line bug fix. No managed wrapper, generated binding, or test source changes were required.\n- Dependency registrations and semantic versions are unchanged; \u0060skia-dependency-changes.json\u0060 reports no dependency identity changes.\n\n## Testing\n\n- Linux x64 native source build passed in 13m36s, producing \u0060libSkiaSharp.so.158.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61500.0\u0060.\n- Binding regeneration passed with no generated binding changes or new native functions; the managed build passed with 0 errors.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed: Singleton 1 passed/0 skipped; Gallery 50/0; Core 6547/33; Vulkan 23/2; Direct3D 2/3. All failures were 0. Skips were platform-policy skips; no backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\n- Confirm the parent metadata and gitlink reference the published native merge without changing release-line versions.\n- Native compilation and execution were validated only on Linux x64. Windows/Direct3D, macOS/Metal, Apple mobile, Android, and WebAssembly platform builds remain CI/human cross-platform review items.\n- Review \u0060skia-validation-followup.md\u0060 for the expected limitation that raw google/skia does not contain mono/skia\u0027s fork-owned C API; merged-tree preservation was proven by the fork audit and source build.\n\n\n## Checklist\n\n- [x] Tests added or updated when behavior required them, or the report explains why not\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes or states that none changed\n- [x] Documentation follow-up filed, or no public API changed\n- [x] Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n\n_Last rendered by the sync workflow: 2026-11-14T01:15:28Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.158.0-rc.1",
+  "createdAt": "2026-11-14T01:15:38",
+  "updatedAt": "2026-11-18T07:49:12",
+  "closedAt": "2026-11-15T20:59:41",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-15T20:59:41",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.158.x",
+  "headBranch": "skia-sync/release-4.158.x",
+  "additions": 3,
+  "deletions": 3,
+  "changedFiles": 2,
+  "commits": 3,
+  "reviews": []
+}

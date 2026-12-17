@@ -1,0 +1,40 @@
+{
+  "number": 5424,
+  "type": "pr",
+  "state": "open",
+  "title": "Keep native PDBs out of runtime packages",
+  "body": "\u003C!--\nThanks for contributing to SkiaSharp!\n\n\u2022 Target the \u0060main\u0060 branch \u2014 maintainers backport to release branches.\n\u2022 Adding or changing API? See documentation/dev/adding-apis.md and documentation/dev/api-design.md.\n\u2022 Just fill in the Description \u2014 the other sections have sensible defaults. Each\n  section\u0027s comment holds a copy-paste block; drop it in only when you have something.\n--\u003E\n\n## Description\n\nKeep native debug symbols available to the build and security pipelines without making them runtime assets for every application that consumes SkiaSharp.\n\nCommit \u00606a7a452af81\u0060 made \u0060.pdb\u0060 an unconditional product-package build-output extension while the shared native-assets target also classified PDBs through \u0060_TargetPathsToSymbols\u0060. As a result, native PDBs entered normal packages under \u0060runtimes/\u0060, were recorded in \u0060.deps.json\u0060, and were copied into Windows build/publish output. Deleting the files after publish was unsafe because the dependency manifest still required them.\n\nThis change keeps \u0060.so\u0060 as a product-package extension, moves \u0060.pdb\u0060 alongside \u0060.dbg\u0060 in the symbol-package extension list, and adds package/consumer regression coverage. The existing \u0060.symbols.nupkg\u0060 path remains intact for Arcade/Maestro and API Scan.\n\nPublished 4.148.0 package evidence:\n\n| Package | Published product size | Native PDBs in product |\n| --- | ---: | ---: |\n| \u0060SkiaSharp.NativeAssets.Win32\u0060 | 79,223,236 bytes | 3 |\n| \u0060SkiaSharp.NativeAssets.WinUI\u0060 | 110,580,812 bytes | 15 |\n\nRepresentative packages produced by this branch:\n\n| Package | Product size | Product PDBs | Symbol package size | Symbol PDBs |\n| --- | ---: | ---: | ---: | ---: |\n| \u0060SkiaSharp.NativeAssets.Win32\u0060 | 15,611,920 bytes | 0 | 88,092,839 bytes | 3 |\n| \u0060SkiaSharp.NativeAssets.WinUI\u0060 | 6,003,286 bytes | 0 | 114,784,009 bytes | 15 |\n\n**Related issues**\n\nFixes #4259\nFixes #3519\nFixes #4165\nRelated to #3286 \u2014 the symbols remain available through the separate native symbol-package path rather than being deleted.\n\n\u003C!-- \u0022Fixes #123\u0022 / \u0022Closes #123\u0022 auto-closes the issue; use \u0022Related to #123\u0022 for context only. --\u003E\n\n**Required skia PR**\n\nNone.\n\n\u003C!--\nTouching the C API or the externals/skia submodule? Replace \u0022None.\u0022 above with:\n\nRequires https://github.com/mono/skia/pull/\u003Cnumber\u003E\n\nNative changes also require committing inside externals/skia (then \u0060git add externals/skia\u0060\nhere) and re-running \u0060pwsh ./utils/generate.ps1\u0060 to regenerate \u002B commit Generated/.\n--\u003E\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [x] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\n**Behavior**\n\nNative debug symbols remain available in separate \u0060.symbols.nupkg\u0060 artifacts, but normal native-assets packages no longer expose PDBs as runtime dependencies or copy them into ordinary application build/publish output.\n\n\u003C!--\nScope: your PUBLIC API surface and any observable BEHAVIOR \u2014 NOT a file-by-file\nlist. The diff already shows which files changed; the \u0022what \u0026 why\u0022 narrative\nbelongs in Description above. A CI-only or refactor PR that changes neither can\njust leave \u0022None.\u0022 (a short qualifier is fine, e.g.\n\u0022None \u2014 CI-only, no public API or behavior change.\u0022).\n\nOtherwise copy the parts that apply over \u0022None.\u0022 and delete the rest:\n\n**Public API**\n\nSTRICT stable ABI \u2014 additive only: no removals, no signature or return-type\nchanges; deprecate with [Obsolete] rather than removing. List the exact signatures:\n\n\u0060\u0060\u0060csharp\n// added\npublic bool SKPath.TryGetTightBounds(out SKRect bounds);\n\n// deprecated (kept for compatibility)\n[Obsolete(\u0022Use TryGetTightBounds instead.\u0022)]\npublic SKRect SKPath.GetTightBounds();\n\u0060\u0060\u0060\n\n**Behavior**\n\nWhat an app would notice after upgrading \u2014 rendering output, defaults, thrown\nexceptions, threading, or memory ownership \u2014 and the impact. Keep it to a line or two.\n--\u003E\n\n## Testing\n\n- Passed \u0060dotnet cake --target=externals-download\u0060.\n- Passed \u0060dotnet cake --target=nuget --skipExternals=all\u0060 (49 product packages, 13 explicit symbol packages, 4 loose managed PDB artifacts).\n- Passed direct cross-pack of \u0060SkiaSharp.NativeAssets.WinUI\u0060; its product package contained 0 PDBs and its \u0060.symbols.nupkg\u0060 retained all 15 PDBs and matching DLLs.\n- Passed \u0060dotnet test tests/SkiaSharp.Tests.MSBuild/SkiaSharp.Tests.MSBuild.csproj --no-restore -p:PackageDirectory=\u0022$PWD/output/nugets\u0022 -- --filter-method \u0022*Issue_4259*\u0022\u0060.\n- Passed \u0060pwsh -NoLogo -NoProfile -File ./scripts/infra/package/tests/AssembleArcadeAssets.Tests.ps1\u0060.\n- Passed \u0060pwsh -NoLogo -NoProfile -File ./scripts/infra/security/tests/PrepareApiScanInputs.Tests.ps1\u0060.\n- Passed \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060: 6,441 passed and 47 platform-policy skips across the console, gallery, singleton, Vulkan, and Direct3D hosts.\n- The complete MSBuild consumer suite had 28 passing cases and 26 environment failures: every failure targeted or multi-targeted \u0060net11.0\u0060, but the configured consumer SDK is 10.0.401 and reports \u0060NETSDK1045\u0060. All \u0060net10.0\u0060-only cases and the new regression test passed.\n\n\u003C!--\nHow did you verify this? Add or update tests where relevant, and note which\nbackends/platforms you ran on (CPU, GPU/Metal/Vulkan/ANGLE, Windows/macOS/Linux/\nAndroid/iOS/tvOS/Tizen/WASM) and anything you could NOT test.\n\nRendering change? Mention golden-image updates (tests/Content/Goldens/) and copy\nthis in to show the difference:\n\n\u003Cdetails\u003E\n\u003Csummary\u003EScreenshots (before / after)\u003C/summary\u003E\n\n| Before | After |\n| --- | --- |\n|  |  |\n\n\u003C/details\u003E\n--\u003E\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [x] New/changed public API? N/A \u2014 no public API changes\n- [x] Native change? N/A \u2014 no C API or \u0060externals/skia\u0060 change\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "copilot",
+      "color": "6f42c1"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-10-23T03:03:49",
+  "updatedAt": "2026-12-02T16:00:41",
+  "commentCount": 5,
+  "reactionCount": 3,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-issue-4259-exclude-unpackaged-pdbs",
+  "additions": 86,
+  "deletions": 16,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": [
+    {
+      "author": "dalexsoto",
+      "state": "CHANGES_REQUESTED",
+      "submittedAt": "2026-10-27T05:15:39"
+    }
+  ]
+}

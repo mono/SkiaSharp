@@ -1,0 +1,48 @@
+{
+  "number": 5545,
+  "type": "issue",
+  "state": "closed",
+  "title": "[BUG] Main Pages deployment stops at Gallery Uno publish-layout preflight",
+  "body": "### Description\n\nMain\u0027s **Pages - Deploy / Build Site** repeatedly stops in **Smoke test Gallery Uno WASM**, preventing site assembly/deployment. The publish step succeeds, but the shell preflight reports:\n\n\u0060\u0060\u0060text\nsmoke.sh: expected path missing: output/gallery-uno-publish/wwwroot/package_*/uno-config.js\n\u0060\u0060\u0060\n\nIn the complete observation window **2026-10-30 03:04:56 through 2026-10-31 03:04:56 UTC**, all 9 completed, non-cancelled Pages deployments failed with this exact signature; another 2 were cancelled. All 11 run records show attempt 1. This is a recurring main-branch tooling/sample-publication failure, not evidence of a product or GPU flake. No same-commit retry outcome was observed.\n\n### Code\n\nCurrent shell check: [smoke.sh at 97709c9](https://github.com/mono/SkiaSharp/blob/97709c973a4e5e26238e8bfbcd8ed1d60096f2b4/samples/Gallery/Uno/scripts/smoke.sh#L49-L60).\n\nThe workflow publishes the real Gallery and then invokes:\n\n\u0060\u0060\u0060sh\nbash samples/Gallery/Uno/scripts/smoke.sh \\\n  output/gallery-uno-publish/wwwroot \\\n  --screenshot output/gallery-uno-publish/smoke.png\n\u0060\u0060\u0060\n\n| First-attempt failure | Commit |\n| --- | --- |\n| https://github.com/mono/SkiaSharp/actions/runs/41026458345 | \u0060cec71321acea65f98e0a05f62675213f29c297c7\u0060 |\n| https://github.com/mono/SkiaSharp/actions/runs/41028493333 | \u0060b45912c193582b20664445e506e92f773a1aa6e8\u0060 |\n| https://github.com/mono/SkiaSharp/actions/runs/41073199677 | \u0060e2b78a3fd8c9b93b19f2733b3b5ca72b5286e7fa\u0060 |\n| https://github.com/mono/SkiaSharp/actions/runs/41104248944 | \u006021bc413b07b6c244ab2a7a3695ed8daaa4603763\u0060 |\n| https://github.com/mono/SkiaSharp/actions/runs/41152748489 | \u00603ff15a99f5174f16e95fe76f48982c3dce916bf4\u0060 |\n| https://github.com/mono/SkiaSharp/actions/runs/41153530219 | \u00607b0b03819c9c1cd22ca8403ced9859f9f5cfe565\u0060 |\n| https://github.com/mono/SkiaSharp/actions/runs/41156124328 | \u00602020f6d66eed36584628b74551b97168e74a6725\u0060 |\n| https://github.com/mono/SkiaSharp/actions/runs/41156538846 | \u0060f515dd58d9782a208a569532512db736838c7a22\u0060 |\n| https://github.com/mono/SkiaSharp/actions/runs/41159055167 | \u006097709c973a4e5e26238e8bfbcd8ed1d60096f2b4\u0060 |\n\n### Expected Behavior\n\nThe smoke preflight validates the actual supported publish output, then the real browser boot/console checks execute before deployment.\n\n### Actual Behavior\n\nThe preflight exits 1 before Chromium starts. No screenshot is produced; the latest failed run has no downloadable artifacts.\n\n### Version of SkiaSharp\n\nNightly / CI build; latest inspected main commit \u006097709c973a4e5e26238e8bfbcd8ed1d60096f2b4\u0060.\n\n### Last Known Good Version of SkiaSharp\n\nNot established. The bounded window contains no successful Pages deployment. Uno 7 migration #5377 is relevant investigation context, not a proven introducing change.\n\n### IDE / Editor\n\nGitHub Actions shell runner.\n\n### Platform / Operating System\n\nLinux host publishing browser WASM.\n\n### Platform / Operating System Version\n\nLatest inspected runner: Ubuntu 26.04.1, image \u0060ubuntu-26.04\u0060 / \u006020261025.179.1\u0060; .NET setup downloaded the linux-x64 SDK 10.0.401. GPU/backend initialization was not reached.\n\n### Devices\n\nGitHub-hosted \u0060ubuntu-latest\u0060.\n\n### Relevant Screenshots\n\nUnavailable: input validation fails before browser/screenshot capture.\n\n### Relevant Log Output\n\nLatest exact job: https://github.com/mono/SkiaSharp/actions/runs/41159055167/job/124414414489\n\n**Investigation and remaining verification:** \u0060package_*/uno-config.js\u0060 is assumed by both Gallery and SkiaFiddle smoke scripts. The actual Uno 7 publish layout has not yet been inspected, so deleting or broadening this assertion would be speculative. The next bounded action is to retain/inspect the real Gallery publish tree, confirm the required bootstrap files against the generated entry point, then reproduce and verify a focused correction in both affected harnesses if applicable, without weakening browser or GPU checks.\n\nA local attempt of the workflow\u0027s \u0060dotnet publish ... -f net10.0-browserwasm -p:WasmEnableSIMD=false\u0060 first identified missing \u0060wasm-tools\u0060; installing the documented workload succeeded. The subsequent publish failed during repository-mirror package downloads (\u0060ResponseEnded\u0060 from \u0060pkgs.dev.azure.com\u0060), before producing a runnable Gallery. The required unfiltered console solution test command also failed during mirror restore, before executing tests. These local infrastructure failures are separate from the observed CI preflight failure. No fix is claimed.\n\n### Code of Conduct\n\n- [x] I agree to follow this project\u0027s Code of Conduct.\n\n**\uD83E\uDD16 Posted by SkiaSharp maintenance (AI Agent)**\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Linux",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/Build",
+      "color": "0052cc"
+    },
+    {
+      "name": "os/WASM",
+      "color": "fbca04"
+    },
+    {
+      "name": "partner/unoplatform",
+      "color": "A2C0F9"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.159.0-rc.1",
+  "createdAt": "2026-10-31T03:09:43",
+  "updatedAt": "2026-12-02T19:44:23",
+  "closedAt": "2026-12-02T19:44:23",
+  "commentCount": 3,
+  "reactionCount": 0
+}

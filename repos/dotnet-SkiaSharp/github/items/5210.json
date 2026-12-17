@@ -1,0 +1,55 @@
+{
+  "number": 5210,
+  "type": "issue",
+  "state": "open",
+  "title": "[Linux] SkFontMgr_fontconfig spins at 100% CPU in FcPatternGetString (via GetFamilyNames) when the user font directories contain WOFF/WOFF2 files \u2014 startup hangs before any UI is shown",
+  "body": "## Environment\n\n- SkiaSharp **3.119.4** (\u0060libSkiaSharp\u0060 bundling its own libfontconfig usage), Avalonia 12.1.2 on top (Avalonia.Skia), .NET 10 console/desktop app\n- Linux x64, GNOME (Wayland \u002B XWayland), fontconfig system-wide\n- User font folders under \u0060~/.local/share/fonts/\u0060 that contain **WOFF/WOFF2 web-font containers** (e.g. \u0060~/.local/share/fonts/VictorMono/\u0060, JetBrains Mono Nerd dirs shipping \u0060.woff2\u0060)\n\n## Summary\n\nAny SkiaSharp/Avalonia app whose user font directories contain WOFF/WOFF2\ncontainers hangs at Skia initialization \u2014 **before a single line of UI runs** \u2014\nspinning one core at 100% CPU. The process never paints a window. Removing the\nWOFF/WOFF2 files, or pointing \u0060FONTCONFIG_FILE\u0060 at a config that excludes them,\nmakes the app start instantly.\n\n## Repro\n\n1. Put a font directory containing \u0060.woff2\u0060 files under \u0060~/.local/share/fonts/\u0060\n   (several popular nerd-font distributions ship WOFF2 variants there).\n2. Run any app that resolves \u0060SKFontManager.Default\u0060 (or starts Avalonia with\n   Avalonia.Skia) on Linux.\n3. The app hangs before \u0060Program.Main\u0060 UI work completes; CPU is pinned at 100%.\n\nAttaching gdb to the spinning process shows a stable native stack (no managed\nframes yet):\n\n\u0060\u0060\u0060\n#0  strcmp () in libc\n#1  FcObjectTypeLookup () in libfontconfig\n#2  FcPatternGetString () in libfontconfig\n#3  SkFontMgr_fontconfig::GetFamilyNames () in libSkiaSharp\n\u0060\u0060\u0060\n\n\u0060FcPatternGetString\u0060 never returns: the enumeration inside\n\u0060SkFontMgr_fontconfig::GetFamilyNames\u0060 does not make progress with the patterns\nfontconfig produces for those directories.\n\n## Empirical findings (weeks of matrix testing)\n\n- \u0060fc-list\u0060 and \u0060fc-cache\u0060 **do not hang** on the same directories: fontconfig\n  itself tolerates the files; the hang is in the *interaction* between Skia\u0027s\n  fontconfig font manager and those fontconfig patterns.\n- A minimal \u0060FONTCONFIG_FILE\u0060 that only includes \u0060/usr/share/fonts\u0060 (plus a\n  private \u0060\u003Ccachedir\u003E\u0060) unblocks the app; the same app with the default config\n  hangs.\n- Rejecting the containers via fontconfig itself also unblocks the app:\n\n\u0060\u0060\u0060xml\n\u003Cfontconfig\u003E\n  \u003Cdir\u003E/usr/share/fonts\u003C/dir\u003E\n  \u003Cselectfont\u003E\n    \u003Crejectfont\u003E\n      \u003Cglob\u003E*.woff\u003C/glob\u003E\n      \u003Cglob\u003E*.woff2\u003C/glob\u003E\n    \u003C/rejectfont\u003E\n  \u003C/selectfont\u003E\n\u003C/fontconfig\u003E\n\u0060\u0060\u0060\n\n- The **shared fontconfig cache** carries the state: a config that reuses\n  \u0060~/.cache/fontconfig\u0060 (which holds entries for the WOFF files) hangs even\n  when the config no longer lists the user dirs; a config with a fresh private\n  cache dir \u002B rejectfont globs works.\n- Workaround propagation detail that cost us a day: setting the variable from\n  managed code with \u0060Environment.SetEnvironmentVariable\u0060 does **not** reach\n  libfontconfig (it reads \u0060getenv(3)\u0060 at native init, and the managed call does\n  not write the process environ block). The workaround must \u0060setenv(3)\u0060 via\n  P/Invoke **before** any Skia type loads.\n\n## Expected behavior\n\nA malformed/unsupported font container should be skipped during enumeration \u2014\nthe font manager must never loop forever inside fontconfig, whatever the\npattern content is. \u0060fc-list\u0060 proves fontconfig itself can enumerate the same\ndirectories without hanging.\n\n## Proposed fix (in Skia, surfaced by SkiaSharp)\n\n1. **Harden \u0060SkFontMgr_fontconfig::GetFamilyNames\u0060**: validate each pattern\n   before/after \u0060FcPatternGetString\u0060 \u2014 if the family object type lookup fails\n   (\u0060FcObjectTypeLookup\u0060 \u2192 unexpected/foreign object value) or the string is\n   null, \u0060continue\u0060 to the next pattern instead of retrying. A hard bound on\n   the enumeration (e.g. bail out after N non-progressing iterations) would\n   also convert the infinite loop into a degraded-but-working startup.\n2. **Skip non-TT containers at the manager level**: \u0060SkFontMgr_fontconfig\u0060\n   could either build its \u0060FcFontList\u0060 request with a config that rejects\n   \u0060*.woff\u0060/\u0060*.woff2\u0060 (they are *web* containers; system font managers gain\n   nothing from them), or filter patterns whose file extension is not a\n   scalable font type Skia can decode.\n3. **SkiaSharp-side mitigation** (if touching Skia is too slow): expose the\n   already-platform-specific fontconfig config so a consumer can inject the\n   rejectfont globs \u002B private cache dir before the font manager initializes \u2014\n   today we had to P/Invoke \u0060setenv\u0060 for \u0060FONTCONFIG_FILE\u0060 with a hand-written\n   XML file, which is fragile and undocumented.\n\n## Workaround we ship today\n\n\u0060FontconfigSanitizer.Apply()\u0060 in our app (MIT, happy to PR as a test harness):\nwrites a minimal fontconfig XML (explicit \u0060\u003Cdir\u003E\u0060 entries \u002B rejectfont globs\nfor \u0060*.woff\u0060/\u0060*.woff2\u0060 \u002B private \u0060\u003Ccachedir\u003E\u0060), then \u0060setenv(3)\u0060s\n\u0060FONTCONFIG_FILE\u0060 via libc **before** any Avalonia/Skia type is touched, and\nrespects an externally-provided \u0060FONTCONFIG_FILE\u0060.\n\n## Impact\n\nEvery .NET desktop app that uses SkiaSharp/Avalonia on Linux shares the user\n\u0060~/.local/share/fonts\u0060 directory; nerd-font and web-font distribution\nconventions make WOFF2 files there common. One bad directory turns the whole\napplication into an unbootable 100%-CPU process with no UI and no diagnostic.\n",
+  "author": {
+    "login": "DRavainera",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "fc2929"
+    },
+    {
+      "name": "os/Linux",
+      "color": "fbca04"
+    },
+    {
+      "name": "area/libSkiaSharp.native",
+      "color": "0052cc"
+    },
+    {
+      "name": "tenet/performance",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "tenet/reliability",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "perf/startup",
+      "color": "1D76DB"
+    }
+  ],
+  "assignees": [
+    {
+      "login": "mattleibow",
+      "type": "User"
+    },
+    {
+      "login": "Copilot",
+      "type": "Bot"
+    }
+  ],
+  "createdAt": "2026-09-30T00:07:06",
+  "updatedAt": "2026-11-10T10:07:01",
+  "commentCount": 3,
+  "reactionCount": 2
+}

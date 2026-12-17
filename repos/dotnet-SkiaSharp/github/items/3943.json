@@ -1,0 +1,47 @@
+{
+  "number": 3943,
+  "type": "issue",
+  "state": "open",
+  "title": "[api] Add SKCanvas.DrawGlyphs() for per-glyph positioning and transforms",
+  "body": "Part of #3680\n\n**Review for v4 inclusion** \u2014 evaluate against time constraints and value. This wraps existing Skia C\u002B\u002B canvas methods that enable fine-grained text rendering not possible through the current TextBlob API.\n\n## Summary\n\nExpose \u0060SkCanvas::drawGlyphs()\u0060 which draws individual glyphs with per-glyph positioning or per-glyph RSXform (rotation/scale/translation) transforms. This enables text effects that are currently awkward or impossible via \u0060SKTextBlob\u0060.\n\n## What exists today\n\n| Layer | Status |\n|-------|--------|\n| C\u002B\u002B | \u2705 3 overloads in \u0060include/core/SkCanvas.h\u0060: position-based, clusters\u002Btext, RSXform-based |\n| C API | \u274C No \u0060sk_canvas_draw_glyphs\u0060 |\n| C# | \u274C Not exposed |\n\n## Use cases\n\n- **Text editors / terminal emulators** \u2014 place each glyph at exact coordinates without TextBlobBuilder ceremony\n- **Circular/arc text** \u2014 RSXform overload rotates each glyph along a path\n- **Wavy/animated text** \u2014 per-glyph position offsets for effects\n- **Game UIs** \u2014 high-performance glyph rendering with custom positioning\n\n## Proposed API\n\n\u0060\u0060\u0060csharp\n// Position-based (place each glyph at a point)\npublic void DrawGlyphs(\n    ReadOnlySpan\u003Cushort\u003E glyphs,\n    ReadOnlySpan\u003CSKPoint\u003E positions,\n    SKPoint origin,\n    SKFont font,\n    SKPaint paint);\n\n// RSXform-based (rotate/scale/translate each glyph)\npublic void DrawGlyphs(\n    ReadOnlySpan\u003Cushort\u003E glyphs,\n    ReadOnlySpan\u003CSKRotationScaleMatrix\u003E xforms,\n    SKPoint origin,\n    SKFont font,\n    SKPaint paint);\n\u0060\u0060\u0060\n\n\u0060SKRotationScaleMatrix\u0060 already exists in the binding. \u0060SKFont\u0060 and all other types are already wrapped.\n\n## Proposed changes\n\n- Add \u0060sk_canvas_draw_glyphs\u0060 \u002B \u0060sk_canvas_draw_glyphs_rsxform\u0060 to C API shim\n- Regenerate bindings\n- Add C# overloads with Span parameters\n- Tests with known glyph positions \u002B visual verification\n\n## Estimated effort\n\n~2-3 days including C API shim work and tests.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "area/SkiaSharp",
+      "color": "0052cc"
+    },
+    {
+      "name": "type/feature-request",
+      "color": "ededed"
+    },
+    {
+      "name": "tenet/compatibility",
+      "color": "BFD4F2"
+    },
+    {
+      "name": "upgrading/4.x",
+      "color": "E99695"
+    },
+    {
+      "name": "cost/s",
+      "color": "bfdadc"
+    },
+    {
+      "name": "triage/triaged",
+      "color": "000000"
+    },
+    {
+      "name": "priority/2",
+      "color": "eab308"
+    }
+  ],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-05-10T13:53:13",
+  "updatedAt": "2026-12-02T16:01:05",
+  "commentCount": 1,
+  "reactionCount": 0
+}

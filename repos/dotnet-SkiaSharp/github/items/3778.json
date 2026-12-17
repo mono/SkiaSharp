@@ -1,0 +1,95 @@
+{
+  "number": 3778,
+  "type": "pr",
+  "state": "open",
+  "title": "Add SkSL image filter support (ToImageFilter / SKRuntimeImageFilterBuilder)",
+  "body": "Add support for custom SkSL-based image filters via \u0060SKRuntimeEffect.ToImageFilter\u0060 and \u0060SKRuntimeImageFilterBuilder\u0060. This wraps \u0060SkImageFilters::RuntimeShader\u0060 (Skia m98\u002B, maxSampleRadius m116\u002B), enabling custom GPU image processing effects that compose with built-in filters.\n\nFixes #3776\n\n## API\n\n### \u0060SKRuntimeImageFilterBuilder\u0060 (primary API)\n\u0060\u0060\u0060csharp\nusing var builder = SKRuntimeEffect.BuildImageFilter(sksl);\nbuilder.Uniforms[\u0022strength\u0022] = 4.0f;\n\n// Auto-detect single child, use source image\nvar filter = builder.Build();\n\n// With maxSampleRadius for neighbor-sampling shaders\nvar filter = builder.Build(maxSampleRadius: 1.0f);\n\n// Multi-child (e.g. unsharp mask)\nbuilder.Inputs[\u0022content\u0022] = null;   // source image\nbuilder.Inputs[\u0022blurred\u0022] = blur;   // blur filter\nvar filter = builder.Build();\n\u0060\u0060\u0060\n\n### \u0060SKRuntimeEffect.ToImageFilter\u0060 (low-level)\n\u0060\u0060\u0060csharp\neffect.ToImageFilter()\neffect.ToImageFilter(childShaderName, input)\neffect.ToImageFilter(childShaderName, input, maxSampleRadius)\neffect.ToImageFilter(uniforms, children)\neffect.ToImageFilter(uniforms, children, childShaderName, input)\neffect.ToImageFilter(uniforms, children, childShaderName, input, maxSampleRadius)\neffect.ToImageFilter(uniforms, children, inputs)\neffect.ToImageFilter(uniforms, children, inputs, maxSampleRadius)\n\u0060\u0060\u0060\n\n### New types\n- \u0060SKRuntimeImageFilterBuilder\u0060 \u2014 builder with \u0060Inputs\u0060 property and \u0060Build()\u0060 overloads\n- \u0060SKRuntimeEffectImageFilterInputs\u0060 \u2014 dictionary-backed collection mapping child shader names to \u0060SKImageFilter?\u0060 inputs. \u0060Names\u0060/\u0060Count\u0060/\u0060Contains\u0060 reflect set entries. Validates names against the effect.\n\n### C API (\u0060sk_runtimeeffect.h\u0060)\n- \u0060sk_runtimeeffect_make_image_filter\u0060 \u2014 single-child with maxSampleRadius\n- \u0060sk_runtimeeffect_make_image_filter_with_children\u0060 \u2014 multi-child, uses \u0060STArray\u0060 for stack-backed allocations\n\nCompanion skia PR: mono/skia#202\n\n## Tests\n18 tests in \u0060SKRuntimeEffectTest.ImageFilters\u0060:\n- Auto-detect, named child, null name, with input filter, maxSampleRadius\n- Multi-child creation and rendering\n- Inputs: Names/Count/Contains, Reset, invalid name throws, null vs unset\n- ToImageFilter directly on effect with/without explicit uniforms\n- All objects properly disposed (GarbageCleanupFixture clean)\n\n## Gallery Samples\n- **Custom SkSL Image Filter** \u2014 5 interactive effects (invert, grayscale, sepia, vignette, edge detect). Cached builders.\n- **Unsharp Mask** \u2014 Multi-child pattern. Cached builder, adjustable blur radius and strength.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "milestone": "4.160.0-preview.1",
+  "createdAt": "2026-04-28T03:12:19",
+  "updatedAt": "2026-12-02T16:01:13",
+  "commentCount": 4,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "main",
+  "headBranch": "mattleibow/dev-runtime-shader-image-filters",
+  "additions": 994,
+  "deletions": 1,
+  "changedFiles": 7,
+  "commits": 35,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T01:35:17"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T09:10:02"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T09:33:15"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T09:33:16"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T09:33:18"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T09:33:20"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T09:33:22"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T09:33:23"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T11:31:52"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T16:03:43"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T16:03:45"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-06T16:25:06"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-05-13T09:14:42"
+    }
+  ]
+}

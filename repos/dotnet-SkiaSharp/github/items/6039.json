@@ -1,0 +1,44 @@
+{
+  "number": 6039,
+  "type": "pr",
+  "state": "open",
+  "title": "Split issue-triage labels into batches of at most 10",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u00603ed1738aba2982969faa6665ea286d6a190a67ea\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8/10 | \u2191 Prompt-only change, lock recompiled with the pinned gh-aw v1.0.1.\u003Cbr\u003E\u2193 Agent compliance with the instruction is not yet observed in a live run. |\n| Diagnosis confidence | 10/10 | \u2191 Run 49716607312 safe_outputs failed with \u0060E003: Cannot add more than 10 labels (received 11)\u0060.\u003Cbr\u003E\u2191 Matches github/gh-aw#63038 (per-call cap of 10 independent of \u0060max\u0060). |\n| Evidence fit | 9.5/10 | \u2191 Only failure in the last 10 daily runs and the error names this exact limit. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nThe \u0060add_labels\u0060 safe output enforces a fixed per-call limit of 10 labels and rejects an oversized call entirely, failing \u0060safe_outputs\u0060, even though our frontmatter sets \u0060max: 12\u0060 (github/gh-aw#63038). [Run 49716607312](https://github.com/dotnet/SkiaSharp/actions/runs/49716607312) requested 11 labels in one call. This instructs the agent to split labels into calls of at most 10.\n\nNot related to the repository transfer. Recompiling also changed the compiler-scattered cron (\u00605 4\u0060 \u2192 \u006035 2\u0060); that is gh-aw\u0027s own output and the lock must match it.\n\n**Related issues**\n\nRelated to #6037\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [ ] Tests\n- [x] Build, packaging, or CI\n- [ ] Documentation or samples\n\n## Changes\n\nNone \u2014 CI-only, no public API or behavior change.\n\n## Testing\n\n- \u0060gh aw compile auto-triage\u0060 (v1.0.1): passed, 0 warnings.\n- Not run: a live triage run on an issue with more than 10 applicable labels.\n\n## Checklist\n\n- [ ] Tests added or updated (if omitted, explain why above) \u2014 workflow prompt only\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [ ] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [ ] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-16T12:03:56",
+  "updatedAt": "2026-12-16T12:40:18",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "main",
+  "headBranch": "dev/fix-triage-label-batches",
+  "additions": 4,
+  "deletions": 2,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-16T12:05:49"
+    },
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-12-16T12:21:49"
+    },
+    {
+      "author": "dalexsoto",
+      "state": "APPROVED",
+      "submittedAt": "2026-12-16T12:40:18"
+    }
+  ]
+}

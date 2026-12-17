@@ -1,0 +1,36 @@
+{
+  "number": 5784,
+  "type": "pr",
+  "state": "closed",
+  "title": "Remove Linux x86 native build and packaging",
+  "body": "## Description\n\nUpstream .NET has removed all \u0060linux-x86\u0060 code, cross-compilation scripts, and Docker images across .NET 8, .NET 10, .NET 11, and .NET 12 (\u0060dotnet/runtime#136997\u0060, \u0060dotnet/runtime#137008\u0060, \u0060dotnet/arcade#17770\u0060, \u0060dotnet/dotnet-buildtools-prereqs-docker#1821\u0060), as .NET has never shipped a \u0060linux-x86\u0060 runtime or apphost (\u0060dotnet/runtime#31180\u0060) and the Linux kernel/major distributions are phasing out 32-bit \u0060i[3456]86\u0060 support.\n\nToday\u0027s \u0060mcr.microsoft.com/dotnet-buildtools/prereqs:azurelinux-3.0-net10.0-crossdeps-builder-amd64\u0060 update picked up \u0060dotnet/arcade#17770\u0060, which removed the \u0060x86\u0060 target from \u0060/scripts/eng/common/cross/build-rootfs.sh\u0060 and broke \u0060scripts/infra/native/linux/docker/glibc-x86/Dockerfile\u0060.\n\nFollowing \u0060linux-musl-x86\u0060 (already removed in #4062), this PR drops the \u0060linux-x86\u0060 native build and packaging:\n- Removes \u0060scripts/infra/native/linux/docker/glibc-x86/\u0060 and the \u0060x86\u0060 special cases in \u0060glibc/Dockerfile\u0060, \u0060glibc/build-local.sh\u0060, and \u0060native/linux/build.cake\u0060\n- Removes the \u0060native_linux_x86_linux\u0060 and \u0060native_linux_x86_nodeps_linux\u0060 CI jobs from \u0060scripts/azure-templates-stages-native-linux.yml\u0060 and \u0060scripts/azure-templates-stages-native-merge.yml\u0060\n- Removes \u0060x86\u0060 from the Linux native artifact inventory (\u0060tests/SkiaSharp.Tests.Native/Cases/Helpers.psm1\u0060 and \u0060LinuxGlibcCompatibility.ps1\u0060)\n- Removes \u0060runtimes/linux-x86\u0060 and stale \u0060runtimes/linux-musl-x86\u0060 entries from \u0060SkiaSharp.NativeAssets.Linux\u0060, \u0060SkiaSharp.NativeAssets.Linux.NoDependencies\u0060, and \u0060HarfBuzzSharp.NativeAssets.Linux\u0060\n\n**Related issues**\n\nRelated to dotnet/runtime#136997\nRelated to dotnet/runtime#137008\nRelated to dotnet/arcade#17770\nRelated to dotnet/dotnet-buildtools-prereqs-docker#1821\n\n**Required skia PR**\n\nNone.\n\n**Areas affected**\n\n- [ ] Managed API (\u0060binding/\u0060)\n- [ ] Native / C API (\u0060externals/skia/src/c\u0060, \u0060include/c\u0060)\n- [ ] Generated P/Invoke bindings\n- [ ] Native dependency or Skia update (libpng, HarfBuzz, FreeType, zlib, milestone bump, \u2026)\n- [ ] Views \u0026 integrations (MAUI, Uno, WPF, WinUI, Blazor, \u2026)\n- [ ] Rendering output / visual behavior\n- [ ] Performance\n- [x] Tests\n- [x] Build, packaging, or CI\n- [x] Documentation or samples\n\n## Changes\n\n**Behavior**\n\n\u0060SkiaSharp.NativeAssets.Linux\u0060, \u0060SkiaSharp.NativeAssets.Linux.NoDependencies\u0060, and \u0060HarfBuzzSharp.NativeAssets.Linux\u0060 no longer include \u0060runtimes/linux-x86/native/\u0060 binaries, matching upstream .NET\u0027s removal of \u0060linux-x86\u0060 infrastructure.\n\n## Testing\n\n- Updated \u0060tests/SkiaSharp.Tests.Native/Cases/Helpers.psm1\u0060 and \u0060tests/SkiaSharp.Tests.Native/Cases/LinuxGlibcCompatibility.ps1\u0060 to match the supported Linux architecture set (\u0060x64\u0060, \u0060arm\u0060, \u0060arm64\u0060, \u0060riscv64\u0060, \u0060loongarch64\u0060).\n- Full CI pipeline on this PR will validate native Linux builds, artifact merge, native artifact tests, and NuGet packaging.\n\n## Checklist\n\n- [x] Tests added or updated (if omitted, explain why above)\n- [x] \u0060Changes\u0060 above lists all public API and behavioral changes (or \u0022None.\u0022)\n- [x] New/changed public API? Added or updated accurate source \u0060///\u0060 documentation and regenerated bindings when applicable\n- [x] Native change? Companion \u0060mono/skia\u0060 PR linked above and bindings regenerated",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "milestone": "4.159.0-rc.2",
+  "createdAt": "2026-11-17T14:22:11",
+  "updatedAt": "2026-11-27T16:42:52",
+  "closedAt": "2026-11-17T21:24:12",
+  "commentCount": 4,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T21:24:12",
+  "mergeableState": "unknown",
+  "baseBranch": "main",
+  "headBranch": "mattleibow-dev/fix-linux-x86-docker-rootfs",
+  "additions": 12,
+  "deletions": 257,
+  "changedFiles": 19,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "dalexsoto",
+      "state": "APPROVED",
+      "submittedAt": "2026-11-17T18:05:46"
+    }
+  ]
+}

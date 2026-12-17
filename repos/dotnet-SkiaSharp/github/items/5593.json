@@ -1,0 +1,23 @@
+{
+  "number": 5593,
+  "type": "issue",
+  "state": "closed",
+  "title": "[aw] Detection Runs",
+  "body": "This issue tracks all runs where threat detection flagged problems in agentic workflows in this repository. Each workflow run that completes with a detection warning or failure posts a comment here.\n\n\u003Cdetails\u003E\n\u003Csummary\u003EWhat is a Detection Problem?\u003C/summary\u003E\n\nA detection problem occurs when the threat detection system either:\n\n- **Detects potential security threats** (prompt injection, secret leak, malicious patch)\n- **Fails to produce results** (agent failure, parse error)\n\nComments distinguish \u0060threat_finding\u0060, \u0060detector_execution_failure\u0060, \u0060detector_result_invalid\u0060, and \u0060detection_outcome_unknown\u0060 using the structured detection reason. Detector failures leave the security assessment incomplete; they do not prove a threat or a clean result. Comments omit agent text and detection payloads.\n\nWhen \u0060continue-on-error: true\u0060 (the default), these problems produce warnings and safe outputs still proceed. When \u0060continue-on-error: false\u0060, they block safe outputs entirely.\n\n\u003C/details\u003E\n\n\u003Cdetails\u003E\n\u003Csummary\u003EHow This Helps\u003C/summary\u003E\n\nThis issue helps you:\n\n- Track workflows where threat detection raised concerns\n- Review patterns of detection warnings or failures\n- Identify false positives or recurring issues with threat detection\n- Monitor the health of the threat detection system\n\n\u003C/details\u003E\n\n\u003Cdetails\u003E\n\u003Csummary\u003EResources\u003C/summary\u003E\n\n- [GitHub Agentic Workflows Documentation](https://github.com/github/gh-aw)\n\n\u003C/details\u003E\n\n\u003E [!TIP]\n\u003E To configure threat detection behavior, update the frontmatter:\n\u003E\n\u003E \u0060\u0060\u0060yaml\n\u003E safe-outputs:\n\u003E   threat-detection:\n\u003E     continue-on-error: true   # Warnings only (default)\n\u003E     # continue-on-error: false  # Strict mode \u2014 block safe outputs\n\u003E \u0060\u0060\u0060\n\n---\n\n\u003E This issue is automatically managed by GitHub Agentic Workflows. Do not close this issue manually.\n\u003E\n\u003E **No action to take** - Do not assign to an agent.\n\n\u0026lt;\\!-- gh-aw-detection-runs --\u0026gt;\n\n- [x] expires \u003C!-- gh-aw-expires: 2026-12-04T00:42:26.949Z --\u003E on Dec 4, 2026, 12:42 AM UTC",
+  "author": {
+    "login": "github-actions[bot]",
+    "type": "Bot"
+  },
+  "labels": [
+    {
+      "name": "agentic-workflows",
+      "color": "ededed"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-04T00:42:27",
+  "updatedAt": "2026-11-30T18:08:18",
+  "closedAt": "2026-11-30T18:08:18",
+  "commentCount": 3,
+  "reactionCount": 0
+}
