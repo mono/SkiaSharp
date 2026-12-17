@@ -67,6 +67,15 @@ parameters:
         name: $(DncEngPublicBuildPool)
         demands: ImageOverride -equals build.azurelinux.3.amd64.open
         os: linux
+  # Temporarily use Ubuntu 22.04 for Tizen Docker builds while the image issue is investigated.
+  - name: buildAgentLinuxTizen
+    displayName: 'The Linux build agent configuration for building the Tizen native assets:'
+    type: object
+    default:
+      pool:
+        name: $(DncEngPublicBuildPool)
+        demands: ImageOverride -equals build.ubuntu.2204.amd64.open
+        os: linux
   - name: buildAgentAndroidTests
     displayName: 'The build agent configuration for building the Android tests:'
     type: object
@@ -96,5 +105,6 @@ extends:
           buildAgentMacNative: ${{ parameters.buildAgentMacNative }}
           buildAgentLinux: ${{ parameters.buildAgentLinux }}
           buildAgentLinuxNative: ${{ parameters.buildAgentLinuxNative }}
+          buildAgentLinuxTizen: ${{ parameters.buildAgentLinuxTizen }}
           buildAgentAndroidTests: ${{ parameters.buildAgentAndroidTests }}
           enableCaching: ${{ parameters.enableCaching }}

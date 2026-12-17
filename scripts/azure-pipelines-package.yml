@@ -80,6 +80,15 @@ parameters:
         name: $(DncEngInternalBuildPool)
         image: build.azurelinux.3.amd64
         os: linux
+  # Temporarily use Ubuntu 22.04 for Tizen Docker builds while the image issue is investigated.
+  - name: buildAgentLinuxTizen
+    displayName: 'The Linux build agent configuration for building the Tizen native assets:'
+    type: object
+    default:
+      pool:
+        name: $(DncEngInternalBuildPool)
+        image: build.ubuntu.2204.amd64
+        os: linux
   - name: runApiScan
     displayName: 'Run API Scan for this build (scheduled main builds run automatically)'
     type: boolean
@@ -165,6 +174,7 @@ extends:
           buildAgentMacNative: ${{ parameters.buildAgentMacNative }}
           buildAgentLinux: ${{ parameters.buildAgentLinux }}
           buildAgentLinuxNative: ${{ parameters.buildAgentLinuxNative }}
+          buildAgentLinuxTizen: ${{ parameters.buildAgentLinuxTizen }}
           forceRealSigning: ${{ parameters.forceRealSigning }}
           registerInBar: ${{ parameters.registerInBar }}
           runApiScan: ${{ parameters.runApiScan }}

@@ -1,5 +1,5 @@
 parameters:
-  - name: buildAgentLinuxNative
+  - name: buildAgentLinuxTizen
     type: object
   - name: use1ESPipelineTemplates
     type: boolean
@@ -18,7 +18,7 @@ stages:
           name: native_tizen_x64_linux
           dotnetSdks: []
           displayName: Tizen x64
-          buildAgent: ${{ parameters.buildAgentLinuxNative }}
+          buildAgent: ${{ parameters.buildAgentLinuxTizen }}
           use1ESPipelineTemplates: ${{ parameters.use1ESPipelineTemplates }}
           docker: scripts/infra/native/tizen/docker
           dockerBuildRetryCount: 2
@@ -31,7 +31,7 @@ stages:
           name: native_tizen_arm64_linux
           dotnetSdks: []
           displayName: Tizen arm64
-          buildAgent: ${{ parameters.buildAgentLinuxNative }}
+          buildAgent: ${{ parameters.buildAgentLinuxTizen }}
           use1ESPipelineTemplates: ${{ parameters.use1ESPipelineTemplates }}
           docker: scripts/infra/native/tizen/docker
           dockerBuildRetryCount: 2
