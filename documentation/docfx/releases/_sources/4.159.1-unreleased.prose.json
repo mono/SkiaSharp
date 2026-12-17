@@ -1,15 +1,15 @@
 {
-  "theme": "Browser WASM AOT publishing",
-  "highlights_headline": "The upcoming SkiaSharp 4.159.1 fixes browser-WASM AOT publishing with the .NET 11 Mono toolchain.",
-  "highlights_body": "The workaround is delivered through the WASM native-assets packages for SkiaSharp and HarfBuzzSharp and also handles switching an existing publish workspace from non-AOT to AOT.",
+  "theme": "Browser AOT publishing fix",
+  "highlights_headline": "The pending 4.159.1 release fixes browser WebAssembly AOT publishing on .NET 11.",
+  "highlights_body": null,
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Browser-WASM AOT compiler workaround",
-          "detail": "Avoids the Mono AOT compiler abort in Blazor and plain WebAssembly publishes with RunAOTCompilation=true, and relinks when the effective workaround setting changes. RunAOTCompilationAfterBuild is not covered. Apps using a fixed runtime pack can opt out with SkiaSharpWasmAotRemoveUnmanagedCallConv=false.",
+          "lead": "Browser WebAssembly AOT publishing",
+          "detail": "SkiaSharp and HarfBuzzSharp WASM native-assets packages work around the .NET 11.0.0 Mono AOT compiler abort when RunAOTCompilation=true, including republishing after a non-AOT publish. With a fixed runtime pack, set SkiaSharpWasmAotRemoveUnmanagedCallConv=false to opt out. RunAOTCompilationAfterBuild is not covered; Windows x86 calling-convention metadata is preserved.",
           "prs": [6001]
         }
       ]
