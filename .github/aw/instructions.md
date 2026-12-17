@@ -16,4 +16,4 @@ list is owned by gh-aw and changes between compiler versions (v1.0.1 stopped upl
   `track-benchmarks.yml` and `track-artifact-sizes.yml`).
 - To persist a key to the `aw-data` branch, map the workflow name to its key in
   `persist-aw-data.yml`. It reads only `aw-data/<data-key>/` from successful `main` runs and
-  fails if that is missing.
+  fails if that is missing (runs whose producer job did not succeed are skipped).

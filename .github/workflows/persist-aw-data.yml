@@ -69,6 +69,15 @@ jobs:
             esac
           }
 
+          # --- Data-key → job that uploads the aw-data artifact ---
+          producer_job() {
+            case "$1" in
+              ai-triage) echo "agent" ;;
+              benchmarks) echo "report" ;;
+              sizes) echo "nightly" ;;
+            esac
+          }
+
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             # Extract run ID from URL: .../actions/runs/12345...
             RUN_ID=$(echo "$INPUT_URL" | grep -oE '/runs/[0-9]+' | grep -oE '[0-9]+')
@@ -90,6 +99,17 @@ jobs:
               echo "::notice::No data-key mapping for workflow: $WR_NAME — skipping"
               exit 0
             fi
+          fi
+
+          # A run can succeed without producing data (triage not activated, sizes in PR
+          # mode). Only runs whose producer job succeeded are eligible; for those, a
+          # missing artifact is an error.
+          JOB=$(producer_job "$DATA_KEY")
+          JOB_CONCLUSION=$(gh api --paginate "repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq ".jobs[] | select(.name == \"$JOB\") | .conclusion")
+          if [ "$JOB_CONCLUSION" != "success" ]; then
+            echo "::notice::Producer job '$JOB' of run $RUN_ID was '${JOB_CONCLUSION:-absent}' — nothing to persist"
+            exit 0
           fi
 
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
