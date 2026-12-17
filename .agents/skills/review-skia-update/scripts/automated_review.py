@@ -37,10 +37,15 @@ def report_path(pr, skia, companion):
     return Path(str(pr)) / f"{skia}-{companion}.json"
 
 
-def previously_uploaded(skia, companion):
+def run_title(pr, companion, skia, companion_sha):
+    """Must match the workflow's run-name; PR numbers matter if a PR is recreated at the same heads."""
+    return f"Skia review {pr}/{companion} {skia}-{companion_sha}"
+
+
+def previously_uploaded(pr, companion, skia, companion_sha):
     """Cover the gap between a successful upload and the aw-data push."""
     repo = os.environ["GITHUB_REPOSITORY"]
-    title = f"Skia review {skia}-{companion}"
+    title = run_title(pr, companion, skia, companion_sha)
     runs = json.loads(subprocess.check_output(
         ["gh", "api", "--method", "GET",
          f"repos/{repo}/actions/workflows/review-skia-sync.lock.yml/runs",
@@ -122,7 +127,7 @@ def gate(args):
         reason = "the requested heads no longer identify an open PR pair"
     elif published(pr, skia_sha, companion_sha):
         reason = "a review is already published for this pair"
-    elif previously_uploaded(skia_sha, companion_sha):
+    elif previously_uploaded(pr, companion, skia_sha, companion_sha):
         reason = "a successful run already uploaded this pair; replay persistence if needed"
     else:
         reason = None

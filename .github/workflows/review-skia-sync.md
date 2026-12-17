@@ -1,6 +1,6 @@
 ---
 name: "Sync - Skia Review"
-run-name: "Skia review ${{ inputs.skia_head }}-${{ inputs.skiasharp_head }}"
+run-name: "Skia review ${{ inputs.skia_pr }}/${{ inputs.skiasharp_pr }} ${{ inputs.skia_head }}-${{ inputs.skiasharp_head }}"
 description: "Review the exact Skia and SkiaSharp commits published by upstream sync."
 intent: "Give maintainers an evidence-backed review of each published Skia sync pair without manual preparation."
 on:

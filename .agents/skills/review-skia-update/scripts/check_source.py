@@ -36,7 +36,7 @@ def diff_patches(old, new):
                      if not line.startswith(("diff --git ", "index ")))
 
 
-def diff_of_diffs(skia_root, old_span, new_span, direct_span, paths, label, output_dir):
+def diff_of_diffs(skia_root, old_span, new_span, direct_span, upstream_span, paths, label, output_dir):
     def file_diff(span, path):
         return git(["diff", span, "--", path], skia_root).strip()
 
@@ -59,6 +59,10 @@ def diff_of_diffs(skia_root, old_span, new_span, direct_span, paths, label, outp
     for group, items in (("added", added), ("removed", removed)):
         for item in items:
             save_diff(directory, f"{group}-{item['path']}.diff", item["diff"])
+    # The agent runs without network, so record how upstream changed each file whose
+    # patch was dropped; it is the evidence for whether the patch was upstreamed.
+    for item in removed:
+        save_diff(directory, f"removed-{item['path']}.upstream.diff", file_diff(upstream_span, item["path"]))
     for item in changed:
         for kind, key in (("old", "oldDiff"), ("new", "newDiff"), ("patch", "patchDiff")):
             save_diff(directory, f"changed-{item['path']}.{kind}.diff", item[key])
@@ -70,7 +74,8 @@ def diff_of_diffs(skia_root, old_span, new_span, direct_span, paths, label, outp
 
 
 def run_check(skia_root, old_upstream, new_upstream, base_sha, pr_head, output_dir):
-    spans = (f"{old_upstream}..{base_sha}", f"{new_upstream}..{pr_head}", f"{base_sha}..{pr_head}")
+    spans = (f"{old_upstream}..{base_sha}", f"{new_upstream}..{pr_head}", f"{base_sha}..{pr_head}",
+             f"{old_upstream}..{new_upstream}")
     eprint("▸ Upstream integrity (outside interop dirs)")
     upstream = diff_of_diffs(skia_root, *spans, [".", *(f":(exclude){d}" for d in INTEROP_DIRS)],
                              "upstream", output_dir)

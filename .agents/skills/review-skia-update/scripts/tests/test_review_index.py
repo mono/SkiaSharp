@@ -57,6 +57,16 @@ class GateTests(unittest.TestCase):
                     gate(args)
                 self.assertEqual(f"skip={skip}\n", output.read_text())
 
+    def test_upload_dedup_distinguishes_recreated_prs_at_the_same_heads(self):
+        from automated_review import previously_uploaded, run_title
+        heads = ("a" * 40, "b" * 40)
+        runs = json.dumps([{"workflow_runs": [{"id": 1, "display_title": run_title("500", "6040", *heads)}]}])
+        artifacts = json.dumps({"artifacts": [{"expired": False}]})
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "dotnet/SkiaSharp", "GITHUB_RUN_ID": "2"}), \
+                patch("automated_review.subprocess.check_output", side_effect=[runs, artifacts, runs]):
+            self.assertTrue(previously_uploaded("500", "6040", *heads))
+            self.assertFalse(previously_uploaded("501", "6046", *heads))
+
     def test_gate_rejects_malformed_inputs(self):
         with self.assertRaises(ValueError):
             gate(["501", "6046", "main", "b" * 40])
