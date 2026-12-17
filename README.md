@@ -41,7 +41,7 @@ available on the web to browse.
 ## Support
 
 See the [SkiaSharp Support Policy](support.md) for the support scope and release-channel
-model. The [release notes](https://mono.github.io/SkiaSharp/docs/releases) list current
+model. The [release notes](https://dotnet.github.io/SkiaSharp/docs/releases/) list current
 supported versions.
 
 ## Using SkiaSharp

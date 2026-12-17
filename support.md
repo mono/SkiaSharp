@@ -2,7 +2,7 @@
 
 ## What's covered
 
-This policy covers **SkiaSharp**, the .NET binding for [Google Skia](https://skia.org/) distributed from the [mono/SkiaSharp](https://github.com/mono/SkiaSharp) repository.
+This policy covers **SkiaSharp**, the .NET binding for [Google Skia](https://skia.org/) distributed from the [dotnet/SkiaSharp](https://github.com/dotnet/SkiaSharp) repository.
 
 SkiaSharp makes Skia's 2D graphics capabilities — the same engine used by Chrome, ChromeOS, and Android — available to .NET applications on the platform and runtime configurations this project supports.
 
@@ -14,7 +14,7 @@ SkiaSharp and the **Skia** engine it binds are two distinct pieces, and they are
 
 ### Skia (the engine)
 
-Skia is Google's 2D graphics engine, developed as part of the Chromium project. SkiaSharp binds it through a C API and build integration maintained in the [mono/skia fork](https://github.com/mono/skia); it does not re-implement the engine. Rendering output and performance depend on the underlying Skia build and SkiaSharp's integration. As a result, SkiaSharp **tracks** upstream Skia — new Skia releases are the source of new native capabilities and fixes — and **does not insulate** consumers from changes in Skia: behavioral changes upstream may surface as behavioral changes in SkiaSharp.
+Skia is Google's 2D graphics engine, developed as part of the Chromium project. SkiaSharp binds it through a C API and build integration maintained in the [dotnet/skia fork](https://github.com/dotnet/skia); it does not re-implement the engine. Rendering output and performance depend on the underlying Skia build and SkiaSharp's integration. As a result, SkiaSharp **tracks** upstream Skia — new Skia releases are the source of new native capabilities and fixes — and **does not insulate** consumers from changes in Skia: behavioral changes upstream may surface as behavioral changes in SkiaSharp.
 
 **Skia's general engine behavior is not supported by this project.** It is owned by Google's upstream Skia project; we do not take support cases on that behavior. Native fixes are delivered by moving forward to a Skia version that contains the fix; SkiaSharp does not commit to patching Skia or back-porting fixes (see [How fixes are delivered](#how-fixes-are-delivered)).
 
@@ -30,7 +30,7 @@ In short: **we support our binding, not Google's engine.** The [No claim of fitn
 
 ## Release channels and support lifetime
 
-SkiaSharp tracks upstream Skia milestones, using the [Chrome release channels](https://developer.chrome.com/docs/web-platform/chrome-release-channels) as a reference for development and updates. SkiaSharp releases may lag Chrome and do not necessarily ship every Chrome milestone. **Supported release lines are listed explicitly on the [SkiaSharp release notes](https://mono.github.io/SkiaSharp/docs/releases) site**; support is not inferred automatically from Chrome's live channel status.
+SkiaSharp tracks upstream Skia milestones, using the [Chrome release channels](https://developer.chrome.com/docs/web-platform/chrome-release-channels) as a reference for development and updates. SkiaSharp releases may lag Chrome and do not necessarily ship every Chrome milestone. **Supported release lines are listed explicitly on the [SkiaSharp release notes](https://dotnet.github.io/SkiaSharp/docs/releases/) site**; support is not inferred automatically from Chrome's live channel status.
 
 Chrome moves each Skia milestone through a sequence of channels, and the bar for what changes are accepted rises at each step. The live status of each milestone — which channel it is in, and what merges its branch still accepts — is published by Google on the [Chromium Dashboard branch status](https://chromiumdash.appspot.com/branches). The channels relevant to SkiaSharp are:
 
