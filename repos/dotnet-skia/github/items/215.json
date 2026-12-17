@@ -1,0 +1,29 @@
+{
+  "number": 215,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n# mono/skia: Merge upstream chrome/m148\n\n## Upstream Merge Details\n\n- **Source branch**: \u0060upstream/chrome/m148\u0060\n- **Target branch**: \u0060skia-sync/m148\u0060\n- **Merge base**: \u0060skiasharp\u0060 branch (m147)\n- **Commits in submodule**: 2\n\n## Conflicts Resolved\n\n7 conflicts were resolved:\n\n| File | Resolution |\n|------|-----------|\n| \u0060DEPS\u0060 | Kept our structure (commented-out deps). Updated active dep hashes (brotli, freetype, libwebp, vulkanmemoryallocator, vulkan-headers, infra_revision). **Preserved** security pins: libpng=1.6.58, expat=2.7.5, harfbuzz |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream (new \u0060onExit()\u0060 virtual method \u2014 no SkiaSharp patches) |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream (atexit call for \u0060onExit\u0060) |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream (removed \u0060getColorTypeInfos\u0060 method) |\n\n## C API Fixes\n\n### 1. New \u0060kR16_float_SkColorType\u0060 enum value\nm148 inserts \u0060kR16_float_SkColorType\u0060 between \u0060kA16_float\u0060 and \u0060kR16G16_float\u0060, shifting all subsequent enum values.\n\n**Fix**: Added \u0060R16_FLOAT_SK_COLORTYPE\u0060 to \u0060include/c/sk_types.h\u0060 and added static assert in \u0060src/c/sk_enums.cpp\u0060.\n\n### 2. libwebp AVX2 BUILD.gn fix\nUpstream m148 removed the \u0060libwebp_avx2\u0060 target from libwebp\u0027s \u0060BUILD.gn\u0060 (source files no longer exist at the pinned libwebp hash). The auto-merge kept our old build rules.\n\n**Fix**: Removed \u0060libwebp_avx2\u0060 target and changed \u0060libwebp\u0060 deps from \u0060[\u0022:libwebp_sse41\u0022, \u0022:libwebp_avx2\u0022]\u0060 to \u0060[\u0022:libwebp_sse41\u0022]\u0060 in \u0060third_party/libwebp/BUILD.gn\u0060.\n\n## Breaking Changes in m148\n\n- \u0060SkImages::WrapTexture\u0060 \u2014 no longer requires \u0060SkColorType\u0060 (no C API impact)\n- \u0060SkEventTracer::SetInstance\u0060 \u2014 \u0060leakTracer\u0060 parameter removed (no C API impact, our shim doesn\u0027t call this)\n- \u0060kR16_float_SkColorType\u0060 \u2014 inserted between \u0060kA16_float\u0060 and \u0060kR16G16_float\u0060 **(handled above)**\n\n## Items Needing Human Attention\n\n- **Untracked libwebp AVX2 removal**: The upstream libwebp at hash \u0060845d5476\u0060 does not include \u0060lossless_avx2.c\u0060 / \u0060lossless_enc_avx2.c\u0060. This was silently broken before this update.\n- **Security pins verified**: libpng (1.6.58), expat (2.7.5), and harfbuzz are still at our security-patched versions.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-06T13:07:04",
+  "updatedAt": "2026-05-06T15:57:42",
+  "closedAt": "2026-05-06T15:57:41",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432178,
+  "deletions": 21177,
+  "changedFiles": 2942,
+  "commits": 321,
+  "reviews": []
+}

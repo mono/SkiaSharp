@@ -1,0 +1,29 @@
+{
+  "number": 488,
+  "type": "pr",
+  "state": "closed",
+  "title": "Update Brotli to 1.2.1, Expat to 2.11.0, libpng to 1.6.59 and zlib to 1.4",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u00601336c79433438fed5be125ce1cdbf64099b97450\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 8.5/10 | \u2191 The DEPS pins match mono/skia#479.\u003Cbr\u003E\u2191 The macOS arm64 build from source succeeded.\u003Cbr\u003E\u2191 The unfiltered test solution has no new failures.\u003Cbr\u003E\u2193 One visual test also fails on unchanged release natives on this host.\u003Cbr\u003E\u2193 Other platforms are not built locally; CI is pending. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\nBackports the dependency updates from mono/skia#479 to \u0060release/4.155.x\u0060:\n\n| Dependency | Version | Commit |\n| --- | --- | --- |\n| Brotli | 1.2.1 | \u0060db24a98aed38a16de78cc05ca15cdd8dc2a0d92d\u0060 |\n| Expat | 2.11.0 | \u0060bbdb35e85b68284cb20ad8876c56e9b80175babb\u0060 |\n| libpng | 1.6.59 | \u0060cd952f49f95bb27154ae77dbb103032d95f6e580\u0060 |\n| zlib (Chromium) | 1.4 | \u00604133c30a16e0ab6865decda289e837cabc1cd5f6\u0060 |\n\n\u0060third_party/expat/BUILD.gn\u0060 adds the sources new in Expat 2.11.0 (\u0060entities.h\u0060, \u0060fallthrough.h\u0060, \u0060hash_table.h\u0060, \u0060memory_sanitizer.h\u0060, \u0060xcs.c\u0060, \u0060xcs.h\u0060). It also applies the existing \u0060no_strict_aliasing\u0060 config, which upstream Expat requires. ANGLE is unchanged.\n\n**SkiaSharp issue**\n\nNone.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5919\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nNone.\n\n## Testing\n\nBuilt from source on macOS arm64 (Apple M3 Pro) with \u0060dotnet cake --target=externals-macos --arch=arm64\u0060. \u0060git-sync-deps\u0060 fetched the new pins. No prebuilt natives were downloaded. Built with a local-only \u0060MACOSX_DEPLOYMENT_TARGET = 12.0\u0060 packaging override for this machine\u0027s Xcode. The override is not committed.\n\nRan the unfiltered \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060:\n- SingletonInit: 1/1 passed\n- Vulkan: 4 passed, 21 skipped (declared by policy)\n- Direct3D: 2 passed, 3 skipped (declared by policy)\n- Core: 6363 total, 23 skipped. Two tests did not pass:\n  - \u0060ganesh-gl/DiagonalLines\u0060 visual test. **This failure already exists.** It fails the same way with the unchanged release natives (6b4b729) on this Apple M3 Pro.\n  - \u0060StreamIsCollectedEvenWhenNotProperlyDisposed\u0060 (GC). It failed once in a full run and passed when run on its own.\n\nNot run here: Windows, Linux, Android, iOS and WASM. CI covers those.\n\n## Checklist\n\n- [x] Targets the \u0060release/4.155.x\u0060 branch (service branch)\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-01T17:50:59",
+  "updatedAt": "2026-12-01T19:03:24",
+  "closedAt": "2026-12-01T19:03:14",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-01T19:03:14",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.155.x",
+  "headBranch": "dev/update-dependencies-4.155",
+  "additions": 15,
+  "deletions": 4,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

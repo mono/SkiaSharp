@@ -1,0 +1,42 @@
+{
+  "number": 304,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "Automated upstream merge of \u0060chrome/m152\u0060.\n\n## Skia upstream merge: chrome/m151 \u2192 chrome/m152\n\nMerges \u0060upstream/chrome/m152\u0060 (tip \u00602c424f6b9068cc28d3c7c92f47b2f4c0d8641917\u0060) into \u0060mono/skia\u0060 \u0060skiasharp\u0060.\n\n### Conflicts resolved\n\n| File | Fork patch(es) on file | Resolution |\n|------|----------------------|-----------|\n| \u0060DEPS\u0060 | \u006068e1c7fe3c\u0060 \u0022Sync infra/bots CI config and DEPS to upstream m151\u0022 (structural fork transform: comment-out unvendored deps, custom pins for vendored ones, drop \u0060checkout_agents_internal\u0060 / \u0060agents/*\u0060) | **Re-applied** on m152 base. Fork\u0027s transform reconstructed against upstream m152\u0027s fresh SHAs: comment-out state re-applied to all upstream-only deps (including new ones); active pins retained for brotli, freetype, expat, harfbuzz, libjpeg-turbo, libpng, libwebp, vulkanmemoryallocator, vulkan-headers, zlib, etc. Rolled VMA to m152 tip \u0060eb744ea7\u0060 (required \u2014 see below). |\n| \u0060RELEASE_NOTES.md\u0060 | Trivial merge conflict \u2014 new m152 header block | **Take upstream** (upstream owns this file). |\n| \u0060include/gpu/ganesh/GrDriverBugWorkaroundsAutogen.h\u0060 | \u0060b2bdbe6570\u0060 \u0022[M151] [ganesh][gl] Imagination FBO deletion workaround\u0022 | **Upstreamed** as \u0060b08789681f\u0060 on chrome/m152 (same author, same change). Took upstream form. |\n| \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060 | \u0060b2bdbe6570\u0060 \u0022[M151] [ganesh][gl] Imagination FBO deletion workaround\u0022 | **Upstreamed** as \u0060b08789681f\u0060. Took upstream form. |\n\nFork-patch snapshot: \u0060/tmp/gh-aw/agent/fork-patches-before.txt\u0060 (1063 entries).\n\n### Post-merge C API fixes\n\n- **Rolled VulkanMemoryAllocator** \u0060c788c521 \u2192 eb744ea7\u0060 in \u0060DEPS\u0060. Skia m152\u0027s \u0060src/gpu/vk/vulkanmemoryallocator/VulkanAMDMemoryAllocator.cpp\u0060 uses newer VMA fields (\u0060VmaAllocationCreateInfo::minAlignment\u0060, \u0060VmaVulkanFunctions::vkGetPhysicalDeviceProperties2KHR\u0060) that don\u0027t exist in the m151-pinned VMA \u2014 build fails without this roll.\n- No \u0060include/c/\u0060 or \u0060src/c/\u0060 changes required. C API surface unchanged.\n\n### Verification\n\n- \u0060ls src/c/*.cpp include/c/*.h\u0060 \u2014 all C API files intact.\n- \u0060git diff --check\u0060 \u2014 zero conflict markers.\n- Merge is a proper two-parent commit.\n\n### Items needing human attention\n\n- **Vulkan tests regression** (see SkiaSharp PR summary). 9 of 25 Vulkan tests fail with \u0060GRContext.CreateVulkan returned null\u0060. Likely fallout from the VMA roll or Vulkan API changes in m152 (e.g. \u0060VulkanBackendContext::fMemoryAllocator\u0060 non-optional since m147). Non-Vulkan tests (5912) all pass. Needs Vulkan-specific triage.\n- Recommend cross-platform smoke test (macOS/Windows/iOS/Android/WASM) before merge \u2014 only Linux x64 was built here.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-29T02:37:03",
+  "updatedAt": "2026-07-29T15:46:38",
+  "closedAt": "2026-07-29T15:46:36",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20591,
+  "deletions": 9977,
+  "changedFiles": 428,
+  "commits": 328,
+  "reviews": []
+}

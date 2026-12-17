@@ -1,0 +1,38 @@
+{
+  "number": 450,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5711\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged upstream \u0060chrome/m156\u0060 at \u00608e7863a6ff2ee1dbc6ec0631b61f3631852c8878\u0060 into \u0060release/4.156.x\u0060 as genuine two-parent merge \u0060796c0cc256ba1252fd0e755f5d8ec9f2dff9b608\u0060.\n\nThe update contains two same-milestone fixes: Vulkan synchronous submission now reports a failed fence wait instead of false success, and the displacement-filter runtime shader uses \u0060float2\u0060 scale precision to avoid fp16 bounds disagreement. There are no public-header, C API, build-list, or generated-binding changes. The merge had no conflicts; the fork audit reports 0 removed, 0 changed, and 0 added fork patches. Final \u0060DEPS\u0060 exactly preserves the fork-base identities and enabled/commented states; \u0060skia-dependency-changes.json\u0060 reports no dependency changes.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060build_native.py\u0060).\n- Managed binding build: passed (\u0060build_managed.py\u0060).\n- Binding regeneration: passed; no generated changes or new native functions.\n- Full unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060: passed.\n  - Singleton: 1 passed, 0 skipped.\n  - Gallery: 50 passed, 0 skipped.\n  - Core: 6,489 passed, 33 policy/capability skips.\n  - Vulkan: 23 passed, 2 policy/capability skips.\n  - Direct3D: 2 passed, 3 platform-policy skips.\n- No backend required by Linux \u0060GpuPolicy\u0060 was skipped; Vulkan initialized and executed successfully with the provisioned lavapipe software ICD.\n\n## Human review\n\nReview the observable Vulkan error-propagation and displacement-rendering corrections. Linux x64 was built and tested; Windows, macOS, Android, iOS/tvOS, Tizen, and WASM were not executed locally and remain CI/cross-platform review items. See \u0060skia-breaking-change-analysis.md\u0060, \u0060skia-validation-review.md\u0060, \u0060skia-validation-followup.md\u0060, \u0060skia-dependency-decisions.md\u0060, and \u0060skia-fork-patch-audit.md\u0060 in the workflow artifacts.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.156.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-12T20:16:20Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-12T20:16:27",
+  "updatedAt": "2026-11-12T22:15:11",
+  "closedAt": "2026-11-12T22:14:57",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-12T22:14:57",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 67,
+  "deletions": 63,
+  "changedFiles": 7,
+  "commits": 3,
+  "reviews": []
+}

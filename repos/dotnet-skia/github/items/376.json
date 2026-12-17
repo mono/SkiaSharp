@@ -1,0 +1,29 @@
+{
+  "number": 376,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/4.150.x] Disable DNG SDK and PIEX source downloads",
+  "body": "\u003C!-- Release-branch backport: the template\u0027s skiasharp target does not apply. --\u003E\n\n## Description\n\nBackport of mono/skia#373 onto native \u0060release/4.150.x\u0060 (M150). Comment out the \u0060third_party/externals/dng_sdk\u0060 and \u0060third_party/externals/piex\u0060 entries in \u0060DEPS\u0060, following the fork\u0027s disabled-dependency convention. No other dependency revisions, upstream codec sources, Bazel configuration, milestone, or C API change. The companion SkiaSharp build disables RAW/DNG decoding and PIEX previews in its shared GN settings, so dependency synchronization should no longer fetch the two source trees. Existing downloaded caches are not automatically deleted.\n\n**SkiaSharp issue**\n\nNone. Maintainer-approved release backport of mono/SkiaSharp#5162.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5184. Merge this native PR first, then update the parent\u0027s submodule pin and \u0060cgmanifest.json\u0060 SHA to the *actual native merge commit* before merging the parent. The current native PR head is \u0060b3b2b02caf5be0dd24e8a17c17b0e583b7647e6b\u0060.\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n**C API**\n\nNone. No exports, signatures, generated bindings, ABI increment, or milestone change.\n\n**Behavior**\n\n\u0060git-sync-deps\u0060 no longer fetches DNG SDK or PIEX. The parent PR disables RAW decoding and embedded JPEG previews across SkiaSharp native builds. Standalone Skia builds explicitly enabling those codecs must supply their dependencies separately.\n\n## Testing\n\nOn macOS ARM64, \u0060dotnet cake --target=externals-macos --arch=arm64\u0060 passed with source-built native binaries using the release-pinned .NET SDK 10.0.203. The two downloaded source directories were absent before sync and remained absent after sync/build. Generated GN args set \u0060skia_use_dng_sdk=false\u0060 and \u0060skia_use_piex=false\u0060; transitive Ninja commands and graph for SkiaSharp include no \u0060SkRawCodec\u0060, \u0060SK_CODEC_DECODES_RAW\u0060, DNG SDK, or PIEX. The unfiltered M150 console solution (\u0060dotnet test tests/SkiaSharp.Tests.Console.sln -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060) passed: 5,750 passed, 20 existing skips, 0 failed; Gallery shared project built with 0 warnings/errors. \u0060git diff --check\u0060 passed. Other native platforms and upstream Bazel were not run locally. No C API regeneration is needed.\n\n## Checklist\n\n- [x] Targets \u0060release/4.150.x\u0060 (approved release backport; not template default \u0060skiasharp\u0060)\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (None)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule pin and manifest SHA; no C API changes to regenerate)",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-09-28T20:39:29",
+  "updatedAt": "2026-09-29T13:51:57",
+  "closedAt": "2026-09-29T13:51:13",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-29T13:51:12",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.150.x",
+  "headBranch": "dev/remove-dng-piex-4.150",
+  "additions": 2,
+  "deletions": 2,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

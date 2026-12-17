@@ -1,0 +1,28 @@
+{
+  "number": 256,
+  "type": "pr",
+  "state": "open",
+  "title": "Build and emit the Apple .dylib/.framework from the skiasharp_build GN target",
+  "body": "## Summary\n\nTeaches the \u0060skiasharp_build\u0060 GN template to build and emit the shipped Apple artifacts directly, so SkiaSharp\u0027s Apple native builds can drop their hand-maintained Xcode projects and use \u0060gn\u0060/\u0060ninja\u0060 like every other platform. Companion consumer PR: **mono/SkiaSharp#4164**.\n\nScope is deliberately **build-only** \u2014 no \u0060src/c\u0060 relocation, no upstream source changes beyond the GN build description. This is the minimal set of Skia-side changes needed for \u0060native/{ios,tvos,macos}/build.cake\u0060 to build the shipped \u0060.dylib\u0060/\u0060.framework\u0060 from GN.\n\n## Changes\n\n- **\u0060BUILD.gn\u0060** \u2014 set the framework-relative install_name at link time (\u0060-Wl,-install_name,@rpath/lib\u003Cname\u003E.framework/...\u0060) on both \u0060skiasharp_build(\u0022SkiaSharp\u0022)\u0060 and \u0060skiasharp_build(\u0022HarfBuzzSharp\u0022)\u0060 targets, gated on \u0060is_ios\u0060 (with the \u0060Versions/A/\u0060 variant when \u0060is_maccatalyst\u0060). macOS keeps the solink-rule default (\u0060@rpath/lib\u003Cname\u003E.dylib\u0060).\n- **\u0060gn/skia/BUILD.gn\u0060** \u2014 drop the invalid \u0060-Wl,*_version_min\u0060 ldflags (never contributed to the shipped link, which Xcode used to own) and emit correct iOS/tvOS device \u0060-target\u0060 triples now that GN links the final binary. Added an \u0060_apple_target_cpu\u0060 mapping (\u0060x64\u0060 \u2192 \u0060x86_64\u0060) so the \u0060-target\u0060 triples are well-formed on the simulator-x86_64 slice.\n- **\u0060gn/toolchain/BUILD.gn\u0060** \u2014 in the \u0060solink\u0060 rule, place \u0060$rpath\u0060 before \u0060{{ldflags}}\u0060 so the invoker\u0027s install_name ldflags win.\n- **\u0060gn/BUILDCONFIG.gn\u0060** \u2014 the \u0060skiasharp_build\u0060 template now emits a complete \u0060lib\u003Cname\u003E.framework\u0060 whenever \u0060is_ios\u0060 (iOS/tvOS/Mac Catalyst), using the macOS-style versioned \u0060Versions/A\u0060 layout when \u0060is_maccatalyst\u0060. Framework shape is derived purely from the OS \u2014 there are no extra \u0060skiasharp_apple_framework*\u0060 args.\n- **\u0060gn/skiasharp/assemble_apple_framework.py\u0060** (new) \u2014 self-contained Python that assembles the \u0060.framework\u0060 bundle and writes the provenance \u0060Info.plist\u0060 (\u0060CFBundle*\u0060 \u002B \u0060DT*\u0060/\u0060BuildMachineOSBuild\u0060 keys the App Store / notarization validation expects). Shells out only to first-party Apple tools (\u0060lipo\u0060/\u0060xcrun\u0060/\u0060xcodebuild\u0060/\u0060sw_vers\u0060) and writes the plist with \u0060plistlib\u0060.\n\n## Rebased onto latest \u0060skiasharp\u0060\n\nMerged \u0060skiasharp\u0060 (harfbuzz 14.2.1 \u002B \u0060[skia-sync] Merge upstream chrome/m151 Ganesh bug fixes\u0060) under the Apple GN commit. The merge was clean \u2014 m151\u0027s \u0060BUILD.gn\u0060/\u0060gn/skia/BUILD.gn\u0060 edits are in different regions than the Apple GN changes, and the full Apple diff vs the new base is unchanged (5 files, \u002B317/-17).\n\n## Verification\n\nBuilt from source on all four Apple platforms via mono/SkiaSharp#4164 and diffed every library against \u0060main\u0060\u0027s m151 native NuGets: exported symbol **set identical** (892 \u0060sk_\u0060/\u0060gr_\u0060, 560 \u0060hb_\u0060; 0 missing / 0 extra), archs \u0060x86_64 arm64\u0060, framework-relative install_names, \u0060Info.plist\u0060 structural keys identical to the shipped NuGets, valid ad-hoc codesign. Runtime: iOS simulator \u002B Mac Catalyst tests 1116 passed / 0 failed.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-14T10:59:12",
+  "updatedAt": "2026-07-21T01:04:54",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/apple-gn-off-main",
+  "additions": 317,
+  "deletions": 17,
+  "changedFiles": 5,
+  "commits": 2,
+  "reviews": []
+}

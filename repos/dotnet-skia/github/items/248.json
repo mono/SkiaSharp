@@ -1,0 +1,28 @@
+{
+  "number": 248,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n# mono/skia \u2014 Skia m147 \u2192 m148 Sync Summary\n\n## Branch: \u0060skia-sync/m148\u0060\n\n## Upstream Merge\n\n| Item | Value |\n|------|-------|\n| Upstream commit | \u00602ac66cfda0\u0060 (chrome/m148 tip) |\n| Merge commit | \u0060371bd09dd1\u0060 |\n| C API fix commit | \u0060067135cc7b\u0060 |\n\n## Conflicts Resolved\n\n| File | Resolution |\n|------|-----------|\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream (no fork patches) |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream (atexit onExit callback added) |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream (comment update) |\n| \u0060third_party/harfbuzz/BUILD.gn\u0060 | Kept ours (fork at 14.2.0; upstream has older hb-raster-svg-* entries that don\u0027t exist in our harfbuzz) |\n| \u0060DEPS\u0060 | Kept fork pins (expat 2.8.1, freetype 2.14.3, harfbuzz 14.2.0, libjpeg-turbo 3.1.4.1, libpng, libwebp, VMA/vulkan-headers); kept upstream brotli update; kept Dawn/emsdk etc. commented out |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream |\n\n## C API Changes\n\n### New: \u0060R16_FLOAT_SK_COLORTYPE\u0060\n\n\u0060kR16_float_SkColorType\u0060 was inserted between \u0060kA16_float_SkColorType\u0060 (ordinal 20) and \u0060kR16G16_float_SkColorType\u0060 (now ordinal 22) in the Skia \u0060SkColorType\u0060 enum.\n\n**Files changed:**\n- \u0060include/c/sk_types.h\u0060: Added \u0060R16_FLOAT_SK_COLORTYPE,\u0060 between \u0060A16_FLOAT_SK_COLORTYPE\u0060 and \u0060R16G16_FLOAT_SK_COLORTYPE\u0060\n- \u0060src/c/sk_enums.cpp\u0060: Added \u0060static_assert\u0060 verifying \u0060kR16_float_SkColorType == R16_FLOAT_SK_COLORTYPE\u0060\n\nThis fix prevents 7 consecutive \u0060static_assert\u0060 failures that would have occurred at compile time.\n\n## Other Notable m148 Changes (non-C-API)\n\n| Change | Impact |\n|--------|--------|\n| \u0060kR16_float_SkColorType\u0060 enum insertion | HIGH \u2014 static_assert fix required (done) |\n| \u0060GrMockBackendSurface.h\u0060 split out from \u0060GrBackendSurface.h\u0060 | None \u2014 C API does not use mock backend |\n| \u0060SkDeserialProcs\u0060 new fields | None \u2014 additive, no sizeof assert |\n| \u0060SkPathBuilder::addRaw\u0060 signature change | None \u2014 C API does not expose this |\n| \u0060SkBitmap\u0060 removed \u0060fMips\u0060 field | None \u2014 no sizeof assert in C API |\n| BUILD.gn opt target rename (hsw\u2192ml3, skx\u2192ml4) | None \u2014 build scripts don\u0027t reference by name |\n\n## Items Needing Human Attention\n\n- **DEPS conflict note**: The merge commit \u0060371bd09dd1\u0060 was committed with a leftover \u0060\u003C\u003C\u003C\u003C\u003C\u003C\u003C HEAD\u0060 marker in DEPS (fixed in the subsequent C API commit \u0060067135cc7b\u0060). Git history has one \u0022bad\u0022 commit; working tree is correct. Consider amending if possible before merge.\n- **harfbuzz BUILD.gn**: Upstream m148 adds \u0060hb-raster-svg-*\u0060 source files that reference functions/headers not in our harfbuzz 14.2.0. These entries were discarded. When harfbuzz is next updated, these entries may need to be reconciled.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-05T14:06:04",
+  "updatedAt": "2026-06-11T11:05:22",
+  "closedAt": "2026-06-11T11:05:19",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 433202,
+  "deletions": 21563,
+  "changedFiles": 2975,
+  "commits": 343,
+  "reviews": []
+}

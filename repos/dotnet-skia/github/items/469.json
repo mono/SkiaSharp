@@ -1,0 +1,38 @@
+{
+  "number": 469,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m158",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m158\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5839\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged upstream \u0060chrome/m158\u0060 at \u006037e919d8669ebe4a8912dcef03db14b9b55f70c7\u0060 into \u0060release/4.158.x\u0060 as genuine two-parent merge \u006057713b14b00355c3f07929feed64d0143eba9ba0\u0060.\n- Included 10 same-milestone fixes covering Ganesh flush failure propagation/context abandonment, buffer-allocation overflow handling, destination-read scissoring, image-filter mipmaps, FreeType glyph bounds, Graphite depth ordering, and Imagination GL/Vulkan workarounds.\n- Merge was conflict-free. The fork audit found all 196 fork-delta files unchanged; no fork patch was removed, changed, or added.\n- Preserved the fork \u0060DEPS\u0060 file exactly. The authoritative upstream range contained no dependency roll, and the final dependency-change set is empty.\n- No C API source/header changes were required. Binding regeneration found no generated changes and no new native functions.\n\n## Testing\n\n- Linux x64 native source build passed: \u0060externals-linux\u0060, 1,517 Skia targets plus HarfBuzz, producing \u0060libSkiaSharp.so.158.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61500.0\u0060.\n- Managed build passed.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed:\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,547 passed, 33 skipped, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan host: 23 passed, 2 platform-policy skips, 0 failed.\n- No backend required by Linux \u0060GpuPolicy\u0060 was skipped; required Linux GPU backends initialized and executed successfully.\n\n## Human review\n\n- Review the intentional behavior change that fatal Ganesh flush failures now abandon the context; SkiaSharp already exposes \u0060GRContext.IsAbandoned\u0060 and keeps existing nullable factory semantics.\n- Review platform-specific compilation/runtime paths not executed on this Linux host: Windows Direct3D, Apple Metal, Android/iOS/tvOS, WASM/Dawn, and Imagination hardware-specific workarounds.\n- See \u0060skia-breaking-change-analysis.md\u0060, \u0060skia-dependency-decisions.md\u0060, \u0060skia-validation-review.md\u0060, and \u0060skia-validation-followup.md\u0060 for detailed evidence.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.158.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-21T07:05:52Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-19T19:05:57",
+  "updatedAt": "2026-11-24T22:20:56",
+  "closedAt": "2026-11-24T13:48:27",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-24T13:48:27",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.158.x",
+  "headBranch": "skia-sync/release-4.158.x",
+  "additions": 4071,
+  "deletions": 901,
+  "changedFiles": 153,
+  "commits": 11,
+  "reviews": []
+}

@@ -1,0 +1,38 @@
+{
+  "number": 392,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m153",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m153\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5265\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged \u0060upstream/chrome/m153\u0060 at \u006037c5ad6a22943a966c60500fbe9b9b261d12247a\u0060\n  into release fork base \u006045afab4f1f0921f3feb97f58cf89b136fffa85e6\u0060.\n- Created genuine two-parent merge \u0060d27bc0bf6d7e0ae42d6fc1ad2e7800cfa5e2066c\u0060.\n- Accepted the Ganesh failed-flush fix that drops uniquely held \u0060GrThreadSafeCache\u0060 entries so\n  later draws cannot reuse uninitialized textures.\n- Resolved no conflicts. The diff-of-diffs audit found all 216 fork-delta files unchanged.\n- Preserved the fork \u0060DEPS\u0060 file byte-for-byte. No dependency URL, revision, enabled state,\n  semantic version, or Component Governance dependency registration changed.\n- C API headers and sources, build targets, asserted layouts, and public signatures are unchanged.\n\n## Testing\n\n- Linux x64 native source build passed:\n  \u0060dotnet cake --target=externals-linux --arch=x64\u0060 (18m08s).\n- Binding regeneration completed for SkiaSharp, Skottie, SceneGraph, Resources, and HarfBuzzSharp;\n  no generated changes or new native functions were found.\n- Managed SkiaSharp build passed with 0 errors.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed:\n  - Core: 6,128 passed, 33 policy skips, 0 failed.\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n- Every backend required by Linux \u0060GpuPolicy\u0060 initialized and executed; no required backend was\n  skipped.\n\n## Human review\n\n- Review the Ganesh failed-flush cache ownership behavior and the upstream test update.\n- Native builds were not executed on Windows, macOS, iOS, Android, or WebAssembly; their CI remains\n  required before merge.\n- Merge this mono/skia PR before updating the parent PR to the resulting release-branch commit.\n\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.153.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-04T08:59:18Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-04T08:59:24",
+  "updatedAt": "2026-10-05T19:45:59",
+  "closedAt": "2026-10-05T19:45:49",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-05T19:45:49",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.153.x",
+  "headBranch": "skia-sync/release-4.153.x",
+  "additions": 26,
+  "deletions": 6,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

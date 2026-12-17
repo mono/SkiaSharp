@@ -1,0 +1,29 @@
+{
+  "number": 176,
+  "type": "pr",
+  "state": "closed",
+  "title": "Enforce --no-undefined linker flag and fix libpng LoongArch LSX build",
+  "body": "## Summary\n\nTwo related changes to harden the native shared library builds:\n\n### 1. Enforce \u0060-Wl,--no-undefined\u0060 for Linux and Android\n\nAdd \u0060-Wl,--no-undefined\u0060 to the default linker flags in \u0060gn/skia/BUILD.gn\u0060 \u0060config(\u0022default\u0022)\u0060 for \u0060is_linux\u0060 and \u0060is_android\u0060. This causes the linker to reject shared libraries with unresolved symbols at build time, rather than producing binaries that crash at runtime with symbol lookup errors.\n\nmacOS (\u0060ld64\u0060) and Windows (MSVC) already enforce this by default \u2014 Linux and Android were the only platforms that silently allowed undefined symbols through.\n\n### 2. Fix libpng LoongArch LSX build\n\nThe \u0060--no-undefined\u0060 flag immediately exposed a latent bug: Skia\u0027s \u0060BUILD.gn\u0060 for libpng includes SIMD-optimized source files for ARM (NEON) and x86 (SSE2) but was missing the LoongArch LSX equivalents.\n\nWhen cross-compiling for loongarch64, the compiler defines \u0060__loongarch_sx\u0060, which causes \u0060pngpriv.h\u0060 to set \u0060PNG_LOONGARCH_LSX_OPT=1\u0060 and route \u0060PNG_FILTER_OPTIMIZATIONS\u0060 \u2192 \u0060png_init_filter_functions_lsx()\u0060. Without the implementation files compiled, this was a latent undefined symbol that previously went undetected.\n\n### Files Changed\n\n| File | Change |\n|------|--------|\n| \u0060gn/skia/BUILD.gn\u0060 | Add \u0060-Wl,--no-undefined\u0060 for \u0060is_linux\u0060 and \u0060is_android\u0060 |\n| \u0060third_party/libpng/BUILD.gn\u0060 | Add \u0060loongarch/filter_lsx_intrinsics.c\u0060 and \u0060loongarch/loongarch_lsx_init.c\u0060 for \u0060current_cpu == \u0022loongarch64\u0022\u0060 |\n\n### Verified\n\n- \u2705 Local Docker build for loongarch64 glibc \u2014 **fails without** the libpng fix, **passes with** it\n- \u2705 CI build [156565](https://dev.azure.com/xamarin/6fd3d886-57a5-4e31-8db7-52a1b47c07a8/_build/results?buildId=156565): all 4 loongarch64 jobs (glibc, alpine, nodeps, alpine-nodeps) pass\n- \u2705 All other Linux arch builds (x64, arm, arm64, riscv64, x86) unaffected\n\n### Related\n\n- mono/SkiaSharp#3629 \u2014 SkiaSharp PR that consumes this submodule update",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-01T23:48:12",
+  "updatedAt": "2026-04-05T15:25:18",
+  "closedAt": "2026-04-02T00:29:34",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-04-02T00:29:34",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/fix-libpng-loongarch-lsx",
+  "additions": 12,
+  "deletions": 1,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

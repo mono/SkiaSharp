@@ -1,0 +1,38 @@
+{
+  "number": 341,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m150\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4663\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerge upstream \u0060chrome/m150\u0060 (\u0060a81173f17b197686dc1e6c78515de86e92ddc861\u0060) into the\n\u0060release/4.150.x\u0060 fork base (\u006073959289693c85303585463d7998de32c6249457\u0060).\n\n- **Merge commit:** \u0060fe3eafa452a88e0756d713cd3ea795be5bdbc385\u0060 (two-parent, no-ff) on branch\n  \u0060skia-sync/release-4.150.x\u0060.\n- **Authoritative delta range:** \u0060a7fb0b3c2e..a81173f17b\u0060 (2 upstream commits). The recorded\n  base-upstream SHA in \u0060cgmanifest.json\u0060 was \u0060a81173\u0060, but the actual merged fork tree only\n  reached \u0060a7fb0b3c2e\u0060, so two commits remained to be merged.\n  - \u0060a81173f17b\u0060 \u2014 SkSL RasterPipeline codegen use-after-free bug fix\n    (\u0060src/sksl/codegen/SkSLRasterPipelineCodeGenerator.cpp\u0060) plus regression test\n    (\u0060tests/RasterPipelineCodeGeneratorTest.cpp\u0060). This is the only runtime-affecting change.\n  - \u00604452d2cbf4\u0060 \u2014 infra-only \u0060DEPS\u0060 \u0060infra_revision\u0060 roll (Go bots / \u0060infra/bots/**\u0060,\n    \u0060go.mod\u0060/\u0060go.sum\u0060). Not compiled into the shipped library; no runtime effect.\n- **Conflicts:** none. \u0060git merge --no-commit --no-ff\u0060 auto-merged cleanly.\n- **Fork patches:** \u0060audit_fork_patches.py --validate\u0060 passed against final HEAD \u2014 0 removed,\n  0 changed, 0 added. Every fork-owned patch preserved.\n- **DEPS:** merged \u0060DEPS\u0060 equals the fork base exactly (\u0060infra_revision\u0060 already \u0060055b7587\u0060 in\n  the fork base). No tracked dependency URL or pinned SHA changed.\n- **No public headers, no C API (\u0060include/c\u0060, \u0060src/c\u0060), no struct layout, no tracked\n  dependency version changes.** Release-line bug-fix mode: hashes advance, semantic versions\n  stay fixed at m150.\n\n## Testing\n\nNative source build (linux/x64, cold) succeeded: \u0060libSkiaSharp.so.150.0.0\u0060 and\n\u0060libHarfBuzzSharp.so.0.61421.0\u0060 linked cleanly (~15m36s total). The changed library was rebuilt\nfrom source and loaded by the managed test run.\n\nFull unfiltered managed solution (\u0060tests/SkiaSharp.Tests.Console.sln\u0060, net10.0), all hosts green:\n\n- Core (\u0060SkiaSharp.Tests\u0060): Passed 5585, Skipped 171, Failed 0\n- Singleton (\u0060SkiaSharp.Tests.SingletonInit\u0060): Passed 1, Skipped 0, Failed 0\n- Direct3D (\u0060SkiaSharp.Direct3D.Tests\u0060): Passed 2, Skipped 3, Failed 0\n- Vulkan (\u0060SkiaSharp.Vulkan.Tests\u0060): Passed 2, Skipped 5, Failed 0\n\nGPU backends executed deterministically on the pinned software stack (Mesa softpipe GL \u002B lavapipe\nVulkan ICD, Xvfb \u0060:99\u0060). No \u0060GpuPolicy\u0060-**required** backend was skipped; remaining skips are the\nexisting platform-policy/capability skips (e.g. non-Linux backends, hardware-only paths).\n\n## Human review\n\n- Confirm the SkSL RasterPipeline codegen fix requires no fork-side C API or wrapper adaptation\n  (none was needed \u2014 internal codegen only, no surfaced symbol changes).\n- Non-Linux platforms (Windows/macOS/iOS/Android/WASM) and hardware GPU backends were not\n  executed in this run; verify via the standard cross-platform CI matrix before merge.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.150.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-04T23:04:06Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-04T23:04:12",
+  "updatedAt": "2026-08-04T23:33:51",
+  "closedAt": "2026-08-04T23:13:11",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-08-04T23:13:11",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.150.x",
+  "headBranch": "skia-sync/release-4.150.x",
+  "additions": 0,
+  "deletions": 0,
+  "changedFiles": 0,
+  "commits": 3,
+  "reviews": []
+}

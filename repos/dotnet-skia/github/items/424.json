@@ -1,0 +1,35 @@
+{
+  "number": 424,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/3.119.x] Backport CVE-2026-119261 fix: [SkSL] Reject invalid types when parsing",
+  "body": "## Description\n\nBackports upstream Skia [\u00600a8b2fc4864f\u0060](https://skia.googlesource.com/skia/\u002B/0a8b2fc4864f895efd170fc81fe780a6c77d0b9d) \u0022[SkSL] Reject invalid types when parsing\u0022 (crbug 574213633) to \u0060release/3.119.x\u0060 (m119). This is the fix for **CVE-2026-119261** (CVSS 9.6). Upstream only cherry-picked it to \u0060chrome/m156\u0060 and \u0060chrome/m157\u0060, so the automated m119 bug-fix syncs can\u0027t bring it here.\n\nIn runtime effects, private types (\u0060sampler2D\u0060, \u0060texture2D\u0060, \u2026) are aliased to the invalid type, but only variable declarations rejected it. Struct fields and function parameters declared with a private type were accepted (repro in the SkiaSharp issue). The fix moves the check into \u0060Parser::type()\u0060.\n\nThe commit keeps upstream authorship and message, with a backport note.\n\n- The source change (\u0060SkSLParser.cpp\u0060, \u0060SkSLVarDeclarations.cpp\u0060) and the new \u0060runtime_errors/InvalidTypeInStruct.rts\u0060 test apply unchanged.\n- The upstream golden hunks for \u0060tests/sksl/shared/FunctionParametersOfTextureAndSamplerType.skrp\u0060 didn\u0027t apply on this branch, so I regenerated them by hand following upstream\u0027s rule:\n  - the \u0060invalid type\u0060 caret now points at the type token;\n  - each private-type function parameter gets its own error;\n  - errors are ordered by position.\n  - The transformation script reproduces upstream\u0027s own updated goldens byte-for-byte (6/6 checked, including \u0060FunctionParametersOfTextureAndSamplerType.skrp\u0060). It also matches every upstream hunk that did apply on this branch.\n\n**SkiaSharp issue**\n\nRelated to https://github.com/mono/SkiaSharp/issues/5572\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5574\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [x] Rendering output / behavior\n- [x] Other: security backport (cherry-pick of a single upstream commit)\n\n## Changes\n\n**Behavior**\n\n\u0060SKRuntimeEffect\u0060 compilation (and Skottie SkSL effects) now reject SkSL that uses a private type such as \u0060sampler2D\u0060 as a struct field or function parameter. These programs were invalid already and are now reported as \u0060invalid type\u0060. No C API change.\n\n## Testing\n\n- **Compile:** \u0060SkSLParser.cpp\u0060 and \u0060SkSLVarDeclarations.cpp\u0060 compile (MSVC 19, \u0060/std:c\u002B\u002B20\u0060, syntax-only) against this branch\u0027s headers.\n- **Goldens:** checked every \u0060.skrp\u0060 golden on the branch. No golden outside upstream\u0027s list mentions a private type or reports \u0060invalid type\u0060, so no other expectation changes.\n- **Not run:** a full native build and \u0060skslc\u0060/SkSL test run. I didn\u0027t have a Skia toolchain set up locally, so I\u0027m relying on CI and the companion SkiaSharp PR\u0027s build for that.\n\n## Checklist\n\n- [ ] Targets the \u0060skiasharp\u0060 branch: no, this targets \u0060release/3.119.x\u0060, because \u0060skiasharp\u0060 already has the fix via the m156 sync\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "MartinZikmund",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-02T17:22:13",
+  "updatedAt": "2026-11-12T02:26:44",
+  "closedAt": "2026-11-12T02:26:44",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/3.119.x",
+  "headBranch": "dev/mazi/3.119.x-cve-2026-119261",
+  "additions": 46,
+  "deletions": 18,
+  "changedFiles": 16,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-02T17:26:55"
+    }
+  ]
+}

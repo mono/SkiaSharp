@@ -1,0 +1,42 @@
+{
+  "number": 250,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "## Summary\n\nMerges upstream Google Skia \u0060chrome/m148\u0060 into the \u0060skiasharp\u0060 fork branch, plus the fork patches needed to keep the SkiaSharp C API building on every platform.\n\n- **Base milestone:** m147 (\u00604c9e5002d7\u0060)\n- **Target:** m148 release branch, current tip \u006054851b68b7\u0060\n- Proper **two-parent merge** preserving upstream \u0060git blame\u0060 attribution.\n- Re-merged to the moving m148 tip twice during review (\u006092dfce6a68\u0060, \u0060641164ea1c\u0060) to stay level with late cherry-picks (Slug / SDFT mask-format fixes).\n- Companion parent PR: **mono/SkiaSharp#4125** (green on AzDO build \u0060158159\u0060, 82/82 jobs).\n\n## Breaking change analysis (m147 \u2192 m148)\n\n| # | Change | Risk | C API impact |\n|---|--------|------|--------------|\n| 1 | \u0060kR16_float_SkColorType\u0060 inserted mid-enum in \u0060SkColorType.h\u0060 (after \u0060kA16_float\u0060), renumbering subsequent values | \uD83D\uDFE1 MED | **Yes** \u2014 added \u0060R16_FLOAT_SK_COLORTYPE\u0060 to \u0060sk_colortype_t\u0060 \u002B a \u0060static_assert\u0060 in \u0060sk_enums.cpp\u0060 |\n| 2 | \u0060SkEventTracer::SetInstance\u0060 \u0060leakTracer\u0060 removed; new \u0060onExit()\u0060 | \uD83D\uDFE2 LOW | None. Took upstream \u2014 m148 already leaks the tracer, matching our prior fork patch, and adds \u0060onExit()\u0060 |\n| 3 | \u0060SkImages::WrapTexture\u0060 no longer needs \u0060SkColorType\u0060 | \uD83D\uDFE2 LOW | None (we use \u0060Borrow\u0060/\u0060AdoptTextureFrom\u0060) |\n| 4 | Mock calls moved out of \u0060GrBackendSurface.h\u0060 \u2192 \u0060GrMockBackendSurface.h\u0060 | \uD83D\uDFE2 LOW | None (no mock usage) |\n| 5 | \u0060SkDeserialProcs\u0060 gained \u0060fAllowTagsProc\u0060/\u0060fAllowTagsCtx\u0060 (additive) | \uD83D\uDFE2 LOW | None (defaults to nullptr) |\n| 6 | \u0060SkBitmap\u0060 private \u0060fMips\u0060 removed | \uD83D\uDFE2 LOW | None (opaque type) |\n\nIndependently validated \u2014 no missed items.\n\n## Fork patches carried on top of the merge\n\n- **\u0060R16_FLOAT_SK_COLORTYPE\u0060** added to the C API for the new color type (\u006048aab63bb7\u0060).\n- **Mac Catalyst toolchain** restored \u2014 the merge clobbered the Apple toolchain config (\u0060e238c61a97\u0060).\n- **Linux fontconfig fontmgr** dependency restored \u2014 the SkiaSharp C API needs it; re-guarded under \u0060skia_enable_fontmgr_fontconfig\u0060 in the core \u0060source_set\u0060 (\u0060da8c325ec3\u0060).\n- **emsdk activation made a no-op** when building against the external emsdk, so \u0060tools/git-sync-deps\u0060 no longer needs \u0060GIT_SYNC_DEPS_SKIP_EMSDK\u0060 (\u006028dddae371\u0060).\n\n## Conflict resolution \u0026 divergence cleanup\n\n- **Kept ours** (fork-managed pins): \u0060DEPS\u0060, \u0060third_party/harfbuzz/BUILD.gn\u0060.\n- **Took upstream**: \u0060RELEASE_NOTES.md\u0060, \u0060infra/bots/tasks.json\u0060, \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060, \u0060include/utils/SkEventTracer.h\u0060, \u0060src/utils/SkEventTracer.cpp\u0060.\n- **\u0060modules/skcms/version.sha1\u0060 \u2192 realigned to upstream m148** (\u006092c79500\u0060). The merge initially kept our stale main-lineage value (\u006024b120\u0060); the vendored skcms source is byte-identical either way, and \u0060version.sha1\u0060 is only an autoroll provenance marker, so this just removes confusing metadata drift (\u00600baca362ab\u0060).\n- **Removed \u0060relnotes/event_tracer_leaking.md\u0060** \u2014 upstream consolidated the standalone relnotes into \u0060RELEASE_NOTES.md\u0060 (\u0060fe2718df5f\u0060) and our merge kept a stale duplicate. Content is preserved verbatim in \u0060RELEASE_NOTES.md\u0060 (\u006054e5d913d6\u0060).\n\n## Companion PR\n\nParent PR: **mono/SkiaSharp#4125**",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-06-08T18:41:46",
+  "updatedAt": "2026-07-11T17:47:13",
+  "closedAt": "2026-06-10T23:35:48",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-06-10T23:35:48",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "mattleibow/skia-sync-m148",
+  "additions": 433260,
+  "deletions": 21561,
+  "changedFiles": 2974,
+  "commits": 349,
+  "reviews": []
+}

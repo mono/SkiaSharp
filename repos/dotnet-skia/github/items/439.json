@@ -1,0 +1,38 @@
+{
+  "number": 439,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m158",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m158\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5669\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged \u0060google/skia\u0060 \u0060chrome/m158\u0060 through exact upstream commit \u0060361c8326695a06b7492fb6eeeff803c0c92a2447\u0060 into fork base \u0060fcee7dae3aedf40cdde47f21a940726c6f5707b4\u0060 as genuine two-parent merge \u0060365bf08330f18bbe64c5e9f84f251262afe7f371\u0060.\n- Included four upstream correctness fixes: ARM Vulkan device-loss synchronization, Ganesh reflected hairline-square-cap handling, Ganesh atlas-index interpolation rounding, and Graphite pathological clip-stack handling.\n- The merge was conflict-free. The complete fork audit reports 0 removed, 0 changed, and 0 added fork-delta rows relative to the prior upstream base; all existing C API and build patches remain intact.\n- Preserved the fork\u0027s optional-bounds \u0060SkTextBlobBuilder::allocRunRSXform\u0060 patch required by \u0060src/c/sk_textblob.cpp\u0060.\n- Preserved ICU disabled at exact revision \u0060d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738\u0060 (version 78) because maintained builds set \u0060skia_use_icu=false\u0060.\n- Preserved libjpeg-turbo \u00603.1.4.1\u0060 at \u00609217719d3a58633923b096af4c1d50d304768a64\u0060 and its coupled GN/config compatibility patches instead of accepting upstream\u0027s Chromium-fork downgrade to \u00603.1.0\u0060 at \u0060e14cbfaa85529d47f9f55b0f104a579c1061f9ad\u0060.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060native-build-exit-code.txt\u0060: 0).\n- Binding regeneration: passed; no generated binding changes and no new native functions.\n- Managed build: passed (\u0060managed-build-exit-code.txt\u0060: 0).\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060: passed (\u0060test-exit-code.txt\u0060: 0).\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6547 passed, 33 skipped, 0 failed.\n  - Direct3D host: 2 passed, 3 skipped, 0 failed.\n  - Vulkan host: 23 passed, 2 skipped, 0 failed.\n- Platform-policy skips were present; no backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\n- Review the Vulkan device-loss workaround for non-Linux ARM proprietary drivers; the local build exercised Linux x64 with Mesa software GL/Vulkan.\n- Windows, macOS, iOS, Android, Tizen, WebAssembly, and non-x64 native builds were not executed locally and remain CI/reviewer coverage.\n- Confirm the preserved libjpeg-turbo and ICU fork policy remains desired; no dependency identity changed in the final merged \u0060DEPS\u0060.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-09T19:02:31Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-09T19:02:38",
+  "updatedAt": "2026-11-09T23:11:24",
+  "closedAt": "2026-11-09T23:04:00",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-09T23:04:00",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m158",
+  "additions": 183,
+  "deletions": 27,
+  "changedFiles": 14,
+  "commits": 5,
+  "reviews": []
+}

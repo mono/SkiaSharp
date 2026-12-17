@@ -1,0 +1,28 @@
+{
+  "number": 210,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n# mono/skia \u2014 Upstream merge: chrome/m148\n\n## Upstream Merge\n\n- **Branch**: \u0060skia-sync/m148\u0060 (based on \u0060origin/skiasharp\u0060)\n- **Source**: \u0060upstream/chrome/m148\u0060\n- **Merge commit**: \u00600bc3435e7e\u0060 \u2014 \u0022Merge upstream chrome/m148\u0022\n- **C API fix commit**: \u0060af8ee2ab44\u0060 \u2014 \u0022Add R16_FLOAT_SK_COLORTYPE to C API for m148\u0022\n\n## Conflicts Resolved\n\n| File | Strategy | Reason |\n|------|----------|--------|\n| \u0060DEPS\u0060 | **Combine** | Kept our libpng and libexpat security pins; accepted upstream freetype, harfbuzz, brotli, libwebp, vulkan-headers updates |\n| \u0060RELEASE_NOTES.md\u0060 | **Take upstream** | No fork-specific content |\n| \u0060infra/bots/tasks.json\u0060 | **Take upstream** | Infrastructure file |\n| \u0060modules/skcms/version.sha1\u0060 | **Take upstream** | skcms rolls from upstream |\n| \u0060include/utils/SkEventTracer.h\u0060 | **Take upstream** | No fork patches (leakTracer API change) |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | **Take upstream** | No fork patches |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | **Take upstream** | Graphite, no fork patches |\n\n## C API Shim Fixes\n\n### \u0060kR16_float_SkColorType\u0060 added (\uD83D\uDD34 HIGH \u2014 enum value shift)\n\nUpstream added \u0060kR16_float_SkColorType\u0060 between \u0060kA16_float_SkColorType\u0060 and \u0060kR16G16_float_SkColorType\u0060 in \u0060SkColorType\u0060. This shifts all subsequent ordinal values.\n\n**Fixes applied:**\n- \u0060include/c/sk_types.h\u0060: Added \u0060R16_FLOAT_SK_COLORTYPE\u0060 between \u0060A16_FLOAT_SK_COLORTYPE\u0060 and \u0060R16G16_FLOAT_SK_COLORTYPE\u0060\n- \u0060src/c/sk_enums.cpp\u0060: Added \u0060static_assert((int)SkColorType::kR16_float_SkColorType == (int)R16_FLOAT_SK_COLORTYPE, ...)\u0060\n\n### \u0060SkEventTracer::SetInstance\u0060 signature change (\u26AA NO ACTION)\nThe \u0060leakTracer\u0060 argument was removed from \u0060SkEventTracer::SetInstance\u0060. SkiaSharp does not wrap \u0060SkEventTracer\u0060, so no C API changes are needed.\n\n### \u0060SkImages::WrapTexture\u0060 behavior change (\u26AA NO ACTION)\n\u0060SkImages::WrapTexture\u0060 no longer requires \u0060SkColorType\u0060. This is a behavioral change with no C API signature impact; the C API doesn\u0027t wrap this function directly.\n\n## Files Changed in Submodule\n\n- \u0060include/c/sk_types.h\u0060 \u2014 Added \u0060R16_FLOAT_SK_COLORTYPE\u0060 enum value\n- \u0060src/c/sk_enums.cpp\u0060 \u2014 Added \u0060static_assert\u0060 for new color type\n- \u0060DEPS\u0060 \u2014 Dependency version updates (keeping our security pins)\n- \u0060RELEASE_NOTES.md\u0060 \u2014 Upstream release notes merged\n- All auto-merged upstream source files\n\n## Items Needing Human Attention\n\n- \u26A0\uFE0F **Native build not verified** \u2014 The CI environment blocks network access needed by \u0060git-sync-deps\u0060 to download GN/Ninja. The C API changes are correct per source analysis; full build verification must happen in CI.\n- \u0060sk_webpencoder_encode_animated\u0060 was added to the C API in a previous commit on \u0060skiasharp\u0060. A C# wrapper has not been added yet \u2014 this is a pre-existing gap, separate from the m148 update.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-05T20:41:11",
+  "updatedAt": "2026-05-05T20:54:55",
+  "closedAt": "2026-05-05T20:54:53",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432178,
+  "deletions": 21161,
+  "changedFiles": 2941,
+  "commits": 321,
+  "reviews": []
+}

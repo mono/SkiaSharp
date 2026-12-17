@@ -1,0 +1,38 @@
+{
+  "number": 415,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5517\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m156\u0060 at \u006078a55b4b9e628bdf74105aa2364509bc8cff6ef1\u0060\ninto fork base \u0060748bc0c0116c3952f0a0089f5cc53edc55ae08de\u0060 with genuine two-parent merge\n\u00600c1a3f8ab3c15ab1325e6df3ff3772fa02739d01\u0060. Final mono/skia head is\n\u00601dd936c80438ff28f19aff8fdd425e7427f41e4e\u0060.\n\nThe same-milestone update takes four upstream correctness fixes:\n\n- prevent a conic-path \u0060SkRegion\u0060 run-buffer out-of-bounds write;\n- neutralize partial raster-pipeline branches and propagate transform-shader failure;\n- include Graphite hairline/subpixel strokes in clip inflation;\n- compare the full byte length of Graphite paint parameter keys.\n\nThere were no merge conflicts. The fork audit proves all 205 existing fork-delta paths were\npreserved. Two intentional post-merge changes remove trailing blank lines from new upstream tests\nso repository whitespace validation passes. The C API and build configuration are unchanged.\n\u0060DEPS\u0060 remains byte-identical to the fork base, with no dependency identity or Component Governance\nversion changes.\n\n## Testing\n\n- Linux x64 native source build: passed.\n- Binding regeneration: passed; no generated changes and no new native functions.\n- Managed build: passed.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060:\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,465 passed, 33 skipped, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan host: 23 passed, 2 platform-policy skips, 0 failed.\n\nNo backend required by Linux \u0060GpuPolicy\u0060 was skipped; the required Vulkan backend initialized and\nexecuted successfully.\n\n## Human review\n\nReview the observable rendering corrections in region paths, runtime shaders, and Graphite clip/key\nhandling. Windows, macOS, Android, iOS, tvOS, Tizen, and WASM native builds were not executed in\nthis Linux workflow. Metal, Dawn, and hardware Direct3D backends were not executed; their\ncross-platform CI remains required.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-31T02:13:49Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-31T02:13:58",
+  "updatedAt": "2026-10-31T03:23:49",
+  "closedAt": "2026-10-31T03:06:54",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-31T03:06:53",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m156",
+  "additions": 160,
+  "deletions": 28,
+  "changedFiles": 11,
+  "commits": 5,
+  "reviews": []
+}

@@ -1,0 +1,38 @@
+{
+  "number": 340,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m150\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4662\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nGenuine two-parent merge of \u0060upstream/chrome/m150\u0060 (\u0060a81173f17b197686dc1e6c78515de86e92ddc861\u0060)\ninto the \u0060release/4.150.x\u0060 fork line.\n\n- **Merge:** \u0060945e27121f05c7d6d8187528c9a63367e33b1143\u0060 \u2014 parents \u006073959289\u2026\u0060 (fork base) and\n  \u0060a81173f17b\u2026\u0060 (target upstream).\n- **In-range upstream commits** (merge-base \u0060a7fb0b3c2e\u2026\u0060 \u2192 target):\n  - \u0060a81173f17b\u0060 \u2014 [M150] Address incorrect handling of a map pointer in SkRP. Internal SkSL\n    RasterPipeline codegen correctness fix (dereference \u0060fChildEffectMap\u0060 pointer before a possibly\n    resizing insert) plus a regression test. No public/C API surface, no struct layout change.\n  - \u00604452d2cbf4\u0060 \u2014 Roll infra dep. Touches only \u0060DEPS\u0060 \u0060infra_revision\u0060, \u0060go.mod/go.sum\u0060,\n    \u0060infra/bots/**\u0060 CI tooling. No build/runtime dependency; the fork base already pinned the target\n    \u0060infra_revision\u0060.\n- **Conflicts:** none (auto-merge). Fork base already carried the equivalent source, so the merge\n  introduces no tree change while formalizing upstream git ancestry.\n- **Fork-patch audit:** \u0060audit_fork_patches.py --validate\u0060 passes \u2014 0 added/removed/changed patches\n  (base and target upstream SHAs are identical; the fork delta is unchanged).\n- **Dependencies:** no enabled build/runtime dependency revision changed in range. HarfBuzz kept on\n  the fork revision. \u0060agents/*\u0060 / \u0060checkout_agents_internal\u0060 upstream additions are inert\n  (\u0060condition: False\u0060).\n\n## Testing\n\nNative Linux x64 built from source (\u0060libSkiaSharp.so.150.0.0\u0060, \u0060libHarfBuzzSharp.so\u0060). The managed\nsolution validation ran against this merged submodule commit:\n\n- SkiaSharp.Tests (Core): Passed 5585, Skipped 171, Failed 0\n- SkiaSharp.Tests.SingletonInit: Passed 1, Skipped 0, Failed 0\n- SkiaSharp.Direct3D.Tests: Passed 2, Skipped 3, Failed 0\n- SkiaSharp.Vulkan.Tests: Passed 2, Skipped 5, Failed 0\n\nNo \u0060GpuPolicy\u0060-**required** backend was skipped; skips are the existing platform-policy skips only.\n\n## Human review\n\n- Validation performed on Linux x64 only. Windows (Direct3D real device), macOS (Metal), Android,\n  iOS, and WASM were not executed and need cross-platform review.\n- Merge is a no-tree-change formalization of upstream ancestry; reviewers should confirm the\n  two-parent shape and that the recorded \u0060upstream_merge_commit\u0060 matches the parent cgmanifest.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.150.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-04T22:13:36Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-04T22:13:42",
+  "updatedAt": "2026-08-04T22:26:40",
+  "closedAt": "2026-08-04T22:26:38",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.150.x",
+  "headBranch": "skia-sync/release-4.150.x",
+  "additions": 0,
+  "deletions": 0,
+  "changedFiles": 0,
+  "commits": 3,
+  "reviews": []
+}

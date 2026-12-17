@@ -1,0 +1,29 @@
+{
+  "number": 246,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "Automated upstream merge of \u0060chrome/m150\u0060.\n\n# Skia Upstream Sync: m147 \u2192 m150 (mono/skia)\n\n## Upstream Merge\n\n- **Source branch**: \u0060upstream/chrome/m150\u0060 (\u00608abecd8b2dbd791a239ea58e25b7ed0bf3d09813\u0060)\n- **Merge commit**: \u0060c1a5270232\u0060 on \u0060skia-sync/m150\u0060\n- **Submodule HEAD**: \u00602385344ee673cd521cb9575740b95a4530bc96b8\u0060\n\n## Conflicts Resolved\n\n| File | Resolution |\n|------|-----------|\n| \u0060DEPS\u0060 | Kept fork\u0027s dependency pins: expat 2.8.1, harfbuzz 14.2.0, freetype 2.14.3, libjpeg-turbo (custom), libpng 1.6.58, libwebp |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream |\n| \u0060include/core/SkFont.h\u0060 | Took upstream (removes breakText, adds makeStrikeRef), then re-added \u0060breakText\u0060 declaration as fork patch |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream (adds atexit callback) |\n| \u0060src/core/SkPixmap.cpp\u0060 | Took upstream (upstream fixed the RGBA_1010102 bug our fork had patched) |\n| \u0060src/core/SkRuntimeEffect.cpp\u0060 | Took upstream |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream |\n| \u0060tests/RegionTest.cpp\u0060 | Took upstream |\n| \u0060tests/SkRuntimeEffectTest.cpp\u0060 | Took upstream |\n| \u0060third_party/harfbuzz/BUILD.gn\u0060 | Took upstream (new hb-raster/hb-vector files) |\n\n## Fork Patches Applied\n\n### 1. Add \u0060breakText\u0060 back to \u0060SkFont.h\u0060\nUpstream m150 removed \u0060breakText\u0060 from the public \u0060SkFont.h\u0060 API (it\u0027s still in \u0060SkFont.cpp\u0060). Our C API shim \u0060sk_font_break_text()\u0060 calls \u0060AsFont(font)-\u003EbreakText(...)\u0060, so the declaration must be visible. Re-added with a fork-patch comment.\n\n### 2. Add \u0060R16_FLOAT_SK_COLORTYPE\u0060 to C API header and enums\nUpstream m150 inserted \u0060kR16_float_SkColorType\u0060 (single-channel R, 16-bit float) between \u0060kA16_float\u0060 and \u0060kR16G16_float\u0060 in \u0060SkColorType\u0060. Added:\n- \u0060R16_FLOAT_SK_COLORTYPE\u0060 in \u0060include/c/sk_types.h\u0060  \n- Corresponding \u0060static_assert\u0060 in \u0060src/c/sk_enums.cpp\u0060\n\n### 3. Fix \u0060BUILD.gn\u0060 \u2014 restore fontmgr \u0060public_deps\u0060 on \u0060:core\u0060\nThe m150 upstream BUILD.gn refactor moved \u0060fontmgr_*\u0060 optional-targets from \u0060:core\u0060\u0027s \u0060public_deps\u0060 to \u0060:skia\u0060\u0027s \u0060public_deps\u0060. This broke define propagation: \u0060sk_typeface.cpp\u0060 (compiled in \u0060:core\u0060) no longer saw \u0060SK_FONTMGR_FONTCONFIG_AVAILABLE\u0060, causing \u0060sk_fontmgr_create_default()\u0060 to fall through to \u0060SkFontMgr_New_Custom_Empty()\u0060 on Linux. Re-added fontmgr optional-targets as \u0060public_deps\u0060 of \u0060:core\u0060.\n\n## Notable Upstream Changes (m147 \u2192 m150)\n\n| Change | Impact |\n|--------|--------|\n| New \u0060kR16_float_SkColorType\u0060 (inserted enum value) | ABI-breaking: shifted subsequent color type enum values by \u002B1 |\n| \u0060breakText\u0060 removed from \u0060SkFont.h\u0060 public API | C API fork patch required |\n| New \u0060SkFontMgr::Request\u0060 struct with \u0060match()\u0060/\u0060fallback()\u0060 | New API, not yet exposed in C API |\n| \u0060SkStrikeRef\u0060 / \u0060SkFont::makeStrikeRef()\u0060 added | New API, not yet exposed in C API |\n| \u0060SkFont::makeStrikeRef()\u0060 added to \u0060SkFont.h\u0060 | Pulled in automatically via upstream merge |\n| \u0060SkPixmap.cpp\u0060 RGBA_1010102 bug fix | Upstream fixed bug our fork had patched; conflict resolved cleanly |\n\n## Items Needing Human Attention\n\n1. **\u0060breakText\u0060 removal from upstream**: Upstream intentionally removed \u0060breakText\u0060 from \u0060SkFont.h\u0060. Our fork re-added it for C API compatibility. This may need to be handled differently in the future (e.g., expose via internal access or keep the fork patch).\n\n2. **\u0060SkFontMgr::Request\u0060 API not exposed**: The new \u0060match()\u0060/\u0060fallback()\u0060 methods added in m150 provide a richer font matching interface. Consider exposing in a future milestone.\n\n3. **\u0060SkStrikeRef\u0060/\u0060makeStrikeRef()\u0060 not exposed**: New strike cache ref type; not currently in the C API.\n\n4. **BUILD.gn fork patch**: The \u0060public_deps\u0060 restoration on \u0060:core\u0060 must be maintained across future merges. A test for font manager availability on Linux would help catch regressions.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-03T23:23:23",
+  "updatedAt": "2026-06-04T19:32:57",
+  "closedAt": "2026-06-04T19:32:55",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m150",
+  "additions": 457430,
+  "deletions": 31999,
+  "changedFiles": 3334,
+  "commits": 926,
+  "reviews": []
+}

@@ -1,0 +1,42 @@
+{
+  "number": 382,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5201\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged exact upstream \u0060chrome/m156\u0060 commit \u006095ee33d7ec7791ab9c071675710a14fe6408ae4f\u0060 into fork base \u00606a3f259016481f7b5ce70bb7f511fd79c3005458\u0060 with genuine two-parent merge commit \u0060bfeffb3917\u0060.\n- Preserved 240 unchanged fork-delta paths and classified all 8 changed paths. Disabled Go tooling remains renamed while its metadata follows m156; intentionally disabled DEPS entries remain disabled; active maintained dependency pins remain at their fork revisions; the C\u002B\u002B17 path/stroke array adaptations and older-toolchain SVG lookup remain applied.\n- Accepted target bookkeeping revisions for inactive dependencies and \u0060infra_revision\u0060. No tracked native dependency identity or semantic version changed, and the merged-source build required no compatibility roll. ANGLE and its dependency family remain outside this Skia sync.\n- Reapplied the C\u002B\u002B17 array forms in \u006036105b0a8b\u0060 while retaining m156\u0027s new path implementation and revised quad/conic recursion limits.\n- No C API declaration, generated binding, managed wrapper, or managed test change was required. The binding generator reported no generated changes and no new native functions.\n- Research and review evidence is recorded in \u0060skia-breaking-change-analysis.md\u0060, \u0060skia-validation-review.md\u0060, \u0060skia-validation-followup.md\u0060, \u0060skia-dependency-decisions.md\u0060, and \u0060skia-fork-patch-audit.md\u0060.\n\n## Testing\n\n- \u0060python3 externals/skia/tools/git-sync-deps\u0060 passed for the final merged DEPS tree.\n- \u0060dotnet cake --target=externals-linux --arch=x64\u0060 passed from the merged m156 source; no downloaded old native artifact was used.\n- Binding regeneration passed for all five maintained generator configurations with no output changes.\n- \u0060dotnet build binding/SkiaSharp/SkiaSharp.csproj\u0060 passed with 0 errors.\n- The final unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 run passed:\n  - Core: 6,330 passed, 33 platform-policy skips, 0 failed.\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n- Every backend required by Linux \u0060GpuPolicy\u0060 executed; no required backend was skipped.\n\n## Human review\n\n- Review the evidence-backed DEPS merge, especially preservation of maintained pins and disabled dependency state.\n- Linux x64 covered raster, fontconfig, Ganesh GL/Vulkan, and Graphite Vulkan. Metal on macOS/iOS/tvOS, Direct3D execution on Windows, Dawn/WebGPU on WASM, Android Vulkan, and Rust codec configurations were not built or executed on this host.\n- Merge mono/skia before the parent PR, then repin the parent gitlink to the actual merged \u0060skiasharp\u0060 commit.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-29T17:01:01Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-29T17:01:08",
+  "updatedAt": "2026-10-01T16:53:13",
+  "closedAt": "2026-09-29T20:21:42",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m156",
+  "additions": 15974,
+  "deletions": 12078,
+  "changedFiles": 597,
+  "commits": 224,
+  "reviews": []
+}

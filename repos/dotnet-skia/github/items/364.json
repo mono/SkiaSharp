@@ -1,0 +1,29 @@
+{
+  "number": 364,
+  "type": "pr",
+  "state": "closed",
+  "title": "Restore directory-scanning default font manager for no-fontconfig builds (mono/SkiaSharp#4303)",
+  "body": "## Description\n\n\u0060sk_fontmgr_create_default\u0060 picks the platform default \u0060SkFontMgr\u0060 from a preprocessor chain. Builds configured with \u0060skia_use_fontconfig=false\u0060 \u2014 SkiaSharp\u0027s \u0060NativeAssets.Linux.NoDependencies\u0060 package \u2014 match none of the \u0060SK_BUILD_FOR_*\u0060 branches, so they fell through to the final \u0060#else\u0060 and got \u0060SkFontMgr_New_Custom_Empty()\u0060: a font manager with no fonts at all.\n\nBefore upstream m148 removed \u0060SkFontMgr::Factory()\u0060 (and with it \u0060src/ports/SkFontMgr_custom_directory_factory.cpp\u0060), this configuration resolved to that factory, which returned \u0060SkFontMgr_New_Custom_Directory(SK_FONT_FILE_PREFIX)\u0060 \u2014 a scan of \u0060/usr/share/fonts/\u0060. Losing it turned every system-font lookup into an empty typeface, which is what mono/SkiaSharp#4303 reports.\n\nThis restores the pre-m148 behaviour for exactly that configuration, ordered after the fontconfig branch so the regular Linux build is unaffected.\n\nThe gn change is required, not incidental: \u0060src/c/sk_typeface.cpp\u0060 compiles into \u0060:core\u0060, and m148 moved the fontmgr targets off \u0060:core\u0060 onto \u0060:skia\u0060. Without the dependency the C API sees no \u0060SK_FONTMGR_*\u0060 define at all (verified \u2014 its only font-related define was \u0060SK_TYPEFACE_FACTORY_FREETYPE\u0060), so the source change alone would be inert. This mirrors the existing fork patch a few lines above that adds \u0060:fontmgr_fontconfig\u0060 back to \u0060:core\u0060 for the same reason.\n\nThe condition is scoped to \u0060is_linux\u0060 (linux or tizen) \u2014 exactly the platforms whose \u0060sk_fontmgr_create_default\u0060 falls past every \u0060SK_BUILD_FOR_*\u0060 branch into the fontconfig/directory/empty tail. Android and WASM also build freetype without fontconfig and would otherwise match, but each has its own earlier branch, so the dependency would be dead weight there.\n\n**SkiaSharp issue**\n\nRelated to https://github.com/mono/SkiaSharp/issues/4303\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5086\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [x] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n**C API**\n\nNo exported symbol is added, removed or changed \u2014 \u0060sk_fontmgr_create_default\u0060 keeps its signature, so SkiaSharp needs no binding regeneration.\n\n**Behavior**\n\nOnly for builds with \u0060skia_use_fontconfig=false\u0060 on Linux/Tizen: \u0060sk_fontmgr_create_default\u0060 now returns a directory-scanning font manager rooted at \u0060SK_FONT_FILE_PREFIX\u0060 (\u0060/usr/share/fonts/\u0060) instead of an empty one, so system fonts resolve. Every other configuration is unchanged \u2014 fontconfig builds match the earlier branch, and Windows/Apple/Android/WASM each match an earlier \u0060SK_BUILD_FOR_*\u0060 branch.\n\nOn a host with no fonts under that prefix the behaviour is also unchanged: Skia\u0027s \u0060DirectorySystemFontLoader\u0060 already falls back to the same single empty family the empty manager produced, so there is no new failure mode on a fontless image.\n\n## Testing\n\nBuilt \u0060externals-linuxnodeps\u0060 x64 from source in a container and ran the same program against a before/after \u0060libSkiaSharp.so\u0060 differing only by this commit, with \u0060fonts-dejavu-core\u0060 \u002B \u0060fonts-ubuntu\u0060 installed:\n\n\u0060\u0060\u0060\nbefore: FontFamilyCount=1, families=[\u0022\u0022],\n        FromFamilyName(\u0022DejaVu Sans\u0022) -\u003E \u0022\u0022 / OpenStream()=null\nafter:  FontFamilyCount=7, families=[\u0022DejaVu Sans Mono\u0022, \u0022DejaVu Sans\u0022, \u0022DejaVu Serif\u0022,\n        \u0022Ubuntu\u0022, \u0022Ubuntu Mono\u0022, \u0022Ubuntu Sans\u0022, \u0022Ubuntu Sans Mono\u0022],\n        FromFamilyName(\u0022DejaVu Sans\u0022) -\u003E \u0022DejaVu Sans\u0022 / 759720 bytes,\n        FromFamilyName(\u0022Arial\u0022) -\u003E \u0022DejaVu Serif\u0022 (fallback, as 3.119.x did)\n\u0060\u0060\u0060\n\nAlso verified at the build level that both hunks are needed: with only the \u0060sk_typeface.cpp\u0060 change, \u0060ninja -t commands\u0060 shows \u0060src/c/sk_typeface.cpp\u0060 compiling with no \u0060SK_FONTMGR_*\u0060 define; with the gn change it gains \u0060SK_FONTMGR_FREETYPE_DIRECTORY_AVAILABLE\u0060.\n\nNot tested: Tizen (shares the \u0060is_linux\u0060 condition but was not built or run), and the fontconfig Linux build was not re-run since the new branch is unreachable there by construction.\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-09-15T15:13:46",
+  "updatedAt": "2026-09-30T04:18:10",
+  "closedAt": "2026-09-30T04:11:16",
+  "commentCount": 0,
+  "reactionCount": 2,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-30T04:11:16",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/issue-4303-nodeps-linux-default-fontmgr",
+  "additions": 33,
+  "deletions": 0,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

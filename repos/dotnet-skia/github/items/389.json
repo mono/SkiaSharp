@@ -1,0 +1,38 @@
+{
+  "number": 389,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m154",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m154\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5253\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged \u0060upstream/chrome/m154\u0060 at \u006012a70d01e8977749e1b16c22fbdb0b5ff7af0d69\u0060\n  into \u0060release/4.154.x\u0060 as genuine two-parent merge\n  \u006081c7bcc62fb7303e9d889cf27d292e6b88354fb7\u0060.\n- Picked up the Ganesh fix that drops uniquely held \u0060GrThreadSafeCache\u0060 entries when a flush\n  fails, preventing later draws from consuming textures that were never initialized.\n- The merge had no conflicts. The fork-patch audit found all 217 fork-overlay files unchanged;\n  no patch was removed, adapted, upstreamed, or made obsolete.\n- Preserved the fork\u0027s complete \u0060DEPS\u0060 file byte-for-byte. The authoritative upstream range did\n  not roll dependencies, and the deterministic dependency report found zero final identity\n  changes. No Component Governance dependency version changed.\n- No C API, asserted layout, public header, build list, generated binding, managed wrapper, or\n  managed test change was required.\n\n## Testing\n\n- Hydrated the exact merged \u0060DEPS\u0060 revisions.\n- Built the merged native source on Linux x64 with\n  \u0060dotnet cake --target=externals-linux --arch=x64\u0060: passed in 17m48s.\n- Regenerated every maintained binding configuration: no generated changes or new native\n  functions.\n- Built \u0060binding/SkiaSharp/SkiaSharp.csproj\u0060: passed with 0 errors.\n- Ran the unfiltered net10.0 solution:\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Core: 6,320 passed, 33 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 policy skips, 0 failed.\n  - Vulkan: 23 passed, 2 policy skips, 0 failed.\n- Linux-required raster, Ganesh GL, Ganesh Vulkan, and Graphite Vulkan backends initialized and\n  executed. No required GPU backend was skipped.\n\n## Human review\n\n- Review the shared Ganesh failed-flush behavior on Windows Direct3D and Apple Metal CI; those\n  platform backends were not executable on the Linux validation host.\n- Windows, macOS, iOS, Android, browser/Dawn, and other packaging targets were not built locally.\n- Merge mono/skia first, then repin the parent PR to the actual merged release-branch commit\n  before merging mono/SkiaSharp.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.154.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-02T19:11:46Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-02T19:11:54",
+  "updatedAt": "2026-10-05T19:46:29",
+  "closedAt": "2026-10-05T19:46:22",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-05T19:46:22",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.154.x",
+  "headBranch": "skia-sync/release-4.154.x",
+  "additions": 26,
+  "deletions": 6,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

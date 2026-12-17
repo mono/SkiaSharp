@@ -1,0 +1,29 @@
+{
+  "number": 226,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m147",
+  "body": "Automated upstream merge of \u0060chrome/m147\u0060.\n\n# mono/skia PR Summary: m147 Bug-Fix Sync\n\n## Overview\n\nMerges 3 upstream Skia \u0060chrome/m147\u0060 bug-fix commits into \u0060skiasharp\u0060 branch.\nNo milestone change (current == target == m147). No C API changes.\n\n## Upstream Merge Details\n\n**Merge commit:** \u0060cdec43f19725e09932ac2ffecf3dfedfe3281657\u0060\n**Base SHA:** \u0060d89d82d57d88c853bb8f3094ebc5d46f1e67de12\u0060 (prior skiasharp HEAD)\n**Upstream tip:** \u0060dcbd374c13430f81daa04d28f8d00dee65679b17\u0060\n\n### Commits Merged\n\n| Commit | Summary |\n|--------|---------|\n| \u0060dcbd374c\u0060 | \u0060[m147]\u0060 Avoid removing too many stack entries in SkRP during discard_stack |\n| \u00604eda6e72\u0060 | \u0060[m147]\u0060 Make local optimized copy of program when creating SkRP version |\n| \u00606e0fbe15\u0060 | \u0060[m147]\u0060 Reject SkRegions with multiple empty slices in a row |\n\n### Files Changed\n\n| File | Change |\n|------|--------|\n| \u0060src/sksl/codegen/SkSLRasterPipelineBuilder.cpp\u0060 | SkRP stack discard optimization fix |\n| \u0060include/effects/SkRuntimeEffect.h\u0060 | Private fields made \u0060const\u0060 (no API change) |\n| \u0060src/core/SkRuntimeEffect.cpp\u0060 | Local optimized copy of program |\n| \u0060include/core/SkRegion.h\u0060 | Doc updates, private comment added |\n| \u0060src/core/SkRegion.cpp\u0060 | Reject invalid RLE-encoded regions |\n| \u0060src/core/SkRegionPriv.h\u0060 | Minor cleanup |\n\n## Conflict Resolution\n\nNo conflicts \u2014 automatic merge succeeded cleanly.\n\n## C API Impact\n\n**None.** All 3 commits are internal implementation bug fixes:\n- SkRP/SkSL optimization changes are internal to shader compilation\n- \u0060SkRuntimeEffect\u0060 changes are private member constness only\n- \u0060SkRegion\u0060 changes are internal RLE validation\n\n## Items Needing Human Attention\n\nNone. This is a clean bug-fix sync with no breaking changes, no C API modifications,\nand no structural changes to public headers.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-07T20:53:09",
+  "updatedAt": "2026-05-07T21:15:14",
+  "closedAt": "2026-05-07T21:15:14",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m147",
+  "additions": 245,
+  "deletions": 42,
+  "changedFiles": 8,
+  "commits": 4,
+  "reviews": []
+}

@@ -1,0 +1,29 @@
+{
+  "number": 204,
+  "type": "pr",
+  "state": "closed",
+  "title": "drop redundant SK_BUILD_FOR_WASM define",
+  "body": "\u0060include/private/base/SkFeatures.h\u0060 already auto-defines \u0060SK_BUILD_FOR_WASM\u0060 under its \u0060__EMSCRIPTEN__\u0060 branch, so adding the same define on the em\u002B\u002B command line via GN just produced a \u0022macro redefined\u0022 warning on every wasm translation unit.\n\n**Description of Change**\n\nRemoves the redundant \u0060defines \u002B= [ \u0022SK_BUILD_FOR_WASM\u0022 ]\u0060 from the \u0060is_wasm\u0060 block in \u0060gn/skia/BUILD.gn\u0060. No other flags in that block change.\n\n**SkiaSharp Issue**\n\nNone.\n\n**API Changes**\n\nNone.\n\n**Behavioral Changes**\n\nNone. Only removes a duplicate compile-time define; the macro is still defined by \u0060SkFeatures.h\u0060.\n\n**Required SkiaSharp PR**\n\nConsumed by mono/SkiaSharp#3788.\n\n**PR Checklist**\n\n- [x] Rebased on top of \u0060skiasharp\u0060 at time of PR\n- [x] Changes adhere to coding standard\n- [ ] Updated documentation \u2014 n/a",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-28T15:36:24",
+  "updatedAt": "2026-07-01T12:57:33",
+  "closedAt": "2026-07-01T12:57:33",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-07-01T12:57:33",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/fix-sk-build-for-wasm-redef",
+  "additions": 0,
+  "deletions": 1,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

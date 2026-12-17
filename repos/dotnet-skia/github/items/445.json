@@ -1,0 +1,38 @@
+{
+  "number": 445,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m157",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m157\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5688\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged upstream \u0060chrome/m157\u0060 at \u0060fef60e46c522b87e5802ddf0a215a763dd5e0483\u0060 into \u0060release/4.157.x\u0060 as genuine two-parent merge \u006087950a45740362dbb4f5bff22e25a05f0f8936d1\u0060.\n- Integrated three post-milestone fixes: Ganesh skew/rrect rendering math, Ganesh flush-token advancement, and Graphite pathological clip-draw capacity handling.\n- Preserved all 198 files in the prior fork delta; the fork audit reports 0 removed, 0 changed, and 0 added fork patches.\n- Preserved the exact fork \u0060DEPS\u0060 identities and enabled/commented states. The authoritative upstream bug-fix range contains no dependency roll, and \u0060skia-dependency-changes.json\u0060 reports 0 final dependency changes.\n- Preserved the complete SkiaSharp C API overlay and build configuration. Binding regeneration found no generated changes and no new native functions.\n\n## Testing\n\n- Linux x64 native source build passed: \u0060libSkiaSharp.so.157.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61440.0\u0060 linked successfully; helper exit code 0.\n- Managed \u0060binding/SkiaSharp/SkiaSharp.csproj\u0060 build passed with 0 errors; helper exit code 0.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed:\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,520 passed, 33 skipped, 0 failed.\n  - Direct3D host: 2 passed, 3 skipped, 0 failed.\n  - Vulkan host: 23 passed, 2 skipped, 0 failed.\n- No backend required by Linux \u0060GpuPolicy\u0060 was skipped; the provisioned software GL/Vulkan paths executed successfully.\n\n## Human review\n\n- Review the three upstream GPU correctness fixes and the unchanged fork-overlay audit.\n- Cross-platform native builds were not executed for Windows, macOS, iOS/tvOS/Mac Catalyst, Android, or WebAssembly. Their CI remains required, especially for platform GPU backends.\n- The independent validation response and its resolved follow-up are available in \u0060skia-validation-review.md\u0060 and \u0060skia-validation-followup.md\u0060.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.157.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-11T12:58:48Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-11T12:58:56",
+  "updatedAt": "2026-11-11T21:10:49",
+  "closedAt": "2026-11-11T21:10:49",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-11T21:10:49",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.157.x",
+  "headBranch": "skia-sync/release-4.157.x",
+  "additions": 154,
+  "deletions": 24,
+  "changedFiles": 8,
+  "commits": 4,
+  "reviews": []
+}

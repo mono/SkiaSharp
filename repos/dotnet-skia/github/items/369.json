@@ -1,0 +1,38 @@
+{
+  "number": 369,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5117\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged upstream \u0060chrome/m152\u0060 commit \u0060f593e0fb883333745ab2c8568c1449a60904b244\u0060 into release-line fork base \u0060b09fed0ca94560d48331f4aeb80330a9d8088bad\u0060 as genuine two-parent merge \u00608c1c5fc23f9598d83ab4fb3a51fefb4df060572c\u0060. The upstream fix propagates failed Ganesh GPU-buffer uploads and drops affected draws instead of allowing stale buffer data under memory pressure.\n\nThe merge was conflict-free. All 216 existing fork-delta files retain identical patch IDs; the non-overlapping Emscripten compatibility guard in \u0060GrGLGpu.cpp\u0060 survived. All 42 fork-versus-pristine-upstream dependency URL/revision/state differences remain at the release branch\u0027s exact values. The incoming commit changes no \u0060DEPS\u0060, C API, public header, asserted layout, enum, build list, Graphite path, or exported native function.\n\n## Testing\n\nLinux x64 native source build passed from a cold tree: \u0060libSkiaSharp.so.152.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61421.0\u0060 were produced in 18m 04s. Managed build passed. The canonical unfiltered \u0060net10.0\u0060 solution passed every maintained host: Singleton 1 passed / 0 skipped / 0 failed; Core 6127 passed / 33 skipped / 0 failed; Direct3D 2 passed / 3 skipped / 0 failed; Vulkan 23 passed / 2 skipped / 0 failed. Linux-required \u0060ganesh-gl\u0060, \u0060ganesh-vulkan\u0060, and \u0060graphite-vulkan\u0060 initialized and executed; no required backend was skipped.\n\n## Human review\n\nWindows, macOS, Apple device, Android, and WASM native builds were not executed locally. Consequently Metal, Direct3D, Dawn/browser, and Windows-only SharpVk backend execution remains for platform CI. Review should confirm the memory-pressure failure behavior on vendor GPU drivers beyond the provisioned Mesa software GL/Vulkan environment.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.152.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-18T00:30:46Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-18T00:30:54",
+  "updatedAt": "2026-09-18T17:55:19",
+  "closedAt": "2026-09-18T17:46:06",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-18T17:46:06",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.152.x",
+  "headBranch": "skia-sync/release-4.152.x",
+  "additions": 69,
+  "deletions": 37,
+  "changedFiles": 9,
+  "commits": 2,
+  "reviews": []
+}

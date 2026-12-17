@@ -1,0 +1,29 @@
+{
+  "number": 498,
+  "type": "pr",
+  "state": "closed",
+  "title": "Avoid temporary vectors for codec frame metadata",
+  "body": "\u003C!-- copilot-assessment:v1 --\u003E\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: \u0060c24146ef236b46ce809780574ed406480672a65e\u0060\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 9/10 | \u2191 Field and buffer parity confirmed on JPEG, BMP, 1-frame GIF, 16-frame GIF, 24-frame WebP and truncated GIF against source-built baseline and candidate.\u003Cbr\u003E\u2191 Full SkiaSharp console suite passed on the candidate native (macOS arm64).\u003Cbr\u003E\u2193 Only macOS arm64 was built and tested locally; other platforms rely on CI. |\n\u003C!-- /copilot-assessment --\u003E\n\n## Description\n\n\u0060sk_codec_get_frame_count\u0060 and \u0060sk_codec_get_frame_info\u0060 each called \u0060SkCodec::getFrameInfo()\u0060, which builds a \u0060std::vector\u003CFrameInfo\u003E\u0060. A managed \u0060SKCodec.FrameInfo\u0060 read therefore allocated two vectors and copied every entry once more into the caller\u0027s buffer.\n\nThis change keeps the same semantics without the temporary vectors:\n\n- **Count:** \u0060getFrameCount()\u0060 still runs, so lazy frame parsing is unchanged. The \u0060count == 1 \u0026\u0026 !getFrameInfo(0, nullptr)\u0060 rule from the upstream vector overload (a single frame without metadata reports 0) is kept.\n- **Fill:** each caller slot is value-initialized (\u0060{}\u0060) and then filled by the indexed \u0060getFrameInfo(i, \u0026slot)\u0060. This writes the same fields the vector overload wrote, including incomplete trailing frames in truncated input.\n\nBoth paths are safe to change. The upstream vector overload is exactly a count followed by indexed \u0060getFrameInfo\u0060 calls, and no upstream engine code was modified. Ownership, the buffer contract (the caller sizes it from the count) and the exported ABI are unchanged.\n\n**SkiaSharp issue**\n\nNone. This is a performance follow-up found while scanning the C shim for unnecessary copies.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/dotnet/SkiaSharp/pull/6024\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [x] Other (performance)\n\n## Changes\n\nNone. No export or signature changed. Returned counts and metadata stay field-for-field the same.\n\n## Testing\n\n- Baseline (\u00607ee3cab\u0060) and candidate (\u0060c24146e\u0060) \u0060libSkiaSharp.dylib\u0060 were both built from source on macOS arm64. Loaded-library identity was checked by sha256, Mach-O UUID and exports.\n- A native harness compared every \u0060FrameInfo\u0060 field plus the raw output buffer between baseline and candidate. Parity held on static JPEG/BMP, a single-frame GIF, a 16-frame GIF, a 24-frame WebP and a truncated GIF (14 frames, 13 complete).\n- The full SkiaSharp console suite passed on the candidate native. Details and the new regression test are in the companion SkiaSharp PR.\n\nBenchmark: one process per library and fixture. Each value is the median (IQR) of repeated timed batches. Two independent runs:\n\n| Workload | Baseline ns/op | Candidate ns/op |\n|---|---|---|\n| GIF 16 frames, cached count \u002B fill | 155 / 154 | 58 / 55 |\n| WebP 24 frames, cached count \u002B fill | 239 / 204 | 92 / 89 |\n| GIF 16 frames, open codec \u002B count \u002B fill (cold) | 2262 / 2167 | 2104 / 2055 |\n| WebP 24 frames, open codec \u002B count \u002B fill (cold) | 2008 / 2032 | 1818 / 1913 |\n| Static JPEG/BMP, open \u002B count \u002B fill | no meaningful change | |\n\nThe cached metadata path is about 2.3\u20132.8x faster. On cold paths, where opening the codec dominates, the gain is about 5\u20139%. Only the frame-metadata calls were measured. This PR does not claim end-to-end decode or rendering gains.\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-15T17:25:25",
+  "updatedAt": "2026-12-15T18:07:45",
+  "closedAt": "2026-12-15T18:07:45",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/perf-codec-frame-metadata",
+  "additions": 17,
+  "deletions": 5,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

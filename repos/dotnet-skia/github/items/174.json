@@ -1,0 +1,28 @@
+{
+  "number": 174,
+  "type": "pr",
+  "state": "open",
+  "title": "Add C API for DebugCanvas SKP introspection",
+  "body": "## Summary\n\nAdds a C API layer wrapping Skia\u0027s \u0060DebugCanvas\u0060 class, enabling SKP file introspection from managed code (C#/SkiaSharp). This is the native component needed for the SkiaSharp WASM Debugger.\n\n## New Files\n- \u0060include/c/sk_debugger.h\u0060 \u2014 14 C API function declarations\n- \u0060src/c/sk_debugger.cpp\u0060 \u2014 Implementation wrapping \u0060DebugCanvas\u0060, \u0060DrawCommand\u0060, \u0060SkJSONWriter\u0060\n\n## Modified Files\n- \u0060include/c/sk_types.h\u0060 \u2014 Added \u0060sk_debug_canvas_t\u0060 opaque handle\n- \u0060src/c/sk_types_priv.h\u0060 \u2014 Added \u0060DEF_CLASS_MAP\u0060 for DebugCanvas\n- \u0060BUILD.gn\u0060 \u2014 Added debugger sources under \u0060skia_build_for_debugger\u0060 flag\n- \u0060src/xamarin/SkiaKeeper.c\u0060 \u2014 Added debugger symbol references to prevent dead-stripping\n\n## API Surface\n| Function | Purpose |\n|----------|---------|\n| \u0060sk_debug_canvas_new/destroy\u0060 | Lifecycle |\n| \u0060sk_debug_canvas_load_skp\u0060 | Parse SKP bytes \u2192 command list |\n| \u0060sk_debug_canvas_get_command_count\u0060 | Number of recorded commands |\n| \u0060sk_debug_canvas_draw/draw_to\u0060 | Render all or up to index N |\n| \u0060sk_debug_canvas_get_command_list_json\u0060 | Full JSON with command names, paint, coords |\n| \u0060sk_debug_canvas_get_command_info_json\u0060 | Matrix \u002B clip state at current position |\n| \u0060sk_debug_canvas_set_command_visibility\u0060 | Toggle individual commands |\n| \u0060sk_debug_canvas_delete_command\u0060 | Remove a command |\n| \u0060sk_debug_canvas_set_overdraw_vis\u0060 | Overdraw visualization mode |\n| \u0060sk_debug_canvas_set_clip_viz_color\u0060 | Clip region overlay color |\n| \u0060sk_debug_canvas_set_origin_visible\u0060 | Origin crosshair |\n| \u0060sk_debug_canvas_get_bounds\u0060 | Canvas dimensions |\n\n## Build\nGated behind the existing \u0060skia_build_for_debugger\u0060 GN flag \u2014 no impact on normal builds.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-03-26T13:35:42",
+  "updatedAt": "2026-03-26T13:51:04",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/debugger-c-api",
+  "additions": 282,
+  "deletions": 0,
+  "changedFiles": 6,
+  "commits": 1,
+  "reviews": []
+}

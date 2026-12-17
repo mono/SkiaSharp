@@ -1,0 +1,38 @@
+{
+  "number": 454,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5742\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merge \u0060upstream/chrome/m156\u0060 at \u00604c5f57e4fa037da858ef66420903d5734fd6b363\u0060 into \u0060release/4.156.x\u0060 as genuine two-parent commit \u00605bbaf6c5bf8c44b194c767027c296d0b3c0f49ef\u0060.\n- Import the \u0060SkScalerContext::getImage\u0060 hardening for divergent mask-filtered glyph loads, including the upstream kBW, k3D, kSDF, and path-divergence regressions.\n- Resolve the sole \u0060tests/SkStrikeTest.cpp\u0060 conflict as upstreamed: the target retains the fork\u0027s existing non-deterministic-bounds regression and adds the new coverage.\n- Preserve all 42 fork-versus-upstream \u0060DEPS\u0060 revision/state differences. The authoritative bug-fix range has no \u0060DEPS\u0060 change, so no dependency or semantic-version decision changes.\n- Preserve all fork C API and build customizations. The fork-patch audit reports 196 unchanged patches and one fully upstreamed test patch, with no provisional disposition.\n\n## Testing\n\n- Native Linux x64 source build: passed (\u0060native-build-exit-code.txt = 0\u0060).\n- Binding regeneration: passed; no generated binding changes and no new native functions.\n- Managed build: passed (\u0060managed-build-exit-code.txt = 0\u0060).\n- Canonical unfiltered solution: passed (\u0060test-exit-code.txt = 0\u0060).\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,489 passed, 33 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 skipped, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n- Every backend required by Linux \u0060GpuPolicy\u0060 initialized and executed; no required backend was skipped.\n\n## Human review\n\n- Review the scaler hardening and the upstreamed test-conflict disposition documented in \u0060skia-fork-patch-audit.md\u0060.\n- Local validation covered Linux x64 only. Windows DirectWrite, Android NDK font rendering, macOS/iOS, WASM, and other cross-platform native builds were not executed locally.\n- The independent review\u0027s upstream-versus-fork C API methodology concern and its resolution are recorded in \u0060skia-validation-review.md\u0060 and \u0060skia-validation-followup.md\u0060.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.156.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-14T18:56:29Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-14T18:56:36",
+  "updatedAt": "2026-11-15T10:00:19",
+  "closedAt": "2026-11-15T10:00:09",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-15T10:00:09",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 406,
+  "deletions": 29,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

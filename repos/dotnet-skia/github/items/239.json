@@ -1,0 +1,29 @@
+{
+  "number": 239,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n# mono/skia PR Summary: Merge upstream chrome/m148\n\n## Overview\n\nThis PR merges upstream Google Skia \u0060chrome/m148\u0060 into the \u0060skia-sync/m148\u0060 branch of \u0060mono/skia\u0060, and adds the required C API fix for a new enum value introduced in m148.\n\n## Commits\n\n1. **\u0060cfee7372fa\u0060** \u2014 Merge upstream chrome/m148\n2. **\u00609160a5ee02\u0060** \u2014 Add R16_FLOAT_SK_COLORTYPE to C API for m148\n\n## Upstream Merge Details\n\n- **Base**: \u0060origin/skiasharp\u0060 (\u0060db59ba6c04\u0060 \u2014 Update libjpeg-turbo to 3.1.4.1 #237)\n- **Upstream**: \u0060upstream/chrome/m148\u0060 (\u0060e4e9d9e396\u0060)\n- **Merge commit**: \u0060cfee7372fa\u0060\n\n## Conflicts Resolved\n\n| File | Strategy | Reason |\n|------|----------|--------|\n| \u0060DEPS\u0060 | **Kept ours** | Preserves custom dependency pins (freetype, harfbuzz, libjpeg-turbo, libpng, expat, zlib) |\n| \u0060RELEASE_NOTES.md\u0060 | **Took upstream** | Standard release notes update |\n| \u0060include/utils/SkEventTracer.h\u0060 | **Took upstream** | New \u0060onExit()\u0060 virtual method added in m148 |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | **Took upstream** | Adds \u0060atexit()\u0060 callback for \u0060onExit()\u0060 |\n| \u0060infra/bots/tasks.json\u0060 | **Took upstream** | Infrastructure update |\n| \u0060modules/skcms/version.sha1\u0060 | **Took upstream** | skcms version roll |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | **Took upstream** | Removed \u0060getColorTypeInfos()\u0060 (already removed upstream) |\n\n## C API Changes (m148)\n\n### New Enum Value: \u0060R16_FLOAT_SK_COLORTYPE\u0060\n\nSkia m148 adds \u0060kR16_float_SkColorType\u0060 \u2014 a single-channel 16-bit float red channel type, analogous to \u0060kA16_float_SkColorType\u0060.\n\n**Changes to \u0060include/c/sk_types.h\u0060:**\n\u0060\u0060\u0060c\n// Added between A16_FLOAT_SK_COLORTYPE and R16G16_FLOAT_SK_COLORTYPE:\nR16_FLOAT_SK_COLORTYPE,\n\u0060\u0060\u0060\n\n**Changes to \u0060src/c/sk_enums.cpp\u0060:**\n\u0060\u0060\u0060cpp\nstatic_assert ((int)SkColorType::kR16_float_SkColorType == (int)R16_FLOAT_SK_COLORTYPE, ...);\n\u0060\u0060\u0060\n\n## Breaking Changes from m148 Release Notes\n\n| Change | Risk | C API Impact |\n|--------|------|--------------|\n| \u0060SkEventTracer::SetInstance\u0060 \u0060leakTracer\u0060 arg removed (always leaks) | \uD83D\uDFE2 LOW | None \u2014 not in C API |\n| \u0060SkEventTracer\u0060 gains \u0060onExit()\u0060 virtual | \uD83D\uDFE2 LOW | None \u2014 not in C API |\n| \u0060SkImages::WrapTexture\u0060 no longer requires \u0060SkColorType\u0060 | \uD83D\uDFE1 MEDIUM | No C API wraps WrapTexture |\n| Mock-specific calls removed from \u0060GrBackendSurface.h\u0060 | \uD83D\uDFE2 LOW | None \u2014 Mock backend not wrapped |\n| \u0060kR16_float_SkColorType\u0060 enum value added | \uD83D\uDFE2 LOW | \u2705 Added \u0060R16_FLOAT_SK_COLORTYPE\u0060 |\n\n## Items Needing Human Attention\n\n- **DEPS pins**: Our forks of freetype, harfbuzz, libjpeg-turbo, libpng, expat remain at our custom pins. Upstream has newer versions. Consider separate PRs to update these if needed.\n- **skcms**: Took upstream skcms version roll (24b120dbf \u2192 92c79500ba).\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-21T13:51:35",
+  "updatedAt": "2026-06-04T19:32:53",
+  "closedAt": "2026-06-04T19:32:52",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432855,
+  "deletions": 21453,
+  "changedFiles": 2967,
+  "commits": 340,
+  "reviews": []
+}

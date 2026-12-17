@@ -1,0 +1,29 @@
+{
+  "number": 185,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add variable font C API",
+  "body": "**Description of Change**\r\n\r\nAdd C API surface for SkTypeface variable font (OpenType Font Variations) functionality, exposing variation axis queries and typeface cloning with specific variation coordinates.\r\n\u003C!--\r\n    Describe your changes here.\r\n--\u003E\r\n\r\n**API Changes**\r\n\r\n### New functions (\u0060sk_typeface.h\u0060 / \u0060sk_typeface.cpp\u0060)\r\n\r\n| Function | Wraps | Description |\r\n|----------|-------|-------------|\r\n| \u0060sk_typeface_get_variation_design_position\u0060 | \u0060SkTypeface::getVariationDesignPosition\u0060 | Query current axis coordinate values |\r\n| \u0060sk_typeface_get_variation_design_parameters\u0060 | \u0060SkTypeface::getVariationDesignParameters\u0060 | Query axis metadata (tag, min, default, max, hidden) |\r\n| \u0060sk_typeface_clone_with_arguments\u0060 | \u0060SkTypeface::makeClone(SkFontArguments)\u0060 | Clone a typeface with specific variation coordinates |\r\n\r\n### New types\r\n\r\n| Type | Fields |\r\n|------|--------|\r\n| \u0060sk_fontarguments_variation_position_coordinate_t\u0060 | \u0060axis\u0060 (uint32 tag), \u0060value\u0060 (float) |\r\n| \u0060sk_fontarguments_variation_axis_t\u0060 | \u0060tag\u0060, \u0060min\u0060, \u0060def\u0060, \u0060max\u0060 (floats), \u0060isHidden\u0060 (bool) |\r\n\r\n\r\n\u003C!--\r\nList all API changes here (or just put None), example:\r\n\r\nAdded: \r\n- \u0060void skobject_method_name()\u0060\r\n\r\nChanged:\r\n - \u0060void skobject_old_method_name()\u0060 =\u003E \u0060void skobject_new_method_name()\u0060\r\n--\u003E\r\n\r\n**Behavioral Changes**\r\n\r\nNone.\r\n\r\n\u003C!--\r\n    Describe any non-bug related behavioral changes that may change how users app behaves\r\n    when upgrading to this version of the codebase.\r\n--\u003E\r\n\r\n**Required SkiaSharp PR**\r\n\r\nRequires https://github.com/mono/SkiaSharp/pull/3703\r\n\r\n\u003C!--\r\n    Replace this with the full URL to the skia PR.\r\n--\u003E\r\n\r\n**PR Checklist**\r\n\r\n- [ ] Rebased on top of \u0060skiasharp\u0060 at time of PR\r\n- [ ] Changes adhere to coding standard\r\n- [ ] Updated documentation\r\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-20T21:19:56",
+  "updatedAt": "2026-04-26T02:42:15",
+  "closedAt": "2026-04-26T02:42:15",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-04-26T02:42:14",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "001-variable-fonts-support",
+  "additions": 73,
+  "deletions": 0,
+  "changedFiles": 4,
+  "commits": 7,
+  "reviews": []
+}

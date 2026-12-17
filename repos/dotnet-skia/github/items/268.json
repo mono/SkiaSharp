@@ -1,0 +1,38 @@
+{
+  "number": 268,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n## Summary\n\nRelease-line bug-fix sync onto \u0060release/4.148.x\u0060. Pulls 2 new upstream commits from \u0060google/skia\u0060 \u0060chrome/m148\u0060 into mono/skia \u0060release/4.148.x\u0060 via the \u0060skia-sync/release-4.148.x\u0060 branch.\n\nThis is **not** a milestone bump \u2014 \u0060CURRENT == TARGET == 148\u0060. No SkiaSharp version/soname/nuget changes; the parent-repo companion PR only bumps the submodule pointer and the two \u0060cgmanifest.json\u0060 SHAs.\n\n## Upstream merge\n\n| Field | Value |\n| --- | --- |\n| Upstream ref | \u0060chrome/m148\u0060 (google/skia) |\n| Old upstream HEAD | \u006054851b68b7a1d49bc4b4361f12786a7d7ad91fff\u0060 |\n| New upstream HEAD | \u006046f2e16555cac1211f4087cf24728fd741ac6495\u0060 |\n| Merge-base | \u006054851b68b7a1d49bc4b4361f12786a7d7ad91fff\u0060 |\n| New upstream commits | 2 |\n| Merge commit on this branch | \u00606d45d9aed12bacb599261ccebcf4a9764b0467ea\u0060 |\n\n### Upstream commits pulled in\n\n| SHA | Subject | Files |\n| --- | --- | --- |\n| \u006046f2e16555\u0060 | \u0060[m148] Resolved a Data Race on fStream in SkTypeface_Mac\u0060 | \u0060src/ports/SkTypeface_mac_ct.{cpp,h}\u0060 |\n| \u00603a90f6662a\u0060 | \u0060[graphite] Use stable collection for static bindings\u0060 | \u0060src/gpu/graphite/dawn/DawnGraphicsPipeline.cpp\u0060 |\n\nBoth are cherry-picked bug-fixes (already on \u0060chrome/m148\u0060 upstream). The first is a macOS-only thread-safety fix in CoreText typeface caching (\u0060gTFCache\u0060); the second is a Graphite/Dawn-only buffer-stability fix. SkiaSharp ships Ganesh (not Graphite), so the Graphite change is benign noise. The macOS typeface fix is the genuinely valuable bug-fix for SkiaSharp users on macOS \u2014 it eliminates a data race where \u0060onOpenStream\u0060 and \u0060onOpenExistingStream\u0060 could race on \u0060fStream\u0060 from different threads.\n\n## Conflicts resolved\n\n**None.** \u0060git merge --no-commit\u0060 completed with \u0060\u0022Automatic merge went well\u0022\u0060; \u0060git diff --check\u0060 reports zero conflict markers. The 2 upstream commits touch 3 files only, all outside our fork patches.\n\nFork-patch audit (mandatory snapshot before merging):\n\n\u0060\u0060\u0060\n$ MB=$(git merge-base origin/release/4.148.x upstream/chrome/m148)\n$ git log --oneline \u0022$MB..origin/release/4.148.x\u0022 | wc -l\n963   # snapshot saved in workflow artifacts as fork-patches-before.txt\n\u0060\u0060\u0060\n\nNo fork patch touches \u0060src/ports/SkTypeface_mac_ct.{cpp,h}\u0060 or \u0060src/gpu/graphite/dawn/DawnGraphicsPipeline.cpp\u0060, so nothing needed to be re-applied or classified as upstreamed.\n\n## C API impact\n\n**None.** Neither upstream commit touches:\n- \u0060src/c/**\u0060 or \u0060include/c/**\u0060 (SkiaSharp C shim)\n- \u0060src/xamarin/**\u0060 or \u0060include/xamarin/**\u0060 (SkiaSharp Xamarin shim)\n- \u0060BUILD.gn\u0060, \u0060DEPS\u0060, \u0060modules/skcms/version.sha1\u0060\n- Any public header pulled in by our C API\n\nThe binding generator was re-run in the parent repo and reports \u0060No changes to bindings (C API signatures unchanged)\u0060 and \u0060No new functions found\u0060. \u0060SK_C_INCREMENT\u0060 stays at \u00600\u0060.\n\n## Source-file verification\n\n\u0060\u0060\u0060\n$ git diff $(git merge-base origin/release/4.148.x upstream/chrome/m148)..upstream/chrome/m148 \\\n    --diff-filter=AD --name-only -- src/ include/\n(empty \u2014 no added or deleted source files)\n\u0060\u0060\u0060\n\nNo \u0060BUILD.gn\u0060 adjustments required.\n\n## Items needing human attention\n\n- **None.** Pure bug-fix sync, clean merge, no C API impact, no binding deltas, all tests pass in the companion PR.\n- Linux x64 was the build platform used in CI here. The macOS data-race fix (\u0060SkTypeface_mac_ct.cpp\u0060) is not exercised by the Linux x64 native build or test suite; the macOS native build will pick it up automatically on the release/4.148.x macOS pipeline once both PRs land.\n\n## Companion PR\n\nParent repo: \u0060mono/SkiaSharp\u0060 PR on branch \u0060skia-sync/release-4.148.x\u0060 targeting \u0060release/4.148.x\u0060. The parent PR bumps the submodule pointer to the merge commit of this PR and updates the two \u0060cgmanifest.json\u0060 SHAs (mono/skia \u0060commitHash\u0060 and Skia core \u0060upstream_merge_commit\u0060).\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-06-26T21:15:52",
+  "updatedAt": "2026-07-20T23:42:59",
+  "closedAt": "2026-06-29T15:00:37",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-06-29T15:00:37",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.148.x",
+  "headBranch": "skia-sync/release-4.148.x",
+  "additions": 20,
+  "deletions": 13,
+  "changedFiles": 3,
+  "commits": 3,
+  "reviews": []
+}

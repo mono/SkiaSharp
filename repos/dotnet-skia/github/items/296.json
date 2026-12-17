@@ -1,0 +1,38 @@
+{
+  "number": 296,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream Skia main (tip)",
+  "body": "Automated upstream merge of google/skia main (tip).\n\n## Skia upstream sync (mono/skia)\n\nMerges \u0060google/skia\u0060 \u0060main\u0060 (tip) into mono/skia \u0060skiasharp\u0060 via \u0060skia-sync/main\u0060.\n\n**Upstream tip merged:** \u00602c014dc494f1d7f0063ab1fd849d9292a0875a65\u0060 \u2014 *\u0022Manual roll ANGLE from e316181208fd to 92de898b7a32 (10 revisions)\u0022*.\n\nUpstream \u0060main\u0060 has advanced past the milestone the fork was on (\u0060SkMilestone.h\u0060 now reports **\u0060SK_MILESTONE 152\u0060** \u2014 was 151). This is a milestone bump *by upstream*, so the parent-repo PR does bump the milestone/nuget version (152). See the SkiaSharp PR summary.\n\n### Conflicts resolved\n\n| File | Resolution | Justification |\n|---|---|---|\n| \u0060DEPS\u0060 | **Kept fork** (\u0060--ours\u0060) | Fork intentionally comments out unused externals (dawn/angle/glslang/highway/icu/emsdk/libavif/\u2026) and pins security-audited deps to specific SHAs. Upstream advanced most of those SHAs; fork\u0027s active pins are preserved by design. Upstream-only additions not adopted: \u0060infra_revision\u0060 bump, new \u0060checkout_agents_internal\u0060 var, new \u0060agents/shared\u0060 and \u0060agents/internal\u0060 hooks (Google-internal CI infra, not needed for our build). |\n| \u0060tests/GrSurfaceResolveTest.cpp\u0060 | **Took upstream** (\u0060--theirs\u0060) | Fork\u0027s \u0060[M151] [Ganesh] If a resolve task fails to execute unwind the dirty tracking\u0060 (\u0060c3226a9bcd\u0060) is a cherry-pick of upstream \u006004dbd15284\u0060 \u2014 **upstreamed**. Upstream also has the follow-up \u006030d6603d43 [ganesh] Skip resolve/mipmap step on flush failure\u0060 with an additional \u0060SurfaceResolveAfterFailedFlush\u0060 test; taking upstream keeps both. |\n| \u0060tests/ReadWritePixelsGpuTest.cpp\u0060 | **Took upstream** (\u0060--theirs\u0060) | Fork\u0027s \u0060[M151] [ganesh] prevent stale readbacks\u0060 (\u0060b4204f7ff9\u0060) is a cherry-pick of upstream \u0060731888c38e\u0060 \u2014 **upstreamed**. Upstream also has the follow-up \u0060cee83412c5 [ganesh] Check results of internal flushes for internalWritePixels success\u0060. |\n\nZero conflict markers remain (\u0060git diff --check\u0060 clean). C API files (\u0060src/c/*.cpp\u0060, \u0060include/c/*.h\u0060) intact.\n\n### Post-merge fixes\n\n- **Bumped \u0060vulkanmemoryallocator\u0060 pin** \u0060c788c521\u2026\u0060 \u2192 \u0060eb744ea7\u2026\u0060 (upstream m152 SHA). Upstream\u0027s \u0060VulkanAMDMemoryAllocator.cpp\u0060 now references \u0060VmaAllocationCreateInfo::minAlignment\u0060 and \u0060vkGetPhysicalDeviceProperties2KHR\u0060, which only exist in the newer VMA.\n- **Bumped \u0060vulkan-headers\u0060 pin** \u006074d8a6cb\u2026\u0060 \u2192 \u0060d314eae7\u2026\u0060 (upstream m152 SHA) \u2014 required by the new VMA to compile.\n- No other C API shim changes needed. C API surface is unchanged (\u0060SkiaApi.generated.cs\u0060 diff is empty after regeneration).\n\n### Source-file audit\n\nTen new upstream source files under \u0060src/\u0060/\u0060include/\u0060 (\u0060SkBmpRustCodec.*\u0060, \u0060SkBmpRustDecoder.*\u0060, \u0060GlobalResourceStats.*\u0060, \u0060GradientBitmap.*\u0060, graphite \u0060StorageBufferManager.*\u0060). All appeared to be integrated via the auto-merged \u0060BUILD.gn\u0060; the fork\u0027s \u0060skiasharp_build\u0060 target still links cleanly (native build passed).\n\n### Verification\n\n- \u0060git diff --check\u0060 clean\n- \u0060dotnet cake --target=externals-linux --arch=x64\u0060 succeeded end-to-end (libSkiaSharp \u002B libHarfBuzzSharp linked)\n- SkiaSharp full test suite: **5729 passed, 0 failed, 185 skipped**\n\n### Items needing human attention\n\n1. **DEPS: unadopted upstream additions.** Consider whether to adopt (in a follow-up):\n   - \u0060infra_revision\u0060: \u0060c0e4e8a0\u2026\u0060 \u2192 \u0060d47334d0\u2026\u0060\n   - New var: \u0060checkout_agents_internal: False\u0060\n   - New hooks: \u0060agents/shared\u0060 and \u0060agents/internal\u0060\n2. **VMA/Vulkan-Headers pin bump** is required for the build to succeed, but these were pinned by the fork historically. Please confirm the new SHAs are acceptable from a security/audit standpoint.\n3. **Cross-platform review:** only Linux x64 was built here. Windows / macOS / iOS / Android / WASM builds are unchanged and rely on the auto-merged \u0060BUILD.gn\u0060 and \u0060gn/**\u0060 gni files. Please verify the other native builds in CI before merging.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-25T00:53:39",
+  "updatedAt": "2026-07-28T14:00:10",
+  "closedAt": "2026-07-28T14:00:05",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/main",
+  "additions": 20942,
+  "deletions": 9987,
+  "changedFiles": 438,
+  "commits": 334,
+  "reviews": []
+}

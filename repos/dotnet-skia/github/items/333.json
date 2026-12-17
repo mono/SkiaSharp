@@ -1,0 +1,42 @@
+{
+  "number": 333,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4640\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n# mono/skia \u2014 Skia m151 \u2192 m152 sync\n\n## Changes\n\nMerge upstream \u0060chrome/m152\u0060 (\u00602a9b593bab4b2fd019fa494c8d401ff1fab0b883\u0060, 327 commits) into the\n\u0060skiasharp\u0060 fork.\n\nCommits on \u0060skia-sync/m152-mattleibow-dev-vulkan-sync-validation\u0060:\n\n1. \u0060fbe5df77af\u0060 \u2014 two-parent merge of \u0060upstream/chrome/m152\u0060. Conflicts resolved preserving the\n   fork\u0027s build shape and disabled/commented DEPS state (DEPS, RELEASE_NOTES,\n   GrDriverBugWorkaroundsAutogen.h, GrGLGpu.cpp).\n2. \u00602ffb9e7a5b\u0060 \u2014 roll \u0060vulkanmemoryallocator\u0060 \u0060c788c52\u2026\u0060 \u2192 \u0060eb744ea\u2026\u0060 (VMA 3.4.0). Required\n   because m152 \u0060VulkanAMDMemoryAllocator.cpp\u0060 uses \u0060VmaAllocationCreateInfo::minAlignment\u0060/\n   \u0060::priority\u0060 and \u0060vkGetPhysicalDeviceProperties2KHR\u0060, absent in the old pin (3 compile errors).\n3. \u006000c837cd4a\u0060 \u2014 **Ganesh Vulkan C API adaptation** (\u0060src/c/gr_context.cpp\u0060). m152 commit\n   \u00605e183e5aea\u0060 removed the internal \u0060SK_USE_VMA\u0060 fallback in \u0060GrVkGpu::Make\u0060, so Ganesh now\n   returns \u0060nullptr\u0060 when the caller supplies no memory allocator. \u0060gr_direct_context_make_vulkan\u0060\n   and \u0060gr_direct_context_make_vulkan_with_options\u0060 now build a default VMA allocator\n   (\u0060skgpu::VulkanMemoryAllocators::Make(ctx, ThreadSafe::kNo)\u0060) when none is provided, mirroring\n   the existing Graphite path in \u0060src/c/sk_graphite_vulkan.cpp\u0060. ABI-safe: no C API signature\n   change, no managed binding change.\n\nFork-patch dispositions (audit \u0060GATE PASSED\u0060): \u0060DEPS\u0060 adapted (VMA roll \u002B inert infra var rolls,\nall fork pins/comment-state preserved); \u0060src/c/gr_context.cpp\u0060 adapted (VMA fallback restored);\n\u0060src/gpu/ganesh/d3d/GrD3DBackendSurface.cpp\u0060 upstreamed (fork guard converged upstream, patch\ndropped); all \u0060.disabled.go.*\u0060, \u0060go.mod\u0060/\u0060go.sum\u0060, \u0060DawnCaps.cpp\u0060 fork patches preserved. 209\nunchanged fork patches intact.\n\nDependency decisions: only the two enabled Vulkan pins are build-relevant; \u0060vulkanmemoryallocator\u0060\nrolled to upstream m152\u0027s \u0060eb744ea\u0060 (VMA 3.4.0, cgmanifest 3.2.1 \u2192 3.4.0); \u0060vulkan-headers\u0060\nfork pin preserved. All commented-out DEPS entries preserved as disabled. \u0060skia-infra\u0060 /\n\u0060task_drivers_revision\u0060 accept upstream var rolls (CI-only, not compiled).\n\nC API changed: \u0060src/c/gr_context.cpp\u0060 (Ganesh Vulkan VMA fallback). No generated binding change\n(regeneration was a no-op).\n\n## Testing\n\nNative build from source (\u0060dotnet cake --target=externals-linux --arch=x64\u0060) \u2192 links\n\u0060libSkiaSharp.so.152.0.0\u0060. Full unfiltered SkiaSharp solution test gate on Linux x64 (lavapipe\nICD / Mesa softpipe) exits 0:\n\n| Host | Passed | Skipped | Total |\n|---|---|---|---|\n| Core | 6084 | 33 | 6117 |\n| SingletonInit | 1 | 0 | 1 |\n| Direct3D | 2 | 3 | 5 |\n| Vulkan | 23 | 2 | 25 |\n\nGanesh-Vulkan and Graphite-Vulkan both execute and pass. The Ganesh-Vulkan regression (9 failures\npre-fix) is resolved. No **required** GPU backend was skipped.\n\n## Human review\n\n- Confirm the Ganesh Vulkan VMA fallback matches maintainers\u0027 intent vs. requiring callers to pass\n  an allocator explicitly. The chosen approach preserves the existing optional-allocator C API\n  contract and mirrors Graphite.\n- Cross-platform backends not executed in this Linux x64 sandbox: Windows/Direct3D real device,\n  macOS/iOS/Catalyst/tvOS Metal, Android, WebAssembly Dawn. Verify on the CI matrix before merge.\n- Merge mono/skia first, then update the parent submodule pointer to the merged \u0060skiasharp\u0060 commit.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-03T21:29:00Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-03T21:29:06",
+  "updatedAt": "2026-08-04T17:03:46",
+  "closedAt": "2026-08-04T17:03:44",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152-mattleibow-dev-vulkan-sync-validation",
+  "additions": 20646,
+  "deletions": 9969,
+  "changedFiles": 431,
+  "commits": 330,
+  "reviews": []
+}

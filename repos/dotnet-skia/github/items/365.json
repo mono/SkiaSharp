@@ -1,0 +1,38 @@
+{
+  "number": 365,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m151",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m151\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5089\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m151\u0060 at\n\u0060b91d74bf28bcc5bc94e0f7b810b4f023f74537ab\u0060 into the exact\n\u0060release/4.151.x\u0060 fork base\n\u0060098aeb5e4aa2e7f74e120e78200bbe0412ed57c5\u0060 as the genuine two-parent merge\n\u0060c3f678d81b2050528b01ac9c1f1e017ee2c10274\u0060.\n\nThe one upstream commit removes \u0060infra/skcq.json\u0060 after Chrome M151 became\nunsupported. The fork had already deleted the identical file; the fork audit\nclassifies that single removed delta as upstreamed by the target commit. The\nother 198 fork-delta files are unchanged.\n\n\u0060DEPS\u0060 remains byte-for-byte identical to the fork base. There are zero final\ndependency identity or semantic-version changes. No C API, native source,\npublic header, build configuration, or generated binding changed.\n\n## Testing\n\n- Linux x64 native source build passed: \u0060libSkiaSharp.so.151.0.0\u0060 and\n  \u0060libHarfBuzzSharp.so.0.61421.0\u0060 built successfully from the merged tree.\n- Managed SkiaSharp build passed for all configured targets.\n- Unfiltered \u0060net10.0\u0060 release test solution passed:\n  - Core: 5,721 passed, 181 skipped, 0 failed (5,902 total).\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed (1 total).\n  - Vulkan: 2 passed, 10 platform-policy skips, 0 failed (12 total).\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed (5 total).\n- No backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\nReview the intentional convergence of the pre-existing \u0060infra/skcq.json\u0060\ndeletion and confirm no repository-specific CQ replacement is wanted for the\nretired upstream branch.\n\nOnly Linux x64 was built and executed here. Windows x64, macOS x64/arm64,\nLinux arm64, mobile, and WASM builds remain for CI/cross-platform review.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.151.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-15T19:08:36Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-15T19:08:45",
+  "updatedAt": "2026-09-16T15:49:23",
+  "closedAt": "2026-09-16T15:48:32",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-16T15:48:31",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.151.x",
+  "headBranch": "skia-sync/release-4.151.x",
+  "additions": 0,
+  "deletions": 0,
+  "changedFiles": 0,
+  "commits": 2,
+  "reviews": []
+}

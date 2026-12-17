@@ -1,0 +1,38 @@
+{
+  "number": 281,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "Automated upstream merge of \u0060chrome/m150\u0060.\n\n# [skia-sync] Merge upstream chrome/m150 bug fixes \u2014 mono/skia\n\n**Base branch:** \u0060release/4.150.x\u0060\n**Head branch:** \u0060skia-sync/release-4.150.x\u0060\n**Upstream ref merged:** \u0060chrome/m150\u0060 (google/skia)\n**Mode:** release-line bug-fix sync (same milestone, no version bump)\n\n## Merge summary\n\nOne new upstream commit was pulled in from \u0060upstream/chrome/m150\u0060:\n\n| SHA | Subject |\n|-----|---------|\n| \u00603273c66a68\u0060 | [M150] Fix Use-After-Free in SubRunAllocator |\n\n**Merge base with upstream:** \u006014d05ec761\u0060\n**Upstream tip after merge:** \u00603273c66a68\u0060\n**Merge commit:** \u006006f50d1c05\u0060 (proper two-parent merge)\n\n## Conflicts resolved\n\n**None.** The merge was clean \u2014 automatic merge succeeded on the single changed\nfile (\u0060src/text/gpu/SubRunAllocator.h\u0060) with no manual conflict resolution\nrequired. Verified via \u0060git diff --check\u0060 (zero conflict markers) and\n\u0060git diff --cached --stat\u0060 (only \u0060src/text/gpu/SubRunAllocator.h\u0060 modified).\n\nThe verify-upstream-or-reapply audit was still performed: no fork patch on\n\u0060release/4.150.x\u0060 touches \u0060src/text/gpu/SubRunAllocator.h\u0060, so no fork work\nwas at risk of being lost or double-applied.\n\n## C API fixes\n\n**None required.** The upstream commit is an internal C\u002B\u002B implementation\ndetail \u2014 it replaces a \u0060std::tuple\u0060 in \u0060SubRunAllocator.h\u0060 with a custom\nstruct to guarantee destruction order and fix a UAF. It does not touch:\n\n- \u0060include/c/*.h\u0060 (C API headers)\n- \u0060src/c/*.cpp\u0060 (C API implementations)\n- Any public C\u002B\u002B API\n\nVerified: \u0060grep \u0022SubRunAllocator\\|SubRunInitializer\u0022 src/c/*.cpp include/c/*.h\u0060\nreturns nothing. All fork C API files still present after merge (verified\nwith \u0060ls src/c/*.cpp include/c/*.h\u0060).\n\n## Upstream change details\n\n**Bug fix:** Use-After-Free in \u0060SubRunAllocator\u0060 during deserialization of a\ncorrupt \u0060Slug\u0060 buffer. The old \u0060std::tuple\u0060 return type had unspecified\nmember destruction order \u2014 \u0060SubRunInitializer\u0060 (destructed first) freed the\nbacking memory before \u0060SubRunAllocator\u0060 (destructed later) accessed\n\u0060fEndByte\u0060 in its \u0060~BagOfBytes\u0060 destructor, causing a UAF read followed by\na wild-free/double-free.\n\nThe fix introduces \u0060AllocateAndArenaResult\u0060, a plain struct where the\nallocator is declared last (and therefore destructed first, i.e. before the\ninitializer frees the memory). \u0060SubRunInitializer\u0060 is also refactored to\nuse \u0060std::unique_ptr\u0060 with a custom deleter, making ownership transfer\nexplicit via \u0060release()\u0060.\n\n**Skia CL:** https://skia-review.googlesource.com/c/skia/\u002B/1288679\n**Bug:** skia:530646115 / Chromium 532102500 / 502102500\n\n## Files changed\n\n\u0060\u0060\u0060\n src/text/gpu/SubRunAllocator.h | 67 \u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B-------------\n 1 file changed, 45 insertions(\u002B), 22 deletions(-)\n\u0060\u0060\u0060\n\n## Items needing human attention\n\nNone. This is a minimal, low-risk internal C\u002B\u002B bug fix with no API surface\nimpact and no cross-platform build implications. The clang warning about\n\u0060-stdlib=libc\u002B\u002B\u0060 being unused during compilation of the fork\u0027s plain-C\nfiles (\u0060sk_mulodi4.c\u0060, \u0060SkiaKeeper.c\u0060) is pre-existing and unrelated to\nthis sync.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-08T18:56:00",
+  "updatedAt": "2026-07-11T17:47:24",
+  "closedAt": "2026-07-10T20:44:25",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-07-10T20:44:25",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.150.x",
+  "headBranch": "skia-sync/release-4.150.x",
+  "additions": 45,
+  "deletions": 22,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

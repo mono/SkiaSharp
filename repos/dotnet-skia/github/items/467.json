@@ -1,0 +1,38 @@
+{
+  "number": 467,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5837\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged upstream \u0060chrome/m156\u0060 through \u00609d96dfeb451c989d5d113d433835338f93a570f4\u0060 into \u0060release/4.156.x\u0060 as genuine two-parent merge \u00603f30fa40f8bd43ae32a9a690eb3df6d61fa91540\u0060.\n- The exact range contains six same-milestone rendering and safety fixes for Ganesh mipmap sampling, Ganesh buffer-allocation overflow handling, Graphite draw ordering, FreeType glyph bounds, and Ganesh destination-read scissoring.\n- The merge had no conflicts. The fork diff-of-diffs audit found 0 removed, 0 changed, and 0 added fork patches, and validation passed with no provisional dispositions.\n- Preserved all 42 fork-specific DEPS revision/state differences. Source-version review confirmed the fork pins are newer for Brotli, Expat, FreeType, HarfBuzz, libjpeg-turbo, libpng, libwebp, and zlib. The upstream Vulkan-Headers pin is newer, but none of the six source commits requires a newer Vulkan API.\n- No C API header/source, exported signature, asserted struct layout, or generated-binding input changed.\n\n## Testing\n\n- \u0060python3 \u0022$SKIA_SYNC_SKILL_DIR/scripts/build_native.py\u0022 --repo-root \u0022$GITHUB_WORKSPACE\u0022 --artifact-dir \u0022$SKIA_SYNC_ARTIFACT_DIR\u0022 --platform linux --arch x64\u0060 \u2014 passed from source in 17m 25s; produced \u0060libSkiaSharp.so.156.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61440.0\u0060.\n- Fork-patch audit \u0060--validate\u0060 \u2014 passed against final native commit \u00603f30fa40f8bd43ae32a9a690eb3df6d61fa91540\u0060.\n- Dependency/version metadata gate \u2014 passed with no final DEPS identity changes.\n- The parent unfiltered test solution passed against this exact native commit: Singleton 1/1; Gallery 50/50; Core 6,489 passed, 33 policy skips; Direct3D 2 passed, 3 platform skips; Vulkan 23 passed, 2 policy skips. No required Linux backend was skipped.\n\n## Human review\n\n- Linux x64 source build and Linux-required GPU backends were executed. Windows Direct3D, Apple Metal, Android, Apple mobile, WebAssembly, Tizen, and other native targets were not built locally and remain CI/cross-platform review items.\n- Review the backend-spanning Ganesh scissor change on D3D and Metal, and the internal FreeType LCD16 rendering change on platform font stacks.\n- See \u0060skia-breaking-change-analysis.md\u0060, \u0060skia-dependency-decisions.md\u0060, \u0060skia-validation-review.md\u0060, and \u0060skia-validation-followup.md\u0060 in the packaged validation artifacts.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.156.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-20T19:08:45Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-19T07:11:32",
+  "updatedAt": "2026-11-24T22:20:56",
+  "closedAt": "2026-11-24T13:46:35",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-24T13:46:35",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 1997,
+  "deletions": 187,
+  "changedFiles": 32,
+  "commits": 7,
+  "reviews": []
+}

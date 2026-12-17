@@ -1,0 +1,38 @@
+{
+  "number": 440,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m157",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m157\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5670\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged \u0060google/skia\u0060 \u0060chrome/m157\u0060 through \u0060851b8fee76806e84c668d40bdaf17a6468e1ce6f\u0060 into \u0060release/4.157.x\u0060 as genuine two-parent merge \u0060aa0f7c80a0caa1d792eb63134ba938be64b6634d\u0060.\n- Included three same-milestone fixes: Ganesh atlas-index interpolation rounding, Ganesh/Graphite Vulkan device-loss handling for affected ARM drivers, and negative-determinant hairline square-cap tessellation.\n- Preserved all 198 fork-delta files unchanged. The fork audit reports 0 removed, 0 changed, and 0 added patches relative to the prior upstream base.\n- Preserved all 41 fork-versus-target \u0060DEPS\u0060 revision/state differences. The target range did not modify \u0060DEPS\u0060, and the final dependency-change signal is empty.\n- No C API, public header, build-list, generated binding, or managed-wrapper changes were required.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060native-build-exit-code.txt\u0060: 0).\n- Binding regeneration: passed; no generated binding changes and no new native functions.\n- Managed build: passed (\u0060managed-build-exit-code.txt\u0060: 0).\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060: passed (\u0060test-exit-code.txt\u0060: 0).\n- Singleton initialization: 1 passed, 0 skipped, 0 failed.\n- Gallery: 50 passed, 0 skipped, 0 failed.\n- Core: 6,520 passed, 33 policy/capability skips, 0 failed.\n- Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n- Vulkan: 23 passed, 2 platform-policy skips, 0 failed. All Linux \u0060GpuPolicy\u0060-required Ganesh and Graphite Vulkan backends initialized and executed; no required backend was skipped.\n\n## Human review\n\n- Review the ARM proprietary Vulkan driver workaround; the affected physical driver/device-loss path cannot be reproduced on the Linux x64 software validation host.\n- Linux x64 was built and tested. Android, Apple, Windows, Linux ARM64, Tizen, and WebAssembly native builds were not executed locally and remain CI/cross-platform review items.\n- Merge this native PR before the parent PR, then repin the parent gitlink to the actual merged native commit if GitHub produces a different commit SHA.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.157.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-09T19:21:12Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-09T19:21:18",
+  "updatedAt": "2026-11-09T23:11:24",
+  "closedAt": "2026-11-09T23:03:34",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-09T23:03:34",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.157.x",
+  "headBranch": "skia-sync/release-4.157.x",
+  "additions": 63,
+  "deletions": 16,
+  "changedFiles": 9,
+  "commits": 4,
+  "reviews": []
+}

@@ -1,0 +1,28 @@
+{
+  "number": 231,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n# mono/skia PR Summary: Merge upstream chrome/m148\n\n## Upstream Merge Details\n\n- **Source branch**: \u0060upstream/chrome/m148\u0060 (google/skia)\n- **Merged into**: \u0060skia-sync/m148\u0060 (from \u0060origin/skiasharp\u0060 tip at \u0060d89d82d57d\u0060)\n- **Upstream merge commit**: \u0060afe8b760ada5128164f9826866b4381a3463df41\u0060\n- **Commits merged**: 319 commits from chrome/m147 \u2192 chrome/m148\n\n## Conflicts Resolved\n\n| File | Strategy | Reason |\n|------|----------|--------|\n| \u0060DEPS\u0060 | Accept upstream | Standard dependency version updates |\n| \u0060RELEASE_NOTES.md\u0060 | Accept upstream | Documentation only |\n| \u0060infra/bots/tasks.json\u0060 | Accept upstream | Infrastructure only |\n| \u0060modules/skcms/version.sha1\u0060 | Accept upstream | Submodule hash update |\n| \u0060include/utils/SkEventTracer.h\u0060 | Accept upstream | Adds \u0060onExit()\u0060 virtual method docs |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Accept upstream | Adds \u0060atexit()\u0060 cleanup for custom tracers |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Accept upstream | Removes \u0060getColorTypeInfos()\u0060 (Graphite API change) |\n\n## C API Changes\n\n### New Enum Value: \u0060R16_FLOAT_SK_COLORTYPE\u0060\n- Added to \u0060include/c/sk_types.h\u0060 \u0060sk_colortype_t\u0060 enum between \u0060A16_FLOAT\u0060 and \u0060R16G16_FLOAT\u0060\n- Added \u0060static_assert\u0060 for \u0060kR16_float_SkColorType\u0060 in \u0060src/c/sk_enums.cpp\u0060\n- Corresponds to new \u0060kR16_float_SkColorType\u0060 in \u0060include/core/SkColorType.h\u0060\n- Single-channel 16-bit half-float (red), 2 bytes per pixel, forced-opaque alpha\n\n### Build Fix: libwebp AVX2\n- Removed \u0060libwebp_avx2\u0060 target from \u0060third_party/libwebp/BUILD.gn\u0060\n- \u0060lossless_avx2.c\u0060 and \u0060lossless_enc_avx2.c\u0060 were removed from libwebp in the updated version (\u0060845d5476...\u0060)\n- The upstream m148 BUILD.gn already reflects this removal\n\n## Key m148 Changes (from RELEASE_NOTES.md)\n\n| Change | Risk | C API Impact |\n|--------|------|-------------|\n| \u0060kR16_float_SkColorType\u0060 added | \uD83D\uDFE1 MEDIUM | Added \u0060R16_FLOAT_SK_COLORTYPE\u0060 |\n| Mock-specific calls removed from \u0060GrBackendSurface.h\u0060 | \uD83D\uDFE2 LOW | No C API uses these |\n| \u0060SkEventTracer::SetInstance\u0060 removes \u0060leakTracer\u0060 arg | \uD83D\uDFE2 LOW | Not in C API |\n| \u0060SkImages::WrapTexture\u0060 no longer requires \u0060SkColorType\u0060 | \uD83D\uDFE2 LOW | Not in C API |\n\n## Items Needing Human Attention\n\n- **None critical.** The AVX2 libwebp removal is a clean change - the newer libwebp dropped those files and the build system was updated accordingly.\n- The Graphite \u0060MtlCaps.mm\u0060 removed \u0060getColorTypeInfos()\u0060 method - SkiaSharp uses Ganesh, not Graphite, so no impact.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-08T17:29:40",
+  "updatedAt": "2026-05-08T21:49:29",
+  "closedAt": "2026-05-08T21:49:28",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432213,
+  "deletions": 21213,
+  "changedFiles": 2942,
+  "commits": 321,
+  "reviews": []
+}

@@ -1,0 +1,42 @@
+{
+  "number": 311,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "Automated upstream merge of \u0060chrome/m152\u0060.\n\n## Upstream merge\n\n- Merged \u0060upstream/chrome/m152\u0060 (tip \u00602c424f6b9068cc28d3c7c92f47b2f4c0d8641917\u0060) into \u0060skia-sync/m152\u0060 (based on \u0060skiasharp\u0060 at \u0060a0dd072787\u0060).\n- Merge-base: \u006079e2e1538e94bb1d6b5bbbc56279036aa7574b10\u0060. 326 new upstream commits, 1064 fork patches snapshot.\n- Two-parent merge commit created; C API files under \u0060include/c/\u0060 and \u0060src/c/\u0060 intact.\n\n## Conflicts resolved\n\n| File | Resolution | Notes |\n|---|---|---|\n| \u0060DEPS\u0060 | Kept **ours** (fork policy) | Fork keeps most upstream deps commented out (we don\u0027t vendor them). Upstream rolled several deps we don\u0027t use. Active pins unchanged except VMA (see next commit). |\n| \u0060RELEASE_NOTES.md\u0060 | Took **upstream** | Fork has no local edits here; upstreamed additions accepted verbatim. |\n| \u0060include/gpu/ganesh/GrDriverBugWorkaroundsAutogen.h\u0060 | Took **upstream** | Fork patch \u0060b2bdbe6570 [M151] [ganesh][gl] Imagination FBO deletion workaround\u0060 \u2014 **upstreamed** (\u0060ENSURE_PREVIOUS_FRAMEBUFFER_NOT_DELETED\u0060 \u002B \u0060UNBIND_ATTACHMENTS_ON_BOUND_RENDER_FBO_DELETE\u0060 already present in upstream m152, alongside new \u0060FLUSH_QUERIES_BEFORE_DELETING_OR_UNBINDING_FBO\u0060). |\n| \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060 | Took **upstream** | Same fork patch \u0060b2bdbe6570\u0060 \u2014 **upstreamed**. Upstream additionally added the \u0060fHasUnflushedQueries\u0060 flush-queries block; our fork\u0027s \u0060unbind_attachments_on_bound_render_fbo_delete\u0060 handling is intact. |\n\nNo fork patches were dropped. All fork patches on conflicted files are classified as *upstreamed*.\n\n## Post-merge fixes\n\n- **Roll vulkanmemoryallocator \u0060c788c52\u0060 \u2192 \u0060eb744ea\u0060** in \u0060DEPS\u0060. Upstream m152\u0027s \u0060src/gpu/vk/vulkanmemoryallocator/VulkanAMDMemoryAllocator.cpp\u0060 uses newer VMA APIs (\u0060VmaAllocationCreateInfo::minAlignment\u0060, \u0060VmaVulkanFunctions::vkGetPhysicalDeviceProperties2KHR\u0060) that don\u0027t exist in the old pin. The new SHA matches upstream\u0027s DEPS pin for m152.\n\n## Build verification\n\n- \u0060dotnet cake --target=externals-linux --arch=x64\u0060 \u2014 succeeded (libSkiaSharp \u002B libHarfBuzzSharp).\n- No C API shim changes needed; \u0060SkiaApi.generated.cs\u0060 regenerated with **zero** diff.\n\n## Items needing human attention\n\n- **Cross-platform native build**: Only Linux x64 was built in this automated run. macOS/Windows/iOS/Android/WASM need CI verification before merge.\n- **VMA roll**: Called out for cross-platform review \u2014 VMA API changes typically affect all Vulkan-capable platforms uniformly, but confirm on Android \u002B Windows.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-30T13:21:26",
+  "updatedAt": "2026-07-30T20:37:12",
+  "closedAt": "2026-07-30T20:37:08",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20578,
+  "deletions": 9964,
+  "changedFiles": 428,
+  "commits": 328,
+  "reviews": []
+}

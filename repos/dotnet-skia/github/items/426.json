@@ -1,0 +1,42 @@
+{
+  "number": 426,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m158",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m158\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5597\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged \u0060google/skia\u0060 \u0060chrome/m158\u0060 at \u0060232c47109c6ff4ef4749a2d67859435d68e6d155\u0060 into mono/skia from \u0060ce0fc683a40c6ba84d55072f31aa48d55c8f2131\u0060 with genuine two-parent merge \u0060dda0c1ff0cdb47a8b095b20b1d3ac7e30c0f2f77\u0060.\n- Final mono/skia commit: \u0060b64434d0a82625d7f788a21d53ab652d167eecdd\u0060.\n- Preserved all fork C API/build patches. Five conflicted bug-fix patches were already upstream in equal or refined forms; the complete fork-delta audit passes with evidence for every changed row.\n- Preserved the fork\u0027s newer brotli, expat, FreeType, HarfBuzz, libjpeg-turbo, libpng, libwebp, and zlib pins after source inspection showed the m158 pins were older. Advanced Vulkan-Headers from 1.4.365 to 1.4.366 for m158 feature compatibility. Preserved every intentionally commented dependency and left ANGLE unchanged for its separate update process.\n- No C API declaration or generated binding change was required. Existing manual encoder option conversion safely retains defaults for new HDR/WebP fields, and existing Ganesh/Graphite factories remain compatible with the \u0060SkContext\u0060/executor refactor.\n\n## Testing\n\n- \u0060build_native.py --platform linux --arch x64\u0060: passed from merged source; receipt exit code \u00600\u0060.\n- Binding regeneration across all maintained configurations: passed; no generated changes or new native functions.\n- Managed build: passed; receipt exit code \u00600\u0060.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060: passed. Singleton 1/0 skipped; Gallery 50/0; Core 6489/33; Direct3D policy host 2/3; Vulkan 23/2. No required Linux GPU backend was skipped.\n- Version/dependency metadata gate and final fork-patch audit: passed.\n\n## Human review\n\n- Review the source-backed dependency preservation decisions and Vulkan-Headers compatibility roll.\n- Linux x64 validated Ganesh/Graphite runtime coverage through the canonical suite. Metal, Dawn, Windows Direct3D execution, Apple platforms, Android, and WebAssembly were not locally built or executed and require normal CI/platform review.\n- See \u0060skia-validation-followup.md\u0060 for the corrected provisional dependency conclusion.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-04T11:14:05Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-04T11:14:32",
+  "updatedAt": "2026-11-04T13:08:53",
+  "closedAt": "2026-11-04T13:08:52",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m158",
+  "additions": 21723,
+  "deletions": 7693,
+  "changedFiles": 558,
+  "commits": 210,
+  "reviews": []
+}

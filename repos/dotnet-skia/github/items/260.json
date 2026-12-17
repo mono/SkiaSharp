@@ -1,0 +1,35 @@
+{
+  "number": 260,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add sk_imagefilter_new_empty() C API",
+  "body": "Wraps SkImageFilters::Empty() which returns a transparent-black image filter (identity/no-op for filter chains).\n\nPart of mono/SkiaSharp#3937\n\n## Changes\n- Added \u0060sk_imagefilter_new_empty(void)\u0060 to \u0060include/c/sk_imagefilter.h\u0060\n- Implemented wrapper in \u0060src/c/sk_imagefilter.cpp\u0060 calling \u0060SkImageFilters::Empty().release()\u0060\n\n## Notes\n- Each call creates a new ref-counted sk_sp instance (not a singleton)\n- Follows existing pattern for other image filter factory functions\n- Will be consumed by SkiaSharp C# wrapper\n\nCo-authored-by: Copilot \u003C223556219\u002BCopilot@users.noreply.github.com\u003E",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-23T21:27:55",
+  "updatedAt": "2026-06-24T21:29:48",
+  "closedAt": "2026-06-24T21:29:43",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-06-24T21:29:43",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/issue-3937-imagefilter-empty",
+  "additions": 5,
+  "deletions": 0,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-06-24T16:59:48"
+    }
+  ]
+}

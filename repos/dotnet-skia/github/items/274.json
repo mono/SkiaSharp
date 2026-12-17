@@ -1,0 +1,42 @@
+{
+  "number": 274,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m151",
+  "body": "Automated upstream merge of \u0060chrome/m151\u0060.\n\n# Update Skia to milestone 151 (m150 \u2192 m151)\n\n## Summary\n\nMerges upstream \u0060chrome/m151\u0060 into our \u0060skiasharp\u0060 fork.\n\n- **Upstream tip**: \u006079e2e1538e94bb1d6b5bbbc56279036aa7574b10\u0060 (\u0060chrome/m151\u0060)\n- **Previous fork base**: \u0060280ec21ada\u0060 (\u0060skiasharp\u0060)\n- **Merge commit**: \u0060a2147f95b9\u0060\n- **Final HEAD**: \u00603c234daa99\u0060\n- **Commits merged**: 327\n- **Files touched**: 2,697 (\u002B26,767 / \u221235,890)\n\n## Conflicts resolved\n\nSeven conflicts came up during the upstream merge:\n\n| File | Resolution |\n| --- | --- |\n| \u0060DEPS\u0060 | Manually merged. Took upstream \u0060infra_revision\u0060; kept our commented-out unused deps and pinned versions (libpng, expat, harfbuzz, libjpeg-turbo, freetype, zlib, brotli, libwebp, vulkanmemoryallocator, vulkan-headers). |\n| \u0060bazel/external/dawn/dawn_files.bzl\u0060 | Upstream deleted the file \u2014 \u0060git rm\u0060. Not used by our build. |\n| \u0060src/gpu/ganesh/ops/AtlasTextOp.cpp\u0060 | \u0060--theirs\u0060. Our M150 backport (\u006086bafa2700 Turn off LCD in SDF slugs\u0060) is upstreamed as \u006095dbfa24e0\u0060. |\n| \u0060src/gpu/ganesh/ops/StrokeTessellateOp.cpp\u0060 | \u0060--theirs\u0060. Our M150 backport (\u0060fd9c3a7681 Prevent overflow\u0060) is upstreamed as \u0060dcf3ebf072\u0060. |\n| \u0060src/gpu/graphite/dawn/DawnGraphicsPipeline.cpp\u0060 | \u0060--theirs\u0060. Our M150 backport (\u00609f330f1704 Use stable collection\u0060) is upstreamed as \u00606a4be3addd\u0060. |\n| \u0060src/gpu/graphite/render/SDFTextLCDRenderStep.cpp\u0060 | \u0060--theirs\u0060. Our M150 backport (\u006068a31ebe6d Reject Slugs perspective\u0060) is upstreamed as \u0060a145861ad1\u0060. |\n| \u0060src/ports/SkTypeface_mac_ct.h\u0060 | \u0060--theirs\u0060. Our M150 backport (\u006014d05ec761 Resolved Data Race on fStream\u0060) is upstreamed as \u0060ba3ee9b265\u0060. |\n\nAll five M150 bug-fix backports we carried in our fork are now in upstream m151. No fork patches needed to be re-applied on top.\n\n## Verify-upstream-or-reapply audit\n\nCompared the fork patch snapshot (1,021 lines) taken before the merge against the post-merge fork patch list:\n\n- All five backports above are upstreamed in m151 \u2192 tracked patches dropped, no behaviour lost.\n- Our \u0060src/c/\u0060 and \u0060include/c/\u0060 C API directories are intact (no upstream content collided with our shim).\n- No silent \u0060--theirs\u0060/\u0060--ours\u0060 resolutions were applied: every conflicted file was classified individually per known-gotchas.md #15.\n\n## C API fix\n\nm151 flattened \u0060include/private/base/*\u0060 into \u0060include/private/*\u0060 (the \u0060private/base/\u0060 subdirectory was removed entirely). Updated our one affected C API file:\n\n- \u0060src/c/sk_font.cpp\u0060: \u0060#include \u0022include/private/base/SkTemplates.h\u0022\u0060 \u2192 \u0060#include \u0022include/private/SkTemplates.h\u0022\u0060\n\nNo new C functions were added; binding regeneration in the parent repo produced no diffs.\n\n\u0060SK_C_INCREMENT\u0060 is already \u00600\u0060 upstream and stays at \u00600\u0060 (milestone change resets it).\n\n## Build\n\nVerified with \u0060dotnet cake --target=externals-linux --arch=x64\u0060 on the parent repo. Both \u0060libSkiaSharp.so.151.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61421.0\u0060 link cleanly. All 5,584 C# tests pass on Linux x64.\n\n## Items needing human attention\n\n- **\u0060skia_use_partition_alloc=false\u0060 gn arg added in the parent repo\u0027s \u0060native/**/build.cake\u0060**. m151 introduced \u0060src/partition_alloc/\u0060 which by default tries to import \u0060third_party/externals/partition_alloc/partition_alloc.gni\u0060. Our \u0060DEPS\u0060 deliberately does not vendor partition_alloc, so we use the noop fallback in \u0060src/partition_alloc/noop/\u0060. The arg is applied to every clang platform\u0027s \u0060build.cake\u0060 (linux/wasm/macos/tvos/windows/tizen/android/ios) and to both SkiaSharp and HarfBuzzSharp GnNinja calls on linux\u002Bwasm \u2014 but only **linux x64** was actually built in this automated workflow. Please verify the gn args still configure cleanly on Windows/macOS/iOS/Android/WASM in CI before merging.\n- **DEPS merge**: the manually merged \u0060DEPS\u0060 block preserves our pinned versions for everything in \u0060cgmanifest.json\u0060. Spot-check that no required new upstream dep was accidentally dropped during the manual resolution.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-06-30T13:11:27",
+  "updatedAt": "2026-07-11T17:47:20",
+  "closedAt": "2026-06-30T22:40:27",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-06-30T22:40:27",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m151",
+  "additions": 27188,
+  "deletions": 36287,
+  "changedFiles": 2701,
+  "commits": 329,
+  "reviews": []
+}

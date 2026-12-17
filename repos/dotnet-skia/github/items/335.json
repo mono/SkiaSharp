@@ -1,0 +1,42 @@
+{
+  "number": 335,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "Automated upstream merge of \u0060chrome/m152\u0060.\n\n## mono/skia \u2014 Merge upstream chrome/m152\n\nMerges \u0060upstream/chrome/m152\u0060 (tip \u00602a9b593bab\u0060) into the \u0060skiasharp\u0060 fork.\n\n### Conflicts resolved\n\n| File | Strategy | Fork patches | Disposition |\n|---|---|---|---|\n| \u0060DEPS\u0060 | took \u0060--ours\u0060 in the merge, then a follow-up commit rolled the two in-use vulkan pins to m152 | many \u0060Roll \u2026\u0060 fork commits (see below) | our commented-out policy preserved; in-use pins rolled forward |\n| \u0060RELEASE_NOTES.md\u0060 | took \u0060--theirs\u0060 | fork \u0022Merge N release notes\u0022 commits | fork bookkeeping is upstreamed each milestone; upstream\u0027s list is authoritative |\n| \u0060include/gpu/ganesh/GrDriverBugWorkaroundsAutogen.h\u0060 | took \u0060--theirs\u0060 | \u0060b2bdbe6570 [M151] [ganesh][gl] Imagination FBO deletion workaround\u0060 | **upstreamed** as upstream \u0060b08789681f\u0060 (both sides carry \u0060ENSURE_PREVIOUS_FRAMEBUFFER_NOT_DELETED\u0060); upstream also adds a new \u0060FLUSH_QUERIES_BEFORE_DELETING_OR_UNBINDING_FBO\u0060 ARM workaround |\n| \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060 | took \u0060--theirs\u0060 | \u0060b2bdbe6570 [M151] [ganesh][gl] Imagination FBO deletion workaround\u0060 | **upstreamed**; upstream\u0027s version keeps the Imagination workaround AND adds the new ARM \u0060forcefullyFlushQueries()\u0060 block. No fork-specific logic dropped |\n\n### Follow-up commit: DEPS pin sync\n\nUpstream m152 requires a newer VulkanMemoryAllocator (adds\n\u0060VmaAllocationCreateInfo::minAlignment\u0060 and\n\u0060vkGetPhysicalDeviceProperties2KHR\u0060 in \u0060VmaVulkanFunctions\u0060). Native build\nfailed against our old VMA pin. Rolled two active pins in \u0060DEPS\u0060 to upstream m152:\n\n- \u0060vulkanmemoryallocator\u0060: \u0060c788c52156f3\u2026\u0060 \u2192 \u0060eb744ea7a2b1\u2026\u0060\n- \u0060vulkan-headers\u0060: \u006074d8a6cb930c\u2026\u0060 \u2192 \u0060d314eae73fdc\u2026\u0060\n\nAll other in-use pins (brotli, expat, freetype, harfbuzz, libjpeg-turbo,\nlibpng, libwebp, spirv-cross, piex, dng_sdk, d3d12allocator, buildtools) were\npreserved at the fork\u0027s existing pins (unchanged from m151); no compile failures.\n\n### Verify-upstream-or-reapply audit\n\n- Snapshot: \u0060/tmp/gh-aw/agent/fork-patches-before.txt\u0060 (1064 fork patches since merge-base \u006079e2e153\u2026\u0060).\n- Only two files listed above carried fork patches through the conflict set. Both patches classified: \u0060[M151] Imagination FBO deletion workaround\u0060 is upstreamed. No fork patch on a conflicted file was silently dropped.\n\n### C API / new source files\n\n- Our C API files (\u0060src/c/\u0060, \u0060include/c/\u0060) were untouched by the merge (\u0060ls src/c/*.cpp include/c/*.h\u0060 \u2192 87 files intact).\n- Upstream added new files under \u0060include/codec/\u0060, \u0060src/codec/\u0060, \u0060src/gpu/\u0060, \u0060src/gpu/graphite/\u0060 \u2014 all upstream sources, picked up automatically by BUILD.gn (which auto-merged cleanly).\n\n### Build \u0026 test\n\n- \u0060dotnet cake --target=externals-linux --arch=x64\u0060 succeeded (after the VMA pin bump).\n- Full C# test suite passes with \u0060SKIASHARP_TEST_SKIP_GPU=all\u0060: \u0060Failed: 0, Passed: 5922, Skipped: 202\u0060 core; Vulkan/Direct3D projects also green.\n\n### Items needing human attention\n\n- **GPU test failures without \u0060SKIASHARP_TEST_SKIP_GPU=all\u0060.** In the raw CI sandbox: 169 ganesh-gl failures are \u0060System.Exception: Failed to open X display\u0060 (no X server), and 19 Vulkan failures are \u0060System.InvalidOperationException: vkCreateInstance failed\u0060 (no Vulkan ICD). These are host-environment gaps, not milestone regressions \u2014 the same tests would fail on m151 in this sandbox. Test-output log is uploaded as artifact \u0060test-output.txt\u0060.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-04T07:28:49",
+  "updatedAt": "2026-08-04T13:38:22",
+  "closedAt": "2026-08-04T13:38:21",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20619,
+  "deletions": 9973,
+  "changedFiles": 430,
+  "commits": 329,
+  "reviews": []
+}

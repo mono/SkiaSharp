@@ -1,0 +1,38 @@
+{
+  "number": 339,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m150\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4661\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nGenuine two-parent merge of upstream \u0060chrome/m150\u0060 (\u0060a81173f17b197686dc1e6c78515de86e92ddc861\u0060)\ninto the \u0060release/4.150.x\u0060 fork base (\u006073959289693c85303585463d7998de32c6249457\u0060).\n\n- Merge commit: \u0060bea5d329ad3d7dfb75464a794318dfc0a235c0ab\u0060 (parents: fork base \u0060739592896\u0060 \u002B upstream \u0060a81173f\u0060).\n- Base upstream SHA == target upstream SHA == \u0060a81173f\u0060. This is a release-line ancestry\n  reconciliation: the recorded \u0060upstream_merge_commit\u0060 was \u0060a81173f\u0060 but the squash-style fork\n  base did not have it in git ancestry (history stopped at merge-base \u0060a7fb0b3c2e\u0060). The merge\n  restores true two-parent ancestry.\n- Merged tree is **content-identical** to the fork base (empty staged diff after merge). No source,\n  no \u0060src/c\u0060/\u0060include/c\u0060 C API, and no \u0060third_party/externals/*\u0060 revision changes.\n- Genuine delta \u0060a7fb0b3c2e..a81173f\u0060 = 2 commits: \u0060a81173f\u0060 (SkSL RasterPipeline map-pointer fix \u002B\n  test) and \u00604452d2cbf4\u0060 (CI-only infra dep roll adding \u0060checkout_agents_internal\u0060 var; not\n  compiled into the native library, no tracked component).\n- Fork-patch audit against final HEAD: 0 removed / 0 changed / 0 added; \u0060--validate\u0060 gate passed.\n\n## Testing\n\nNative build from source succeeded: \u0060dotnet cake --target=externals-linux --arch=x64\u0060\n(libSkiaSharp.so.150.0.0 \u002B libHarfBuzzSharp linked; ~10 min cold build). Binding regeneration\nreported no binding changes and no new native functions. Managed build clean.\n\nFull unfiltered solution \u0060tests/SkiaSharp.Tests.Console.sln\u0060 (net10.0), all hosts passed:\n\n- SkiaSharp.Tests (Core): Failed 0, Passed 5585, Skipped 171\n- SkiaSharp.Tests.SingletonInit: Failed 0, Passed 1, Skipped 0\n- SkiaSharp.Vulkan.Tests: Failed 0, Passed 2, Skipped 5\n- SkiaSharp.Direct3D.Tests: Failed 0, Passed 2, Skipped 3\n\nFinal gate exit code 0. All \u0060GpuPolicy\u0060-required Linux backends (Mesa softpipe GL, lavapipe Vulkan\nICD) initialized and executed. No **required** backend was skipped; skips are pre-existing\nplatform/host capability skips (e.g. Direct3D on non-Windows).\n\n## Human review\n\n- Confirm the two-parent ancestry reconciliation is the intended representation for the m150\n  release line (base==target upstream; no content delta).\n- Non-Linux platforms/backends (Windows/Direct3D, macOS/Metal, Android, iOS) were not executed in\n  this Linux x64 automation run and need the standard cross-platform CI matrix before merge.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.150.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-04T21:34:52Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-04T21:35:00",
+  "updatedAt": "2026-08-04T21:42:38",
+  "closedAt": "2026-08-04T21:42:36",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.150.x",
+  "headBranch": "skia-sync/release-4.150.x",
+  "additions": 0,
+  "deletions": 0,
+  "changedFiles": 0,
+  "commits": 3,
+  "reviews": []
+}

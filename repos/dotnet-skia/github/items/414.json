@@ -1,0 +1,38 @@
+{
+  "number": 414,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5517\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged upstream \u0060chrome/m156\u0060 at \u0060c433a0fce9408a2e9a96e89bea72352563b3ec0b\u0060\n  into fork base \u0060748bc0c0116c3952f0a0089f5cc53edc55ae08de\u0060 with genuine two-parent merge\n  commit \u0060a5ed140fc9011f46220b9a4587022b9fb3a8fdef\u0060.\n- Incorporated the upstream fix for a potential heap out-of-bounds write when\n  \u0060SkRgnBuilder\u0060 processes conic paths. The fix corrects the transition allocation bound and\n  safely handles integer overflow.\n- Preserved all 205 unchanged fork patches, including the C API compatibility patches for\n  \u0060SkFont::breakText\u0060, reference-count queries, and RSXform bounds.\n- Preserved the exact fork \u0060DEPS\u0060 policy. The upstream bug-fix range contains no dependency\n  change, and the deterministic dependency comparison reports no final identity changes.\n- Preserved the complete upstream native regression test, removing only its extra blank line at\n  EOF so the repository whitespace gate passes.\n- No C API declarations, generated binding functions, managed wrappers, enums, asserted struct\n  layouts, source lists, or backend build configuration changed.\n\n## Testing\n\n- Native source build: Linux x64 passed via \u0060build_native.py\u0060.\n- Binding regeneration: passed for all maintained generator configurations; no generated changes\n  and no new native functions.\n- Managed build: passed via \u0060build_managed.py\u0060.\n- Canonical unfiltered solution passed:\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,463 passed, 33 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 skipped, 0 failed.\n- Platform-policy skips were present, but no backend required by \u0060GpuPolicy\u0060 on the Linux\n  validation host was skipped.\n\n## Human review\n\n- Review the conic transition budgeting and \u0060SkSafeMath\u0060 overflow behavior in the upstream fix.\n- Review the fork-patch audit disposition for the EOF-only test-file difference.\n- Windows, macOS, Android, Apple mobile, Tizen, and WebAssembly native builds were not executed in\n  this Linux x64 validation job. Direct3D execution remains subject to Windows CI; the Linux\n  Vulkan path executed successfully with the provisioned software ICD.\n- See \u0060skia-breaking-change-analysis.md\u0060, \u0060skia-validation-review.md\u0060,\n  \u0060skia-validation-followup.md\u0060, \u0060skia-dependency-decisions.md\u0060, and\n  \u0060skia-fork-patch-audit.md\u0060 for the complete evidence.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-30T09:08:18Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-30T09:08:25",
+  "updatedAt": "2026-10-30T11:26:46",
+  "closedAt": "2026-10-30T11:26:38",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-30T11:26:38",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m156",
+  "additions": 44,
+  "deletions": 6,
+  "changedFiles": 4,
+  "commits": 2,
+  "reviews": []
+}

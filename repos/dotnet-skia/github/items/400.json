@@ -1,0 +1,42 @@
+{
+  "number": 400,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m157",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m157\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5371\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Genuinely merged upstream \u0060chrome/m157\u0060 at\n  \u0060b94213a11b3a2edadfae89f0c57a7f4ab72772c9\u0060 into mono/skia \u0060skiasharp\u0060, producing tested\n  two-parent merge \u006079c23e99d784e565fb3a3675cbc082b15b726b40\u0060.\n- Preserved all audited SkiaSharp fork behavior, including the C API, disabled unused dependency\n  set, fork security/version pins, WinRT handling, Tizen 10 toolchain support, static/shared build\n  selection, and platform configuration. The final fork-patch audit covers 197 unchanged patches,\n  seven evidence-backed adaptations/preservations, and two whitespace-only intentional additions.\n- Retained fork revisions for Brotli 1.2.0, Expat 2.8.1, FreeType 2.14.3, HarfBuzz 14.4.0,\n  libjpeg-turbo 3.1.4.1, libpng 1.6.58, libwebp 1.6.0, and zlib 1.3.2.1-motley. Unused\n  dependencies remain disabled; dormant non-ANGLE entries carry target revisions. ANGLE remains\n  disabled at its fork revision for its separate dependency workflow.\n- Rolled the enabled Vulkan Headers dependency from 1.4.345\n  (\u006074d8a6cb930c68ef617b202c3ff3c59d919e086b\u0060) to 1.4.365\n  (\u0060c46850864f4661461b0f6cb9922c058ffea4915e\u0060) because m157 Graphite uses\n  \u0060VkPhysicalDevicePipelineProtectedAccessFeatures\u0060.\n- No C API exports changed. Deterministic binding regeneration reported no generated declaration\n  changes and no new native functions.\n\n## Testing\n\n- \u0060dotnet cake --target=externals-linux --arch=x64\u0060 \u2014 passed from merged source in 17m42s,\n  producing \u0060libSkiaSharp.so.157.0.0\u0060.\n- Binding regeneration across all maintained configurations \u2014 passed; no generated changes.\n- \u0060dotnet build binding/SkiaSharp/SkiaSharp.csproj\u0060 \u2014 passed with 0 errors.\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060\n  \u2014 passed unfiltered:\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,374 passed, 33 skipped by existing platform/capability policy, 0 failed.\n  - Direct3D: 2 passed, 3 skipped by Linux platform policy, 0 failed.\n  - Vulkan: 23 passed, 2 skipped by existing policy, 0 failed.\n- Every backend required by Linux \u0060GpuPolicy\u0060, including software GL and Vulkan, initialized and\n  executed; no required backend was skipped.\n- \u0060update_versions.py\u0060 and \u0060audit_fork_patches.py --validate\u0060 both passed against the exact tested\n  mono/skia commit.\n\n## Human review\n\n- Review upstream m157\u0027s Graphite minimum of iOS 14 and confirm Apple deployment targets/Metal\n  builds in platform CI.\n- Android tracing/AHardwareBuffer, Windows D3D/Vulkan, Apple Metal, Tizen, and WASM native builds\n  were not built on the Linux host and remain cross-platform CI review items.\n- Review the source-backed Vulkan Headers 1.4.365 compatibility roll and the preserved dependency\n  decisions in \u0060skia-dependency-decisions.md\u0060.\n- Merge this mono/skia PR first, then repin the companion mono/SkiaSharp PR to the resulting\n  \u0060skiasharp\u0060 merge commit before merging the parent PR.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-15T22:34:32Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-15T22:34:38",
+  "updatedAt": "2026-10-17T00:37:24",
+  "closedAt": "2026-10-17T00:37:22",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m157",
+  "additions": 24733,
+  "deletions": 11101,
+  "changedFiles": 472,
+  "commits": 269,
+  "reviews": []
+}

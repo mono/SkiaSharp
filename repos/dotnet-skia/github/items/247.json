@@ -1,0 +1,28 @@
+{
+  "number": 247,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m149",
+  "body": "Automated upstream merge of \u0060chrome/m149\u0060.\n\n## mono/skia PR: Merge upstream chrome/m149\n\n### Upstream Merge\n- **Merged**: \u0060upstream/chrome/m149\u0060 into \u0060skia-sync/m149\u0060\n- **Base commit**: \u00604c9e5002d7\u0060 (origin/skiasharp tip at sync time)\n- **Merge commit**: \u0060063c3cb304\u0060\n\n### Conflicts Resolved (10 files)\n| File | Resolution |\n|------|-----------|\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream\u0027s comment \u002B \u0060virtual void onExit()\u0060 (our fork already had leaks behavior) |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream\u0027s \u0060atexit()\u0060 callback addition |\n| \u0060DEPS\u0060 | Combined: kept our custom dep pins, updated vulkanmemoryallocator/vulkan-headers/brotli to upstream SHAs |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream |\n| \u0060tests/RegionTest.cpp\u0060 | Took upstream |\n| \u0060src/core/SkPixmap.cpp\u0060 | Took upstream |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream (skcms roll from \u006024b120dbf97f\u0060 to \u00606010f3583977\u0060) |\n| \u0060third_party/harfbuzz/BUILD.gn\u0060 | Kept ours (matches our harfbuzz 14.2.0 pin) |\n\n### C API Fix: R16_FLOAT_SK_COLORTYPE\n- **Commit**: \u0060ec1bf6797e\u0060\n- **Breaking change**: \u0060kR16_float_SkColorType\u0060 was inserted after \u0060kA16_float_SkColorType\u0060 in m148, shifting all subsequent C API enum values by \u002B1\n- **Fix applied**: Added \u0060R16_FLOAT_SK_COLORTYPE = 21\u0060 to \u0060include/c/sk_types.h\u0060 between \u0060A16_FLOAT_SK_COLORTYPE\u0060 and \u0060R16G16_FLOAT_SK_COLORTYPE\u0060\n- Added \u0060static_assert(kR16_float_SkColorType == R16_FLOAT_SK_COLORTYPE)\u0060 to \u0060src/c/sk_enums.cpp\u0060\n- **Context**: Our fork had previously reverted this enum value (commit \u0060084fa9d860\u0060). m149 permanently includes it; the revert is now superseded by the merge.\n\n### DEPS Changes\n| Dependency | Our Pin (kept) | Notes |\n|-----------|---------------|-------|\n| expat | \u0060c7ffbf38\u0060 (2.8.1) | Kept |\n| freetype | \u00600a0221a1\u0060 | Kept |\n| harfbuzz | \u0060b0ffab42\u0060 (14.2.0) | Kept |\n| libjpeg-turbo | \u00609217719d\u0060 (GitHub fork) | Kept |\n| libpng | \u00603061454d\u0060 | Kept |\n| libwebp | \u00604fa21912\u0060 | Kept |\n| vulkanmemoryallocator | Updated to \u0060a6bfc237\u0060 | Upstream |\n| vulkan-headers | Updated to \u00608864cdc8\u0060 | Upstream |\n| brotli | Updated to \u00606d03dfbe\u0060 | Upstream |\n\n### Items for Human Review\n- **SkEventTracer**: Upstream added \u0060virtual void onExit()\u0060 and \u0060atexit()\u0060 callback. Our fork already had these semantics; the merge absorbed the changes. No action needed unless SkEventTracer behavior changes are unexpected.\n- **skcms roll**: Rolled from \u006024b120dbf97f\u0060 to \u00606010f3583977\u0060. Low risk (Skia-internal sub-dependency).\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-04T20:38:01",
+  "updatedAt": "2026-06-11T11:05:26",
+  "closedAt": "2026-06-11T11:05:23",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m149",
+  "additions": 450265,
+  "deletions": 29726,
+  "changedFiles": 3165,
+  "commits": 675,
+  "reviews": []
+}

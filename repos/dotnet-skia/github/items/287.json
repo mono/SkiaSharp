@@ -1,0 +1,37 @@
+{
+  "number": 287,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream Skia main (tip)",
+  "body": "Automated upstream merge of google/skia main (tip).\n\n# mono/skia \u2014 Merge upstream \u0060main\u0060 into \u0060skiasharp\u0060 (m151 tip sync)\n\nMerged upstream \u0060google/skia@main\u0060 (HEAD \u00606e283b083a\u0060) into \u0060skiasharp\u0060 on\nbranch \u0060skia-sync/main\u0060. This is a **main-tip sync**, not a version bump:\nSkiaSharp stays at milestone **151**.\n\n## Upstream merge\n\n- Upstream ref: \u0060google/skia\u0060 \u0060main\u0060 @ \u00606e283b083ace7a6db4414e33ac3f49baf7aedcc2\u0060\n- Merge base: \u006079e2e1538e\u0060 (previous merge point on \u0060skiasharp\u0060)\n- Commits merged: **227** upstream commits\n- Merge strategy: \u0060git merge --no-commit upstream/main\u0060 (proper 2-parent merge, \u0060git blame\u0060 preserved)\n\n## Conflicts resolved\n\n| File | Resolution |\n|------|------------|\n| \u0060DEPS\u0060 | **Combined** \u2014 kept fork\u0027s pinned/commented-out deps; accepted upstream\u0027s non-conflicting bumps that also apply to us. Our fork\u0027s disabled-dep pattern (\u0060# \u0022third_party/externals/\u2026\u0022\u0060) was preserved for angle2, dawn, abseil-cpp, jinja2, markupsafe, glslang, webgpu-headers, egl-registry, emsdk, expat (kept older), freetype (kept older), harfbuzz (kept older), highway, icu, icu4x, imgui, libavif, libgav1, libgrapheme, libjpeg-turbo (kept fork URL), libjxl, libpng (kept older), libwebp (kept older), libyuv, oboe, opengl-registry, partition_alloc, perfetto, swiftshader, vulkan-deps, spirv-headers, spirv-tools, vello, vulkan-tools, vulkan-utility-libraries, unicodetools. |\n\nAll other files auto-merged cleanly.\n\n## Fork-patch audit\n\n- Snapshotted \u0060git log $(git merge-base skiasharp upstream/main)..skiasharp\u0060 (1040 patches) before the merge \u2014 none of the conflicted files (\u0060DEPS\u0060) had a fork patch that was silently dropped. Our disabled-dep resolution IS the fork\u0027s \u0060DEPS\u0060 patch, and it was re-applied on top of upstream\u0027s edits.\n- No upstream source files were added/deleted between merge-base and upstream HEAD (\u0060git diff --diff-filter=AD -- src/ include/\u0060 \u2192 0 files), so \u0060BUILD.gn\u0060 did not need extra source entries.\n- C API files intact: \u0060src/c/*.cpp\u0060 \u002B \u0060include/c/*.h\u0060 = 79 files, all present.\n- \u0060git diff --check\u0060 clean, no conflict markers left in the tree.\n\n## Post-merge fixes (second commit)\n\nUpstream compilation revealed two ABI drifts that had to be reconciled with our fork:\n\n1. **\u0060third_party/externals/vulkanmemoryallocator\u0060** \u2014 upstream now uses\n   \u0060vkGetPhysicalDeviceProperties2KHR\u0060 and \u0060VmaAllocationCreateInfo::minAlignment\u0060\n   in \u0060src/gpu/vk/vulkanmemoryallocator/VulkanAMDMemoryAllocator.cpp\u0060, which only\n   exist in the newer VMA revision. Bumped the pin from \u0060c788c521\u0060 to\n   \u0060eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7\u0060 (matches upstream\u0027s active pin).\n   The native Linux x64 build then compiled cleanly.\n\n2. **\u0060include/core/SkMilestone.h\u0060** \u2014 upstream bumped \u0060SK_MILESTONE\u0060 from 151 to\n   152. Reverted to 151 to keep the fork on milestone 151 (this is a tip sync,\n   not a version bump). This matches the existing fork pattern\n   (\u0060Update Skia milestone to \u003CN\u003E\u0060 commits maintained on each release line).\n\n## Verification\n\n- Native Linux x64 build: **green** (\u0060dotnet cake --target=externals-linux --arch=x64\u0060).\n- Downstream mono/SkiaSharp tests: **5720 passed / 0 failed / 182 skipped**.\n\n## Items needing human attention\n\n- **DEPS bumps deliberately deferred.** Upstream advanced many active deps our\n  fork also uses (brotli, expat, freetype, harfbuzz, libpng, libwebp, vulkan-headers).\n  We kept our current pins to keep this sync focused; treat those as follow-ups\n  under \u0060native-dependency-update\u0060 if there\u0027s a CVE or bug-fix reason to move.\n- **libjpeg-turbo URL divergence.** Upstream switched to\n  \u0060chromium.googlesource.com/chromium/deps/libjpeg_turbo.git\u0060. Our fork still\n  points at \u0060github.com/libjpeg-turbo/libjpeg-turbo.git\u0060 (deliberate). No change made.\n- **\u0060vulkanmemoryallocator\u0060 was bumped as a side effect** of the required VMA\n  API shape. Flagging it here so reviewers can double-check that this VMA\n  revision has no ABI surprises for other consumers.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-21T00:51:15",
+  "updatedAt": "2026-07-22T09:45:35",
+  "closedAt": "2026-07-22T09:45:34",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/main",
+  "additions": 15295,
+  "deletions": 8770,
+  "changedFiles": 274,
+  "commits": 229,
+  "reviews": []
+}

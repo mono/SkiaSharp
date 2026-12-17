@@ -1,0 +1,29 @@
+{
+  "number": 372,
+  "type": "pr",
+  "state": "closed",
+  "title": "Update dng_sdk to 1.7.1.2724",
+  "body": "## Description\n\nUpdate the DNG SDK integration to Adobe SDK 1.7.1 build 2724. During GN generation, the helper downloads the official archive into a temporary directory, verifies its SHA-256, replaces only \u0060third_party/externals/dng_sdk/source\u0060, and applies the Android-derived baseline patch followed by the SkiaSharp decoder patch. An already-adapted source tree is left untouched.\n\nAfter the \u0060skiasharp\u0060 branch disabled DNG and PIEX, this branch was reconciled with that head and intentionally restores both dependency entries for the DNG-enabled update. The companion SkiaSharp PR explicitly enables the supported native builds and executes the exact compatibility assertions; browser/WASM remains unsupported.\n\nOfficial Adobe archive: https://download.adobe.com/pub/adobe/dng/dng_sdk_1_7_1_2724_20260908.zip  \nSHA-256: \u0060740fbe95c69e09e9cd17654a5e4fef2d7021254b06fd2b8c5557b79a1496b50c\u0060\n\n**SkiaSharp issue**\n\nN/A.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5147 (stacked on compatibility tests https://github.com/mono/SkiaSharp/pull/5175)\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [x] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n**Behavior**\n\nRestore DNG/PIEX dependencies for supported native builds and reject invalid DNG tile geometry or incomplete decode results rather than accepting an incomplete image. No C API exports changed.\n\n## Testing\n\n- Verified the official source plus the two ordered patches reproduces the tested adapted source tree; already-adapted source no-ops and interrupted first-stage application recovers.\n- After reconciling with \u0060skiasharp\u0060, source-built native macOS ARM64 and ran all three exact DNG cases successfully. The companion stacked SkiaSharp head \u0060b552f3609d4\u0060 also source-built and passed the unfiltered serial console solution (core 6,342 passed, 24 skipped; other hosts passed).\n- Earlier Azure builds had an unrelated \u0060ganesh-gl/DiagonalLines\u0060 visual golden mismatch also reproduced on \u0060main\u0060. Cross-platform CI of the reconciled stacked head remains pending; no green CI claim.\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (none)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-09-21T22:32:22",
+  "updatedAt": "2026-09-28T23:14:15",
+  "closedAt": "2026-09-28T23:14:15",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/update-dng_sdk",
+  "additions": 1285,
+  "deletions": 3,
+  "changedFiles": 6,
+  "commits": 18,
+  "reviews": []
+}

@@ -1,0 +1,37 @@
+{
+  "number": 284,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream Skia main (tip)",
+  "body": "Automated upstream merge of google/skia main (tip).\n\n## Merge upstream \u0060main\u0060 (chrome/m152) into \u0060skiasharp\u0060\n\nBleeding-edge tip sync of the mono/skia fork against \u0060google/skia\u0060 \u0060main\u0060 (HEAD).\nHead branch: \u0060skia-sync/main\u0060. Base: \u0060skiasharp\u0060.\n\n### Upstream range merged\n\n- Base branch tip (mono/skia \u0060skiasharp\u0060): submodule pointer from \u0060origin/main\u0060 = \u0060cd6e9269149b4d242445b2ac36ae7f68e851d083\u0060\n- Merge base with \u0060upstream/main\u0060: \u006079e2e1538e94bb1d6b5bbbc56279036aa7574b10\u0060\n- Upstream tip merged: \u0060583a75ea28674c7edc9cb91fc2847b83c8d9f3f1\u0060\n- 147 upstream commits merged\n- Merge commit: \u006050140bf90b385231f5b4c66050c54e3f936472dc\u0060 (two-parent, \u0060--no-commit\u0060 \u002B manual resolution)\n- Upstream milestone advanced: **m151 \u2192 m152** (\u0060SkMilestone.h\u0060 now defines \u0060SK_MILESTONE 152\u0060)\n\n### Conflicts resolved\n\n| File | Strategy | Notes |\n|------|----------|-------|\n| \u0060DEPS\u0060 | Combine | Kept our fork\u0027s comment-out pattern for deps we don\u0027t build (dawn stack, angle2, spirv-headers/tools, vello, swiftshader, vulkan-tools/utility-libraries, unicodetools, vulkan-deps meta). Took upstream\u0027s SHA bumps for the entries we DO build: \u0060brotli\u0060, \u0060vulkanmemoryallocator\u0060, \u0060vulkan-headers\u0060. \u0060spirv-cross\u0060 SHA identical between fork and upstream. |\n| \u0060BUILD.gn\u0060, \u0060gn/skia/BUILD.gn\u0060 | Auto-merged | Clean 3-way merge; no manual intervention. Verified our \u0060skiasharp_build\u0060 target and platform flags survived. |\n| \u0060infra/bots/jobs.json\u0060, \u0060infra/bots/tasks.json\u0060 | Auto-merged | Upstream CI metadata; not used by SkiaSharp. |\n\nOther files listed by \u0060git status\u0060 (bazel, bench, dm, experimental, gm, gn/*.gni, \u0060include/core/SkMilestone.h\u0060, upstream \u0060src/\u0060 and \u0060include/\u0060) were content-auto-merged with no conflicts and no fork patches needed re-application on them.\n\n### Verify-upstream-or-reapply audit\n\nThe 1033 fork patches from \u0060git merge-base skiasharp upstream/main..skiasharp\u0060 were snapshotted to \u0060fork-patches-before.txt\u0060. Only **one** file entered a real conflict (\u0060DEPS\u0060), and the fork patches on \u0060DEPS\u0060 are the \u0022comment out deps we don\u0027t build\u0022 pattern above \u2014 they were re-applied on top of upstream\u0027s SHA bumps. No fork patches were dropped.\n\n### C API files\n\nAll \u0060src/c/*.cpp\u0060 and \u0060include/c/*.h\u0060 are intact. Zero conflict markers. \u0060git diff --check\u0060 clean.\n\n### New / deleted upstream source files\n\n\u0060git diff \u003Cmb\u003E..upstream/main --diff-filter=AD -- src/ include/\u0060 reported **0 files** \u2014 no new upstream source files that would need to be added to \u0060BUILD.gn\u0060.\n\n### No C API shim fixes needed\n\nThe native build (Phase 7, Linux x64) compiled cleanly on the first attempt after the version bump. No upstream C\u002B\u002B API changes required updates to \u0060externals/skia/src/c/\u0060 or \u0060externals/skia/include/c/\u0060. \u0060SK_C_INCREMENT\u0060 remains \u00600\u0060.\n\n### Items needing human attention\n\n- **Milestone advanced 151 \u2192 152**, so this sync is effectively a milestone bump even though the workflow was launched as a \u0060main\u0060-tip sync targeting m151. Reviewers should confirm this is expected timing. The companion mono/SkiaSharp PR bumps all version files accordingly.\n- Only Linux x64 was built here. Windows/macOS/iOS/Android/WASM must be validated by CI.\n- No new upstream \u0060gn\u0060 args were required.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-14T00:49:43",
+  "updatedAt": "2026-07-20T23:42:46",
+  "closedAt": "2026-07-20T23:42:45",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/main",
+  "additions": 10073,
+  "deletions": 5178,
+  "changedFiles": 262,
+  "commits": 225,
+  "reviews": []
+}

@@ -1,0 +1,29 @@
+{
+  "number": 173,
+  "type": "pr",
+  "state": "closed",
+  "title": "Update skia to milestone 120",
+  "body": "## Update Skia to Milestone 120\n\nMerges upstream \u0060chrome/m120\u0060 into the SkiaSharp fork.\n\n### Breaking changes resolved\n- \u0060GrDirectContext::MakeGL()\u0060 removed \u2192 updated to \u0060GrDirectContexts::MakeGL()\u0060 from new \u0060GrGLDirectContext.h\u0060\n- \u0060GrDirectContext::MakeVulkan()\u0060 deprecated \u2192 proactively updated to \u0060GrDirectContexts::MakeVulkan()\u0060 from new \u0060GrVkDirectContext.h\u0060\n- Removed orphaned \u0060SkTypeface::UniqueID()\u0060 implementation (upstream removed declaration)\n- Kept fork\u0027s custom \u0060SkTypeface::RefDefault()\u0060 and \u0060SkFontMgr::MakeDefault()\u0060\n\n### DEPS\n- Preserved fork\u0027s custom dependency pins (libwebp, brotli, expat, libpng, zlib, freetype, harfbuzz, vulkanmemoryallocator)\n- Updated non-customized deps to m120 (libjpeg-turbo, spirv-cross, vulkan-headers)\n\n### Merge conflicts resolved\n- \u0060DEPS\u0060: kept fork structure \u002B custom pins\n- \u0060src/core/SkTypeface.cpp\u0060: kept \u0060RefDefault()\u0060, added upstream \u0060MakeEmpty()\u0060\n- \u0060src/gpu/ganesh/ops/DrawMeshOp.cpp\u0060: accepted upstream overflow fix\n- \u0060RELEASE_NOTES.md\u0060, \u0060infra/bots/jobs.json\u0060: accepted upstream\n\n### Companion PR\n- mono/SkiaSharp#3576 \u2014 merge this PR first, then update submodule pointer in SkiaSharp PR",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-03-25T00:02:06",
+  "updatedAt": "2026-03-27T19:09:26",
+  "closedAt": "2026-03-27T19:09:21",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/update-skia-m120",
+  "additions": 33072,
+  "deletions": 20771,
+  "changedFiles": 1304,
+  "commits": 466,
+  "reviews": []
+}

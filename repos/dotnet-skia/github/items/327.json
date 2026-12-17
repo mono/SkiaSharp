@@ -1,0 +1,42 @@
+{
+  "number": 327,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "Automated upstream merge of \u0060chrome/m152\u0060.\n\n# mono/skia: sync \u0060skiasharp\u0060 \u2192 chrome/m152\n\nMerges upstream \u0060chrome/m152\u0060 (tip \u00602a9b593bab4b2fd019fa494c8d401ff1fab0b883\u0060) into the fork\u0027s \u0060skiasharp\u0060 base branch. Head: \u0060skia-sync/m152\u0060. Merge commit: \u00605602a505b4\u0060.\n\n## Conflicts resolved\n\n| File | Resolution | Classification |\n|---|---|---|\n| \u0060DEPS\u0060 | Custom per-block merge (see below) | mixed |\n| \u0060RELEASE_NOTES.md\u0060 | Take upstream (adds m152 section) | upstreamed |\n| \u0060include/gpu/ganesh/GrDriverBugWorkaroundsAutogen.h\u0060 | Take upstream | **upstreamed** \u2014 fork patch \u0060b2bdbe6570\u0060 (\u0060ENSURE_PREVIOUS_FRAMEBUFFER_NOT_DELETED\u0060) has landed upstream in m152; upstream file also adds new \u0060FLUSH_QUERIES_BEFORE_DELETING_OR_UNBINDING_FBO\u0060 workaround. Verified by inspecting \u0060upstream/chrome/m152:\u0060 version of file. |\n| \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060 | Take upstream for the one conflict hunk | **upstreamed** \u2014 same fork patch \u0060b2bdbe6570\u0060; upstream now has the equivalent code plus its own new \u0060flush_queries_before_deleting_or_unbinding_fbo\u0060 code. Fork\u0027s remaining \u0060ensure_previous_framebuffer_not_deleted\u0060 code preserved via merge (not upstreamed but not conflicting). |\n\nSnapshot of the 1064 fork patches pre-merge saved to \u0060fork-patches-before.txt\u0060; only the two files above touch fork-owned code and both were classified individually as **upstreamed**.\n\n## DEPS resolution\n\nThe fork intentionally pins many third-party deps to security-audited SHAs (via prior PRs #188 #189 #194 #237 #241 #245 #257) because \u0060third_party/*/BUILD.gn\u0060 files depend on their exact file layout. Blanket upstream-take was tried first and broke the build (expat file layout, then VMA API mismatches). Final resolution:\n\n**Kept fork SHAs** (build-fragile):\n- \u0060brotli\u0060 \u0060028fb5a2...\u0060\n- \u0060expat\u0060 \u0060c7ffbf38...\u0060\n- \u0060freetype\u0060 \u00600a0221a1...\u0060\n- \u0060harfbuzz\u0060 \u006056feae40...\u0060\n- \u0060libjpeg-turbo\u0060 (fork URL \u002B SHA)\n- \u0060libpng\u0060 \u00603061454d...\u0060\n- \u0060libwebp\u0060 \u00604fa21912...\u0060\n- \u0060spirv-cross\u0060, \u0060piex\u0060, others\n\n**Advanced to upstream m152 SHAs** (required by Skia source):\n- \u0060vulkanmemoryallocator\u0060 \u2192 \u0060eb744ea7...\u0060 \u2014 new Skia code uses \u0060minAlignment\u0060 field\n- \u0060vulkan-headers\u0060 \u2192 \u0060d314eae7...\u0060 \u2014 new Skia code calls \u0060vkGetPhysicalDeviceProperties2KHR\u0060\n\n**Structural** (took upstream):\n- \u0060task_drivers_revision\u0060, \u0060checkout_agents_internal: False\u0060, and other commented/inactive deps updated to upstream SHAs for freshness.\n\n## Items needing human attention\n\n- **Cross-platform DEPS review** \u2014 Windows/macOS/iOS/Android/WASM native builds were **not** verified in this workflow (Linux x64 only). The VMA/vulkan-headers bump could interact with Windows/Android Vulkan builds; please double-check.\n- **Fork patch upstreaming**: patch \u0060b2bdbe6570\u0060 (July 2026 framebuffer workaround) is now upstream \u2014 consider removing the corresponding fork commit from the patch stack on the next rebase to reduce drift.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-02T12:55:49",
+  "updatedAt": "2026-08-02T18:49:34",
+  "closedAt": "2026-08-02T18:49:31",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20633,
+  "deletions": 9979,
+  "changedFiles": 430,
+  "commits": 328,
+  "reviews": []
+}

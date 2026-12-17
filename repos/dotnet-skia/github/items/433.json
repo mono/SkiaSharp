@@ -1,0 +1,38 @@
+{
+  "number": 433,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m157",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m157\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5623\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060google/skia\u0060 \u0060chrome/m157\u0060 through \u006020de146b6e9f81fe42801e2f4db2cbbd8e498329\u0060 into the exact fork base \u0060ce0fc683a40c6ba84d55072f31aa48d55c8f2131\u0060 as genuine two-parent merge \u0060957d6198ec53ea7c740501d0d557a066f1557e99\u0060.\n\nThe range contains ten Ganesh, Graphite, Vulkan, and GPU-text correctness/validation fixes. It changes no public headers, C API files, build lists, or DEPS entries. All 198 existing fork-delta files remain unchanged relative to the new upstream base. The existing TextBlob bounds compatibility patch remains intact. All 41 fork-vs-target dependency differences preserve the exact fork URL, SHA, and enabled/commented state; no dependency identity or semantic version changed.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060native-build-exit-code.txt\u0060: \u00600\u0060).\n- Binding regeneration: passed; no generated binding changes and no new native functions.\n- Managed binding build: passed (\u0060managed-build-exit-code.txt\u0060: \u00600\u0060).\n- Full unfiltered solution: passed (\u0060test-exit-code.txt\u0060: \u00600\u0060).\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,520 passed, 33 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n- Every Linux backend required by \u0060GpuPolicy\u0060 initialized and executed; no required backend was skipped.\n- Fork-patch audit and dependency/version metadata gates passed.\n\n## Human review\n\nReview the Slug deserialization/replay hardening and Ganesh/Graphite conservative-bounds changes for rendering compatibility. Windows, macOS, iOS, Android, WebAssembly, and other non-Linux native builds were not executed locally and remain CI review items. The independent review and its resolved TextBlob/dependency follow-up are included in the handoff artifacts.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-05T17:04:21Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-05T17:04:29",
+  "updatedAt": "2026-11-05T23:50:01",
+  "closedAt": "2026-11-05T23:49:59",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "release/4.157.x",
+  "headBranch": "skia-sync/m157",
+  "additions": 1360,
+  "deletions": 239,
+  "changedFiles": 19,
+  "commits": 4,
+  "reviews": []
+}

@@ -1,0 +1,28 @@
+{
+  "number": 249,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "Automated upstream merge of \u0060chrome/m150\u0060.\n\n# mono/skia: Upstream merge chrome/m150 into skiasharp\n\n## Overview\n\nMerges upstream \u0060chrome/m150\u0060 (commit \u006086bafa2700\u0060) into the \u0060skiasharp\u0060 fork branch.\nThis brings in Skia milestones 148, 149, and 150.\n\n## Upstream merge commit\n\n\u006076b88362da\u0060 \u2014 \u0022Merge upstream chrome/m150 into skiasharp\u0022\n\n## Conflict resolutions\n\n| File | Resolution |\n|------|-----------|\n| \u0060DEPS\u0060 | Kept our pinned deps (expat 2.8.1, freetype, harfbuzz 14.2.0, libjpeg-turbo 3.1.4.1, libpng 1.6.58, libwebp, zlib 1.3.2.1, vulkanmemoryallocator, vulkan-headers); accepted upstream structure changes for brotli/skcms/dawn |\n| \u0060include/core/SkFont.h\u0060 | **Combined**: kept fork-specific \u0060breakText()\u0060 overloads AND added upstream \u0060makeStrikeRef()\u0060 method from m150 |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream (adds m148/m149/m150 release notes) |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream (updated \u0060onExit()\u0060 comment) |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream (adds \u0060atexit([]() { GetInstance()-\u003EonExit(); })\u0060 in \u0060SetInstance()\u0060) |\n| \u0060src/core/SkPixmap.cpp\u0060 | Took upstream (upstream adopted our RGBA/BGRA fix) |\n| \u0060src/core/SkRuntimeEffect.cpp\u0060 | Took upstream |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream (Graphite \u2014 not used by SkiaSharp) |\n| \u0060third_party/harfbuzz/BUILD.gn\u0060 | Kept ours (matches our pinned HarfBuzz 14.2.0) |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream (\u00606010f358\u2026\u0060) |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream |\n| \u0060tests/RegionTest.cpp\u0060, \u0060tests/SkRuntimeEffectTest.cpp\u0060 | Took upstream |\n\n## C API shim fixes (commit \u0060fabf585923\u0060)\n\n\u0060kR16_float_SkColorType\u0060 was inserted in the middle of the \u0060SkColorType\u0060 C\u002B\u002B enum in m148\n(between \u0060kA16_float\u0060 and \u0060kRG16_float\u0060). This shifts all subsequent integer values by 1.\n\nChanges:\n- **\u0060include/c/sk_types.h\u0060**: Added \u0060R16_FLOAT_SK_COLORTYPE\u0060 between \u0060A16_FLOAT_SK_COLORTYPE\u0060 and \u0060R16G16_FLOAT_SK_COLORTYPE\u0060\n- **\u0060src/c/sk_enums.cpp\u0060**: Added \u0060static_assert((int)SkColorType::kR16_float_SkColorType == (int)R16_FLOAT_SK_COLORTYPE, ...)\u0060\n\n## Items needing human attention\n\n- **\u0060SkFont.breakText()\u0060 is fork-specific**: This method exists only in our fork and must be preserved in every upstream merge. The conflict in \u0060include/core/SkFont.h\u0060 was carefully resolved to keep our \u0060breakText()\u0060 overloads alongside the new upstream \u0060makeStrikeRef()\u0060 method.\n\n- **HarfBuzz pin**: Our \u0060third_party/harfbuzz/BUILD.gn\u0060 lists source files matching our pinned HarfBuzz 14.2.0. Upstream has a newer version with different source files. This MUST be kept as ours until HarfBuzz is separately bumped.\n\n- **DEPS strategy**: We keep explicit pinned SHAs for security-critical dependencies (expat, libpng, zlib, harfbuzz, libjpeg-turbo, libwebp). These should only be updated in dedicated security/dependency-bump PRs, not in milestone syncs.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-05T18:45:37",
+  "updatedAt": "2026-06-11T11:05:31",
+  "closedAt": "2026-06-11T11:05:27",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m150",
+  "additions": 457676,
+  "deletions": 32071,
+  "changedFiles": 3337,
+  "commits": 934,
+  "reviews": []
+}

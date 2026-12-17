@@ -1,0 +1,38 @@
+{
+  "number": 358,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5047\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged upstream \u0060chrome/m152\u0060 at \u00604ca59aa7629672a1edc686a06819f56333af45a6\u0060 into mono/skia \u0060release/4.152.x\u0060 as the genuine two-parent merge \u006099bb2457f0147756de79349a8b48c751377a8852\u0060.\n\nThe upstream change fixes Ganesh and Graphite glyph-atlas generation bookkeeping after partial glyph updates. The merge had no conflicts, preserved all 216 fork-delta files unchanged, and made no C API, build-list, public-header, or DEPS changes. No dependency revisions or Component Governance registrations changed.\n\n## Testing\n\n- Linux x64 native source build: passed.\n- C API and generated-binding reconciliation: passed with no new native functions or generated API changes.\n- Canonical unfiltered managed suite: passed. Core: 6,127 passed, 33 skipped; singleton initialization: 1 passed, 0 skipped; Vulkan: 23 passed, 2 skipped; Direct3D: 2 passed, 3 skipped.\n- Linux-required GPU backends \u0060ganesh-gl\u0060, \u0060ganesh-vulkan\u0060, and \u0060graphite-vulkan\u0060 initialized and executed. Platform-policy skips existed, but no required backend was skipped.\n\n## Human review\n\nReview the shared Ganesh/Graphite glyph-atlas behavior and the evidence that generation is recorded only after a complete glyph-vector update. Native and managed validation ran on Linux x64; Windows, macOS, Android, Apple mobile, and browser targets were not executed locally and remain for CI.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.152.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-08T19:06:30Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-08T19:06:39",
+  "updatedAt": "2026-09-09T00:56:36",
+  "closedAt": "2026-09-09T00:56:31",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-09T00:56:31",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.152.x",
+  "headBranch": "skia-sync/release-4.152.x",
+  "additions": 26,
+  "deletions": 6,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

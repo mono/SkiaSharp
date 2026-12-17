@@ -1,0 +1,28 @@
+{
+  "number": 263,
+  "type": "pr",
+  "state": "open",
+  "title": "Add sk_codec_is_animated C API",
+  "body": "Add C API for \u0060isAnimated()\u0060 to disambiguate \u0060RepetitionCount == 0\u0060.\n\n## C API changes\n\n- Added \u0060sk_codec_animation_status_t\u0060 enum (YES=0, NO=1, UNKNOWN=2)\n- Added \u0060sk_codec_is_animated()\u0060 function\n\n## Implementation notes\n\nUses explicit \u0060static_cast\u003Cint\u003E()\u0060 to convert C\u002B\u002B \u0060enum class\u0060 to C enum. C-style cast does not work correctly for enum class types - it was causing all values to be returned incorrectly, making the API non-functional.\n\nPer Skia\u0027s own tests (\u0060tests/CodecAnimTest.cpp\u0060): animated images with \u0060FrameCount \u003E 1\u0060 return \u0060IsAnimated::kYes\u0060, static images return \u0060IsAnimated::kNo\u0060.\n\nFixes mono/SkiaSharp#3939",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-23T21:52:57",
+  "updatedAt": "2026-06-26T23:05:07",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/issue-3939-codec-isanimated",
+  "additions": 12,
+  "deletions": 0,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

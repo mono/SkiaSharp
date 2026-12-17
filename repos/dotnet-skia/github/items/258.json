@@ -1,0 +1,29 @@
+{
+  "number": 258,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "Automated upstream merge of \u0060chrome/m150\u0060.\n\n# mono/skia Sync Summary \u2014 chrome/m150 bug fixes\n\n## Type\nSame-milestone bug-fix sync (m150 \u2192 m150)\n\n## Upstream Merge Details\n\n| Field | Value |\n|-------|-------|\n| Branch | \u0060chrome/m150\u0060 |\n| Merge base (ours) | \u006094451aa2839ed8ae5185d25d88784c6185381fa0\u0060 |\n| Upstream tip | \u00609f330f1704305686dafa9eeef11de77caa5314b1\u0060 |\n| Merge commit | \u0060caf4799537ffa861286559fa39ff6e99b295f874\u0060 |\n| New upstream commits | 1 |\n\n## Upstream Commits Merged\n\n| SHA | Message | Files Changed | Impact |\n|-----|---------|---------------|--------|\n| \u00609f330f1704\u0060 | \u0060[graphite] Use stable collection for static bindings\u0060 | \u0060src/gpu/graphite/dawn/DawnGraphicsPipeline.cpp\u0060 | \u26AA Graphite/Dawn only |\n\n## Conflict Resolution\nNone \u2014 merge was clean (automatic, no conflicts).\n\n## Breaking Change Analysis\n\n| Change | Risk | Impact on C API |\n|--------|------|-----------------|\n| \u0060DawnGraphicsPipeline\u0060: use \u0060TArray\u0060 instead of \u0060std::vector\u0060 for layout pointer stability | \u26AA Graphite-only | None \u2014 C API does not expose Graphite |\n\n**Summary**: Graphite-only bug fix for a use-after-free in the Dawn GPU backend\u0027s pipeline layout handling. SkiaSharp uses Ganesh, not Graphite, so there is no impact on the C API shim or any user-visible behavior.\n\n## C API Files Verified\nAll C API files intact post-merge:\n- \u0060src/c/*.cpp\u0060 \u2014 all present, no conflicts\n- \u0060include/c/*.h\u0060 \u2014 all present, no conflicts\n\n## Items Needing Human Attention\nNone. This is a low-risk Graphite-only bug fix.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-15T19:27:06",
+  "updatedAt": "2026-06-18T01:33:21",
+  "closedAt": "2026-06-18T01:33:17",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m150",
+  "additions": 14,
+  "deletions": 8,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

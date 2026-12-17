@@ -1,0 +1,38 @@
+{
+  "number": 349,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4925\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nTwo-parent merge of upstream \u0060chrome/m152\u0060 (\u00600873ec164a06966b90ae0d43ef783cfb180084ae\u0060)\ninto the \u0060release/4.152.x\u0060 fork line.\n\n- Merge commit: \u0060876a77cd8cdc15b2277e68357dd22f5652e50c54\u0060 (parents: fork base\n  \u00609f0d864fd60e9907a8bf5ec84a71d603e6c8db5f\u0060 \u002B upstream \u00600873ec16\u0060).\n- Single upstream commit in range \u0060b6d10629..0873ec16\u0060:\n  **[M152] Fix UAF in \u0060SkCachedData::internalUnref\u0060** \u2014 scopes \u0060AutoMutexWritable\u0060 in a\n  nested block so the object mutex is unlocked before \u0060delete this\u0060.\n- No conflicts. Clean merge; all 1070 fork-delta commits preserved.\n- Fork-patch audit: 0 added / 0 changed / 0 removed patches \u2014 \u0060--validate\u0060 PASSED.\n- Dependencies: \u0060DEPS\u0060 diff across the sync range is empty; the merge introduces no\n  dependency change. All existing fork dependency decisions preserved unchanged\n  (see dependency-decisions artifact). No Component Governance metadata change.\n- No C API (\u0060src/c\u0060, \u0060include/c\u0060), header, struct-layout, or GN build-list change.\n- Milestone unchanged: \u0060SK_MILESTONE = 152\u0060 (release-line bug-fix).\n\n## Testing\n\nNative rebuilt from source (\u0060externals-linux --arch=x64\u0060, ~14m45s cold) \u2014 no\n\u0060externals-download\u0060 used. Full unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060\n(net10.0, x64), exit code 0:\n\n- Core \u0060SkiaSharp.Tests.dll\u0060: 6127 passed, 33 skipped\n- Vulkan \u0060SkiaSharp.Vulkan.Tests.dll\u0060: 23 passed, 2 skipped\n- Direct3D \u0060SkiaSharp.Direct3D.Tests.dll\u0060: 2 passed, 3 skipped\n- Singleton init: 1 passed, 0 skipped\n\nNo **required** \u0060GpuPolicy\u0060 backend was skipped; the Vulkan (lavapipe) backend\ninitialized and executed. Direct3D skips are platform-policy (non-Windows host).\n\n## Human review\n\n- Only the Linux/x64 host was built and tested here. Windows, macOS (arm64/x64),\n  Linux arm64, Android, iOS, and WASM native builds/tests were not executed and need\n  CI/cross-platform confirmation.\n- Change is an internal UAF/locking fix with no API surface impact; low regression risk.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.152.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-03T00:10:31Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-03T00:10:38",
+  "updatedAt": "2026-09-03T04:39:13",
+  "closedAt": "2026-09-03T04:39:07",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-03T04:39:07",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.152.x",
+  "headBranch": "skia-sync/release-4.152.x",
+  "additions": 6,
+  "deletions": 1,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

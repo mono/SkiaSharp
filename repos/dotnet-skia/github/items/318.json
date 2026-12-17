@@ -1,0 +1,42 @@
+{
+  "number": 318,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4617\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerge upstream Skia Chrome milestone 152 into the \u0060skiasharp\u0060 fork.\n\n- **Upstream ref:** \u0060chrome/m152\u0060 \u2014 SHA \u00602a9b593bab4b2fd019fa494c8d401ff1fab0b883\u0060 (base m151 was \u0060755b89e0a89dfc1e7a07e0bc259db23ae8196b76\u0060, 327 commits).\n- **Merge:** two-parent merge commit \u006030cdc7003d1e78158b5d87a751e29d7410049f5c\u0060. Fork BUILD.gn patches (Tizen \u0060-march\u0060, \u0060SK_USE_VMA\u0060 public define) and the DEPS commented-out unused-dependency state were preserved. The dropped GrGLGpu emscripten patch was caught by the audit and reapplied.\n- **Dependency roll:** \u0060vulkanmemoryallocator\u0060 \u0060c788c521\u0060 (VMA 3.2.1) \u2192 \u0060eb744ea7\u0060 (VMA 3.4.0), committed separately as \u0060ca7aed13\u0060. Required because m152\u0027s \u0060src/gpu/vk/vulkanmemoryallocator/VulkanAMDMemoryAllocator.cpp\u0060 sets \u0060VmaAllocationCreateInfo::priority\u0060/\u0060::minAlignment\u0060 and copies \u0060vkGetPhysicalDeviceProperties2\u0060, none of which exist in 3.2.1. The new revision matches m152 upstream\u0027s own VMA pin; the old pin is a strict git ancestor of the new one (clean forward roll, not a security-pin override).\n- **C API fix:** \u0060src/c/gr_context.cpp\u0060 (\u0060faa39bc5\u0060). m152 removed Ganesh\u0027s internal VMA allocator auto-creation from \u0060GrVkGpu::Make\u0060 (the \u0060#if defined(SK_USE_VMA)\u0060 fallback that called \u0060VulkanMemoryAllocators::Make\u0060 was deleted upstream), so \u0060GrDirectContexts::MakeVulkan\u0060 now returns \u0060nullptr\u0060 when the caller supplies no \u0060fMemoryAllocator\u0060. \u0060gr_direct_context_make_vulkan(_with_options)\u0060 now builds the default VMA-backed allocator (mirroring the existing Graphite C API path) to preserve the prior contract.\n\nFinal fork tip: \u0060faa39bc54036ad9539e408f5a4d4aff379c08c24\u0060.\n\n## Testing\n\n- Native build \u0060dotnet cake --target=externals-linux --arch=x64\u0060 from source: **succeeded** (libSkiaSharp.so \u002B libHarfBuzzSharp.so).\n- Fork-patch audit (\u0060audit_fork_patches.py --validate\u0060): **GATE PASSED** \u2014 every changed fork patch has a current disposition.\n- Version consistency (\u0060update_versions.py\u0060): **GATE PASSED**.\n- Full managed test gate (see the SkiaSharp summary) exercises this native library, including all \u0060GpuPolicy\u0060-required Linux backends.\n\n## Human review\n\n- Confirm the VMA 3.2.1 \u2192 3.4.0 roll is acceptable as a compatibility roll for the release line.\n- Confirm the Ganesh C API default-allocator restoration is the desired long-term behavior vs. exposing allocator injection through the C API.\n- Non-Linux platforms/backends (Windows/macOS/Android/iOS; Metal/D3D on their native hosts) were not built or executed in this automated Linux/x64 run.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-07-31T21:13:01Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-31T21:13:06",
+  "updatedAt": "2026-07-31T21:41:41",
+  "closedAt": "2026-07-31T21:41:39",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20645,
+  "deletions": 9969,
+  "changedFiles": 431,
+  "commits": 330,
+  "reviews": []
+}

@@ -1,0 +1,35 @@
+{
+  "number": 306,
+  "type": "pr",
+  "state": "closed",
+  "title": "Remove per-edge MSVC environment initialization",
+  "body": "## Summary\n\nRemove the Visual Studio environment wrapper from every Windows GN compile, archive, and link edge.\n\nThe generated Windows toolchain already uses absolute compiler/linker paths and explicit MSVC/Windows SDK include and library directories. Re-running \u0060vcvarsall.bat\u0060 for every Ninja action is therefore unnecessary and added substantial process/setup overhead.\n\n## Standalone build behavior\n\nSkia remains buildable directly with the documented \u0060gn gen\u0060 followed by \u0060ninja\u0060 workflow. This was tested from shells with empty \u0060INCLUDE\u0060, \u0060LIB\u0060, and \u0060VCINSTALLDIR\u0060:\n\n- a forced clang-cl compile and full \u0060libSkiaSharp.dll\u0060 relink succeeded;\n- a fresh standalone GN configuration using MSVC \u0060cl.exe\u0060 compiled the \u0060core\u0060 target successfully;\n- generated commands use absolute \u0060cl.exe\u0060, \u0060clang-cl.exe\u0060, \u0060lib.exe\u0060/\u0060lld-link.exe\u0060 paths and explicit SDK/MSVC search paths.\n\nThe standalone all-target test encountered missing optional \u0060png.h\u0060/\u0060hb.h\u0060 dependency configuration, but compilation reached hundreds of direct MSVC actions; those failures were unrelated to Visual Studio environment initialization.\n\nCallers may still initialize \u0060vcvarsall.bat\u0060 once before Ninja when they need its broader environment for adjacent tools, but the generated Skia compile/archive/link actions do not require a per-edge wrapper.\n\n## Validation\n\nValidated through mono/SkiaSharp draft PR https://github.com/mono/SkiaSharp/pull/4570 on the original \u0060Azure Pipelines / windows-2022\u0060 pool.\n\n| Architecture | Original \u0060libSkiaSharp\u0060 | Without per-edge vcvars | Improvement |\n|---|---:|---:|---:|\n| x86 | 49:52 | 21:33.863 | **56.8% faster** |\n| x64 | 46:33 | 20:17.847 | **56.4% faster** |\n| ARM64 | 45:06 | 20:38.700 | **54.2% faster** |\n\nFor each architecture:\n\n- the clean native build completed all Ninja edges and linked successfully;\n- dependency validation passed;\n- the build log contained zero per-edge \u0060vcvarsall.bat\u0060 initializations.\n\nAzure build: https://dev.azure.com/dnceng-public/public/_build/results?buildId=1532137",
+  "author": {
+    "login": "mmitche",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-07-29T23:10:33",
+  "updatedAt": "2026-07-29T23:29:14",
+  "closedAt": "2026-07-29T23:29:14",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-07-29T23:29:14",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "mmitche/vcvars-once",
+  "additions": 1,
+  "deletions": 11,
+  "changedFiles": 1,
+  "commits": 3,
+  "reviews": [
+    {
+      "author": "mattleibow",
+      "state": "APPROVED",
+      "submittedAt": "2026-07-29T23:25:12"
+    }
+  ]
+}

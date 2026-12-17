@@ -1,0 +1,29 @@
+{
+  "number": 209,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n# mono/skia PR Summary: Merge upstream chrome/m148\n\n## Branch: \u0060skia-sync/m148\u0060\n## Target: \u0060skiasharp\u0060\n\n## Upstream Merge Details\n\n- **Milestone**: m147 \u2192 m148\n- **Commits merged**: 319 upstream commits from \u0060upstream/chrome/m148\u0060\n- **Merge base**: \u0060origin/skiasharp\u0060 (m147)\n- **Upstream tip**: \u0060afe8b760ada5128164f9826866b4381a3463df41\u0060\n\n### Conflicts Resolved\n\n| File | Resolution |\n|------|-----------|\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream (standard) |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream (standard) |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream (standard) |\n| \u0060DEPS\u0060 | Kept our fork\u0027s dependency pins (expat, freetype, harfbuzz, libpng, libwebp etc.) |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream (adds \u0060onExit()\u0060 virtual, accepted \u2014 safe default no-op) |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream (new \u0060atexit\u0060 calls \u0060onExit()\u0060 which is no-op by default) |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream (removed \u0060getColorTypeInfos()\u0060 which is Graphite-only) |\n\n## C API Shim Fixes\n\n| Change | File | Description |\n|--------|------|-------------|\n| Add \u0060R16_FLOAT_SK_COLORTYPE\u0060 | \u0060include/c/sk_types.h\u0060 | New enum value inserted between \u0060A16_FLOAT_SK_COLORTYPE\u0060 and \u0060R16G16_FLOAT_SK_COLORTYPE\u0060 |\n| Add static_assert | \u0060src/c/sk_enums.cpp\u0060 | Verify \u0060kR16_float_SkColorType == R16_FLOAT_SK_COLORTYPE\u0060 mapping |\n\n## Files Changed in Submodule\n\n- \u0060include/c/sk_types.h\u0060 \u2014 added \u0060R16_FLOAT_SK_COLORTYPE\u0060 enum value\n- \u0060src/c/sk_enums.cpp\u0060 \u2014 added static_assert for new color type\n- Many upstream files (319 commits merged)\n\n## Items Needing Human Attention\n\n- \u26A0\uFE0F **Native build required**: CI must run \u0060externals-linux --arch=x64\u0060 (and other platforms) to verify the C API changes compile correctly.\n- \u26A0\uFE0F **DEPS merge**: Kept our fork\u0027s dependency pins. If any upstream dep was security-patched in m148, review \u0060DEPS\u0060 diff manually.\n- \u2705 **SkEventTracer change**: Upstream m148 removes the \u0060leakTracer\u0060 parameter and adds \u0060onExit()\u0060 virtual. Our fork previously removed atexit; upstream now uses atexit to call \u0060onExit()\u0060 (no-op by default). This aligns with our original intent.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-05T19:27:19",
+  "updatedAt": "2026-05-05T19:53:24",
+  "closedAt": "2026-05-05T19:53:22",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432171,
+  "deletions": 21187,
+  "changedFiles": 2941,
+  "commits": 321,
+  "reviews": []
+}

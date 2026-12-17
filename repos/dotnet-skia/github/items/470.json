@@ -1,0 +1,38 @@
+{
+  "number": 470,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m159",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m159\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5841\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m159\u0060 at \u0060b809e72312b060cfa2d865369b434840cf6c7538\u0060 into \u0060mono/skia\u0060 branch \u0060skia-sync/m159\u0060 as genuine two-parent merge \u006064ba38f7523a10cb3200ecf746868a7079462b9a\u0060.\n\nThe 10 upstream bug-fix commits harden Ganesh flush/error propagation and buffer allocation, fix Ganesh mipmap and destination-read behavior, constrain oversized Imagination MSAA allocations, harden FreeType LCD glyph bounds, reset Graphite overwrite depth state, and enforce canvas copy-on-write notifications. The merge was conflict-free. All 196 existing fork-delta files retained identical patch IDs; no fork patch was removed, changed, or added.\n\n\u0060DEPS\u0060 is unchanged over the new upstream range. All 38 pre-existing fork-versus-upstream dependency divergences remain preserved: 30 optional target dependencies stay disabled and 8 enabled dependencies retain their reviewed fork identities. No C API, generated binding, or managed API change was required.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060native-build-exit-code.txt\u0060: \u00600\u0060).\n- Binding regeneration: passed with no generated changes and no new native functions.\n- Managed build: passed (\u0060managed-build-exit-code.txt\u0060: \u00600\u0060).\n- Full unfiltered managed solution: passed (\u0060test-exit-code.txt\u0060: \u00600\u0060).\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Testing helpers: 69 passed, 0 skipped, 0 failed.\n  - Gallery: 53 passed, 0 skipped, 0 failed.\n  - Core: 6,695 passed, 36 skipped, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan host: 23 passed, 2 policy skips, 0 failed.\n\nEvery backend required by Linux \u0060GpuPolicy\u0060 initialized and executed; no required backend was skipped.\n\n## Human review\n\nReview the cross-platform Ganesh failure/scissor changes on Metal and Direct3D builders and the Imagination-specific GL/Vulkan capability path, which cannot be exercised on the Mesa Linux host. The validator\u0027s dependency concern is documented in \u0060skia-validation-review.md\u0060 and resolved in \u0060skia-validation-followup.md\u0060 by tying every preserve decision to the exact prior m159 merge and unchanged new \u0060DEPS\u0060 range.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-23T01:11:28Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-20T01:17:33",
+  "updatedAt": "2026-11-25T16:26:03",
+  "closedAt": "2026-11-24T23:25:37",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-24T23:25:37",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m159",
+  "additions": 4189,
+  "deletions": 889,
+  "changedFiles": 148,
+  "commits": 11,
+  "reviews": []
+}

@@ -1,0 +1,29 @@
+{
+  "number": 232,
+  "type": "pr",
+  "state": "closed",
+  "title": "Fix NanoServer: use empty font manager instead of DirectWrite",
+  "body": "NanoServer has no DirectWrite, GDI, or font support. \u0060sk_fontmgr_create_default\u0060 was returning a DirectWrite-based font manager that crashes on any font operation.\n\n### Changes\n\n1. **\u0060sk_fontmgr_create_default\u0060** \u2014 When \u0060SK_BUILD_FOR_NANOSERVER\u0060 is defined, return \u0060SkFontMgr::RefEmpty()\u0060 (a built-in empty font manager from Skia core) instead of \u0060SkFontMgr_New_DirectWrite()\u0060.\n\n2. **\u0060sk_fontmgr_legacy_create_typeface\u0060** \u2014 Add null guards for \u0060fontmgr\u0060 and \u0060style\u0060 parameters, returning \u0060nullptr\u0060 instead of dereferencing null.\n\n### Context\n\nThe NanoServer native build already defines \u0060SK_BUILD_FOR_NANOSERVER\u0060 via \u0060extra_cflags\u0060. The crash manifested as \u0060AccessViolationException (0xC0000005)\u0060 at \u0060sk_fontmgr_legacy_create_typeface\u0060 during \u0060SKTypeface\u0060 static initialization when running Docker samples on Windows nanoserver containers.\n\nCompanion PR: mono/SkiaSharp#3835",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-08T20:27:32",
+  "updatedAt": "2026-05-08T20:30:23",
+  "closedAt": "2026-05-08T20:30:18",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-05-08T20:30:18",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/fix-fontmgr-null-guard",
+  "additions": 5,
+  "deletions": 0,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

@@ -1,0 +1,42 @@
+{
+  "number": 305,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "Automated upstream merge of \u0060chrome/m152\u0060.\n\n# mono/skia \u2014 Update to Chrome milestone 152\n\nMerged \u0060upstream/chrome/m152\u0060 (tip \u00602c424f6b90\u0060) into fork base \u0060skiasharp\u0060 on branch \u0060skia-sync/m152\u0060.\n\n## Merge\n\n- Merge commit into \u0060skia-sync/m152\u0060; fork tip after fork-patch fixes: \u0060046fade248\u0060.\n- Conflicts resolved with the verify-upstream-or-reapply policy (per-file classification).\n\n## Fork-patch fixes\n\n### \u0060DEPS\u0060 \u2014 libwebp pin kept at fork\u0027s 1.6.0\nUpstream m152 pins libwebp \u0060845d5476\u2026\u0060 (older); our fork advanced to libwebp 1.6.0 at\n\u00604fa21912338357f89e4fd51cf2368325b59e9bd9\u0060 (fork commit \u00602798a3fe74\u0060, PR #167) which added a\n\u0060libwebp_avx2\u0060 target expecting new \u0060lossless_avx2.c\u0060, \u0060lossless_enc_avx2.c\u0060, \u0060palette.c\u0060 sources.\nAdopted our fork\u0027s newer pin (upstreamed differently by Google, but our patch is durable and still needed).\n\n### \u0060third_party/expat/BUILD.gn\u0060 \u2014 dropped random_*.c sources\nUpstream expat has consolidated \u0060random_expat.c\u0060, \u0060random_getrandom.c\u0060, \u0060random_arc4random.c\u0060, and their\nplatform siblings into \u0060xmlparse.c\u0060. Removed the \u0060if(is_win)/else if(is_mac||is_ios)/else\u0060 block that\nadded those files. Durable fork patch.\n\n### \u0060src/c/gr_context.cpp\u0060 \u2014 auto-create default VMA in Vulkan factory (**new fork patch**)\nUpstream m152 removed the \u0060#if defined(SK_USE_VMA)\u0060 auto-allocator fallback from \u0060GrVkGpu::Make\u0060\n(commit \u00605e183e5aea \u0022Remove legacy_ganesh_vulkan target that had VMA baked in\u0022\u0060). Now \u0060GrVkGpu::Make\u0060\nreturns \u0060nullptr\u0060 unless the caller supplies \u0060backendContext.fMemoryAllocator\u0060. This silently broke\nevery SkiaSharp Vulkan test (\u0060GRContext.CreateVulkan\u0060 returns null).\n\nMirrored the fix already used in \u0060sk_graphite_vulkan.cpp\u0060: in\n\u0060gr_direct_context_make_vulkan\u0060 and \u0060gr_direct_context_make_vulkan_with_options\u0060, if the caller\ndid not supply a memory allocator, build the default via\n\u0060skgpu::VulkanMemoryAllocators::Make(vkbc, skgpu::ThreadSafe::kNo)\u0060. Required includes:\n\u0060include/gpu/vk/VulkanMemoryAllocator.h\u0060, \u0060src/gpu/GpuTypesPriv.h\u0060,\n\u0060src/gpu/vk/vulkanmemoryallocator/VulkanMemoryAllocatorPriv.h\u0060.\n\n## Upstream/binding surface\n\n- No C API additions in m152 needed by us (Phase 8 binding regeneration produced zero diffs).\n- Version bumps: \u0060include/core/SkMilestone.h\u0060 (152) came from the merge.\n\n## Items needing human attention\n\n- **New fork patch on \u0060src/c/gr_context.cpp\u0060.** Cross-platform impact: the same code path is used on\n  every Vulkan platform (Android, Linux, Windows). Only Linux x64 was rebuilt\u002Btested in this\n  automated workflow \u2014 Android/Windows Vulkan builds/tests should be spot-checked before merge.\n- The Ganesh Vulkan API contract effectively changed upstream (callers must now supply a memory\n  allocator). Confirm this matches Google\u0027s intent and consider whether we should upstream a\n  request to restore the auto-VMA fallback rather than carry this patch long-term.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-29T17:00:57",
+  "updatedAt": "2026-07-29T20:05:54",
+  "closedAt": "2026-07-29T20:05:47",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20627,
+  "deletions": 10007,
+  "changedFiles": 430,
+  "commits": 328,
+  "reviews": []
+}

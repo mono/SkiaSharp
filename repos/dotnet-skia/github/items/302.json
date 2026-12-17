@@ -1,0 +1,42 @@
+{
+  "number": 302,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "Automated upstream merge of \u0060chrome/m152\u0060.\n\n## Merge upstream chrome/m152 into skiasharp\n\nMerges Google Skia \u0060chrome/m152\u0060 (upstream tip \u00602c424f6b9068cc28d3c7c92f47b2f4c0d8641917\u0060) into mono/skia \u0060skiasharp\u0060.\n\n### Conflicts resolved\n\n| File | Resolution |\n|------|------------|\n| \u0060DEPS\u0060 | Combined: kept SkiaSharp pins; added new upstream \u0060checkout_agents_internal: False\u0060 var. |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream (adds Milestone 152 notes). |\n| \u0060include/gpu/ganesh/GrDriverBugWorkaroundsAutogen.h\u0060 | Took upstream. Contains our \u0060ENSURE_PREVIOUS_FRAMEBUFFER_NOT_DELETED\u0060 workaround **upstreamed** plus new upstream \u0060FLUSH_QUERIES_BEFORE_DELETING_OR_UNBINDING_FBO\u0060. |\n| \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060 | Took upstream (adds \u0060flush_queries_before_deleting_or_unbinding_fbo\u0060 handling in \u0060deleteFramebuffer\u0060). Our fork patch b2bdbe6570 (Imagination FBO) did not conflict at this hunk. |\n\nFork-patch audit: snapshot of pre-merge fork patches saved to CI artifacts (\u0060fork-patches-before.txt\u0060, 1063 patches). Every conflicted file\u0027s fork patches were classified above; none dropped.\n\n### Post-merge changes\n\n- **Roll \u0060third_party/externals/vulkanmemoryallocator\u0060 from \u0060c788c521\u0060 \u2192 \u0060eb744ea7\u0060** (matches upstream m152 pin). Required because upstream\u0027s \u0060VulkanAMDMemoryAllocator.cpp\u0060 now references \u0060vkGetPhysicalDeviceProperties2KHR\u0060 in \u0060VmaVulkanFunctions\u0060 and \u0060minAlignment\u0060 in \u0060VmaAllocationCreateInfo\u0060, which don\u0027t exist in the older VMA.\n\n### Verification\n\n- Native library builds cleanly on Linux x64 with clang / libc\u002B\u002B.\n- All C API files intact; no C API signature changes; \u0060SK_C_INCREMENT\u0060 reset to 0.\n- Zero conflict markers left in source tree.\n\n### Items needing human attention\n\n- Cross-platform native builds (macOS, Windows, iOS, Android, WASM) not verified in this workflow (Linux x64 only). The VMA roll is the only DEPS change and should be portable.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-29T00:08:34",
+  "updatedAt": "2026-07-29T01:21:54",
+  "closedAt": "2026-07-29T01:21:51",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20580,
+  "deletions": 9958,
+  "changedFiles": 428,
+  "commits": 328,
+  "reviews": []
+}

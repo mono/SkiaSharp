@@ -1,0 +1,29 @@
+{
+  "number": 275,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m151",
+  "body": "Automated upstream merge of \u0060chrome/m151\u0060.\n\n# mono/skia \u2014 Merge upstream \u0060chrome/m151\u0060 (bug-fix sync)\n\n## Summary\n\nMerges the current tip of \u0060upstream/chrome/m151\u0060 into our\n\u0060skiasharp\u0060 branch. Same-milestone bug-fix sync (\u0060m151 \u2192 m151\u0060):\nno C\u002B\u002B / C API / DEPS / binding changes.\n\n- **Base branch:** \u0060skiasharp\u0060\n- **Head branch:** \u0060skia-sync/m151\u0060\n- **Upstream ref merged:** \u0060chrome/m151\u0060 @ \u00601536d3975057297af8087d22419f6c95dc96305d\u0060\n- **Previous merge:** \u00605209f4a49b55104de2c521fc6f605aee530e4cd8\u0060 (\u0060[skia-sync] Merge upstream chrome/m151 (#274)\u0060)\n- **New merge commit:** \u006067d4e950785b19ffa49ff1a8fd5f440ec628340d\u0060 (two-parent, preserves \u0060git blame\u0060 attribution)\n\n## Upstream commits picked up (2)\n\n| SHA | Subject | Category |\n|-----|---------|----------|\n| \u00601536d3975\u0060 | Merge 3 release notes into RELEASE_NOTES.md | Docs |\n| \u0060ac3c0d3fc\u0060 | Filter unsupported CQ try jobs on chrome/m151 | Upstream CI infra |\n\n**Combined diffstat**\n\n\u0060\u0060\u0060\n RELEASE_NOTES.md              | 11 \u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\n infra/bots/jobs.json          | 17 \u002B\u002B\u002B--------------\n infra/bots/tasks.json         | 11 -----------\n relnotes/ext_format_query.md  |  1 -\n relnotes/rust_png_gainmap.md  |  1 -\n relnotes/strided_getwidths.md |  4 ----\n 6 files changed, 14 insertions(\u002B), 31 deletions(-)\n\u0060\u0060\u0060\n\n## Merge conflicts\n\n**None.** \u0060git merge --no-commit upstream/chrome/m151\u0060 completed cleanly\n(\u0060Automatic merge went well; stopped before committing as requested\u0060).\n\u0060git diff --check\u0060 reports zero conflict markers.\n\nNo conflict resolution was needed, so the mandatory\n\u0022verify-upstream-or-reapply\u0022 audit table is empty by construction \u2014\nevery fork patch remains on the branch untouched. Snapshot of the 1025\nfork patches taken before the merge (\u0060fork-patches-before.txt\u0060); none\nof them touch any of the 6 files modified upstream in this sync.\n\n## C API shim fixes\n\n**None required.** No files under \u0060include/c/\u0060 or \u0060src/c/\u0060 were touched\nby upstream in this range, so no shim adaptation was needed. Verified\nall 79 C API headers/implementations remain intact after the merge:\n\n\u0060\u0060\u0060\n$ ls src/c/*.cpp include/c/*.h | wc -l\n79\n\u0060\u0060\u0060\n\n\u0060git blame src/c/sk_canvas.cpp\u0060 still resolves to the original 2016 /\n2018 authoring commits, confirming the merge preserved history.\n\n## Items needing human attention\n\nNone \u2014 this is a docs- and infra-only bump from upstream. No new gn\nargs, no new source files added to \u0060BUILD.gn\u0060, no DEPS changes,\n\u0060SK_C_INCREMENT\u0060 remains at 0.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-07-01T08:49:58",
+  "updatedAt": "2026-07-01T19:43:09",
+  "closedAt": "2026-07-01T19:43:09",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m151",
+  "additions": 14,
+  "deletions": 31,
+  "changedFiles": 6,
+  "commits": 3,
+  "reviews": []
+}

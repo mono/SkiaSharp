@@ -1,0 +1,42 @@
+{
+  "number": 332,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4637\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nTwo-parent merge of upstream \u0060chrome/m152\u0060 into the SkiaSharp fork of Skia.\n\n- **Upstream ref:** \u0060chrome/m152\u0060 @ \u00602a9b593bab4b2fd019fa494c8d401ff1fab0b883\u0060 (base upstream m151 \u0060755b89e0a89dfc1e7a07e0bc259db23ae8196b76\u0060; fork base \u0060a0dd072787a63edb9c7c6e358c2ec5ea83f1b300\u0060).\n- **Merged head:** \u0060c0e9af5eb12f2b98957ba0328a3767feb50f422f\u0060 on \u0060skia-sync/m152-mattleibow-dev-vulkan-sync-validation\u0060.\n\n### Shim / C API\n- **\u0060src/c/gr_context.cpp\u0060 \u2014 restore internal VMA allocator fallback (new fork patch).** Upstream m152 CL \u00605e183e5aea\u0060 (\u0022Remove legacy_ganesh_vulkan target that had VMA baked in\u0022) deleted \u0060GrVkGpu::Make\u0060\u0027s internal fallback that auto-created a VMA-backed \u0060VulkanMemoryAllocator\u0060 when the caller supplied none. As a result \u0060GrDirectContexts::MakeVulkan\u0060 now returns null for every SkiaSharp \u0060GRContext.CreateVulkan\u0060 caller that never provides an allocator. The shim now builds the default VMA allocator in \u0060gr_direct_context_make_vulkan\u0060 and \u0060gr_direct_context_make_vulkan_with_options\u0060 before calling \u0060MakeVulkan\u0060, mirroring the existing \u0060sk_graphite_vulkan.cpp\u0060 precedent. Internal-only; no C API surface change (bindings regenerate to no changes).\n- Remaining shim (\u0060src/c\u0060, \u0060include/c\u0060) otherwise ZERO delta vs base \u2014 additive/behavioral upstream header changes only, no adaptation required.\n\n### Fork-patch dispositions (audit GATE PASSED)\n- \u0060src/gpu/ganesh/d3d/GrD3DBackendSurface.cpp\u0060 \u2014 **upstreamed** (m152 carries the fork\u0027s GPU_TEST_UTILS guard placement).\n- \u0060DEPS\u0060 \u2014 **adapted**. Merge base is upstream m151; where upstream m151==m152 (no roll) but the fork pins forward, the fork-forward pin wins: expat \u0060c7ffbf38\u0060, brotli \u0060028fb5a2\u0060, freetype \u00600a0221a1\u0060, libpng \u00603061454d\u0060, libwebp \u00604fa21912\u0060, harfbuzz \u006056feae4035bd\u0060, libjpeg-turbo (github fork URL \u0060@9217719d3a\u0060), zlib \u006089921383\u0060. Where upstream genuinely rolled forward of the fork, take target: vulkan-headers \u0060d314eae7\u0060, VMA \u0060eb744ea7\u0060, plus meta vulkan-deps/spirv rolls.\n- \u0060go.mod\u0060 / \u0060go.sum\u0060 \u2014 **renamed** to \u0060.disabled.go.*\u0060 (Go build stays disabled); \u0060.disabled.go.mod\u0060 / \u0060.disabled.go.sum\u0060 \u2014 **adapted** to track upstream m152 content.\n- \u0060src/gpu/graphite/dawn/DawnCaps.cpp\u0060 \u2014 **preserved** (emdawnwebgpu limits patch reapplied cleanly).\n\n## Testing\n\nNative library rebuilt from source (\u0060dotnet cake --target=externals-linux --arch=x64\u0060) \u2014 \u0060libSkiaSharp.so.152.0.0\u0060 produced cleanly. Full unfiltered solution (\u0060tests/SkiaSharp.Tests.Console.slnx\u0060, net10.0/x64) under Xvfb \u002B Mesa softpipe/lavapipe:\n\n| Host | Passed | Skipped | Failed |\n|---|---|---|---|\n| SkiaSharp.Tests (Core) | 6084 | 33 | 0 |\n| SkiaSharp.Tests.SingletonInit | 1 | 0 | 0 |\n| SkiaSharp.Direct3D.Tests | 2 | 3 | 0 |\n| SkiaSharp.Vulkan.Tests | 23 | 2 | 0 |\n\nAll hosts green. No **GpuPolicy-required** backend was skipped (Vulkan/lavapipe executed and passed; Direct3D correctly skips on Linux per existing platform policy). Skips are pre-existing declared capability-gap skips, not GPU-required skips.\n\n## Human review\n\n- Only the \u0060linux/x64\u0060 native build and test matrix ran locally. macOS (Metal), Windows (D3D/ANGLE), Android, iOS, and WASM were **not** executed here and need CI coverage.\n- The VMA-fallback shim restore is Ganesh-Vulkan-specific; confirm it interacts correctly with real GPU/driver Vulkan on non-lavapipe hardware during CI.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-03T16:42:15Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-03T16:42:22",
+  "updatedAt": "2026-08-03T18:10:53",
+  "closedAt": "2026-08-03T18:10:43",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152-mattleibow-dev-vulkan-sync-validation",
+  "additions": 20644,
+  "deletions": 9970,
+  "changedFiles": 431,
+  "commits": 332,
+  "reviews": []
+}

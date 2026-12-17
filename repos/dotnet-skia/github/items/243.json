@@ -1,0 +1,29 @@
+{
+  "number": 243,
+  "type": "pr",
+  "state": "closed",
+  "title": "Disable dependency manifest files to suppress CG security alerts",
+  "body": "Rename \u0060package.json\u0060, \u0060package-lock.json\u0060, \u0060Cargo.lock\u0060, and \u0060Cargo.toml\u0060 files to \u0060.disabled.*\u0060 so Component Governance does not scan them for CVEs.\n\n## Files renamed\n\n- \u0060bazel/external/cxx/Cargo.lock\u0060\n- \u0060bazel/external/icu4x/Cargo.{lock,toml}\u0060\n- \u0060experimental/tskit/package{,-lock}.json\u0060\n- \u0060modules/canvaskit/package{,-lock}.json\u0060\n- \u0060modules/canvaskit/npm_build/package{,-lock}.json\u0060\n- \u0060tools/skottie-wasm-perf/package{,-lock}.json\u0060\n\n## Why\n\nThese directories contain upstream Skia tooling (canvaskit WASM build scripts, tskit, skottie perf tooling, and Bazel dependencies cxx/icu4x) that SkiaSharp never builds or ships. The lockfiles reference packages with known HIGH CVEs that are not relevant to SkiaSharp.\n\n## Precedent\n\nFollows the existing pattern from \u0060tools/run-wasm-gm-tests/.disabled.package.json\u0060.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-24T17:08:23",
+  "updatedAt": "2026-05-25T07:42:20",
+  "closedAt": "2026-05-25T07:42:16",
+  "commentCount": 0,
+  "reactionCount": 3,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-05-25T07:42:16",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/disable-unused-npm-lockfiles",
+  "additions": 0,
+  "deletions": 0,
+  "changedFiles": 11,
+  "commits": 1,
+  "reviews": []
+}

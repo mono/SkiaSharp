@@ -1,0 +1,28 @@
+{
+  "number": 308,
+  "type": "pr",
+  "state": "open",
+  "title": "Graphite shader-error handler \u002B fix iOS-simulator dst read (mono/SkiaSharp#4555)",
+  "body": "## Description\n\nThree related changes that together fix mono/SkiaSharp#4555 (Graphite/Metal \u0060GradientBlend\u0060 cell returning null \u0060Recorder::Snap()\u0060 on the iOS simulator) and give SkiaSharp callers a way to see the shader/PSO compile diagnostics behind similar failures in the future.\n\n**Commits:**\n\n1. **Add \u0060sk_graphite_context_options.fShaderErrorHandler\u0060 callback** \u2014 expose Graphite\u0027s \u0060skgpu::ShaderErrorHandler\u0060 on the C API so callers can capture SkSL\u2192driver shader compile failures. Skia\u0027s default handler is \u0060SkDebugf\u0060 \u002B assert, which is invisible on iOS/tvOS. Bridged through a heap-allocated \u0060FfiShaderErrorHandler\u0060 referenced by \u0060ContextOptions.fShaderErrorHandler\u0060 (Skia stores it as a raw non-owning pointer, so the wrapper is deliberately leaked \u2014 one per Context creation with a handler set).\n\n2. **Report Graphite Metal PSO-creation failures through the ShaderErrorHandler** \u2014 a Graphite Metal shader can pass the MSL front-end compile yet still be rejected at \u0060newRenderPipelineStateWithDescriptor\u0060 time. Previously that failure only surfaced via \u0060SKIA_LOG_E\u0060; now the \u0060NSError\u0060 text goes through \u0060ShaderErrorHandler::compileError\u0060 alongside the MSL compile path. This is exactly the #4555 failure mode: MSL compiled, PSO creation failed with \u0060CompilerError Code=2 \u0022reading from a rendertarget is not supported\u0022\u0060, \u0060Recorder::snap()\u0060 returned bare null.\n\n3. **Disable Graphite framebuffer fetch on the Metal simulator** \u2014 \u0060MtlCaps\u0060 enabled framebuffer fetch (\u0060sk_LastFragColor [[color(0)]]\u0060) for every Apple-family GPU, and \u0060Caps::getDstReadStrategy()\u0060 then always picked \u0060kFramebufferFetch\u0060 for dst reads. The iOS/tvOS simulator advertises an Apple GPU family but its Metal implementation cannot read from a render target in a fragment shader. Root cause of #4555: \u0060GradientBlend\u0060\u0027s Multiply-blended circle needs a dst read \u2192 picked framebuffer fetch \u2192 PSO rejected \u2192 null Snap. Ganesh Metal never uses framebuffer fetch (dst-copies instead) and real Apple devices/macOS support it, which is why every other cell of the matrix rendered fine. Fix: keep FB fetch off under \u0060TARGET_OS_SIMULATOR\u0060 so dst reads fall back to \u0060DstReadStrategy::kTextureCopy\u0060, which the simulator handles correctly.\n\nDiagnosed on the iOS simulator using commit 1\u0027s callback \u002B commit 2\u0027s PSO forwarding \u2014 the chain of null-paths led directly to the FB-fetch PSO rejection.\n\n**SkiaSharp issue**\n\nRelated to https://github.com/mono/SkiaSharp/issues/4555\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4586\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [x] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n**C API**\n\n\u0060\u0060\u0060c\n// new \u2014 shader/PSO compile error diagnostic callback\ntypedef void (*sk_graphite_shader_error_handler_proc)(\n    void*       userData,\n    const char* shader,\n    const char* errors,\n    bool        shaderWasCached);\n\n// sk_graphite_context_options_t gains\nvoid* fShaderErrorHandler;         // nullable; cast from proc typedef, stored as void*\nvoid* fShaderErrorHandlerUserData;\n\u0060\u0060\u0060\n\n**Behavior**\n\n- Graphite Metal PSO-creation failures are now visible to installed shader-error handlers (previously invisible outside \u0060SkDebugf\u0060).\n- iOS/tvOS simulator: Graphite dst reads fall back to \u0060kTextureCopy\u0060 instead of \u0060kFramebufferFetch\u0060. Slightly more work per dst read, but correct \u2014 was previously silently broken for any non-coefficient blend needing a dst read (Multiply, Screen, Overlay, etc.).\n- Real Apple devices and macOS unchanged.\n\n## Testing\n\nVerified in the companion SkiaSharp PR \u2014 full \u0060SkiaSharp.Tests.Devices\u0060 run on iPhone 16 / iOS 26.1 simulator (arm64): 1219 total, 0 failed, 1138 succeeded, 81 skipped, GradientBlend cell rendering and matching its golden.\n\nLocally on Linux/Lavapipe (Vulkan; validates commit 1 wiring only \u2014 the Metal-specific commits 2/3 need Apple hardware): shader-error-handler smoke test passes, no double-free / no \u0060EntryPointNotFoundException\u0060 on teardown.\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-07-30T00:53:37",
+  "updatedAt": "2026-11-17T21:18:17",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/issue-4555-graphite-shader-error-handler",
+  "additions": 124,
+  "deletions": 6,
+  "changedFiles": 5,
+  "commits": 4,
+  "reviews": []
+}

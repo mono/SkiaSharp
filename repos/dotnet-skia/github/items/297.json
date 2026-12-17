@@ -1,0 +1,55 @@
+{
+  "number": 297,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add SkMesh C API (sk_mesh_*, sk_canvas_draw_mesh)",
+  "body": "## Description\n\nAdds the C shim backing the SkiaSharp \u0060SKMesh\u0060 binding \u2014 Skia\u0027s \u0060SkMesh\u0060, custom vertex meshes driven by SkSL vertex/fragment programs. Exposes \u0060sk_meshspecification_*\u0060, \u0060sk_mesh_*\u0060 (builder \u002B vertex/index buffers) and \u0060sk_canvas_draw_mesh\u0060, plus the supporting \u0060sk_types\u0060 entries and \u0060SkiaKeeper\u0060/\u0060gn\u0060 wiring.\n\n\u0060SkMesh\u0060 construction is a multi-argument affair (spec, mode, buffers with counts/offsets, uniforms, children, bounds) and \u0060SkMesh::Make\u0060 validates the whole lot at once. Rather than expose one giant C entry point, the shim models an opaque \u0060sk_mesh_t\u0060 builder: the caller fills it in with \u0060sk_mesh_set_*\u0060, then \u0060sk_mesh_validate\u0060 performs the real \u0060SkMesh::Make\u0060 / \u0060MakeIndexed\u0060 and reports the error string. This mirrors the managed \u0060SKMeshBuilder\u0060 pattern already used for \u0060SKRuntimeEffect\u0060.\n\nThis unblocks \u0060SKCanvas.DrawMesh\u0060 and the \u0060SKMesh\u0060 / \u0060SKMeshSpecification\u0060 / \u0060SKMeshBuilder\u0060 / \u0060SKMeshVertexBuffer\u0060 / \u0060SKMeshIndexBuffer\u0060 managed types, completing mono/SkiaSharp#3777.\n\n**SkiaSharp issue**\n\nRelated to https://github.com/mono/SkiaSharp/issues/3777\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4553\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n**C API**\n\n\u0060\u0060\u0060c\n// added \u2014 mesh specification (ref-counted)\nsk_meshspecification_t* sk_meshspecification_make(const sk_meshspecification_attribute_t* attributes, size_t attributeCount,\n                                                  size_t vertexStride,\n                                                  const sk_meshspecification_varying_t* varyings, size_t varyingCount,\n                                                  const sk_string_t* vs, const sk_string_t* fs,\n                                                  sk_colorspace_t* cs, sk_alphatype_t at, sk_string_t* error);\nvoid   sk_meshspecification_ref(sk_meshspecification_t* spec);\nvoid   sk_meshspecification_unref(sk_meshspecification_t* spec);\nsize_t sk_meshspecification_get_stride(const sk_meshspecification_t* spec);\nsize_t sk_meshspecification_get_uniform_byte_size(const sk_meshspecification_t* spec);\nsize_t sk_meshspecification_get_uniforms_size(const sk_meshspecification_t* spec);\nvoid   sk_meshspecification_get_uniform_name(const sk_meshspecification_t* spec, int index, sk_string_t* name);\nvoid   sk_meshspecification_get_uniform_from_index(const sk_meshspecification_t* spec, int index, sk_runtimeeffect_uniform_t* cuniform);\nsize_t sk_meshspecification_get_children_size(const sk_meshspecification_t* spec);\nvoid   sk_meshspecification_get_child_name(const sk_meshspecification_t* spec, int index, sk_string_t* name);\nvoid   sk_meshspecification_get_child_from_index(const sk_meshspecification_t* spec, int index, sk_runtimeeffect_child_t* cchild);\n\n// added \u2014 vertex / index buffers\nsk_mesh_vertex_buffer_t* sk_mesh_vertex_buffer_make(const void* data, size_t size);\nsk_mesh_vertex_buffer_t* sk_mesh_vertex_buffer_copy(const sk_mesh_vertex_buffer_t* buffer);\nsize_t                   sk_mesh_vertex_buffer_get_size(const sk_mesh_vertex_buffer_t* buffer);\nsk_mesh_index_buffer_t*  sk_mesh_index_buffer_make(const void* data, size_t size);\nsk_mesh_index_buffer_t*  sk_mesh_index_buffer_copy(const sk_mesh_index_buffer_t* buffer);\nsize_t                   sk_mesh_index_buffer_get_size(const sk_mesh_index_buffer_t* buffer);\n\n// added \u2014 mesh builder; sk_mesh_validate runs SkMesh::Make / MakeIndexed\nsk_mesh_t* sk_mesh_new(void);\nvoid       sk_mesh_delete(sk_mesh_t* mesh);\nvoid       sk_mesh_set_spec(sk_mesh_t* mesh, sk_meshspecification_t* spec);\nvoid       sk_mesh_set_mode(sk_mesh_t* mesh, sk_mesh_mode_t mode);\nvoid       sk_mesh_set_vertex_buffer(sk_mesh_t* mesh, sk_mesh_vertex_buffer_t* vb, size_t vertexCount, size_t vertexOffset);\nvoid       sk_mesh_set_index_buffer(sk_mesh_t* mesh, sk_mesh_index_buffer_t* ib, size_t indexCount, size_t indexOffset);\nvoid       sk_mesh_set_uniforms(sk_mesh_t* mesh, sk_data_t* uniforms);\nvoid       sk_mesh_set_children(sk_mesh_t* mesh, sk_flattenable_t** children, size_t childCount);\nvoid       sk_mesh_set_bounds(sk_mesh_t* mesh, const sk_rect_t* bounds);\nbool       sk_mesh_validate(sk_mesh_t* mesh, sk_string_t* error);\nbool       sk_mesh_get_is_valid(const sk_mesh_t* mesh);\n\n// added \u2014 canvas\nvoid sk_canvas_draw_mesh(sk_canvas_t* ccanvas, const sk_mesh_t* mesh, sk_blender_t* blender, const sk_paint_t* paint);\n\n// added \u2014 sk_types.h\nsk_mesh_mode_t\nsk_meshspecification_attribute_type_t / sk_meshspecification_attribute_t\nsk_meshspecification_varying_type_t   / sk_meshspecification_varying_t\n\u0060\u0060\u0060\n\n**Behavior**\n\nPurely additive \u2014 no existing export changes signature or behavior. Note that \u0060SkBitmapDevice::drawMesh\u0060 is a no-op upstream, so \u0060sk_canvas_draw_mesh\u0060 draws nothing on a raster surface; mesh rendering requires a GPU-backed surface. That is upstream Skia behavior, not a limitation of this shim.\n\n## Testing\n\nRebased from chrome/m151 onto the current \u0060skiasharp\u0060 branch at chrome/m154. The Skia APIs this shim calls \u2014 \u0060SkMeshSpecification::Make\u0060, \u0060SkMesh::Make\u0060 / \u0060MakeIndexed\u0060, \u0060SkMeshes::Make*Buffer\u0060 / \u0060Copy*Buffer\u0060, \u0060SkCanvas::drawMesh\u0060 \u2014 are unchanged there, and \u0060core.sk_mesh.obj\u0060 compiles clean against m154.\n\nBuilt from source on Windows x64; all 29 exports confirmed present in the resulting \u0060libSkiaSharp.dll\u0060 (\u0060sk_mesh_*\u0060, \u0060sk_meshspecification_*\u0060, \u0060sk_canvas_draw_mesh\u0060).\n\nFunctional verification lives in the companion SkiaSharp PR mono/SkiaSharp#4553, which adds 28 \u0060SKMeshTest\u0060 cases. On a machine with a working GL driver (Intel UHD Graphics 620), **all 28 pass**, including the two that verify actual rasterization to a GPU-backed surface. The 87 generated-binding marshalling checks (3 \u0060ApiTests\u0060 theories x these 29 exports) also pass.\n\nNot exercised: Vulkan/Metal/Dawn mesh paths, and the WebAssembly build.\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-07-27T17:52:02",
+  "updatedAt": "2026-11-17T21:03:35",
+  "closedAt": "2026-11-17T21:03:34",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/issue-3777-skmesh-capi",
+  "additions": 454,
+  "deletions": 0,
+  "changedFiles": 9,
+  "commits": 3,
+  "reviews": [
+    {
+      "author": "mattleibow",
+      "state": "CHANGES_REQUESTED",
+      "submittedAt": "2026-11-15T22:28:49"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T22:54:58"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T22:54:58"
+    },
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T22:54:58"
+    },
+    {
+      "author": "mattleibow",
+      "state": "DISMISSED",
+      "submittedAt": "2026-11-15T22:55:00"
+    }
+  ]
+}

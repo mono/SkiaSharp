@@ -1,0 +1,28 @@
+{
+  "number": 472,
+  "type": "pr",
+  "state": "open",
+  "title": "Draw SkMesh with the CPU backend",
+  "body": "SkBitmapDevice::drawMesh is a TODO no-op, so meshes draw nothing on raster surfaces (bitmaps, raster SKSurfaces, image caches, PDF/printing paths, headless tests). This adds SkMeshRaster, built only from the CPU device\u0027s own pieces:\n\n- The vertex program runs once per vertex, wrapped as a runtime shader that reads the attributes from an F32 image and writes the position and varyings into an F32 surface.\n- The triangles are drawn with drawVertices. Each corner\u0027s texture coordinates encode the triangle index and corner, so the fragment wrapper fetches the three corners\u0027 varyings, interpolates them at F32 precision, runs the mesh fragment program, then the paint shader (or color) at the returned local coordinates and the blender, as Ganesh does.\n- The paint alpha applies after the blend with the mesh color, and the mesh color is converted from the specification\u0027s color space to the destination\u0027s (SkColorFilterPriv::MakeColorSpaceXform), matching Ganesh.\n- Covered: triangles and strips, indexed and non-indexed, uniforms in either stage, child shaders / color filters / blenders, the drawMesh blender argument, unpremul and float4 colors, more than 65 536 triangles. Wrappers are compiled once per specification through the runtime effect cache. Meshes whose buffers live on a GPU are still not drawn on raster.\n\nCorrectness: checked against Ganesh GL, 22 meshes (every varying type, ubyte4_unorm attributes, strips, indexed \u002B uniforms, child shader / color filter / blender, paint shader and blenders with paint alpha, transform \u002B clip, unpremul float4 \u002B Dst, Display P3 and linear color spaces both ways, 72 200 triangles, varying values in the thousands). All within 1/255, except 5 edge pixels of a rotated, clipped triangle where the two rasterizers\u0027 non-AA edge rules differ, as for any drawVertices.\n\nSpeed, 512x512 N32 raster, 50 draws (quad grid, position \u002B color, one float4 varying), compared with a managed DrawVertices \u002B runtime-shader fallback that bakes varyings into an F16 image:\n\n| mesh | this patch | managed fallback |\n|---|---|---|\n| 2 triangles | 10.3 ms | 60.7 ms |\n| 2 048 triangles | 13.8 ms | 91.4 ms |\n| 20 000 triangles | 25.7 ms | 163.5 ms |\n| 2 048 triangles, 128x128 | 2.2 ms | 21.3 ms |\n\nThe attribute image, vertex-pass surface and SkVertices are still rebuilt on every draw; caching them per vertex buffer and uniforms is a possible follow-up, depending on how this should be shaped.\n\nThe patch is Skia-only (no SkiaSharp code), so it could also go upstream to Skia for the drawMesh TODO.\n\nSkiaSharp side, ready if useful: https://github.com/taublast/SkiaSharp/tree/skmesh-raster (submodule bump; the raster no-op test now checks the mesh is drawn, two more raster pixel tests; docs and 4.159 release notes say GPU and raster). 98 SKMesh/SKCanvas/SKSurface tests pass on a Windows x64 libSkiaSharp built from these commits.\n",
+  "author": {
+    "login": "taublast",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-20T16:01:41",
+  "updatedAt": "2026-11-20T16:01:41",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skmesh-raster",
+  "additions": 536,
+  "deletions": 2,
+  "changedFiles": 5,
+  "commits": 3,
+  "reviews": []
+}

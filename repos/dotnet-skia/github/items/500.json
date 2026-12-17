@@ -1,0 +1,28 @@
+{
+  "number": 500,
+  "type": "pr",
+  "state": "open",
+  "title": "[skia-sync] Merge upstream chrome/m160",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m160\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/dotnet/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires Pending companion PR creation in this workflow run.\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060google/skia\u0060 \u0060chrome/m160\u0060 at \u006076fcf8104f8e39bf7944f168436a7b195afbeea3\u0060 into mono/skia from \u00607ee3cab48b7b1a8324625988fcefea4eb23a8b92\u0060, producing two-parent merge commit \u00607b2c7c8d18c8628c412ff955c7b89d6796f2dc04\u0060.\n\nThe 13 upstream bug fixes cover Ganesh resource/clip IDs and uploader lifetime, Vulkan device-loss handling, Graphite scratch/task/resource lifetime, image-filter bounds precision, blur-mask overflow handling, and SkSL raster-pipeline lifetime. The merge had no conflicts. The fork audit reports 195 unchanged fork patches, including the retained \u0060SkFont::breakText\u0060, \u0060SkRefCnt::getRefCount\u0060, and bounds-taking \u0060SkTextBlobBuilder::allocRunRSXform\u0060 APIs required by the C shim. The fork \u0060DEPS\u0060 file is preserved byte-for-byte; there are no dependency identity changes.\n\n## Testing\n\n- Linux x64 native source build: passed; linked \u0060libSkiaSharp.so.160.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61500.0\u0060.\n- Fork-patch audit: passed with 0 removed, 0 changed, and 0 added fork deltas.\n- Binding regeneration: passed with no generated binding changes and no new native functions.\n- Managed build: passed.\n- Final unfiltered solution: passed. Host totals are recorded in the parent summary.\n\n## Human review\n\nReview the upstream implementation changes for platform-specific behavior not executable on this Linux host: Ganesh Metal and Direct3D, Graphite Metal and Dawn, and Vulkan device-loss injection. No required Linux backend was skipped; platform-policy skips remain in the test totals.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-12-16T01:08:07Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-16T01:08:17",
+  "updatedAt": "2026-12-17T01:16:27",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m160",
+  "additions": 3479,
+  "deletions": 368,
+  "changedFiles": 74,
+  "commits": 18,
+  "reviews": []
+}

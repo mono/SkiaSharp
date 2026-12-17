@@ -1,0 +1,29 @@
+{
+  "number": 295,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add C API for async rescale-and-read-pixels (SkImage/SkSurface/Ganesh)",
+  "body": "## Description\n\nExposes an async rescale-and-read-pixels C API so SkiaSharp can offer a backend-neutral \u0060RequestReadPixels\u0060 on \u0060SKImage\u0060 and \u0060SKSurface\u0060.\n\nThe underlying C\u002B\u002B types \u2014 \u0060SkImage::AsyncReadResult\u0060, \u0060SkImage::RescaleGamma\u0060, \u0060SkImage::RescaleMode\u0060, \u0060SkImage::ReadPixelsCallback\u0060 \u2014 are **core** and shared by the raster, Ganesh and Graphite backends (\u0060SkSurface\u0060 merely *aliases* the \u0060SkImage\u0060 ones). The C API therefore uses neutral names rather than a backend prefix. The async-read entry lives on \u0060SkImage\u0060/\u0060SkSurface\u0060 (raster runs synchronously; Ganesh runs asynchronously and is drained via \u0060GrDirectContext::checkAsyncWorkCompletion\u0060), matching Skia\u0027s own design where the deprecated-for-Graphite path is replaced by \u0060skgpu::graphite::Context\u0060.\n\nThis lets the in-flight Graphite PR (mono/SkiaSharp#3968) drop its Graphite-prefixed \u0060sk_graphite_async_read_result_*\u0060 \u002B rescale enums and consume these neutral ones instead.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4545 \u2014 bumps the submodule, regenerates the P/Invoke bindings, and adds the managed wrapper \u002B tests.\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nNew (additive-only) C API:\n\n- Types (\u0060sk_types.h\u0060): \u0060sk_image_async_read_result_t\u0060 (opaque), \u0060sk_image_rescale_gamma_t\u0060, \u0060sk_image_rescale_mode_t\u0060, \u0060sk_image_async_read_pixels_proc\u0060.\n- \u0060sk_image.h\u0060/\u0060.cpp\u0060: \u0060sk_image_async_read_result_get_count\u0060 / \u0060_get_data\u0060 / \u0060_get_row_bytes\u0060, and \u0060sk_image_async_rescale_and_read_pixels\u0060.\n- \u0060sk_surface.h\u0060/\u0060.cpp\u0060: \u0060sk_surface_async_rescale_and_read_pixels\u0060.\n- \u0060gr_context.h\u0060/\u0060.cpp\u0060: \u0060gr_direct_context_check_async_work_completion\u0060 (drives Ganesh async work so the callback fires).\n- \u0060sk_types_priv.h\u0060: \u0060DEF_MAP_WITH_NS\u0060 mapping for the nested \u0060SkImage::AsyncReadResult\u0060.\n\nThe \u0060(proc \u002B context)\u0060 pair is bundled into a heap bridge freed by a non-capturing lambda trampoline once the callback fires \u2014 mirroring the existing \u0060sk_font_get_paths\u0060 idiom. No existing exports changed.\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-07-25T00:34:05",
+  "updatedAt": "2026-07-27T14:33:58",
+  "closedAt": "2026-07-27T14:33:27",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-07-27T14:33:27",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/generic-async-read-pixels",
+  "additions": 105,
+  "deletions": 0,
+  "changedFiles": 8,
+  "commits": 2,
+  "reviews": []
+}

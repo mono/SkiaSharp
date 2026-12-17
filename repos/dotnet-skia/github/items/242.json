@@ -1,0 +1,38 @@
+{
+  "number": 242,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m147",
+  "body": "Automated upstream merge of \u0060chrome/m147\u0060.\n\n# mono/skia PR Summary \u2014 [skia-sync] Merge upstream chrome/m147 bug fixes\n\n## Overview\n\nSame-milestone sync (m147 \u2192 m147): merges 3 upstream bug-fix commits from \u0060chrome/m147\u0060 into our \u0060skia-sync/m147\u0060 branch.\n\n## Upstream Commits Merged\n\n| Commit | Description |\n|--------|-------------|\n| \u0060dcbd374c13\u0060 | [m147] Avoid removing too many stack entries in SkRP during discard_stack |\n| \u00604eda6e72ad\u0060 | [m147] Make local optimized copy of program when creating SkRP version |\n| \u00606e0fbe154c\u0060 | [m147] Reject SkRegions with multiple empty slices in a row |\n\n## Files Changed by Upstream\n\n- \u0060src/sksl/codegen/SkSLRasterPipelineBuilder.cpp\u0060 \u2014 SkRP optimizer bug fix\n- \u0060include/effects/SkRuntimeEffect.h\u0060, \u0060src/core/SkRuntimeEffect.cpp\u0060 \u2014 Threading fix (const correctness on private members)\n- \u0060include/core/SkRegion.h\u0060, \u0060src/core/SkRegion.cpp\u0060, \u0060src/core/SkRegionPriv.h\u0060 \u2014 SkRegion validation fix\n\n## Conflict Resolution\n\nNo conflicts \u2014 automatic merge was clean.\n\n## Breaking Change Analysis\n\n**Risk: \uD83D\uDFE2 LOW** \u2014 All changes are internal bug fixes.\n\n| Header | Change | C API Impact |\n|--------|--------|--------------|\n| \u0060SkRuntimeEffect.h\u0060 | Private members made \u0060const\u0060 | None \u2014 private internals |\n| \u0060SkRegion.h\u0060 | Documentation update only | None |\n| \u0060SkRuntimeEffect.cpp\u0060 | Threading safety fix | None |\n| \u0060SkRegion.cpp\u0060 | Validation added for malformed regions | None |\n\n## C API Changes\n\nNone required. All upstream changes are internal/private.\n\n## Items Needing Human Attention\n\nNone.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-05-22T08:35:56",
+  "updatedAt": "2026-07-11T17:47:12",
+  "closedAt": "2026-05-25T23:30:28",
+  "commentCount": 0,
+  "reactionCount": 4,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-05-25T23:30:28",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m147",
+  "additions": 245,
+  "deletions": 42,
+  "changedFiles": 8,
+  "commits": 4,
+  "reviews": []
+}

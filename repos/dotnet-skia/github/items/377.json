@@ -1,0 +1,29 @@
+{
+  "number": 377,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/4.151.x] Disable DNG SDK and PIEX source downloads",
+  "body": "**Description of Change**\n\nBackport mono/skia#373 for M151. Comment out only the \u0060dng_sdk\u0060 and \u0060piex\u0060 entries in this release\u0027s \u0060DEPS\u0060, following the existing disabled-dependency convention. \u0060tools/git-sync-deps\u0060 no longer fetches either tree. All remaining dependency versions, Skia milestone 151, C API, and native ABI remain unchanged. Companion parent changes disable RAW decoding across all native variants.\n\n**SkiaSharp Issue**\n\nNone. Maintainer-approved backport of mono/SkiaSharp#5162.\n\n**API Changes**\n\nNone.\n\n**Behavioral Changes**\n\nDependency synchronization stops downloading DNG SDK and PIEX. Existing local checkouts are not removed automatically; a build that intentionally enables RAW codecs would need these dependencies. The required SkiaSharp backport disables RAW/DNG decoding and PIEX preview extraction for all platforms.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5186. Merge this native PR first, then repin the parent\u0027s gitlink and matching \u0060cgmanifest.json\u0060 SHA to the actual merged \u0060release/4.151.x\u0060 native commit before merging the parent; squash merge changes the SHA.\n\n**PR Checklist**\n\n- [x] Based on current \u0060release/4.151.x\u0060 (rather than \u0060skiasharp\u0060) at time of PR\n- [x] Changes adhere to coding standard\n- [x] Updated documentation in companion SkiaSharp PR\n\n**Testing**\n\nM151 source build: \u0060dotnet cake --target=externals-macos --arch=arm64\u0060 passed. Dependency sync omitted both removed libraries; generated GN args set both \u0060skia_use_dng_sdk=false\u0060 and \u0060skia_use_piex=false\u0060; all 1,386 transitive Ninja commands exclude SkRawCodec/DNG/PIEX. Gallery shared net10.0 build passed. Parent\u0027s unfiltered net10.0 console solution is **not green locally**: latest run had 5,890 passed, 12 existing skipped, 1 failed in SkiaSharp.Tests (Ganesh GL DiagonalLines golden); other projects passed. An untouched release-base source build and unfiltered run reproduce the identical golden mismatch (1,832/65,536 outliers vs 1,310 allowed; expected and actual image hashes identical). The first backport run also had a managed-stream test failure that passed on rerun; baseline run had a different managed-stream failure. No golden, tolerance, or skip changes are included. CI and review remain outstanding.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-09-28T21:47:26",
+  "updatedAt": "2026-09-29T13:51:58",
+  "closedAt": "2026-09-29T13:51:32",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-29T13:51:32",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.151.x",
+  "headBranch": "dev/remove-dng-piex-4.151",
+  "additions": 2,
+  "deletions": 2,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

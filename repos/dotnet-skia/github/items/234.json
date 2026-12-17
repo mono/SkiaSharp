@@ -1,0 +1,29 @@
+{
+  "number": 234,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n# mono/skia PR: Merge upstream chrome/m148\n\n## Overview\n\nMerges Google Skia upstream \u0060chrome/m148\u0060 into SkiaSharp\u0027s fork (\u0060skia-sync/m148\u0060).\n\n## Upstream Merge Details\n\n- **Base**: \u0060d89d82d57d\u0060 (HEAD of \u0060origin/skiasharp\u0060 / m147 fork tip)\n- **Merged**: \u0060a2888b27a9\u0060 (tip of \u0060upstream/chrome/m148\u0060)\n- **Merge commit**: \u0060309fd13f58\u0060\n\n## Conflicts Resolved\n\n| File | Resolution |\n|------|-----------|\n| \u0060DEPS\u0060 | Kept our version (our pinned dependencies for expat, freetype, harfbuzz, libpng, libwebp, vulkan-headers; commented-out entries remain commented) |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream (no fork-specific content) |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream (new \u0060onExit()\u0060 virtual \u002B comment update) |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream (updated to \u006092c79500bad23ddf2983ae436470eba0134301cb\u0060) |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream (removed \u0060getColorTypeInfos\u0060 impl no longer in header) |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream |\n\n## C API Fix (Post-Merge Commit)\n\n**New enum value**: \u0060kR16_float_SkColorType\u0060 was added to Skia m148 between \u0060kA16_float_SkColorType\u0060 and \u0060kR16G16_float_SkColorType\u0060, shifting all subsequent enum values by 1.\n\nChanges to C API shim:\n- \u0060include/c/sk_types.h\u0060: Added \u0060R16_FLOAT_SK_COLORTYPE\u0060 in correct position\n- \u0060src/c/sk_enums.cpp\u0060: Added \u0060static_assert\u0060 for \u0060kR16_float_SkColorType == R16_FLOAT_SK_COLORTYPE\u0060\n\n## Breaking Changes in m148 (Analysis)\n\n| Change | Risk | Impact on C API |\n|--------|------|-----------------|\n| \u0060kR16_float_SkColorType\u0060 added (shifts subsequent enum values) | \uD83D\uDD34 HIGH | Fixed: added \u0060R16_FLOAT_SK_COLORTYPE\u0060 to \u0060sk_types.h\u0060 and \u0060sk_enums.cpp\u0060 |\n| \u0060SkEventTracer::SetInstance\u0060 - \u0060leakTracer\u0060 param removed | \uD83D\uDFE1 MEDIUM | None: not in C API |\n| \u0060SkEventTracer::onExit()\u0060 virtual added | \uD83D\uDFE2 LOW | None: not in C API |\n| Mock calls removed from \u0060GrBackendSurface.h\u0060 \u2192 new \u0060GrMockBackendSurface.h\u0060 | \uD83D\uDFE1 MEDIUM | None: mock headers not used in C API shim |\n| \u0060SkImages::WrapTexture\u0060 no longer requires \u0060SkColorType\u0060 | \uD83D\uDFE2 LOW | None: not used in C API |\n| \u0060SkBitmap::fMips\u0060 removed (internal refactor) | \u26AA NONE | None: internal |\n| \u0060SkPathBuilder::addRaw\u0060 signature changed (added \u0060Reserve\u0060 parameter) | \uD83D\uDFE1 MEDIUM | None: not in C API |\n| Vulkan headers updated | \u26AA LOW | Minor: updated in DEPS |\n\n## Build Result\n\n\u2705 Native library (\u0060libSkiaSharp.so\u0060) built successfully on Linux x64.\n\n## Items Needing Human Attention\n\n- **DEPS dependency versions**: Our pinned versions for expat, freetype, harfbuzz, libpng, libwebp are intentionally held. Review upstream m148 DEPS for any new security fixes that should be pulled in separately.\n- **skcms**: Updated from \u006024b120dbf97f\u0060 to \u006092c79500bad2\u0060 (upstream). No issues expected.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-09T13:10:59",
+  "updatedAt": "2026-05-20T21:11:30",
+  "closedAt": "2026-05-20T21:11:29",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432345,
+  "deletions": 21241,
+  "changedFiles": 2947,
+  "commits": 325,
+  "reviews": []
+}

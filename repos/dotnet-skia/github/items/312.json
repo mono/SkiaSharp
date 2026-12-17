@@ -1,0 +1,38 @@
+{
+  "number": 312,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "Automated upstream merge of \u0060chrome/m150\u0060.\n\n# [skia-sync] Merge upstream chrome/m150 into release/4.150.x\n\n## Upstream merge\n\nMerged \u0060upstream/chrome/m150\u0060 into \u0060skia-sync/release-4.150.x\u0060 (base: mono/skia \u0060release/4.150.x\u0060).\n\n**New upstream commits merged: 1**\n\n| SHA | Author | Subject |\n|-----|--------|---------|\n| \u00604452d2cbf4\u0060 | Eric Boren | Roll infra dep to \u0060055b758759c89b0cfafc8264ae2100a9aa6582d3\u0060 (b/535581863) |\n\n## Scope of change\n\nThis single upstream commit is an **infra-only** roll. It touches:\n\n- \u0060DEPS\u0060 \u2014 \u0060infra_revision\u0060 variable only (Skia\u0027s build/CI infra dep; not a runtime/vendored library).\n- \u0060go.mod\u0060, \u0060go.sum\u0060 \u2014 Go tooling for Skia\u0027s CI (present on our fork as \u0060.disabled.go.*\u0060).\n- \u0060infra/bots/deps/deps_gen.go\u0060, \u0060infra/bots/task_drivers/**\u0060 \u2014 CI task drivers (not built by SkiaSharp).\n- \u0060infra/bots/tasks.json\u0060 \u2014 CI task definitions.\n\n**No C/C\u002B\u002B source, no C API, no public headers, no \u0060BUILD.gn\u0060, no third-party dep bumps.** The\nproduced \u0060libSkiaSharp\u0060 binary is unaffected.\n\n## Conflicts resolved\n\nOne conflict, in \u0060DEPS\u0060:\n\n- \u0060infra_revision\u0060: our fork carried \u00605997e0271ce752c20f475f4e76c92917d81b02eb\u0060 (from a prior mono/skia infra roll);\n  upstream advanced to \u0060055b758759c89b0cfafc8264ae2100a9aa6582d3\u0060.\n- **Resolution:** took upstream\u0027s value (\u0060--theirs\u0060). This is the intended tip of \u0060chrome/m150\u0060 and\n  matches the semantic of the merge (fast-forward to upstream\u0027s infra revision). No SkiaSharp-facing\n  behavior depends on this value.\n\nAll other files (\u0060.disabled.go.*\u0060, \u0060infra/bots/**\u0060) merged cleanly.\n\n## C API / bindings\n\nNone. No changes to \u0060include/c/**\u0060 or \u0060src/c/**\u0060.\n\n## Verify-upstream-or-reapply audit\n\n- Files with fork patches that appear in upstream: none \u2014 the only conflict was on a single\n  ever-changing variable (\u0060infra_revision\u0060) that both sides bump independently. Took upstream\u0027s tip\n  value; no fork patch was dropped.\n\n## Items needing human attention\n\n- **None from this merge.** The upstream change is infra-only and does not affect the built product.\n- (Pre-existing, unrelated) Local Linux x64 native rebuild in this workflow failed at the expat\n  compile step with a missing \u0060third_party/externals/expat/expat/lib/random_dev_urandom.c\u0060\n  referenced by \u0060third_party/expat/BUILD.gn\u0060. The vendored expat pin (2.8.1 /\n  \u00606154446fccefbf3ca644894f598969113b0c7bcd\u0060) no longer ships that file. This is a pre-existing\n  mismatch between the expat 2.8.1 bump (mono/skia PR #245) and \u0060third_party/expat/BUILD.gn\u0060, not a\n  regression from this sync \u2014 the same code was on the base branch before this merge. Flagged here\n  for follow-up; it does NOT block this sync because the upstream commit merged here is infra-only\n  and does not alter any produced binary.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-30T18:38:37",
+  "updatedAt": "2026-08-03T20:41:45",
+  "closedAt": "2026-08-03T20:41:12",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.150.x",
+  "headBranch": "skia-sync/release-4.150.x",
+  "additions": 1144,
+  "deletions": 1091,
+  "changedFiles": 13,
+  "commits": 4,
+  "reviews": []
+}

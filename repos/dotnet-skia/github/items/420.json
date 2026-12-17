@@ -1,0 +1,38 @@
+{
+  "number": 420,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5564\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged upstream \u0060chrome/m156\u0060 at \u0060e8e04b1c75f6ad8a14d5971f7d56398e2837fd4c\u0060 into fork base \u00609b49fbb09b83b4b036290d28834856e18994cdf6\u0060 as genuine two-parent merge \u00602fb74200553071f720d5cebdc19ba17ff10a009d\u0060.\n- Added upstream guards in \u0060SkScalerContext::getImage\u0060 for empty/oversized regenerated glyphs and non-overlapping filtered bounds, preventing invalid buffer aliasing and mask copying. The upstream native regression in \u0060tests/SkStrikeTest.cpp\u0060 is included.\n- The merge had no conflicts. The complete fork-delta audit reports all 207 fork-owned files unchanged relative to the new upstream base; no patch was removed, adapted, or newly added.\n- Preserved all 42 fork-versus-target dependency revision/state decisions. The exact upstream range has no \u0060DEPS\u0060 or dependency-consuming source change, and final \u0060DEPS\u0060 is byte-for-byte identical to the fork base.\n- No C API, ABI struct, build configuration, or generated binding changes were required.\n\n## Testing\n\n- \u0060python3 \u0022$SKIA_SYNC_SKILL_DIR/scripts/build_native.py\u0022 --repo-root \u0022$GITHUB_WORKSPACE\u0022 --artifact-dir \u0022$SKIA_SYNC_ARTIFACT_DIR\u0022 --platform linux --arch x64\u0060 \u2014 passed from source.\n- Binding regeneration \u2014 passed with no generated changes and no new native functions.\n- Managed build \u2014 passed.\n- Unfiltered test solution \u2014 passed:\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,472 passed, 33 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 skipped, 0 failed.\n- Linux \u0060GpuPolicy\u0060 required backends initialized and executed; no required backend was skipped.\n\n## Human review\n\n- Review the internal glyph-rasterization guards and the included upstream regression test.\n- Linux x64 was built and tested. Windows, macOS, Android, iOS/tvOS/Mac Catalyst, and WebAssembly native builds were not executed in this run; their CI coverage remains required.\n- No dependency identities changed, but the preserved fork pins and commented dependency set should remain visible during review.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-02T06:51:04Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-02T06:51:11",
+  "updatedAt": "2026-11-02T07:07:26",
+  "closedAt": "2026-11-02T07:07:25",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m156",
+  "additions": 109,
+  "deletions": 0,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

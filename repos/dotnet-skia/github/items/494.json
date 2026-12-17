@@ -1,0 +1,28 @@
+{
+  "number": 494,
+  "type": "pr",
+  "state": "open",
+  "title": "[svg] Give \u003Cellipse\u003E an object bounding box",
+  "body": "A gradient with the default objectBoundingBox units is sized to its\nshape\u0027s box. SkSVGCircle and SkSVGRect report that box through\nonTransformableObjectBoundingBox, but SkSVGEllipse doesn\u0027t, so an\nellipse\u0027s box comes out empty and a radialGradient on it paints solid\nblack. This adds the same override to the ellipse, returning its oval\nrect, so the gradient fills it like it fills a circle.\n\nRepro: \u003Cellipse rx=\u002240\u0022 ry=\u002230\u0022 fill=\u0022url(#g)\u0022/\u003E with a default\nradialGradient draws black; the same gradient on a circle draws\ncorrectly.\n\nTest: Svg_PaintServer_EllipseObjectBoundingBox\n\n",
+  "author": {
+    "login": "taublast",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-12-13T15:18:54",
+  "updatedAt": "2026-12-13T15:18:54",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "svg-ellipse-obb",
+  "additions": 34,
+  "deletions": 0,
+  "changedFiles": 3,
+  "commits": 1,
+  "reviews": []
+}

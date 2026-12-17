@@ -1,0 +1,42 @@
+{
+  "number": 303,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "Automated upstream merge of \u0060chrome/m152\u0060.\n\n## Skia upstream merge \u2014 chrome/m151 \u2192 chrome/m152\n\nMerged **326 upstream commits** from \u0060upstream/chrome/m152\u0060 (tip \u00602c424f6b90\u0060) into mono/skia\n\u0060skiasharp\u0060 on branch \u0060skia-sync/m152\u0060. Fork patch snapshot (1063 lines across all fork commits)\nwas captured before merge and every conflicted file was audited per the\nverify-upstream-or-reapply policy \u2014 no blanket \u0060--theirs\u0060/\u0060--ours\u0060, no silent drops.\n\n### Commits on this branch\n\n| SHA | Description |\n|---|---|\n| \u0060de770845cc\u0060 | Merge remote-tracking branch \u0060upstream/chrome/m152\u0060 into \u0060skia-sync/m152\u0060 |\n| \u0060f2affc1d5f\u0060 | Bump \u0060vulkanmemoryallocator\u0060 to m152-compatible \u0060eb744ea7a2\u0060 |\n\n### Conflict resolution\n\n| File | Resolution | Notes |\n|---|---|---|\n| \u0060DEPS\u0060 | **Combined** | Took upstream\u0027s \u0060task_drivers_revision\u0060 bump and new \u0060checkout_agents_internal: False\u0060. Kept fork\u0027s pinned \u0060third_party/externals/*\u0060 (angle2, brotli, dawn, harfbuzz, libjpeg-turbo, libpng, libwebp, etc.) and fork\u0027s commented-out unused deps. Verified 0 conflict markers remain. |\n| \u0060RELEASE_NOTES.md\u0060 | Upstream (\u0060--theirs\u0060) | Fork carried no meaningful edits. |\n| \u0060include/gpu/ganesh/GrDriverBugWorkaroundsAutogen.h\u0060 | Upstream (\u0060--theirs\u0060) | Autogen. Upstream m152 adds \u0060unbind_attachments_on_bound_render_fbo_delete\u0060 (\u00604ee88511bc\u0060) and an ARM FBO query workaround (\u0060691742a728\u0060). Fork patch \u0060b2bdbe6570\u0060 (\u0022[M151] Imagination FBO deletion workaround\u0022) was **upstreamed** in m152 as \u0060b08789681f\u0060 \u2014 no re-apply needed. |\n| \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060 | Upstream \u002B **re-applied** fork patch | Fork patch \u00603ecf3d298d\u0060 (\u0022emscripten/version.h \u0060__has_include\u0060 guard\u0022) was **NOT** upstreamed. Re-applied on top of upstream at lines 82\u201389 (\u0060#if defined(__EMSCRIPTEN__) \u0026\u0026 __has_include(\u003Cemscripten/version.h\u003E)\u0060). |\n\nFork patches classified as upstreamed: \u0060b2bdbe6570\u0060. Fork patches re-applied: \u00603ecf3d298d\u0060.\nAll other fork patches were on non-conflicting files and remained intact.\n\n### Native dependency bump \u2014 VMA\n\nThe fork historically pins \u0060vulkanmemoryallocator\u0060 (part of the 3.2.1 policy on native deps).\nUpstream m152\u0027s \u0060src/gpu/vk/vulkanmemoryallocator/VulkanAMDMemoryAllocator.cpp\u0060 now references:\n\n- \u0060VmaVulkanFunctions::vkGetPhysicalDeviceProperties2KHR\u0060\n- \u0060VmaAllocationCreateInfo::minAlignment\u0060\n\nBoth fields are unavailable in the fork\u0027s previously-pinned VMA (\u0060c788c52156\u0060, from m151). The\nnative build failed with \u0060no member named \u0027minAlignment\u0027 in \u0027VmaAllocationCreateInfo\u0027\u0060. Bumped\nto upstream m152\u0027s pin \u0060eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7\u0060, after which the Linux x64\nnative build succeeded.\n\nThis is a de-facto native dependency update \u2014 it should get a security/CVE eyeball from a human\nreviewer before merge (flagged in both PRs).\n\n### Items needing human attention\n\n1. **VMA version bump** \u2014 cross-references [native-dependency-update] territory. Please verify\n   the new VMA revision is acceptable (no unexpected CVEs, no license drift).\n2. **Vulkan Ganesh context creation failing on lavapipe host** \u2014 see the SkiaSharp PR summary\n   for full detail. It may be a genuine m152 regression (new required device features on top of\n   the \u0060VulkanPreferredFeatures\u0060 reshuffle and the Skia log \u0060VK_KHR_driver_properties is not\n   enabled, driver workarounds cannot be correctly applied\u0060), or a lavapipe capability gap.\n   Graphite-Vulkan tests still pass.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-29T01:53:11",
+  "updatedAt": "2026-07-29T02:04:27",
+  "closedAt": "2026-07-29T02:04:24",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20582,
+  "deletions": 9961,
+  "changedFiles": 428,
+  "commits": 328,
+  "reviews": []
+}

@@ -1,0 +1,29 @@
+{
+  "number": 277,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m151",
+  "body": "Automated upstream merge of \u0060chrome/m151\u0060.\n\n## Sync mono/skia with upstream chrome/m151 (bug-fix only)\n\n**Mode:** Same-milestone bug-fix sync (\u0060CURRENT == TARGET == m151\u0060, \u0060is_release == false\u0060).\nNo milestone/version bump \u2014 this only re-syncs the mono/skia \u0060skiasharp\u0060 branch with\nupstream \u0060chrome/m151\u0060 to pick up 2 new bug-fix commits since our last merge.\n\n### Merge details\n\n- **Base:** \u0060origin/skiasharp\u0060 \u2014 \u0060e1be35b25f\u0060 [gn] Drop redundant SK_BUILD_FOR_WASM define (#204)\n- **Upstream ref:** \u0060upstream/chrome/m151\u0060 \u2014 tip at \u00601536d3975057297af8087d22419f6c95dc96305d\u0060\n- **Head:** \u0060skia-sync/m151\u0060 \u2014 merge commit \u0060de2e431eb3533193f077ad8a038a0a8239147db8\u0060 (two-parent, proper history)\n- **Previous upstream merge base:** \u006079e2e1538e94bb1d6b5bbbc56279036aa7574b10\u0060\n- **New upstream merge base:** \u00601536d3975057297af8087d22419f6c95dc96305d\u0060\n\n### Upstream commits merged (2)\n\n| SHA | Subject | Files |\n|---|---|---|\n| \u00601536d39750\u0060 | Merge 3 release notes into RELEASE_NOTES.md | \u0060RELEASE_NOTES.md\u0060, \u0060relnotes/{ext_format_query,rust_png_gainmap,strided_getwidths}.md\u0060 (deleted) |\n| \u0060ac3c0d3fcd\u0060 | Filter unsupported CQ try jobs on chrome/m151 | \u0060infra/bots/{jobs,tasks}.json\u0060 |\n\nBoth commits are non-code (release notes \u002B infra CI config). No C\u002B\u002B source, headers,\nC API, DEPS, or third-party dependency changes.\n\n### Conflicts resolved\n\n**None.** \u0060git merge --no-commit upstream/chrome/m151\u0060 completed cleanly with\n\u0022Automatic merge went well\u0022. All affected files (RELEASE_NOTES.md, infra/bots/) fell\ninto the \u0022Take upstream\u0022 category per the SKILL.md file-category table, and no\nSkiaSharp fork patches touch any of these files, so no fork patch classification was\nneeded.\n\n**Merged file changes (all from upstream side, no fork-side edits):**\n\n| File | Change |\n|---|---|\n| \u0060RELEASE_NOTES.md\u0060 | \u002B11 \u22120 (three consolidated release notes) |\n| \u0060infra/bots/jobs.json\u0060 | \u002B3 \u221214 (filtered try jobs) |\n| \u0060infra/bots/tasks.json\u0060 | \u002B0 \u221211 (filtered try tasks) |\n| \u0060relnotes/ext_format_query.md\u0060 | deleted (merged into RELEASE_NOTES.md) |\n| \u0060relnotes/rust_png_gainmap.md\u0060 | deleted (merged into RELEASE_NOTES.md) |\n| \u0060relnotes/strided_getwidths.md\u0060 | deleted (merged into RELEASE_NOTES.md) |\n\n### Fork patches preserved\n\nSnapshot of \u0060origin/skiasharp..upstream/chrome/m151\u0060 merge-base showed the full list\nof fork patches (see \u0060/tmp/gh-aw/agent/fork-patches-before.txt\u0060 artifact). None of\nthem touch files that conflicted \u2014 all merged cleanly. \u0060git blame src/c/sk_canvas.cpp\u0060\nstill shows the original 2016/2018 Matthew Leibowitz commits (attribution preserved).\n\n### C API fixes\n\n**None.** No changes to \u0060include/c/**\u0060, \u0060src/c/**\u0060, \u0060sk_types.h\u0060, or \u0060SK_C_INCREMENT\u0060\n(remains at \u00600\u0060). All C API files are intact.\n\n### Gate verification\n\n- \u2705 Two-parent merge commit: \u0060de2e431eb3 e1be35b25f 1536d39750\u0060\n- \u2705 C API files intact: \u0060ls src/c/*.cpp include/c/*.h\u0060 \u2014 all present\n- \u2705 \u0060git diff --check\u0060 \u2014 no conflict markers\n- \u2705 \u0060git blame\u0060 on \u0060src/c/sk_canvas.cpp\u0060 shows original attribution\n- \u2705 Source file additions/deletions from upstream side: none (\u0060git diff MB..upstream --diff-filter=AD -- src/ include/\u0060 is empty)\n\n### Items needing human attention\n\n**None.** This is a pure bug-fix sync with no code changes, no conflicts, no C API\nwork, and no new upstream gn args required. The native build (Linux x64) and full\nSkiaSharp test suite pass \u2014 see the mono/SkiaSharp PR summary for the parent-repo\nbuild/test results.\n\n### Notes\n\n- Only Linux x64 was built in the automation. The changes here touch only release\n  notes and CI infra, so cross-platform impact is zero, but Windows/macOS/iOS/Android/\n  WASM CI will exercise the merged submodule on the mono/SkiaSharp PR as usual.\n- \u0060depot_tools\u0060 in the sandbox has an unrelated local edit\n  (\u0060gclient_paths.py\u0060: \u0060@functools.lru_cache\u0060 \u2192 \u0060@functools.lru_cache()\u0060) \u2014 this is an\n  environmental artifact of the runner\u0027s Python version and is **not** part of this\n  sync. It was deliberately not committed.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-07-01T21:00:37",
+  "updatedAt": "2026-07-02T10:17:45",
+  "closedAt": "2026-07-02T10:17:44",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m151",
+  "additions": 14,
+  "deletions": 31,
+  "changedFiles": 6,
+  "commits": 3,
+  "reviews": []
+}

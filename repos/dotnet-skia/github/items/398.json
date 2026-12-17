@@ -1,0 +1,38 @@
+{
+  "number": 398,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m153",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m153\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5351\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m153\u0060 at \u006037140e1a6a25590812b0103231294f07c2c35977\u0060\ninto \u0060release/4.153.x\u0060 as genuine two-parent merge\n\u00607010558c5c28ea7b3f176f5a62cde374d21c756d\u0060.\n\nThe upstream range contains one change: deletion of unsupported-branch CQ metadata\n(\u0060infra/skcq.json\u0060). There were no merge conflicts, C/C\u002B\u002B source changes, C API changes, build-list\nchanges, or DEPS changes. The complete fork-delta audit passed: 215 patches are unchanged and the\nexisting \u0060infra/skcq.json\u0060 deletion is classified as upstreamed by the target commit. The\nbounds-taking \u0060SkTextBlobBuilder::allocRunRSXform\u0060 fork patch required by the C API remains intact.\n\nAll 42 fork-versus-target DEPS differences retain their release-branch fork URL/SHA and\nenabled/disabled state. \u0060skia-dependency-changes.json\u0060 reports zero fork-base-to-final identity\nchanges, so no Component Governance dependency version changed.\n\n## Testing\n\n- Passed: \u0060dotnet cake --target=externals-linux --arch=x64\u0060 (cold merged-target source build;\n  libSkiaSharp and libHarfBuzzSharp completed in 17m53s).\n- Passed: binding regeneration for Skia, Skottie, SceneGraph, and Resources; no generated change\n  and no new Skia native function.\n- Passed: \u0060dotnet build binding/SkiaSharp/SkiaSharp.csproj\u0060 (0 errors; four existing net9 Android\n  end-of-support warnings).\n- Passed: \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060.\n  - Singleton: 1 passed, 0 failed, 0 skipped.\n  - Core: 6,128 passed, 0 failed, 33 platform-policy skips.\n  - Direct3D: 2 passed, 0 failed, 3 platform-policy skips.\n  - Vulkan: 23 passed, 0 failed, 2 platform-policy skips.\n\nEvery backend required by Linux \u0060GpuPolicy\u0060 initialized and executed; no required backend was\nskipped.\n\n## Human review\n\nReview the upstreamed CQ-file disposition and confirm release-branch targeting. Only Linux x64 was\nbuilt and executed. Windows, macOS, Android, iOS, tvOS, Tizen, and WebAssembly were not built or\ntested locally.\n\nThe staged all-configuration generator also exposed unrelated pre-existing HarfBuzz 14.2.1\ninterop drift whose callback declarations require a dedicated managed-wrapper review; it was\ndeferred without changing generated output. See \u0060skia-validation-followup.md\u0060 and\n\u0060harfbuzz-generated-drift.diff\u0060.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.153.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-14T07:23:49Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-14T07:23:57",
+  "updatedAt": "2026-10-15T03:30:19",
+  "closedAt": "2026-10-15T03:30:11",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-15T03:30:11",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.153.x",
+  "headBranch": "skia-sync/release-4.153.x",
+  "additions": 0,
+  "deletions": 0,
+  "changedFiles": 0,
+  "commits": 2,
+  "reviews": []
+}

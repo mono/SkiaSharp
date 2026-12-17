@@ -1,0 +1,28 @@
+{
+  "number": 202,
+  "type": "pr",
+  "state": "open",
+  "title": "Add sk_runtimeeffect_make_image_filter C API functions",
+  "body": "Add two C API functions for creating image filters from runtime shader effects:\n\n- \u0060sk_runtimeeffect_make_image_filter\u0060 \u2014 single-child variant with \u0060maxSampleRadius\u0060, \u0060childShaderName\u0060 (auto-detect if empty), optional \u0060input\u0060 filter, and builder \u0060children\u0060 for static child slots\n- \u0060sk_runtimeeffect_make_image_filter_with_children\u0060 \u2014 multi-child variant with parallel \u0060childShaderNames\u0060/\u0060inputs\u0060 arrays, \u0060maxSampleRadius\u0060, and builder \u0060children\u0060\n\nBoth reconstruct an \u0060SkRuntimeEffectBuilder\u0060 from decomposed C API parameters and call \u0060SkImageFilters::RuntimeShader\u0060. Multi-child path uses \u0060skia_private::STArray\u003C4\u003E\u0060 for stack-backed allocations.\n\nFixes mono/SkiaSharp#3776",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-28T03:11:52",
+  "updatedAt": "2026-05-13T01:34:33",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/runtime-shader-image-filter",
+  "additions": 36,
+  "deletions": 0,
+  "changedFiles": 3,
+  "commits": 5,
+  "reviews": []
+}

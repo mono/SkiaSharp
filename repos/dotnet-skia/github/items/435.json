@@ -1,0 +1,38 @@
+{
+  "number": 435,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m157",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m157\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5630\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged upstream \u0060chrome/m157\u0060 at \u0060682482c8a67b905f76be24cc3c95215e87dbd3f5\u0060 into \u0060release/4.157.x\u0060 as genuine two-parent commit \u00608a6f8a230efabf03d1f1088441a64bc6dbc8edda\u0060.\n\nThe five upstream fixes harden convex analytic-AA rasterization, validate private GPU Slug replay data, correct Graphite A-to-RGBx GPU readback, and update their regression tests. No public header, C API, struct layout, production build-list, or upstream DEPS identity changed.\n\nThe complete fork audit reports 198 unchanged fork-delta files and no removed, changed, or added fork patch. Final \u0060DEPS\u0060 is byte-identical to the fork base: all 41 fork-versus-upstream dependency differences retain the fork URL, SHA, and enabled/commented state, with no Component Governance version change.\n\n## Testing\n\n- \u0060audit_fork_patches.py --validate\u0060: passed; no provisional decisions or \u0060TODO\u0060 entries.\n- Linux x64 native source build: passed from a cold merged-target tree; \u0060libSkiaSharp.so.157.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61440.0\u0060 linked successfully in 16m 58s.\n- Binding regeneration: passed with no generated declaration changes and no new native functions.\n- Managed build: passed.\n- Unfiltered test solution: passed all maintained hosts: Singleton 1/1; Gallery 50/50; Core 6520 passed, 33 skipped; Direct3D host 2 passed, 3 skipped; Vulkan host 23 passed, 2 skipped. The required Linux Vulkan backend executed successfully; no required backend was skipped.\n\n## Human review\n\nReview the HIGH-risk raster safety fix and MEDIUM-risk private Slug/Graphite behavior against the analysis and validation follow-up. The independent validator confirmed no C API, shared-GPU-header, removed-path, or asserted-layout discrepancy; its isolated context could not read the report artifacts, and that limitation is reconciled in \u0060skia-validation-followup.md\u0060.\n\nOnly Linux x64 native output and Linux-hosted runtime backends were executed. Windows, macOS, iOS/tvOS/Mac Catalyst, Android, Tizen, WASM/Dawn, Metal, and platform-specific Vulkan/Direct3D configurations remain for CI and human cross-platform review.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.157.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-06T00:58:20Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-06T00:58:26",
+  "updatedAt": "2026-11-06T02:03:02",
+  "closedAt": "2026-11-06T02:02:55",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-06T02:02:55",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.157.x",
+  "headBranch": "skia-sync/release-4.157.x",
+  "additions": 1254,
+  "deletions": 169,
+  "changedFiles": 18,
+  "commits": 6,
+  "reviews": []
+}

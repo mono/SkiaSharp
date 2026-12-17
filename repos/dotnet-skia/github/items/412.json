@@ -1,0 +1,38 @@
+{
+  "number": 412,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5500\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m156\u0060 at \u0060aa789d9bd566b9865add4070dc6777b3266c64e9\u0060\ninto the exact fork base \u0060bb94f003e3884a00f0fbd824edc344ce66f7b7b3\u0060 as the genuine\ntwo-parent merge \u0060afcd45a76fb0424b87e9b00ed0ae9dda447d0523\u0060.\n\nThe upstream bug fix corrects Ganesh GL capability reporting for a BGRA8 texture used with\n\u0060kRGB_888x\u0060: uploads are now disabled instead of advertising the GLES-invalid \u0060GL_RGBA\u0060\n\u0060texImageFormat\u0060. There are no C API, public header, struct, enum, build-list, or generated-binding\nchanges.\n\nAll 205 fork-delta files are preserved unchanged. The fork-patch audit reports 0 removed, 0 changed,\nand 0 added patches. The final \u0060DEPS\u0060 is byte-for-byte identical to the fork base; all 42\nfork-versus-upstream dependency URL/revision/state differences are intentionally preserved because\nthe one-commit upstream range contains no dependency or dependency-coupled source change.\n\n## Testing\n\n- Linux x64 native source build: passed from the merged target (\u0060native-build-exit-code.txt\u0060: 0).\n- Binding regeneration: passed; no generated binding changes and no new native functions.\n- Managed SkiaSharp build: passed (\u0060managed-build-exit-code.txt\u0060: 0).\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060:\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,436 passed, 33 platform-policy skips, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n\nThe provisioned Linux software GL/Vulkan environment executed every backend required by\n\u0060GpuPolicy\u0060; no required backend was skipped.\n\n## Human review\n\nReview the observable Ganesh GL behavior correction, particularly on native GLES devices. This run\ndid not execute Windows, macOS, Android, iOS, tvOS, Tizen, or WASM native builds, nor platform-only\nMetal/Direct3D/ANGLE configurations. Direct3D\u0027s Linux policy skips are expected and do not omit a\nLinux-required backend.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-29T02:40:47Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-29T02:40:52",
+  "updatedAt": "2026-10-29T14:05:26",
+  "closedAt": "2026-10-29T13:56:16",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-29T13:56:16",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m156",
+  "additions": 1,
+  "deletions": 1,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

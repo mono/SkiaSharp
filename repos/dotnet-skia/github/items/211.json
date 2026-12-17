@@ -1,0 +1,29 @@
+{
+  "number": 211,
+  "type": "pr",
+  "state": "closed",
+  "title": "Fix sk_stream_get_data const correctness for m147",
+  "body": "Follow-up to #200.\n\n\u0060SkStream::getData()\u0060 now returns \u0060sk_sp\u003Cconst SkData\u003E\u0060 after upstream commit bca32dc673 (\u0022Make underlying SkData in SkMemoryStream const\u0022). The C API shim needs a \u0060const_cast\u0060 to match the existing \u0060sk_data_t*\u0060 return convention.\n\nThis is the same pattern used by \u0060sk_image_ref_encoded\u0060, which also handles \u0060sk_sp\u003Cconst SkData\u003E\u0060 from \u0060refEncodedData()\u0060. The cast is safe because \u0060SkData\u0060 is immutable and ref-counted.\n\nCompanion: mono/SkiaSharp#3772",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-05T21:06:51",
+  "updatedAt": "2026-05-05T21:08:42",
+  "closedAt": "2026-05-05T21:08:37",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-05-05T21:08:37",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/skstream-getdata-const-fix",
+  "additions": 1,
+  "deletions": 1,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

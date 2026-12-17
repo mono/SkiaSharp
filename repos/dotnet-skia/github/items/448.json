@@ -1,0 +1,38 @@
+{
+  "number": 448,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m158",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m158\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5702\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged upstream \u0060chrome/m158\u0060 at \u00603279352fdf1fbbd01a6dd024a52d3f178a6d5f07\u0060 into mono/skia base \u00607329f82be5f66b326acdfadbc87a62793e6d6dba\u0060 as genuine two-parent merge \u006009e7b0c55c679413892d8994364cb4247a3f9b50\u0060.\n- Included three upstream bug fixes: corrected Ganesh skewed oval/rounded-rectangle matrix math and radius clamping, plus PartitionAlloc safety-check exclusions for two reset hot paths.\n- Preserved all 196 existing fork-delta files. The fork-patch audit found 0 removed, 0 changed, and 0 added fork patches relative to the new upstream target.\n- Preserved the fork DEPS file exactly. The upstream range contains no DEPS change; 41 existing fork-vs-target differences remain intentional. Eight enabled fork pins avoid downgrades: brotli 1.2.0, expat 2.8.1, FreeType 2.14.3, HarfBuzz 15.0.0, libjpeg-turbo 3.1.4.1, libpng 1.6.58, libwebp 1.6.0, and zlib 1.3.2.1-motley.\n- No C API, public header, struct layout, enum, build-list, or generated binding declaration changed.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060build_native.py --platform linux --arch x64\u0060).\n- Fork-patch audit validation: passed with no provisional dispositions.\n- Binding regeneration: passed; no generated changes or new native functions.\n- Managed build: passed.\n- Full unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 validation: passed.\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,547 passed, 33 skipped, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan host: 23 passed, 2 platform-policy skips, 0 failed.\n- The provisioned Linux \u0060GpuPolicy\u0060 gate passed; no required backend was skipped.\n\n## Human review\n\n- Review the intentional Ganesh rendering correction for skewed rounded rectangles and the guarded PartitionAlloc instrumentation exclusions.\n- Cross-platform native builds were not executed for Windows, macOS, Android, iOS/tvOS/Mac Catalyst, or WASM. Windows Direct3D, Apple Metal, and browser Dawn/Graphite behavior remain for CI/human review.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-11T23:25:44Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-11T23:25:50",
+  "updatedAt": "2026-11-24T22:20:55",
+  "closedAt": "2026-11-12T02:25:36",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-12T02:25:36",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.158.x",
+  "headBranch": "skia-sync/m158",
+  "additions": 32,
+  "deletions": 13,
+  "changedFiles": 3,
+  "commits": 4,
+  "reviews": []
+}

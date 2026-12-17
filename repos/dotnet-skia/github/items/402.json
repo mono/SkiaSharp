@@ -1,0 +1,42 @@
+{
+  "number": 402,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m157",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m157\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5381\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged upstream \u0060chrome/m157\u0060 at\n  \u0060ca84ce0a6f1659748188469a89361ccea71e3a64\u0060 into the exact \u0060skiasharp\u0060\n  base \u0060748bc0c0116c3952f0a0089f5cc53edc55ae08de\u0060 with a genuine two-parent\n  merge (\u0060fbb851da3a205530b4abbc43875402cbe3323fad\u0060).\n- Preserved all fork C API sources and 198 unchanged fork patches; adapted 7\n  fork deltas for the m157 tree. The validated final fork commit is\n  \u0060f7757ec853090561f75a8d653395ebc771bc0dc0\u0060.\n- Resolved conflicts in \u0060DEPS\u0060, release notes, GN build/toolchain files, Skia\n  infra jobs, and the Raster Pipeline regression tests. Tizen GCC 14.2,\n  Apple/Windows platform floors, Mac Catalyst toolchain behavior, standalone\n  include behavior, and the disabled Go-module/Component-Governance policy remain.\n- Preserved the fork\u0027s disabled dependency shape and reviewed security pins.\n  Accepted Vulkan Headers\n  \u006074d8a6cb930c68ef617b202c3ff3c59d919e086b\u0060 -\u003E\n  \u0060c46850864f4661461b0f6cb9922c058ffea4915e\u0060\n  (\u00601.4.345\u0060 -\u003E \u00601.4.365\u0060) because m157 Graphite Vulkan uses the new\n  pipeline-protected-access core and EXT declarations.\n- No C API export changed. Binding regeneration reported no generated changes\n  and no new native functions.\n\n## Testing\n\n- \u0060python3 \u0022$SKIA_SYNC_SKILL_DIR/scripts/build_native.py\u0022 --platform linux --arch x64\u0060\n  passed from merged source; no downloaded native artifacts were used.\n- Managed build passed with zero errors.\n- Full unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed:\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,465 passed, 33 skipped by existing platform/capability policy, 0 failed.\n  - Direct3D: 2 passed, 3 skipped by Linux platform policy, 0 failed.\n  - Vulkan: 23 passed, 2 skipped by existing platform policy, 0 failed.\n- Every Linux \u0060GpuPolicy\u0060-required backend initialized and executed; no required\n  backend was skipped.\n- Fork-patch audit and dependency/version metadata gates passed against the exact\n  tested commit.\n\n## Human review\n\n- Review the evidence-backed DEPS conflict decisions, especially the retained\n  fork security pins and the Vulkan Headers compatibility roll.\n- Cross-platform CI remains required for Windows/Direct3D/ANGLE, macOS/iOS/tvOS/\n  Mac Catalyst Metal, Android, Tizen, and WASM/Dawn. These platforms were not\n  built or executed on the Linux x64 validation host.\n- Review m157 rendering and backend behavior changes from upstream; no local\n  golden-image baseline was changed.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-31T01:11:35Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-17T01:17:05",
+  "updatedAt": "2026-10-31T02:11:57",
+  "closedAt": "2026-10-31T02:11:51",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m157",
+  "additions": 24133,
+  "deletions": 11110,
+  "changedFiles": 479,
+  "commits": 281,
+  "reviews": []
+}

@@ -1,0 +1,38 @@
+{
+  "number": 409,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m150\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5462\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged \u0060google/skia\u0060 \u0060chrome/m150\u0060 at\n  \u0060ae6323c3d84f508dc26c044f1c3593472ce5ff48\u0060 into mono/skia\n  \u0060release/4.150.x\u0060 as two-parent merge\n  \u0060316e981b2991e4422ba820100250f38355a884b8\u0060.\n- Included three upstream release fixes: 64-bit private image-filter cache IDs, correct Ganesh\n  resource-cache ownership while replacing unique keys, and Vulkan handling of\n  \u0060VK_ERROR_UNKNOWN\u0060 as device loss in both Ganesh and Graphite.\n- The merge had no conflicts. The fork audit found all 199 fork-delta files unchanged; no patch\n  was dropped, adapted, or newly added.\n- Preserved the release fork\u0027s complete \u0060DEPS\u0060 URL, revision, and enabled/commented policy.\n  The authoritative three-commit upstream range did not change \u0060DEPS\u0060, and no tracked dependency\n  identity or semantic version changed.\n- No C API, public header, generated binding, managed wrapper, or managed API change was required.\n\n## Testing\n\n- Linux x64 native source build passed:\n  \u0060python3 .../build_native.py --platform linux --arch x64\u0060\n  (\u0060libSkiaSharp\u0060 and \u0060libHarfBuzzSharp\u0060, exit 0).\n- Managed binding build passed (\u0060build_managed.py\u0060, exit 0).\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.sln\u0060 passed:\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Core: 5,586 passed, 171 platform/capability-policy skips, 0 failed.\n  - Direct3D: 2 passed, 3 Linux platform-policy skips, 0 failed.\n  - Vulkan: 2 passed, 5 release-branch Win32-context policy skips, 0 failed.\n- No backend required by this release branch\u0027s platform policy was skipped.\n- Version/dependency metadata and fork-patch validation gates passed against the exact tested\n  mono/skia commit.\n\n## Human review\n\n- Windows and macOS native builds were not executed locally.\n- Review the Vulkan device-loss behavior across Windows Vulkan drivers and the Graphite path;\n  Linux source compilation covered both implementations, while this release branch\u0027s Vulkan test\n  host only creates a live Win32 context.\n- Review the preserved fork dependency policy table in \u0060skia-dependency-decisions.md\u0060.\n- The independent validation response and the exact-SHA resolution of its fork-versus-upstream\n  limitations are recorded in \u0060skia-validation-review.md\u0060 and\n  \u0060skia-validation-followup.md\u0060.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.150.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-27T21:03:46Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-27T21:03:57",
+  "updatedAt": "2026-10-28T15:27:03",
+  "closedAt": "2026-10-28T15:26:49",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-28T15:26:49",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.150.x",
+  "headBranch": "skia-sync/release-4.150.x",
+  "additions": 93,
+  "deletions": 23,
+  "changedFiles": 9,
+  "commits": 4,
+  "reviews": []
+}

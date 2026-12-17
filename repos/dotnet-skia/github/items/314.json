@@ -1,0 +1,42 @@
+{
+  "number": 314,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4609\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nSync the \u0060mono/skia\u0060 fork from Chrome milestone **m151** to **m152**.\n\n- **Upstream ref/SHA:** \u0060chrome/m152\u0060 = \u00602c424f6b9068cc28d3c7c92f47b2f4c0d8641917\u0060 (base upstream \u0060755b89e0a89dfc1e7a07e0bc259db23ae8196b76\u0060, 326 commits in range).\n- **Two-parent merge** (\u0060d95ed8858f\u0060) of upstream \u0060chrome/m152\u0060 into \u0060skia-sync/m152\u0060 (fork base \u0060a0dd072787\u2026\u0060 = \u0060origin/skiasharp\u0060).\n- **Conflict dispositions (4):**\n  - \u0060DEPS\u0060 \u2014 combine: preserved all fork pins/commented states; new upstream \u0060agents/*\u0060 entries are inert (\u0060checkout_agents_internal: False\u0060).\n  - \u0060RELEASE_NOTES.md\u0060, \u0060GrDriverBugWorkaroundsAutogen.h\u0060, \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060 \u2014 took upstream.\n- **Dependency decisions / build-driven revisions:**\n  - \u0060vulkanmemoryallocator\u0060 **rolled** \u0060c788c521\u2026\u0060 \u2192 \u0060eb744ea7\u2026\u0060 (m152 pin). The base fork pin (VMA v3.2.1) lacks \u0060VmaVulkanFunctions::vkGetPhysicalDeviceProperties2KHR\u0060 and \u0060VmaAllocationCreateInfo::minAlignment\u0060 required by \u0060VulkanAMDMemoryAllocator.cpp\u0060 in m152; native source failed to compile until rolled. Committed \u0060bcd152281803\u0060.\n  - \u0060vulkan-headers\u0060 fork pin (\u006074d8a6cb\u2026\u0060) preserved (built clean).\n  - All other fork pins preserved; commented-out upstream deps stay commented.\n- **Fork-patch audit (1 removed, 7 changed, 0 added):** all dispositions filled and \u0060--validate\u0060 passes. Notable: \u0060src/gpu/ganesh/d3d/GrD3DBackendSurface.cpp\u0060 removed (fork \u0060GPU_TEST_UTILS\u0060 gating upstreamed); Go-build-disable rename patch preserved; \u0060DawnCaps.cpp\u0060 emdawnwebgpu gating preserved.\n- **C API change (\u0060src/c/gr_context.cpp\u0060, commit \u006018467fd071\u0060):** m152 removed Ganesh\u0027s internal VMA fallback in \u0060GrVkGpu::Make\u0060; callers must now supply a memory allocator. Updated \u0060gr_direct_context_make_vulkan(_with_options)\u0060 to build the default VMA-backed allocator (\u0060skgpu::VulkanMemoryAllocators::Make\u0060) when the caller passes none, mirroring the graphite Vulkan C API. **Implementation-only \u2014 C API signatures unchanged, so no generated-binding changes.**\n\n## Testing\n\n- **Native build:** \u0060dotnet cake --target=externals-linux --arch=x64\u0060 from source \u2014 succeeded; \u0060libSkiaSharp.so.152.0.0\u0060 (12.4 MB) relinked after the C API fix.\n- **Managed build:** \u0060binding/SkiaSharp/SkiaSharp.csproj\u0060 \u2014 0 errors.\n- **Full unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 (net10.0), lavapipe (llvmpipe, Vulkan 1.4):**\n  - Core: 5915 passed / 202 skipped / 0 failed\n  - Vulkan (Ganesh \u002B Graphite, actual GPU execution): **23 passed** / 2 skipped / 0 failed (was 9 failed before the C API fix)\n  - Direct3D: 2 passed / 3 skipped\n  - SingletonInit: 1 passed\n  - **0 failures across all hosts.**\n\n## Human review\n\n- Only Linux/x64 was built and tested here. Windows, macOS/Metal, Android, iOS, and WASM were **not** executed locally \u2014 needs CI/cross-platform verification.\n- Confirm the VMA roll (\u0060eb744ea7\u0060) is acceptable for all platforms (it matches the upstream m152 pin).\n- Confirm the Ganesh C API default-allocator addition is the desired long-term approach vs. exposing allocator creation through the C API surface (graphite carries the same TODO).\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-07-31T04:33:51Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-31T04:33:58",
+  "updatedAt": "2026-07-31T04:57:13",
+  "closedAt": "2026-07-31T04:57:11",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20601,
+  "deletions": 9959,
+  "changedFiles": 429,
+  "commits": 329,
+  "reviews": []
+}

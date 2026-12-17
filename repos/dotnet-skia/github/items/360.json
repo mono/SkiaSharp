@@ -1,0 +1,38 @@
+{
+  "number": 360,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m153",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m153\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5062\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m153\u0060 at \u0060fca11a08da7c1ed3777b40b31611961c85c63c43\u0060 into mono/skia \u0060release/4.153.x\u0060 at \u006092dc1a61df70e9238e7efe435f40a4136e887df8\u0060 as two-parent merge \u006027f299657dc3318435a6d221bac900960e5355d3\u0060.\n\nThe three upstream commits add explicit Ganesh flush success propagation, correct render-task error accounting, and prevent stale glyph-atlas generation state after partial updates. The merge had no textual conflicts. The fork audit reports all 216 fork-delta files unchanged, including the fork\u2019s existing internal flush-failure/resolve retry behavior. The authoritative upstream range has no \u0060DEPS\u0060 changes; final \u0060DEPS\u0060 is byte-for-byte identical to the fork base, preserving every fork pin and enabled/commented state.\n\nNo C API source, C API header, asserted interop layout, enum, build-list, or context-creation contract changed. Existing \u0060void\u0060 C flush shims intentionally discard the new internal C\u002B\u002B \u0060FlushResult\u0060, preserving ABI.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060dotnet cake --target=externals-linux --arch=x64\u0060), producing \u0060libSkiaSharp.so.153.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61421.0\u0060.\n- Managed SkiaSharp build: passed with 0 errors.\n- Full unfiltered net10.0 solution: passed.\n- Core host: 6,127 passed, 33 platform-policy skips, 0 failed.\n- Singleton host: 1 passed, 0 skipped, 0 failed.\n- Vulkan host: 23 passed, 2 platform-policy skips, 0 failed.\n- Direct3D host on Linux: 2 passed, 3 platform-policy skips, 0 failed.\n- No backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\nReview the \u0060GrDirectContext::FlushResult\u0060 propagation against the preserved fork flush-failure patches and confirm the intentional decision not to add a public C/managed failure result in this bug-fix update. Linux x64 was executed locally; Windows/Direct3D, macOS/iOS/Metal, Android, Tizen, and WebAssembly builds remain for CI/cross-platform review.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.153.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-11T19:09:46Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-10T07:17:08",
+  "updatedAt": "2026-09-16T18:44:29",
+  "closedAt": "2026-09-16T18:27:03",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-16T18:27:03",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.153.x",
+  "headBranch": "skia-sync/release-4.153.x",
+  "additions": 375,
+  "deletions": 282,
+  "changedFiles": 48,
+  "commits": 4,
+  "reviews": []
+}

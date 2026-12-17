@@ -1,0 +1,29 @@
+{
+  "number": 238,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m147",
+  "body": "Automated upstream merge of \u0060chrome/m147\u0060.\n\n# mono/skia PR Summary \u2014 Merge upstream chrome/m147 bug fixes\n\n**Type:** Same-milestone sync (m147 \u2192 m147)  \n**Branch:** \u0060skia-sync/m147\u0060  \n**Target:** \u0060skiasharp\u0060\n\n---\n\n## Upstream Merge Details\n\nThree new upstream bug-fix commits were merged from \u0060chrome/m147\u0060:\n\n| Commit | Description |\n|--------|-------------|\n| \u0060dcbd374c13\u0060 | [m147] Avoid removing too many stack entries in SkRP during discard_stack |\n| \u00604eda6e72ad\u0060 | [m147] Make local optimized copy of program when creating SkRP version |\n| \u00606e0fbe154c\u0060 | [m147] Reject SkRegions with multiple empty slices in a row |\n\nNo merge conflicts \u2014 automatic merge was clean.\n\n---\n\n## C API Fixes Required\n\nTwo upstream API removals (part of \u0060SK_SUPPORT_UNSPANNED_APIS\u0060 cleanup and internal cleanup) required fixes to our C API shim:\n\n### 1. \u0060SkRefCntBase::getRefCount()\u0060 and \u0060SkNVRefCnt::getRefCount()\u0060 removed\n\n**Affected files:** \u0060src/c/sk_general.cpp\u0060\n\n**Fix:** Implemented \u0060sk_refcnt_get_ref_count\u0060 and \u0060sk_nvrefcnt_get_ref_count\u0060 by accessing the underlying \u0060std::atomic\u003Cint32_t\u003E fRefCnt\u0060 member directly:\n- For \u0060SkRefCntBase\u0060 (has vtable): offset past vtable pointer to reach \u0060fRefCnt\u0060\n- For \u0060SkNVRefCnt\u003Cvoid*\u003E\u0060 (no vtable): \u0060fRefCnt\u0060 is at offset 0\n\n### 2. \u0060SkFont::breakText()\u0060 removed\n\n**Affected files:** \u0060src/c/sk_font.cpp\u0060\n\n**Fix:** Re-implemented \u0060sk_font_break_text\u0060 using internal Skia APIs (\u0060SkStrikeSpec\u0060, \u0060SkBulkGlyphMetrics\u0060, \u0060SkUTF\u0060) to preserve the original glyph-by-glyph advance measurement behavior.\n\nAdded includes: \u0060src/base/SkUTF.h\u0060, \u0060src/core/SkStrikeSpec.h\u0060\n\n---\n\n## Commits on \u0060skia-sync/m147\u0060\n\n1. \u00603c9cff2c0d\u0060 \u2014 Merge upstream chrome/m147 bug fixes\n2. \u0060be7f8554cf\u0060 \u2014 Fix C API shim for m147 API removals\n\n---\n\n## Items Needing Human Attention\n\n- **\u26A0\uFE0F \u0060sk_refcnt_get_ref_count\u0060 implementation uses memory layout assumption:** The implementation reads \u0060fRefCnt\u0060 by skipping the vtable pointer in \u0060SkRefCntBase\u0060. This is correct on all current platforms (vtable pointer is the only thing before \u0060fRefCnt\u0060), but is technically implementation-dependent. This is a debug/introspection function only \u2014 not on the hot path. Consider filing a ticket to restore a public \u0060getRefCount()\u0060 API upstream.\n\n- **\u26A0\uFE0F \u0060sk_font_break_text\u0060 uses internal Skia headers:** The re-implementation includes \u0060src/base/SkUTF.h\u0060 and \u0060src/core/SkStrikeSpec.h\u0060. These are internal headers subject to change. If they are moved or removed in a future milestone, this will need updating.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-20T20:26:16",
+  "updatedAt": "2026-05-20T21:11:27",
+  "closedAt": "2026-05-20T21:11:27",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m147",
+  "additions": 327,
+  "deletions": 45,
+  "changedFiles": 10,
+  "commits": 5,
+  "reviews": []
+}

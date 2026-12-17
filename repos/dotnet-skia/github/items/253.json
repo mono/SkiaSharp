@@ -1,0 +1,42 @@
+{
+  "number": 253,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "Automated upstream merge of \u0060chrome/m150\u0060.\n\n**Companion SkiaSharp PR:** https://github.com/mono/SkiaSharp/pull/4146\n\n# mono/skia PR Summary: Merge upstream Skia m148 \u2192 m150\n\n## Overview\n\nMerged upstream \u0060chrome/m150\u0060 into \u0060skia-sync/m150\u0060, starting from the fork\u0027s \u0060skiasharp\u0060 branch (HEAD \u00601a155bae3a\u0060). This advances the Skia engine from Chrome milestone 148 to 150.\n\n## Merge Details\n\n**Merge commit**: \u00600a248d1b82\u0060 \u2014 \u0022Merge upstream chrome/m150 into skia-sync/m150\u0022  \n**Upstream tip merged**: \u0060c92514572e\u0060 (tip of \u0060upstream/chrome/m150\u0060)  \n**Conflicts resolved**: 19 files  \n**Branch tip**: \u0060bceb12ad2c\u0060 (merge \u002B post-merge portability fixes \u2014 see \u0022Post-Merge Portability Fixes\u0022 below)\n\n## Conflict Resolutions\n\n| File | Resolution | Reason |\n|------|-----------|--------|\n| \u0060DEPS\u0060 | Kept ours | Fork pins specific versions of expat (2.8.1), freetype (2.14.3), harfbuzz (14.2.0), libjpeg-turbo, libpng, libwebp, zlib \u2014 upstream would downgrade |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream | No fork-specific release notes |\n| \u0060include/core/SkFont.h\u0060 | Manual merge | Kept fork\u0027s \u0060breakText()\u0060 overloads AND added upstream\u0027s new \u0060SkStrikeRef makeStrikeRef()\u0060 |\n| \u0060src/base/SkSafeMath.h\u0060 | Took upstream | No fork changes |\n| \u0060src/core/SkPixmap.cpp\u0060 | Took upstream | No fork changes |\n| \u0060src/core/SkRuntimeEffect.cpp\u0060 | Took upstream | More defensive inline comment; no behavioral change |\n| \u0060src/gpu/ganesh/SurfaceContext.cpp\u0060 | Took upstream | No fork changes |\n| \u0060src/gpu/ganesh/ops/AtlasTextOp.cpp\u0060 | Manual merge | Combined fork\u0027s \u0060glyphSrcPadding()\u003E0\u0060 check with upstream\u0027s \u0060atlasManager-\u003EsupportsBilerp()\u0060 condition; took upstream\u0027s graceful stride-mismatch handling (log\u002Breturn instead of hard assert) |\n| \u0060src/gpu/graphite/\u0060 (5 files) | Took upstream | Fork has no graphite changes (SkiaSharp uses Ganesh) |\n| \u0060src/pathops/SkOpCoincidence.{cpp,h}\u0060 | Took upstream | No fork changes |\n| \u0060src/sksl/analysis/SkSLGetLoopUnrollInfo.cpp\u0060 | Took upstream | No fork changes |\n| \u0060tests/RegionTest.cpp\u0060 | Manual merge | Kept fork\u0027s \u0060// TODO(kjlubick)\u0060 comment \u002B added upstream\u0027s new \u0060Region_setRects\u0060 test (the TODO comment was later dropped to match upstream) |\n| \u0060tests/SkGlyphTest.cpp\u0060 | Took upstream | No fork changes |\n| \u0060tests/SkRuntimeEffectTest.cpp\u0060 | Took upstream | New \u0060SkRuntimeShader_b507643404\u0060 test |\n\n## Breaking Changes in m148\u2192m150 (Assessment)\n\n| Change | Impact on Fork | Action Taken |\n|--------|---------------|------|\n| \u0060SkRegion::setRects\u0060 signature change to \u0060SkSpan\u003Cconst SkIRect\u003E\u0060 | None \u2014 C API doesn\u0027t call \u0060setRects\u0060 | None needed |\n| \u0060SkShader::isOpaque()\u0060 pure virtual | None \u2014 fork doesn\u0027t subclass this | None needed |\n| \u0060SkStrikeRef\u0060 new class \u002B \u0060SkFont::makeStrikeRef()\u0060 | Minor \u2014 preserved in \u0060SkFont.h\u0060 manual merge | Added to \u0060SkFont.h\u0060 |\n| \u0060SkLog.h\u0060 gains \u0060#include \u003Ccstdarg\u003E\u0060 | Build environment issue (see below) | Fixed via build wrapper |\n| Graphite API changes | Irrelevant \u2014 SkiaSharp uses Ganesh | None needed |\n\n## Post-Merge Portability Fixes\n\nThe merge compiled on the primary toolchains, but SkiaSharp\u0027s full CI (\u0060SkiaSharp (Public)\u0060) builds the native libraries on older / niche toolchains (WASM emscripten 3.1.34 / libc\u002B\u002B 15, Tizen clang 10 \u002B gcc 9.2, and the D3D backend on Windows) that upstream Skia CI does not. The following fork commits sit on top of the merge to make m150 build everywhere:\n\n| Commit | Area | Fix |\n|--------|------|-----|\n| \u0060047210c1bf\u0060 | tests | Drop fork-only \u0060TODO(kjlubick)\u0060 comment in \u0060RegionTest.cpp\u0060 to match upstream |\n| \u00608912293c37\u0060 | WASM / Tizen | \u0060std::views::reverse\u0060 \u2192 reverse-iterator loop in \u0060SkPDFTag.cpp\u0060 (libc\u002B\u002B 15 / clang 10 lack enabled ranges) |\n| \u0060d0b422e9c9\u0060 (\u002B merge \u0060391fb705ff\u0060, PR #255) | Tizen | Backport PDF backend\u0027s C\u002B\u002B20 \u0060\u003C=\u003E\u0060/\u0060==\u0060 to explicit C\u002B\u002B17 operators (\u0060SkPDFTypes.h\u0060, \u0060SkPDFTag.cpp\u0060) \u2014 Tizen libstdc\u002B\u002B predates \u0060\u003Ccompare\u003E\u0060. Resolves #4155 |\n| \u0060d2fe11b410\u0060 | Windows | Raise \u0060min_win_sdk_version\u0060 floor to \u006010.0.22621.0\u0060 in \u0060gn/BUILDCONFIG.gn\u0060 so the MSVC toolchain selects the Win11 SDK that defines \u0060IDWriteFontSet4\u0060 (m150 \u0060SkFontMgr_win_dw.cpp\u0060). Floor, not a pin |\n| \u0060144ebf96d5\u0060 | Tizen | \u0060optional::emplace\u0060 on aggregate \u2192 aggregate-init (libstdc\u002B\u002B 9.2) |\n| \u0060a8ea924948\u0060 | Tizen | \u0060opts(\u0022ml3\u0022)\u0060/\u0060opts(\u0022ml4\u0022)\u0060 use clang-10 \u0060-march=haswell\u0060 / \u0060skylake-avx512\u0060 (m150\u0027s \u0060x86-64-v3\u0060/\u0060v4\u0060 need clang \u2265 12); keeps m150\u0027s new \u0060-mprefer-vector-width=512\u0060 |\n| \u0060159b1ec9e5\u0060 | Windows D3D | \u0060GrD3DBackendSurface.cpp\u0060: \u0060GrBackendFormatData::equal\u0060 unconditional, \u0060GrBackendTextureData::equal\u0060 fully guarded under \u0060GPU_TEST_UTILS\u0060 \u2014 completes upstream \u006020c304440c\u0060, which left the D3D backend abstract in non-test builds (only SkiaSharp compiles D3D) |\n| \u0060bceb12ad2c\u0060 | All platforms | Revert a \u0060SK_SUPPORT_PDF\u0060 guard in \u0060src/c/sk_document.cpp\u0060 \u2014 the C-API shim compiles into \u0060:core\u0060, which never receives \u0060:pdf\u0060\u0027s \u0060SK_SUPPORT_PDF\u0060 public define, so the guard was always false \u2192 PDF factories returned null everywhere (caught by \u0060SKDocumentTest\u0060) |\n\nThese are toolchain/portability fixes only \u2014 no change to Skia rendering behavior on any platform. Azure DevOps \u0060SkiaSharp (Public)\u0060 build 158224 is **green across all stages** (Native Windows/macOS/Linux/WASM, Native, Package NuGets, API Diff, Build Managed, Tests, Samples).\n\n## Items Needing Human Attention\n\n1. **DEPS pinning**: Fork continues to use custom-pinned native library versions. These were specifically upgraded as security/bug fixes. No action needed but worth tracking during releases.\n\n2. **AtlasTextOp.cpp merge**: The upstream gracefully returns on stride mismatch (previously a hard assert). The combined \u0060supportsBilerp() || glyphSrcPadding() \u003E 0\u0060 condition should be verified with a GPU test environment.\n\n3. **SkStrikeRef**: New class added upstream. Not exposed in C API yet. Could be future API addition if users request access to glyph strike internals.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-06-11T18:45:22",
+  "updatedAt": "2026-07-11T17:47:15",
+  "closedAt": "2026-06-12T16:07:55",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-06-12T16:07:55",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m150",
+  "additions": 25659,
+  "deletions": 11723,
+  "changedFiles": 600,
+  "commits": 626,
+  "reviews": []
+}

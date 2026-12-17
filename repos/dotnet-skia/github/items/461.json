@@ -1,0 +1,29 @@
+{
+  "number": 461,
+  "type": "pr",
+  "state": "closed",
+  "title": "[m155] Backport CVE-2026-126871 and CVE-2026-126882 fixes",
+  "body": "## Description\n\nBackports two upstream Skia security fixes to the m155 servicing line. SkiaSharp 4.156.1 already ships both fixes (via #444 / mono/SkiaSharp#5687), but Google cherry-picked them only to chrome/m156\u2013m158, not m155.\n\n| CVE | Chromium bug | Upstream | M156 cherry-pick | This PR |\n|---|---|---|---|---|\n| [CVE-2026-126871](https://www.cve.org/CVERecord?id=CVE-2026-126871): out-of-bounds read (High) | [574218401](https://issues.chromium.org/issues/574218401) | \u006098b65969e9\u0060 [graphite] Gracefully handle pathological number of clip draws | \u0060160aff2851\u0060 | \u00604d302a4469\u0060 |\n| [CVE-2026-126882](https://www.cve.org/CVERecord?id=CVE-2026-126882): cross-origin information leak (High) | [578685706](https://issues.chromium.org/issues/578685706) | \u00603ecdbc38a9\u0060 [ganesh] Fix skew matrix multiply in EllipticalRRectOp and avoid self intersections | \u006024e65cdd9b\u0060 | \u006074a1a34d40\u0060 |\n\nBoth CVEs are Chrome-assigned and fixed in Chrome 157.0.8103.78. In \u0060d1717dc22e..712ea09715\u0060 (the 4.156.0\u21924.156.1 syncs), these are the only commits that touch the affected files.\n\n**Backport notes**\n\n- **Graphite fix:** two hunks in \u0060src/gpu/graphite/Device.cpp\u0060 conflicted only on *surrounding* M156 code that does not exist on m155:\n  - \u0060visitClipStackForDraw\u0060 takes \u0060style\u0060 by reference on m155, by pointer on M156;\n  - the \u0060SK_ENABLE_SPARSE_STRIPS\u0060 flush block is absent on m155.\n\n  Both conflicts keep the m155 code. Every other added or removed line is identical to the M156 cherry-pick. Every symbol the fix uses exists on m155 with the same type: \u0060RawElement::hasPendingDraw\u0060, \u0060Caps::useDrawListLayer\u0060, \u0060ClipStack::maxDeferredClipDraws\u0060, \u0060Renderer::kMaxRenderSteps\u0060, \u0060DrawList::kMaxRenderSteps\u0060, \u0060pendingRenderSteps\u0060, and \u0060ElementList\u0060 (still \u0060STArray\u003C4, const Element*\u003E\u0060). The upstream \u0060DeviceTestClipRenderStepLimits\u0060 regression test is included.\n- **Ganesh fix:** applied cleanly (\u0060GrOvalOpFactory.cpp\u0060 only).\n- Both commits keep \u0060(cherry picked from commit \u2026)\u0060 provenance and a backport note.\n\n**SkiaSharp issue**\n\nNone filed. The CVE records and Chromium bugs above are the tracking references.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5793\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [x] Rendering output / behavior\n- [x] Other: security backport (upstream cherry-picks)\n\n## Changes\n\nNone. No C API or \u0060DEPS\u0060 changes.\n\n**Behavior**\n\n- **Graphite:** a draw whose clip stack cannot fit in a single draw pass is skipped with a warning, instead of overflowing the pass.\n- **Ganesh:** stroked or filled elliptical rounded rectangles under skew/anisotropic transforms are drawn with corrected geometry.\n\n## Testing\n\n- The cherry-picks were reviewed against the M156 versions, and every referenced m155 symbol and type was checked statically, as described above.\n- **Not compiled locally.** The native build toolchain is unavailable on the authoring machine. The companion SkiaSharp PR builds the natives from this commit on every platform in CI and runs the test suites.\n\n## Checklist\n\n- [ ] Targets the \u0060skiasharp\u0060 branch. Not applicable: this is a servicing backport targeting \u0060release/4.155.x\u0060, like #447.\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-17T16:11:07",
+  "updatedAt": "2026-11-17T16:48:26",
+  "closedAt": "2026-11-17T16:48:26",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T16:48:26",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.155.x",
+  "headBranch": "dev/backport-4.155-cve-2026-126871-126882",
+  "additions": 142,
+  "deletions": 18,
+  "changedFiles": 6,
+  "commits": 2,
+  "reviews": []
+}

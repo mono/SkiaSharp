@@ -1,0 +1,42 @@
+{
+  "number": 337,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4651\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerge Chrome milestone **m152** into the mono/skia fork on branch \u0060skia-sync/m152\u0060.\n\n- **Upstream ref / SHA:** \u0060chrome/m152\u0060 @ \u00602a9b593bab4b2fd019fa494c8d401ff1fab0b883\u0060.\n- **Fork base:** \u0060a0dd072787a63edb9c7c6e358c2ec5ea83f1b300\u0060 (base upstream \u0060755b89e0a89dfc1e7a07e0bc259db23ae8196b76\u0060).\n- **Merged head:** \u0060675a09bac85c32f64dcc6b5bd38781b683d50667\u0060 (genuine two-parent merge \u0060abec528170\u0060 \u002B two fork adaptations).\n\n**Conflict resolutions (4, from the merge):** \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060,\n\u0060src/gpu/ganesh/gl/GrDriverBugWorkaroundsAutogen.h\u0060, \u0060RELEASE_NOTES.md\u0060, \u0060DEPS\u0060 \u2014 all resolved\npreserving fork patches and taking upstream where the fork carried no deliberate change.\n\n**Dependency / build-driven revision changes:**\n- \u0060DEPS\u0060: roll \u0060vulkanmemoryallocator\u0060 \u0060c788c52\u0060 (v3.2.1) \u2192 \u0060eb744ea7\u0060 (v3.4.0) to match upstream\n  m152. \u0060c788c52\u0060 is a git ancestor of \u0060eb744ea7\u0060, so the roll is strictly forward and preserves\n  the fork\u0027s security-forward pinning invariant. The merged m152 Ganesh source\n  (\u0060VulkanAMDMemoryAllocator.cpp\u0060) requires the newer VMA API\n  (\u0060VmaAllocationCreateInfo::minAlignment\u0060, \u0060GetPhysicalDeviceProperties2KHR\u0060). All other fork\n  DEPS pins (harfbuzz@56feae40, libjpeg-turbo fork URL@9217719d, brotli, expat, freetype, libpng,\n  libwebp, vulkan-headers, zlib) are preserved on their fork revisions. \u0060skia-infra\u0060 (untracked,\n  CI-only) rolled \u0060c0e4e8a0\u0060 \u2192 \u0060d47334d0\u0060.\n\n**C API change (fork-owned shim):**\n- \u0060src/c/gr_context.cpp\u0060 \u2014 m152 removed \u0060GrVkGpu::Make\u0060\u0027s internal VMA-allocator fallback that ran\n  when the caller supplied no \u0060fMemoryAllocator\u0060. \u0060gr_direct_context_make_vulkan\u0060 and\n  \u0060_with_options\u0060 now build a default \u0060skgpu::VulkanMemoryAllocators::Make(ctx, ThreadSafe::kNo)\u0060\n  when the caller omits an allocator, mirroring the existing graphite Vulkan shim. Committed as\n  \u0060675a09bac8\u0060. No public/managed surface, signature, or ABI change; binding regeneration produced\n  no new generated functions.\n\nFork-patch audit (\u0060skia-fork-patch-audit.md\u0060) validates against merged head \u0060675a09bac8\u0060 with no\n\u0060TODO\u0060 rows; the \u0060DEPS\u0060 and \u0060src/c/gr_context.cpp\u0060 rows are dispositioned \u0060adapted\u0060 with evidence.\n\n## Testing\n\nNative library built **from source** (\u0060dotnet cake --target=externals-linux --arch=x64\u0060) \u2192\n\u0060libSkiaSharp.so.152.0.0\u0060 linked successfully. Full unfiltered managed solution\n(\u0060tests/SkiaSharp.Tests.Console.slnx\u0060, net10.0) run on Linux/x64, **exit 0**:\n\n| Host | Passed | Skipped | Failed |\n|---|---|---|---|\n| SkiaSharp.Tests | 6091 | 33 | 0 |\n| SkiaSharp.Tests.SingletonInit | 1 | 0 | 0 |\n| SkiaSharp.Vulkan.Tests | 23 | 2 | 0 |\n| SkiaSharp.Direct3D.Tests | 2 | 3 | 0 |\n\nThe 9 Vulkan-context-null failures and 1 color-space ref-count failure seen before the C API fix\nare resolved. No **GpuPolicy-required** backend was skipped: Vulkan (lavapipe) executed and passed;\nthe Direct3D skips are platform-inapplicable on Linux (Windows-only backend).\n\n## Human review\n\n- Cross-platform: only Linux/x64 was built and tested in the sandbox. Windows (D3D/Vulkan), macOS/iOS\n  (Metal), Android, and WASM builds and tests are **not executed locally** and need CI verification.\n- Confirm the VMA v3.4.0 roll and the restored Vulkan allocator fallback on real (non-lavapipe)\n  Vulkan drivers.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-04T14:35:14Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-04T14:35:19",
+  "updatedAt": "2026-08-04T17:06:16",
+  "closedAt": "2026-08-04T17:05:48",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-08-04T17:05:48",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20645,
+  "deletions": 9969,
+  "changedFiles": 431,
+  "commits": 330,
+  "reviews": []
+}

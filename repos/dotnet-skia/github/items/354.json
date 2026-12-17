@@ -1,0 +1,28 @@
+{
+  "number": 354,
+  "type": "pr",
+  "state": "open",
+  "title": "[migration] Make Skia transfer-ready with Arcade Backport",
+  "body": "## Description\n\nMakes the repository-owned GitHub metadata safe to carry from \u0060mono/skia\u0060 to \u0060dotnet/skia\u0060:\n\n- makes contributor issue and PR placeholders organization-neutral;\n- replaces \u0060tibdex/backport\u0060 with the standard .NET-owned Arcade reusable workflow;\n- pins the Skia caller to reviewed Arcade commit \u0060306225d7029934938d109e18df390f04e366a68d\u0060 instead of \u0060@main\u0060;\n- leaves the live issue-contact links on \u0060mono/SkiaSharp\u0060 for transfer-day cutover.\n\n### Intentional Backport UX change\n\nBackport labels no longer trigger automation. On a merged pull request, a collaborator with \u0060write\u0060 or \u0060admin\u0060 access comments either:\n\n\u0060\u0060\u0060text\n/backport to \u003Cbranch\u003E\n\u0060\u0060\u0060\n\nor:\n\n\u0060\u0060\u0060text\n/backport \u003Cbranch\u003E\n\u0060\u0060\u0060\n\nArcade verifies the commenter with \u0060repos.getCollaboratorPermissionLevel\u0060, rejects any permission other than \u0060write\u0060 or \u0060admin\u0060, verifies the source PR was merged, and verifies the target branch exists. It preserves the supported existing output conventions: \u0060backport/pr-\u003Cnumber\u003E-to-\u003Cbranch\u003E\u0060, \u0060[\u003Cbranch\u003E] \u003Ctitle\u003E\u0060, body \u0060Backport of #\u003Csource\u003E to \u003Ctarget\u003E\u0060, and the \u0060backport\u0060 label.\n\n\u0060repository_owners: mono,dotnet\u0060 keeps the workflow operational before and after transfer. \u0060mono\u0060 must be removed from this input after transfer.\n\n### Permissions\n\n| Permission | Reason |\n| --- | --- |\n| \u0060contents: write\u0060 | Checkout and force-push the deterministic temporary backport branch. |\n| \u0060issues: write\u0060 | Post status/error comments, unlock/re-lock a locked source PR, and apply the \u0060backport\u0060 label through the Issues API. |\n| \u0060pull-requests: write\u0060 | Read the merged source PR and create the backport PR. |\n| \u0060actions: write\u0060 | The scheduled cleanup workflow enumerates and deletes completed runs of this workflow. |\n\nThe deterministic temporary-branch force push allows a repeated command to update the existing backport PR, and scheduled cleanup removes completed runs of this workflow. Maintainers accept both as intentional behavior of trusted .NET organization infrastructure. \u0060mono/skia\u0060 currently has no branch protection or ruleset that conflicts with the temporary branch.\n\nThe pinned \u0060backport-base.yml\u0060 blob is identical to current Arcade \u0060main\u0060 and is also deployed by current \u0060dotnet/aspnetcore\u0060 and \u0060dotnet/sdk\u0060 wrappers; \u0060dotnet/runtime\u0060 uses the same reusable workflow from \u0060main\u0060. The reviewed base intentionally follows Arcade\u0027s trusted-organization update model by calling \u0060scheduled-action-cleanup-base.yml@main\u0060, whose current blob matches the version at the reviewed commit, and that cleanup uses \u0060actions/github-script@v9\u0060. Maintainers accept these standard Arcade dependencies; they are not merge blockers. The remaining transfer check is that destination organization policy allows \u0060dotnet/arcade\u0060 reusable workflows.\n\nFixes #353\n\n**SkiaSharp issue**\n\nRelated SkiaSharp issue: https://github.com/mono/SkiaSharp/issues/4959\n\n**Required SkiaSharp PR**\n\nRequires SkiaSharp PR: N/A \u2014 this changes repository GitHub metadata only and does not require a Skia submodule, binding, managed API, or test update.\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [x] Other \u2014 repository GitHub metadata\n\n## Changes\n\nNone.\n\n## Testing\n\n- Parsed the Backport workflow and issue-template config as YAML.\n- Verified the caller uses the reviewed 40-character Arcade SHA and exact expected inputs.\n- Verified the pinned and current Arcade Backport/cleanup workflow blobs match.\n- Verified Arcade accepts both comment forms, restricts execution to \u0060write\u0060/\u0060admin\u0060, requires a merged PR, and uses the expected branch/title/body/label conventions.\n- Verified \u0060mono/skia\u0060 has no branch protection or ruleset affecting the temporary force-pushed branch.\n- Verified only the intended two \u0060.github\u0060 files changed.\n- Verified no old-owner raw/API fetch exists.\n- Verified the three static issue-contact links are unchanged and remain the only transfer-day link edits.\n- Verified the historical SkiaSharp issue reference and all 42 fork-patch \u0060mono/skia\u0060 references remain unchanged.\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion SkiaSharp PR addressed above (not applicable; no submodule, binding, managed API, or test change)",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-09-03T18:26:02",
+  "updatedAt": "2026-09-05T17:44:57",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "mattleibow-prepare-org-transfer",
+  "additions": 22,
+  "deletions": 30,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

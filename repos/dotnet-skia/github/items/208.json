@@ -1,0 +1,29 @@
+{
+  "number": 208,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n## Upstream Merge: chrome/m148 into skiasharp\n\n### Commits Merged\nAll upstream commits from \u0060chrome/m148\u0060 were merged into \u0060skia-sync/m148\u0060 (branched from \u0060origin/skiasharp\u0060).\nThe upstream branch tip: \u0060afe8b760ada5128164f9826866b4381a3463df41\u0060\n\n### Conflict Resolution\n| File | Strategy | Reason |\n|------|----------|--------|\n| \u0060DEPS\u0060 | Took upstream; kept our libpng/expat pins | Fork pins libpng@3061454 and expat@f31adfd |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream | Upstream content only |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream | Infra-only, no fork patches |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream | Dependency version |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream | No fork patches |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream | Change is upstream cherry-pick of commit 3647cbebf6 |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream | Same as above |\n\n### C API Shim Fixes\n| Change | File | Fix Applied |\n|--------|------|-------------|\n| \u0060kR16_float_SkColorType\u0060 inserted in m148 | \u0060include/c/sk_types.h\u0060 | Added \u0060R16_FLOAT_SK_COLORTYPE\u0060 after \u0060A16_FLOAT_SK_COLORTYPE\u0060 |\n| New enum value assertion needed | \u0060src/c/sk_enums.cpp\u0060 | Added \u0060static_assert\u0060 for \u0060kR16_float_SkColorType == R16_FLOAT_SK_COLORTYPE\u0060 |\n\n### Files Changed in Submodule\n- \u0060include/c/sk_types.h\u0060 \u2014 new enum value \u0060R16_FLOAT_SK_COLORTYPE\u0060\n- \u0060src/c/sk_enums.cpp\u0060 \u2014 new static_assert\n- \u0060DEPS\u0060 \u2014 upstream structure \u002B our libpng/expat pins kept\n- \u0060include/utils/SkEventTracer.h\u0060 \u2014 upstream version with \u0060onExit()\u0060 comment\n- \u0060src/utils/SkEventTracer.cpp\u0060 \u2014 upstream version with \u0060atexit\u0060 callback\n- Various upstream source files merged cleanly\n\n### Items Needing Human Attention\n- **Network limitation**: Native build (\u0060git-sync-deps\u0060) could not run due to outbound network restrictions in the CI agent environment. CI will verify native compilation.\n- \u0060SK_C_INCREMENT\u0060 remains \u00600\u0060 \u2014 no new C API functions added in this milestone.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/skia-upstream-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-05T18:36:10",
+  "updatedAt": "2026-05-05T18:54:51",
+  "closedAt": "2026-05-05T18:54:48",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432210,
+  "deletions": 21194,
+  "changedFiles": 2941,
+  "commits": 321,
+  "reviews": []
+}

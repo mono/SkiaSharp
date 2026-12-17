@@ -1,0 +1,29 @@
+{
+  "number": 347,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add ppc64le Support",
+  "body": "\u003C!--\r\nThanks for contributing to the SkiaSharp fork of Skia!\r\n\r\n\u2022 Target the \u0060skiasharp\u0060 branch (our long-lived integration branch) \u2014 not \u0060main\u0060.\r\n\u2022 This fork adds the C API shim in include/c/ and src/c/ plus build tweaks.\r\n  Keep changes minimal and additive so upstream Skia merges stay clean.\r\n\u2022 Just fill in the Description \u2014 the other sections have sensible defaults. Each\r\n  section\u0027s comment holds a copy-paste block; drop it in only when you have something.\r\n--\u003E\r\n\r\n## Description\r\n\r\nEnables PowerPC VSX SIMD intrinsics in \u0060libpng\u0060 for \u0060ppc64le\u0060 architectures when using bundled libpng.\r\n\r\n**SkiaSharp issue**\r\n\r\nResolves mono/SkiaSharp#4830\r\n\r\n**Required SkiaSharp PR**\r\n\r\nNone\r\n\r\n\u003C!--\r\nEvery change here \u2014 including build, CI, or infrastructure \u2014 needs a companion\r\nSkiaSharp PR to actually take effect: at minimum one that bumps the SkiaSharp\r\nsubmodule to this commit. A C API change additionally needs that PR to regenerate\r\nthe P/Invoke bindings (pwsh ./utils/generate.ps1) and add the managed wrapper \u002B\r\ntests. Link it above; open the SkiaSharp PR first if it doesn\u0027t exist yet.\r\n--\u003E\r\n\r\n**Areas affected**\r\n\r\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\r\n- [ ] Native dependency / \u0060DEPS\u0060\r\n- [x] Build (gn / build files)\r\n- [ ] Upstream Skia merge or rebase\r\n- [ ] Rendering output / behavior\r\n- [ ] Other\r\n\r\n## Changes\r\n\r\nNone.\r\n\r\n\u003C!--\r\nScope: the exported C API surface and any observable BEHAVIOR \u2014 NOT a file-by-file\r\nlist. The diff already shows which files changed; the \u0022what \u0026 why\u0022 belongs in\r\nDescription above. An upstream-merge or build-only PR that changes neither can\r\njust leave \u0022None.\u0022\r\n\r\nThe C API is consumed by SkiaSharp\u0027s generated P/Invoke bindings, so any change\r\nhere must be paired with a SkiaSharp PR that regenerates them. Copy the parts that\r\napply over \u0022None.\u0022 and delete the rest:\r\n\r\n**C API**\r\n\r\n\u0060\u0060\u0060c\r\n// added\r\nvoid sk_canvas_draw_foo(sk_canvas_t* canvas, float x, float y, const sk_paint_t* paint);\r\n\r\n// renamed / changed\r\nvoid sk_object_old_name()  =\u003E  void sk_object_new_name()\r\n\u0060\u0060\u0060\r\n\r\n**Behavior**\r\n\r\nA change to rendering output, defaults, or behavior an upgrading app would notice.\r\n--\u003E\r\n\r\n## Testing\r\n\r\nVerified that \u0060libpng\u0060 builds successfully with PowerPC VSX intrinsics on \u0060ppc64le\u0060.\r\n\r\n## Checklist\r\n\r\n- [x] Targets the \u0060skiasharp\u0060 branch\r\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\r\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\r\n",
+  "author": {
+    "login": "xujiegb",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-08-20T00:25:12",
+  "updatedAt": "2026-09-21T17:02:05",
+  "closedAt": "2026-09-21T17:02:05",
+  "commentCount": 2,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skiasharp",
+  "additions": 8,
+  "deletions": 0,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

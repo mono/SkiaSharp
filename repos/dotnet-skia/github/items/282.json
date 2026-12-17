@@ -1,0 +1,38 @@
+{
+  "number": 282,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m151",
+  "body": "Automated upstream merge of \u0060chrome/m151\u0060.\n\nAutomated upstream merge of \u0060chrome/m151\u0060 bug fixes.\n\n# [skia-sync] Merge upstream chrome/m151 bug fixes \u2014 mono/skia\n\n**Base branch:** \u0060skiasharp\u0060\n**Head branch:** \u0060skia-sync/m151\u0060\n**Upstream ref merged:** \u0060chrome/m151\u0060 (google/skia)\n**Mode:** same-milestone bug-fix sync (\u0060CURRENT == TARGET == m151\u0060, \u0060IS_RELEASE == false\u0060)\n\n## Merge summary\n\nOne new upstream commit was pulled in from \u0060upstream/chrome/m151\u0060:\n\n| SHA | Subject |\n|-----|---------|\n| \u00600208108c7a\u0060 | [M151] Fix Use-After-Free in SubRunAllocator |\n\n- **Merge base with upstream:** \u00601536d3975057297af8087d22419f6c95dc96305d\u0060\n- **Upstream tip after merge:** \u00600208108c7aed5f4e0faa525cbba52c238005a1ef\u0060\n- **Merge commit:** \u0060ff9099d9964f0b7f5871287cf1d05be570cd0ff4\u0060 (proper two-parent merge)\n- **Fork patches on \u0060skiasharp\u0060 since merge-base:** 1028 (audit snapshot uploaded as workflow artifact \u0060fork-patches-before.txt\u0060)\n\n## Conflicts resolved\n\n**None.** The merge was clean \u2014 \u0060git merge --no-commit upstream/chrome/m151\u0060 reported\n\u0060Automatic merge went well; stopped before committing as requested\u0060. Only one file\nwas modified (\u0060src/text/gpu/SubRunAllocator.h\u0060) and it merged automatically.\n\n**Verify-upstream-or-reapply audit:** the required snapshot was still taken. The only\nfork commit on \u0060skiasharp\u0060 that touches \u0060src/text/gpu/SubRunAllocator.h\u0060 since the\nmerge-base is the previous merge commit itself (\u0060a2147f95b9 Merge remote-tracking\nbranch \u0027upstream/chrome/m151\u0027 into skia-sync/m151\u0060) \u2014 no standalone fork patch on\nthis file was at risk of being lost or double-applied.\n\nPost-merge sanity:\n- \u0060git diff --check\u0060 \u2192 0 conflict markers\n- \u0060ls src/c/*.cpp include/c/*.h\u0060 \u2192 40 cpp \u002B 39 h files intact\n- \u0060git blame src/c/sk_canvas.cpp | head\u0060 shows original attribution preserved\n\n## C API fixes\n\n**None required.** The upstream commit is an internal C\u002B\u002B implementation detail \u2014\nit replaces \u0060std::tuple\u0060 in \u0060SubRunAllocator.h\u0060 with a custom struct\n(\u0060AllocateAndArenaResult\u0060) to guarantee destruction order and fix a Use-After-Free.\nIt does not touch:\n\n- \u0060include/c/*.h\u0060 (C API headers)\n- \u0060src/c/*.cpp\u0060 (C API implementations)\n- Any public C\u002B\u002B API\n\nVerified:\n\n\u0060\u0060\u0060\ngit diff 1536d39750..0208108c7a --stat -- src/c/ include/c/   # empty\ngrep -r \u0022SubRunAllocator\\|SubRunInitializer\u0022 src/c/ include/c/  # no matches\n\u0060\u0060\u0060\n\n## Upstream change details\n\n**Bug fix:** Use-After-Free in \u0060SubRunAllocator\u0060 during deserialization of a\ncorrupt \u0060Slug\u0060 buffer (\u0060SlugImpl::MakeFromBuffer\u0060). The old \u0060std::tuple\u0060 return\ntype had unspecified member destruction order \u2014 \u0060SubRunInitializer\u0060 (tuple index 0)\nwas destructed first and freed the backing memory. \u0060SubRunAllocator\u0060 (tuple\nindex 2) was destructed next; its \u0060~BagOfBytes\u0060 destructor then accessed\n\u0060fEndByte\u0060 inside the freed memory (UAF read) followed by a wild-free /\ndouble-free.\n\n**The fix:** introduces \u0060AllocateAndArenaResult\u0060, a plain struct where the\nallocator is declared last (and therefore destructed first, i.e. before the\ninitializer frees the memory). \u0060SubRunInitializer\u0060 is also refactored to use\n\u0060std::unique_ptr\u0060 with a custom deleter, making ownership transfer explicit\nvia \u0060release()\u0060.\n\n- **Skia CL (m151 cherry-pick):** https://skia-review.googlesource.com/c/skia/\u002B/1288616\n- **Original CL (main):** https://skia-review.googlesource.com/c/skia/\u002B/1284796\n- **Bug:** skia:530646115 / Chromium 532103445\n\nThis is the same fix that already landed on \u0060chrome/m150\u0060 as commit \u00603273c66a68\u0060\nand was pulled into our fork on the \u0060release/4.150.x\u0060 branch (companion sync PR\n[mono/skia#281](https://github.com/mono/skia/pull/281)).\n\n## Files changed\n\n\u0060\u0060\u0060\nsrc/text/gpu/SubRunAllocator.h | 67 \u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B\u002B-------------\n1 file changed, 45 insertions(\u002B), 22 deletions(-)\n\u0060\u0060\u0060\n\n## Items needing human attention\n\nNone. This is a minimal, low-risk internal C\u002B\u002B bug fix with no API surface\nimpact and no cross-platform build implications.\n\nThe pre-existing benign clang warning about \u0060-stdlib=libc\u002B\u002B\u0060 being unused when\ncompiling plain-C fork files (\u0060sk_mulodi4.c\u0060, \u0060SkiaKeeper.c\u0060) is unrelated to\nthis sync.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-09T00:55:24",
+  "updatedAt": "2026-07-11T17:47:25",
+  "closedAt": "2026-07-10T20:44:41",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-07-10T20:44:41",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m151",
+  "additions": 45,
+  "deletions": 22,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

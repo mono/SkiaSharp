@@ -1,0 +1,42 @@
+{
+  "number": 310,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4592\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n# mono/skia \u2014 Sync upstream chrome/m152 (milestone 151 \u2192 152)\n\nMerges upstream **chrome/m152** into the \u0060skiasharp\u0060 fork branch, preserving all deliberate\nfork patches, security dependency pins, and the C API shim.\n\n- Upstream ref: \u0060chrome/m152\u0060\n- Upstream tip SHA: \u00602c424f6b9068cc28d3c7c92f47b2f4c0d8641917\u0060\n- Base (pre-merge fork tip): \u0060a0dd072787a63edb9c7c6e358c2ec5ea83f1b300\u0060\n- Merged fork tip: \u0060b8845a900767f85b1b15fda240e709dac5c74b87\u0060\n\n## Changes\n\nFork commits on \u0060skia-sync/m152\u0060:\n\n- \u0060086e4b6f96\u0060 \u2014 two-parent merge of \u0060chrome/m152\u0060 into \u0060skiasharp\u0060.\n- \u0060995fbc52e7\u0060 \u2014 roll \u0060vulkanmemoryallocator\u0060 DEPS revision \u0060c788c52\u0060 \u2192 \u0060eb744ea\u0060 (m152 tip).\n- \u0060b8845a9007\u0060 \u2014 restore Ganesh auto-VMA in the \u0060gr_context\u0060 Vulkan C shim.\n\nConflict resolution (4 files):\n\n- \u0060GrDriverBugWorkaroundsAutogen.h\u0060, \u0060GrGLGpu.cpp\u0060, \u0060RELEASE_NOTES.md\u0060 \u2014 took upstream. The GL\n  conflict was the fork\u0027s Imagination FBO workaround (\u0060b2bdbe6570\u0060), which was **upstreamed** into\n  m152, so the upstream form supersedes the fork patch.\n- \u0060DEPS\u0060 \u2014 combined: kept the fork\u0027s deliberate security pins and enable/disable comment state for\n  fork-built deps (harfbuzz 14.2.1, expat 2.8.1, freetype 2.14.3, zlib 1.3.2.1-motley, libpng\n  1.6.58, libwebp 1.6.0, brotli, libjpeg-turbo 3.1.4.1); took upstream for CI-infra entries\n  (\u0060task_drivers_revision\u0060, \u0060checkout_agents_internal\u0060).\n\nDependency decisions:\n\n- **vulkanmemoryallocator** rolled to the m152 revision. The fork\u0027s prior VMA pin equalled the\n  pre-merge base (it was *not* a deliberate fork bump), and m152 source requires newer VMA APIs\n  (\u0060minAlignment\u0060, \u0060vkGetPhysicalDeviceProperties2KHR\u0060). Accepting upstream is correct; the build\n  fails against the old pin.\n\nC API shim fix (\u0060src/c/gr_context.cpp\u0060):\n\n- Upstream m152 (\u00605e183e5aea\u0060) removed \u0060GrVkGpu::Make\u0060\u0027s fallback that auto-created a\n  \u0060VulkanMemoryAllocator\u0060 when the caller supplied none. SkiaSharp\u0027s C API never passes an\n  allocator, so \u0060GRContext.CreateVulkan\u0060 began returning null. The shim now builds the default\n  VMA-backed allocator when none is provided (mirroring the existing graphite Vulkan shim),\n  restoring pre-m152 behaviour without touching upstream code.\n\n## Testing\n\nNative built from source (linux/x64): \u0060libSkiaSharp.so\u0060 (12.5 MB) \u002B \u0060libHarfBuzzSharp.so\u0060.\nBindings regenerated \u2014 no C API surface change (increment stays 0). Full validation via the\nparent SkiaSharp test suite (see the parent PR): all suites green, including 23 Vulkan tests\nexecuting under Mesa lavapipe with \u0060GRContext.CreateVulkan\u0060 returning a valid context.\n\n## Human review\n\n- Only linux/x64 native \u002B tests executed locally. Windows, macOS, iOS, Android, and WASM native\n  builds and their backends (Metal, real D3D12, hardware Vulkan) were not exercised here.\n- Confirm the VMA roll and the \u0060gr_context\u0060 auto-VMA shim behave on all Vulkan hosts, not just\n  lavapipe.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-07-30T05:48:03Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-30T05:48:08",
+  "updatedAt": "2026-07-30T10:11:32",
+  "closedAt": "2026-07-30T10:11:30",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20603,
+  "deletions": 9968,
+  "changedFiles": 429,
+  "commits": 329,
+  "reviews": []
+}

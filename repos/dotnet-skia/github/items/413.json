@@ -1,0 +1,38 @@
+{
+  "number": 413,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5509\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060chrome/m156\u0060 through upstream Skia \u006028e2362fdfc2f3ac8989f2b649b438f1ef05b3d2\u0060 into mono/skia commit \u006037e55f5a97ac4a2f5d4f6aba903b4e625b3abf82\u0060 as a genuine two-parent merge from fork base \u0060dc98ec54ca7cdce16db8c1c0f6e8ec734b5a068d\u0060. The upstream change fixes Ganesh nearest-filter subset clamping for touching edges, magnification, fractional transforms, rotations/flips, approximate proxies, and non-\u0060kSrcOver\u0060 fallback paths.\n\nAll 205 fork-delta files are unchanged relative to the new upstream base. The merge had no conflicts, retained the fork \u0060DEPS\u0060 file exactly, introduced no dependency identity/version change, and required no C API, build-list, or fork adaptation. No C API exports changed.\n\n## Testing\n\n- \u0060python3 \u0022$SKIA_SYNC_SKILL_DIR/scripts/build_native.py\u0022 --repo-root \u0022$GITHUB_WORKSPACE\u0022 --artifact-dir \u0022/tmp/gh-aw/agent\u0022 --platform linux --arch x64\u0060 \u2014 passed; native Linux/x64 source build completed in 17m22s.\n- Binding regeneration across all maintained generator configurations \u2014 passed; no generated files or native functions changed.\n- Managed build \u2014 passed with exit code 0.\n- Canonical unfiltered test solution \u2014 passed: Singleton 1/1; Gallery 50/50; Core 6,436 passed, 33 platform-policy skips; Direct3D 2 passed, 3 platform-policy skips; Vulkan 23 passed, 2 platform-policy skips. No backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n- Fork-patch audit \u2014 passed with no TODO or changed fork patch.\n\n## Human review\n\nReview the rendering correction and confirm the retained dependency policy remains appropriate for this bug-fix-only sync. Linux/x64 CPU, Ganesh/OpenGL visual coverage, and Vulkan were executed. Windows native Direct3D, macOS Metal, Android, iOS/tvOS/Mac Catalyst, Tizen, and WASM builds/backends were not executed locally and remain for CI/human review.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-29T17:10:24Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-29T17:10:32",
+  "updatedAt": "2026-10-30T08:25:36",
+  "closedAt": "2026-10-30T01:00:37",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-30T01:00:37",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m156",
+  "additions": 288,
+  "deletions": 25,
+  "changedFiles": 4,
+  "commits": 2,
+  "reviews": []
+}

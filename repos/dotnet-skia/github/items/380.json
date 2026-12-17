@@ -1,0 +1,29 @@
+{
+  "number": 380,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/4.154.x] Disable DNG SDK and PIEX source downloads",
+  "body": "## Description\n\nBackport the two-line DEPS change from [mono/skia#373](https://github.com/mono/skia/pull/373) onto the M154 native release line. Comment out \u0060third_party/externals/dng_sdk\u0060 and \u0060third_party/externals/piex\u0060 following this fork\u0027s convention, so dependency sync no longer fetches sources excluded by the companion SkiaSharp build\u0027s \u0060skia_use_dng_sdk=false\u0060 and \u0060skia_use_piex=false\u0060. No revisions, native API, milestone, Bazel configuration, or other codec sources change.\n\n**SkiaSharp issue**\n\nNone. Maintainer-approved release backport of [mono/SkiaSharp#5162](https://github.com/mono/SkiaSharp/pull/5162).\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5190\n\nThat companion targets \u0060release/4.154.x\u0060 and pins this native commit \u0060bc074aabed6dfa30e3a1c4c92fbfadd92c227449\u0060 in both its gitlink and \u0060cgmanifest.json\u0060.\n\nMerge the native PR first. If the merge creates a new commit, repin both the parent gitlink and manifest SHA to that *merged* native commit before merging the parent. Do not merge this pair until CI and review have assessed the disclosed test failures.\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n**C API**\n\nNone. No exports, signatures, generated bindings, ABI increment, dependency version, or milestone change.\n\n**Behavior**\n\nSkiaSharp dependency synchronization on M154 no longer downloads DNG SDK or PIEX. Existing local checkouts are not deleted. The companion parent build disables RAW/DNG decoding and PIEX previews; this DEPS-only change does not alter decoding on its own.\n\n## Testing\n\n**Local suite is not green; this review PR is published with maintainer authorization so CI can evaluate the exact backport, not as a merge-ready claim.**\n\n- M154 macOS ARM64 native **source** build passed (\u0060dotnet cake --target=externals-macos --arch=arm64\u0060). DNG SDK and PIEX were absent after dependency sync; \u0060args.gn\u0060 sets both codec flags to false, and Skia/Skottie Ninja commands contain no DNG SDK, PIEX, \u0060SkRawCodec\u0060, or \u0060SK_CODEC_DECODES_RAW\u0060 work. Gallery shared net10 build passed.\n- The added parent \u0060DngIsNotDecoded\u0060 regression passed in isolation; the two unchanged lifetime tests each passed in five focused rounds on both the original M154 and modified trees.\n- The modified branch\u0027s first unfiltered net10 console run failed \u0060ganesh-gl/DiagonalLines\u0060 and \u0060SKManagedStreamTest.StreamIsCollectedEvenWhenNotProperlyDisposed\u0060. The one unfiltered rerun failed \u0060ganesh-gl/DiagonalLines\u0060 and \u0060SKDocumentTest.StreamIsNotCollectedPrematurely\u0060 (native handle associated with \u0060SKFont\u0060 instead of expected \u0060SKDynamicMemoryWStream\u0060). No lifetime root cause or causal connection to this change is proven; no skip, tolerance, or golden changed.\n- An isolated untouched M154 release-base source build passed, and its one unfiltered suite failed **only** \u0060ganesh-gl/DiagonalLines\u0060 with exactly the same image hashes and 1832/65536 outliers. The maintainer authorized publication despite the known local golden mismatch and unresolved lifetime failures for CI evaluation. CI, other native platforms, and merge review are pending.\n\n## Checklist\n\n- [x] Targets \u0060release/4.154.x\u0060 (approved release backport; not \u0060skiasharp\u0060)\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (none)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (DEPS-only; no C API change or binding regeneration)",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-09-28T23:30:05",
+  "updatedAt": "2026-09-29T13:52:28",
+  "closedAt": "2026-09-29T13:52:16",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-29T13:52:15",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.154.x",
+  "headBranch": "dev/remove-dng-piex-4.154",
+  "additions": 2,
+  "deletions": 2,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

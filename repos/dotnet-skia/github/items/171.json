@@ -1,28 +1,42 @@
 {
   "number": 171,
   "type": "pr",
-  "state": "open",
+  "state": "closed",
   "title": "Bump to google/chrome/m132 (milestone 132)",
-  "body": "**Description of Change**\r\n\r\n\u003C!--\r\n    Describe your changes here.\r\n--\u003E\r\nThis PR bumps SkiaSharp\u0027s skia to milestone 132. I\u0027ve tried to keep the changes minimal to aid the review. Primarily, there\u0027s a merge commit from the skiasharp branch into google/chrome/m132. I\u0027ve tried to keep the final version as close as possible to upstream, which wasn\u0027t that hard because the upstream changes from M119 to M132 don\u0027t seem to affect the C API too much. After the merge there is a commit to adjust the C API (mostly changes to how objects are constructed and some namespace changes, etc.). Further commits are further adjustments to fix the build and whatnot.\r\n\r\nAlthough the PR looks big, it can straightforwardly be reviewed by diffing the head of the PR branch against \u0060google/chrome/m132\u0060 and \u0060skiasharp\u0060 (obviously, \u0060skiasharp\u0060 will have additional commits since this PR is published, so actually don\u0027t use the most up-to-date \u0060skiasharp\u0060, but the last \u0060skiasharp\u0060 commit included in this PR). Compare the PR branch against \u0060skiasharp\u0060 for the C API parts (e.g. include/c, src/c, etc.) and against  \u0060google/chrome/m132\u0060 for everything else.\r\n\r\n**SkiaSharp Issue**\r\n\r\n\u003C!--\r\n    Provide links to SkiaSharp issues here.\r\n    Ensure that a GitHub issue was created for your feature or bug fix before sending PR.\r\n--\u003E\r\n\r\nRelated to https://github.com/mono/SkiaSharp/issues/\u003Cissue-number\u003E\r\n\r\n**API Changes**\r\n\u0060sk_colortype_t\u0060 now has \u0060BGRA_10101010_XR_SK_COLORTYPE\u0060 and \u0060RGB_F16F16F16X_SK_COLORTYPE\u0060.\r\n\u0060gr_vk_backendcontext_t\u0060, \u0060gr_vk_ycbcrconversioninfo_t\u0060 and \u0060sk_jpegencoder_options_t\u0060 have some field adjustments to match changes in upstream.\r\n\r\nNow, this doesn\u0027t matter for SkiaSharp\u0027s C# bindings, but Milestone 122 has made changes to SkFontMgr, such as removing \u0060SkFontMgr::RefDefault()\u0060, so some changes were made to accomodate that, included in \u0060sk_default_fontmgr.h\u0060 and \u0060sk_default_fontmgr.cpp\u0060.\r\n\r\n\r\n**Behavioral Changes**\r\n\r\n\u003C!--\r\n    Describe any non-bug related behavioral changes that may change how users app behaves\r\n    when upgrading to this version of the codebase.\r\n--\u003E\r\n\r\n**Required SkiaSharp PR**\r\n\r\nRequires https://github.com/mono/SkiaSharp/pull/3560\r\n\r\n\u003C!--\r\n    Replace this with the full URL to the skia PR.\r\n--\u003E\r\n\r\n**PR Checklist**\r\n\r\n- [ ] Rebased on top of \u0060skiasharp\u0060 at time of PR\r\n- [ ] Changes adhere to coding standard\r\n- [ ] Updated documentation\r\n",
+  "body": "**Description of Change**\n\nThis PR bumps SkiaSharp\u0027s Skia fork to milestone 132. I\u0027ve tried to keep the changes as reviewable as possible: the branch is mostly the upstream merge from \u0060google/chrome/m132\u0060, followed by the C API, DEPS, and build adjustments needed to restore the SkiaSharp surface area on top of that newer baseline.\n\nAlthough the PR is large, it can still be reviewed in the same style as the original draft:\n\n- diff against \u0060google/chrome/m132\u0060 for the imported upstream Skia changes and dependency rolls\n- diff against the prior SkiaSharp-maintained state for the \u0060include/c\u0060 and \u0060src/c\u0060 shim changes that we carry locally\n\n**Review Links**\n\n- Companion SkiaSharp PR: https://github.com/mono/SkiaSharp/pull/3560\n- AI review gist: https://gist.github.com/mattleibow/b1c57a78d86cc5dec3fff1182de48f01\n- Rendered HTML review: https://gistcdn.githack.com/mattleibow/b1c57a78d86cc5dec3fff1182de48f01/raw/295bb903e36917d3faf80f74ba4d3ab06adcb6ec/171.html\n\n**SkiaSharp Issue**\n\nRelated to https://github.com/mono/SkiaSharp/pull/3560\n\n**API Changes**\n\n- \u0060sk_colortype_t\u0060 gains \u0060BGRA_10101010_XR_SK_COLORTYPE\u0060 and \u0060RGB_F16F16F16X_SK_COLORTYPE\u0060, which flow through to the new managed \u0060SKColorType\u0060 values in the companion SkiaSharp PR.\n- \u0060gr_vk_backendcontext_t\u0060, \u0060gr_vk_ycbcrconversioninfo_t\u0060, and \u0060sk_jpegencoder_options_t\u0060 were adjusted to match upstream ABI changes.\n- Upstream removed \u0060SkFontMgr::RefDefault()\u0060, so this PR adds the \u0060sk_default_fontmgr.*\u0060 shim and related typeface plumbing needed to preserve SkiaSharp\u0027s C API behavior.\n\n**Behavioral Changes / Why take this bump**\n\nThis bump is not just about staying current. Between m120 and m132, Skia picked up a set of improvements that map directly to APIs SkiaSharp already exposes today:\n\n- \u0060SkCodec::getImage()\u0060 now respects encoded origin / Exif metadata more consistently, which improves real-world image decode behavior.\n- \u0060SkCodec::hasHighBitDepthEncodedData\u0060, the JPEG orientation work, and newer color-management plumbing improve HDR and wide-gamut image workflows.\n- \u0060SkImage::makeScaled(...)\u0060, \u0060SkBitmap::setColorSpace(...)\u0060, and the newer color-aware drop-shadow/filter work improve common image-processing scenarios.\n- \u0060SkCanvas::SaveLayerRec\u0060 tilemode support plus the accumulated raster/filter/perlin correctness and performance fixes give us a newer, more capable rendering baseline.\n\nIn short: this gives SkiaSharp users a much newer and more capable graphics/runtime base, while also unblocking the follow-on work to expose more of the newer Skia APIs over time.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/3560\n\n**PR Checklist**\n\n- [ ] Rebased on top of \u0060skiasharp\u0060 at time of PR\n- [ ] Changes adhere to coding standard\n- [ ] Updated documentation",
   "author": {
     "login": "ramezgerges",
     "type": "User"
   },
-  "labels": [],
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
   "assignees": [],
   "createdAt": "2026-03-12T23:52:53",
-  "updatedAt": "2026-03-23T12:25:25",
-  "commentCount": 4,
+  "updatedAt": "2026-07-11T17:47:08",
+  "closedAt": "2026-04-08T22:25:36",
+  "commentCount": 15,
   "reactionCount": 0,
   "draft": false,
-  "mergeable": true,
-  "merged": false,
-  "mergeableState": "blocked",
+  "merged": true,
+  "mergedAt": "2026-04-08T22:25:36",
+  "mergeableState": "unknown",
   "baseBranch": "skiasharp",
   "headBranch": "xamarin-m132",
-  "additions": 471206,
-  "deletions": 219304,
-  "changedFiles": 6615,
-  "commits": 4984,
+  "additions": 471178,
+  "deletions": 219275,
+  "changedFiles": 6613,
+  "commits": 4993,
   "reviews": []
 }

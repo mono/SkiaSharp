@@ -1,0 +1,38 @@
+{
+  "number": 391,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m150\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5258\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m150\u0060 at\n\u0060a0b0bb87dbe61ebd9e9f14ddf000fb46e117a7c1\u0060 into\n\u0060release/4.150.x\u0060 as the genuine two-parent merge\n\u0060615c3fc722bed5c75f2d6bd87355bad0c6d2864f\u0060.\n\nThe one upstream LTS commit corrects Ganesh \u0060GrRenderTask\u0060 execution-result aggregation across\n25 existing source files. The merge had no conflicts, adds or deletes no files, and changes no\npublic header, C API, asserted struct, build list, or dependency. The staged patch exactly matches\nthe authoritative upstream range.\n\nAll 199 fork-delta files are unchanged by the merge. The fork-patch audit reports zero removed,\nchanged, or added deltas and validates with no provisional disposition. \u0060DEPS\u0060 is byte-identical\nto the fork base; all 44 raw fork-versus-upstream dependency-shape differences remain on their\nexisting fork URL, SHA, and enabled/commented state. No Component Governance dependency version\nchanges.\n\n## Testing\n\n- Linux x64 native source build: passed from a cold tree in 11m49s.\n- Produced \u0060libSkiaSharp.so.150.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61421.0\u0060.\n- Managed \u0060SkiaSharp.csproj\u0060: passed.\n- Managed \u0060HarfBuzzSharp.csproj\u0060: passed.\n- Final unfiltered release solution:\n  - Core: 5,586 passed, 171 skipped, 0 failed.\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Vulkan host: 2 passed, 5 platform-policy skips, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n\n## Human review\n\nOnly Linux x64 was built locally. Windows, macOS, iOS, Android, WebAssembly, Tizen, and other\narchitectures remain for CI.\n\nThe \u0060release/4.150.x\u0060 test infrastructure predates the repository\u0027s \u0060GpuPolicy\u0060 and Linux\nSilk.NET Vulkan/Graphite harness. Its Vulkan host is Windows-only, and its Linux GL bring-up still\nuses unversioned runtime library names. A diagnostic with the later SONAME fix executed a GL test\nbut the full host then reproduced the known Linux GL crash tracked by #4590, so no skip or test\npolicy was changed in this sync. CI and reviewers should treat Linux Ganesh/Graphite Vulkan and\nfull GL coverage as cross-platform follow-up rather than infer coverage from the release host\u0027s\nplatform skips.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.150.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-03T14:45:54Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-03T14:46:01",
+  "updatedAt": "2026-10-05T19:46:06",
+  "closedAt": "2026-10-05T19:34:59",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-05T19:34:59",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.150.x",
+  "headBranch": "skia-sync/release-4.150.x",
+  "additions": 113,
+  "deletions": 83,
+  "changedFiles": 25,
+  "commits": 2,
+  "reviews": []
+}

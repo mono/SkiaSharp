@@ -1,0 +1,29 @@
+{
+  "number": 222,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m147",
+  "body": "Automated upstream merge of \u0060chrome/m147\u0060.\n\n# mono/skia PR: skia-sync/m147\n\n## Summary\n\nMerged 3 upstream bug-fix cherry-picks from \u0060upstream/chrome/m147\u0060 into \u0060skia-sync/m147\u0060.\n\nNo milestone change (current = target = m147). No C API changes. No conflicts.\n\n## Upstream Commits Merged\n\n| SHA | Description | Impact |\n|-----|-------------|--------|\n| \u00606e0fbe154c\u0060 | [m147] Reject SkRegions with multiple empty slices in a row (bug 506104256) | Bug fix: prevents crash/ASAN issue when reading malformed SkRegion data |\n| \u00604eda6e72ad\u0060 | [m147] Make local optimized copy of program when creating SkRP version (bug 507100527) | Bug fix: thread-safety issue when GPU and CPU backends use SkRuntimeEffect concurrently |\n| \u0060dcbd374c13\u0060 | [m147] Avoid removing too many stack entries in SkRP during discard_stack (bug 507053217) | Bug fix: prevents stack underflow/corruption in SkRP optimizer for certain SKSL programs |\n\n## Breaking Change Analysis\n\n| Change | Risk | C API Impact |\n|--------|------|-------------|\n| \u0060include/core/SkRegion.h\u0060 - Iterator comment update | \uD83D\uDFE2 LOW | None \u2014 documentation only |\n| \u0060include/effects/SkRuntimeEffect.h\u0060 - \u0060fBaseProgram\u0060/\u0060fRPProgram\u0060 made \u0060const\u0060 | \uD83D\uDFE2 LOW | None \u2014 private members |\n| \u0060src/sksl/codegen/SkSLRasterPipelineBuilder.cpp\u0060 - discard_stack fix | \uD83D\uDFE2 LOW | None \u2014 internal only |\n\n## Files Changed\n\n- \u0060include/core/SkRegion.h\u0060 \u2014 documentation update\n- \u0060include/effects/SkRuntimeEffect.h\u0060 \u2014 private member const-correctness\n- \u0060src/core/SkRegion.cpp\u0060 \u2014 bug fix\n- \u0060src/core/SkRegionPriv.h\u0060 \u2014 private helper cleanup\n- \u0060src/core/SkRuntimeEffect.cpp\u0060 \u2014 thread-safety fix\n- \u0060src/sksl/codegen/SkSLRasterPipelineBuilder.cpp\u0060 \u2014 stack optimization bug fix\n- \u0060tests/RegionTest.cpp\u0060 \u2014 new regression tests\n- \u0060tests/SkRuntimeEffectTest.cpp\u0060 \u2014 new regression tests\n\n## Items Needing Human Attention\n\nNone. These are straightforward upstream bug fixes with no API changes.\n\n## Branch Info\n\n- Branch: \u0060skia-sync/m147\u0060\n- Base: \u0060origin/skiasharp\u0060 (SHA: \u0060d89d82d57d\u0060)\n- Head: \u00600c717501e2\u0060\n- Target PR base: \u0060skiasharp\u0060\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-07T10:23:14",
+  "updatedAt": "2026-05-07T10:30:29",
+  "closedAt": "2026-05-07T10:30:28",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m147",
+  "additions": 245,
+  "deletions": 42,
+  "changedFiles": 8,
+  "commits": 4,
+  "reviews": []
+}

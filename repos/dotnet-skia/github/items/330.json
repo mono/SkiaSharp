@@ -1,0 +1,42 @@
+{
+  "number": 330,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "Automated upstream merge of \u0060chrome/m152\u0060.\n\n# [skia-sync] Merge upstream chrome/m152\n\nMerges Google Skia \u0060chrome/m152\u0060 (tip \u00602a9b593bab\u0060) into mono/skia \u0060skiasharp\u0060.\n\n## Upstream merge\n\n- Base: \u0060skiasharp\u0060 @ \u0060a0dd0727\u0060 (last SHA on skiasharp before merge)\n- Upstream ref: \u0060upstream/chrome/m152\u0060 @ \u00602a9b593bab\u0060\n- Commits merged: 327 upstream commits since previous merge-base\n\n## Conflicts resolved\n\n| File | Fork patch(es) | Resolution |\n|------|----------------|------------|\n| \u0060DEPS\u0060 | Multiple fork commits pinning our vendored deps (freetype, harfbuzz, libpng, libjpeg-turbo, libwebp, libexpat, brotli, zlib, vulkanmemoryallocator, etc.) and commenting out deps we don\u0027t build (angle2, dawn, glslang, icu, swiftshader, ...). | **Kept ours** \u2014 no new upstream deps introduced (dep name set unchanged); upstream only bumped versions of libs we independently pin. Our comment-outs \u002B pins preserved. |\n| \u0060RELEASE_NOTES.md\u0060 | \u00601536d39750\u0060 \u0022Merge 3 release notes into RELEASE_NOTES.md\u0022 (re-applied upstream) | **Took upstream** \u2014 file is upstream Skia\u0027s release notes; our fork commit only replayed prior merges. |\n| \u0060include/gpu/ganesh/GrDriverBugWorkaroundsAutogen.h\u0060 | \u0060b2bdbe6570\u0060 \u0022[M151] [ganesh][gl] Imagination FBO deletion workaround\u0022 \u2014 added \u0060UNBIND_ATTACHMENTS_ON_BOUND_RENDER_FBO_DELETE\u0060 | **Took upstream (upstreamed)** \u2014 upstream m152 already carries \u0060UNBIND_ATTACHMENTS_ON_BOUND_RENDER_FBO_DELETE\u0060 and adds a new \u0060FLUSH_QUERIES_BEFORE_DELETING_OR_UNBINDING_FBO\u0060. Our workaround is upstream now. |\n| \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060 | \u0060b2bdbe6570\u0060 Imagination FBO deletion workaround call site | **Accepted upstream addition** \u2014 upstream added a \u0060flush_queries_before_deleting_or_unbinding_fbo\u0060 call ahead of our (upstreamed) unbind logic, which remains unchanged. |\n\nFork-patch audit against \u0060/tmp/gh-aw/agent/fork-patches-before.txt\u0060 (1064 fork patches on \u0060skiasharp\u0060) \u2014 every fork patch touching a conflicted file above is either **upstreamed** or **re-applied**; none dropped.\n\n## Post-merge commits\n\n1. **Merge upstream chrome/m152** \u2014 two-parent merge with the resolutions above.\n2. **Bump VulkanMemoryAllocator to m152-compatible revision** \u2014 upstream\u0027s \u0060src/gpu/vk/vulkanmemoryallocator/VulkanAMDMemoryAllocator.cpp\u0060 in m152 uses newer VMA APIs (\u0060VmaVulkanFunctions::vkGetPhysicalDeviceProperties2KHR\u0060, \u0060VmaAllocationCreateInfo::minAlignment\u0060) that our previous VMA pin \u0060c788c521\u2026\u0060 did not carry. Bumped to \u0060eb744ea7\u2026\u0060 (upstream m152\u0027s DEPS revision). Required to make the native build succeed.\n\n## C API status\n\nNo changes required to \u0060include/c/**\u0060, \u0060src/c/**\u0060. \u0060SK_C_INCREMENT\u0060 was already \u00600\u0060. All C API files intact (verified after merge).\n\n## Items needing human attention\n\n- **VMA bump.** The VMA revision was bumped to match upstream m152. Please confirm this is acceptable for the shipping story vs. an intentionally-pinned fork revision. Alternative would be to hold VMA at the fork pin and patch \u0060VulkanAMDMemoryAllocator.cpp\u0060 locally, but that reintroduces divergence.\n- Native library was only built on Linux x64 in this automation. Windows/macOS/iOS/Android/WASM builds have not been exercised here; watch CI for platform-specific regressions.\n\nCompanion parent-repo PR: mono/SkiaSharp \u0060skia-sync/m152\u0060 \u2192 \u0060main\u0060.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-03T01:42:24",
+  "updatedAt": "2026-08-03T15:21:20",
+  "closedAt": "2026-08-03T15:21:03",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20617,
+  "deletions": 9965,
+  "changedFiles": 430,
+  "commits": 329,
+  "reviews": []
+}

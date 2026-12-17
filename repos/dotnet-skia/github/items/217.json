@@ -1,0 +1,29 @@
+{
+  "number": 217,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m147",
+  "body": "Automated upstream merge of \u0060chrome/m147\u0060.\n\n# mono/skia \u2014 Skia m147 Bug Fix Sync\n\n## Summary\n\nMerged 3 upstream bug-fix commits from \u0060chrome/m147\u0060 into \u0060skia-sync/m147\u0060.\n\n## Upstream Commits Merged\n\n| Commit | Description |\n|--------|-------------|\n| \u00606e0fbe154c\u0060 | [m147] Reject SkRegions with multiple empty slices in a row |\n| \u00604eda6e72ad\u0060 | [m147] Make local optimized copy of program when creating SkRP version |\n| \u0060dcbd374c13\u0060 | [m147] Avoid removing too many stack entries in SkRP during discard_stack |\n\n## Breaking Change Analysis\n\n**Risk: \uD83D\uDFE2 LOW \u2014 All changes are internal bug fixes with no C API impact.**\n\n| Change | Risk | C API Impact |\n|--------|------|-------------|\n| \u0060SkRegion\u0060: Reject invalid consecutive empty slices | \uD83D\uDFE2 LOW | None \u2014 internal validation only |\n| \u0060SkRuntimeEffect\u0060: Thread-safe local copy when creating SkRP version | \uD83D\uDFE2 LOW | None \u2014 \u0060fBaselineProgram\u0060 constness fix |\n| \u0060SkRP\u0060: Fix discard_stack removing too many stack entries | \uD83D\uDFE2 LOW | None \u2014 internal optimizer fix |\n\n## Conflicts Resolved\n\nNone \u2014 merge was clean with no conflicts.\n\n## C API Changes\n\nNone required. All 3 upstream commits touch only internal C\u002B\u002B implementation files:\n- \u0060include/core/SkRegion.h\u0060 (documentation \u002B internal validation)\n- \u0060include/effects/SkRuntimeEffect.h\u0060 (pointer-to-const change)\n- \u0060src/core/SkRegion.cpp\u0060, \u0060src/core/SkRuntimeEffect.cpp\u0060\n- \u0060src/sksl/codegen/SkSLRasterPipelineBuilder.cpp\u0060\n- \u0060tests/RegionTest.cpp\u0060, \u0060tests/SkRuntimeEffectTest.cpp\u0060\n\n## Items Needing Human Attention\n\nNone \u2014 this is a straightforward bug-fix sync with no API surface changes.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-06T16:30:39",
+  "updatedAt": "2026-05-06T19:24:18",
+  "closedAt": "2026-05-06T19:24:17",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m147",
+  "additions": 245,
+  "deletions": 42,
+  "changedFiles": 8,
+  "commits": 4,
+  "reviews": []
+}

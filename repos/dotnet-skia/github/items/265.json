@@ -1,0 +1,29 @@
+{
+  "number": 265,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n## Skia upstream sync \u2014 release-line \u0060release/4.148.x\u0060 (m148 \u2192 m148 bug fixes)\n\nThis is a **bug-fix-only sync** on the release line. The sync brings the\n\u0060release/4.148.x\u0060 branch in \u0060mono/skia\u0060 up to the current tip of upstream\n\u0060google/skia\u0060 \u0060chrome/m148\u0060. Because \u0060CURRENT == TARGET\u0060, no milestone bump\nor build-config changes are involved.\n\n### Upstream merge\n\nMerged \u0060upstream/chrome/m148\u0060 (tip \u006046f2e16555cac1211f4087cf24728fd741ac6495\u0060)\ninto \u0060skia-sync/release-4.148.x\u0060 on top of the previous m148 pin\n(\u00601a155bae3a\u0060 \u2014 the tip of \u0060release/4.148.x\u0060 before this sync).\n\nNew upstream commits pulled in (oldest \u2192 newest):\n\n| SHA | Subject | Touched paths |\n|-----|---------|---------------|\n| \u00603a90f6662a\u0060 | \u0060[graphite] Use stable collection for static bindings\u0060 | \u0060src/gpu/graphite/dawn/DawnGraphicsPipeline.cpp\u0060 |\n| \u006046f2e16555\u0060 | \u0060[m148] Resolved a Data Race on fStream in SkTypeface_Mac\u0060 | \u0060src/ports/SkTypeface_mac_ct.{cpp,h}\u0060 |\n\nThe merge was created with \u0060git merge --no-commit upstream/chrome/m148\u0060\nfollowed by \u0060git commit\u0060, producing a proper two-parent merge commit\n(\u0060d5c1f3f66dfc7c41f32240191b9a33bb55758f89\u0060) with attribution preserved.\n\n### Conflicts resolved\n\n**None.** \u0060Automatic merge went well; stopped before committing as requested.\u0060\nNo \u0060git diff --check\u0060 issues, no conflict markers, and no SkiaSharp fork\npatches needed re-application \u2014 neither upstream commit overlaps any file\nwe maintain in the fork.\n\n### C API fixes\n\n**None required.** Both upstream commits touch only upstream-only sources:\n\n- \u0060src/ports/SkTypeface_mac_ct.{cpp,h}\u0060 \u2014 Apple/CoreText typeface backend\n  (not part of our \u0060include/c/\u0060 / \u0060src/c/\u0060 shim).\n- \u0060src/gpu/graphite/dawn/DawnGraphicsPipeline.cpp\u0060 \u2014 Graphite/Dawn GPU\n  backend. SkiaSharp uses Ganesh, not Graphite, so this file is not built\n  into \u0060libSkiaSharp\u0060.\n\nOur C API shim (\u0060src/c/*.cpp\u0060, \u0060include/c/*.h\u0060) is unchanged.\n\u0060SK_C_INCREMENT\u0060 remains \u00600\u0060 in \u0060include/c/sk_types.h\u0060, and the\nSkiaSharp-side regenerated bindings show no diff.\n\n### Source-file inventory\n\n\u0060git diff\u0060 from the previous m148 pin to upstream\u0027s new tip shows no files\nadded or removed under \u0060src/\u0060 or \u0060include/\u0060, so no \u0060BUILD.gn\u0060 adjustments\nare needed and no upstream-side files were dropped.\n\n### Items needing human attention\n\nNone. This is a clean bug-fix sync with no unresolved questions.\n\n### Verification\n\n- \u2705 Merge commit has two parents and preserves \u0060git blame\u0060 attribution\n- \u2705 Zero conflict markers (\u0060git diff --check\u0060 clean)\n- \u2705 C API files intact (\u0060ls src/c/*.cpp include/c/*.h\u0060 matches pre-merge)\n- \u2705 Native \u0060libSkiaSharp.so.148.0.0\u0060 builds on Linux x64 from this submodule SHA\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-25T22:40:08",
+  "updatedAt": "2026-06-25T22:50:17",
+  "closedAt": "2026-06-25T22:50:15",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.148.x",
+  "headBranch": "skia-sync/release-4.148.x",
+  "additions": 20,
+  "deletions": 13,
+  "changedFiles": 3,
+  "commits": 3,
+  "reviews": []
+}

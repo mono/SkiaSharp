@@ -1,0 +1,38 @@
+{
+  "number": 449,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m157",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m157\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5710\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged upstream \u0060chrome/m157\u0060 at \u0060784c6a80e286e0f5b541e6606bba261ba3e8d2b6\u0060 into\n\u0060release/4.157.x\u0060 as the genuine two-parent merge\n\u0060781384f7db300dc9255dc38cfc11d584a587ee17\u0060.\n\nThe upstream delta contains two bug fixes: Ganesh Vulkan synchronous submission now reports a\nfailed \u0060vkWaitForFences\u0060, and displacement-filter offset arithmetic uses fp32 precision. There were\nno conflicts, public-header changes, C API changes, build-list changes, generated binding changes,\nor managed wrapper changes. The fork audit confirms all 198 existing fork-delta files are unchanged.\n\u0060DEPS\u0060 remains byte-identical to the fork base; no dependency URL, revision, enabled state, or\nsemantic version changed.\n\n## Testing\n\n- Linux x64 native source build: passed; linked \u0060libSkiaSharp.so.157.0.0\u0060 and\n  \u0060libHarfBuzzSharp.so.0.61440.0\u0060.\n- Managed build: passed with 0 errors.\n- Binding regeneration: passed for all maintained configurations; no generated changes or new\n  native functions.\n- Full unfiltered solution: passed.\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,520 passed, 33 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n\nThe Linux-required Vulkan backend initialized and executed; no required backend was skipped.\n\n## Human review\n\nConfirm the Vulkan device-loss/error-propagation behavior is appropriate for callers of synchronous\nGanesh submit. Native builds were executed only for Linux x64; Windows, macOS, Android, iOS, and\nWASM remain covered by downstream CI/reviewer validation.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.157.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-12T20:07:43Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-12T20:07:50",
+  "updatedAt": "2026-11-12T22:10:42",
+  "closedAt": "2026-11-12T22:10:39",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-12T22:10:38",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.157.x",
+  "headBranch": "skia-sync/release-4.157.x",
+  "additions": 67,
+  "deletions": 63,
+  "changedFiles": 7,
+  "commits": 3,
+  "reviews": []
+}

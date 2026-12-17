@@ -1,0 +1,38 @@
+{
+  "number": 458,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m159",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m159\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5769\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged upstream \u0060chrome/m159\u0060 at \u00608a65fa27c104d1bb5a58df5ec3e0c1655053fcf6\u0060 into the mono/skia fork as genuine two-parent merge \u0060b57c805eedc66db3716e75ef6f5c8520be1be17b\u0060.\n- The upstream fix makes \u0060SkImageFilterCacheKey\u0060 equality bitwise-consistent with its full-byte hash, covering signed zero, matrix type-mask state, and colliding cache keys.\n- The merge was conflict-free. The fork audit found all 194 fork-delta files unchanged: 0 removed, 0 changed, and 0 added fork patches.\n- Preserved the fork \u0060DEPS\u0060 file byte-for-byte. All 38 fork-vs-upstream dependency revision/state differences remain on their established fork identities; the deterministic dependency-change signal is empty.\n- No C API, build-list, generated binding, or managed API change was required.\n\n## Testing\n\n- Linux x64 native source build passed: \u0060libSkiaSharp.so.159.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61500.0\u0060 linked successfully.\n- Binding regeneration passed for all five maintained generator configurations with no generated changes or new native functions.\n- Managed build passed.\n- Unfiltered test solution passed:\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,547 passed, 33 skipped, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skipped, 0 failed.\n  - Vulkan host: 23 passed, 2 platform-policy skipped, 0 failed.\n- No backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\n- Review the private image-filter cache equality change and its upstream regression test.\n- Confirm preservation of the fork dependency policy; no dependency identity or semantic version changed.\n- Native source validation was performed on Linux x64 only. Windows, macOS, Android, iOS/tvOS/Mac Catalyst, Tizen, and WebAssembly builds remain for CI/cross-platform review.\n- See \u0060skia-validation-followup.md\u0060 for the corrected dependency-row count in the independent review (38, not 36); no decision changed.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-16T19:53:26Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-16T19:53:33",
+  "updatedAt": "2026-11-17T01:29:05",
+  "closedAt": "2026-11-17T01:28:50",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T01:28:50",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m159",
+  "additions": 83,
+  "deletions": 5,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

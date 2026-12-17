@@ -1,0 +1,42 @@
+{
+  "number": 482,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m160",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m160\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5909\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged \u0060upstream/chrome/m160\u0060 at \u00605e3eff0d7fc48e7eeb2d6da3750671d3712551b3\u0060 into \u0060skiasharp\u0060 as genuine two-parent merge \u00602deef742cda010b1ef0f160950b4aa52f80a2245\u0060; final native head is \u0060002f273add7b0d87873df66e4b5371283dbaec70\u0060.\n- Preserved the SkiaSharp C API, build customizations, WebAssembly/Dawn compatibility patch, disabled optional-dependency shape, and reviewed native pins. Accepted only target CI/tooling identities for \u0060skia-infra\u0060, \u0060chromium-shared\u0060, and \u0060chromium-internal\u0060.\n- Merged \u0060dev/update-native-deps\u0060 (mono/skia#479) so it lands cleanly later: brotli 1.2.1, Expat 2.11.0 (plus its \u0060third_party/expat/BUILD.gn\u0060 source and \u0060no_strict_aliasing\u0060 updates), libpng 1.6.59 and zlib 1.4. Took the \u0060chrome/m160\u0060 pins for FreeType 2.15.0 and Vulkan-Headers 1.4.369; the fork\u0027s FreeType build customizations do not depend on the revision. Kept HarfBuzz 15.0.0, libjpeg-turbo 3.1.4.1 and libwebp 1.6.0, which are newer than upstream m160. Final native head is \u0060b102063fbf672a5c875478111945d91edcf95c0c\u0060.\n- Resolved eight conflicts with evidence-backed dispositions. Forked Ganesh flush, FreeType hardening, image-filter, promise-image, and compiler-annotation changes were upstreamed or refined in m160. Removed duplicate clean merges for \u0060GrResourceAllocator::recordFailedInstantiation\u0060 and \u0060GrGLOpsRenderPass::fCurrentPipelineBounds\u0060.\n- Added the fork C enum/assertion for m160\u0027s additive \u0060kBGR_888x_SkColorType\u0060. The full fork-delta audit passes with no provisional disposition.\n\n## Testing\n\n- \u0060build_native.py --platform linux --arch x64\u0060: passed; built \u0060libSkiaSharp.so.160.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61500.0\u0060 from source in 9m20s.\n- Binding regeneration: passed across all maintained generator configurations; no new native functions, one expected generated enum update.\n- Managed build: passed.\n- Unfiltered test solution: passed. Singleton 1/1; testing library 69/69; gallery 53/53; core 6,704 passed, 36 policy/capability skips; Direct3D host 2 passed, 3 platform-policy skips; Vulkan host 23 passed, 2 policy skips. No required Linux backend was skipped.\n\n### Dependency pin update (macOS arm64)\n\n- \u0060build_native.py --platform macos --arch arm64\u0060: passed from source with every synced dependency at its DEPS pin.\n- Unfiltered test solution (net11.0): passed. Singleton 1/1; testing 69/69; gallery 53/53; core 6,715 passed, 25 skips; Direct3D 2 passed, 3 policy skips; Vulkan 4 passed, 21 policy skips.\n\n## Human review\n\n- Review the preserved dependency pins and commented optional dependencies against the detailed dependency report.\n- Linux x64 CPU, GL, and Vulkan paths were validated locally. macOS/iOS Metal, Windows Direct3D/ANGLE, Android, and WebAssembly require their normal CI/platform review.\n- Graphite \u0060Context::oomed()\u0060 is additive upstream API and was intentionally not exposed as part of this compatibility sync.\n- See \u0060skia-validation-review.md\u0060, \u0060skia-validation-followup.md\u0060, and \u0060skia-fork-patch-audit.md\u0060 for exact evidence and dispositions.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-12-02T11:46:09Z_\n\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-01T08:52:19",
+  "updatedAt": "2026-12-02T20:19:34",
+  "closedAt": "2026-12-02T20:19:29",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-12-02T20:19:29",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m160",
+  "additions": 33133,
+  "deletions": 22771,
+  "changedFiles": 693,
+  "commits": 331,
+  "reviews": []
+}

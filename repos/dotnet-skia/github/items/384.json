@@ -1,0 +1,18 @@
+{
+  "number": 384,
+  "type": "issue",
+  "state": "closed",
+  "title": "Track upstream guard for Clang-only reinitializes annotations under GCC -Werror",
+  "body": "## Problem\n\nUpstream Skia m155 (\u0060chrome/m155\u0060 \u00606cc992aeb38230d744923902da6ea9d622e90063\u0060) and current upstream \u0060main\u0060 (\u00605f75a896565f689ff0f9b5e01464a71b6510c514\u0060, checked 2026-09-29) place four unconditional \u0060[[clang::reinitializes]]\u0060 annotations on \u0060reset()\u0060 methods in \u0060include/private/SkTemplates.h\u0060 (around lines 124, 212, 333, 404). GCC 14.2 does not support this Clang-only attribute. It emits an attributes warning that becomes a compilation error with \u0060-Werror\u0060, as observed building the Tizen 10 native toolchain. This does **not** establish that Skia generally lacks GCC support.\n\nSkia already conditionally applies other Clang-only attributes with \u0060__has_cpp_attribute\u0060, e.g. \u0060clang::unsafe_buffer_usage\u0060 in \u0060include/private/SkAttributes.h\u0060, \u0060clang::lifetimebound\u0060 in \u0060include/core/SkSpan.h\u0060, and \u0060clang::musttail\u0060 in \u0060src/core/SkRasterPipeline.h\u0060. These four annotations appear to be an omitted guard in the same pattern. They affect compiler analysis, not runtime reset behavior.\n\n## Proposed upstream follow-up\n\nSend a small Skia CL that feature-detects \u0060clang::reinitializes\u0060, retaining the annotation for supporting Clang versions and omitting it for GCC. Preserve strict \u0060-Werror\u0060; do not broadly suppress attribute warnings. Include GCC 14.2 C\u002B\u002B20 \u0060-Werror\u0060 and Clang checks. The temporary fork implementation is in draft mono/skia#383 (head \u006080d6e8808e26cc854715a015f8703575cf6dab5d\u0060), paired with draft mono/SkiaSharp#5208. Full Tizen x64/arm64 GCC 14.2 CI against the final paired heads is still in progress; the fork header compiled in standalone GCC/Clang \u0060-std=c\u002B\u002B20 -Werror\u0060 checks and a macOS arm64 source build. Do not call the integration green or merge the drafts on this issue alone.\n\nTracking issue in the native fork because \u0060google/skia\u0060 disables GitHub Issues; an upstream CL can be linked here later.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-09-29T22:03:56",
+  "updatedAt": "2026-09-29T22:04:13",
+  "closedAt": "2026-09-29T22:04:13",
+  "commentCount": 1,
+  "reactionCount": 0
+}

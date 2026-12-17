@@ -1,0 +1,38 @@
+{
+  "number": 421,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5569\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m156\u0060 at \u0060e8e04b1c75f6ad8a14d5971f7d56398e2837fd4c\u0060 into the mono/skia \u0060skiasharp\u0060 base \u00609b49fbb09b83b4b036290d28834856e18994cdf6\u0060 with a genuine two-parent merge.\n\nThe upstream fix adds bounds validation in \u0060SkScalerContext::getImage\u0060 for non-deterministic font backends, preventing an oversized or empty second glyph load from aliasing a smaller image buffer and preventing copies between disjoint filtered/unfiltered bounds. The upstream regression test covers oversized, empty, horizontally disjoint, and vertically disjoint bounds.\n\nNo C API, generated binding, build-list, or DEPS identity changed. All 207 existing fork-delta files were preserved. In particular, the fork-only \u0060SkFont::breakText\u0060 implementation and bounds-taking \u0060SkTextBlobBuilder::allocRunRSXform\u0060 behavior remain byte-for-byte intact. All 42 fork-versus-upstream DEPS differences retain the fork URL, revision, and enabled/commented state because the target-only commit changes no dependency-consuming source.\n\nThe only post-merge commit removes the upstream test\u0027s extra blank lines at EOF so the repository \u0060diff --check\u0060 gate passes; test logic is unchanged.\n\n## Testing\n\n- \u0060audit_fork_patches.py --validate\u0060: passed against mono/skia \u0060954ba42e9206612cab827cccaa10d129996a9607\u0060.\n- Linux x64 native source build via \u0060build_native.py\u0060: passed; produced \u0060libSkiaSharp.so.156.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61440.0\u0060.\n- Binding regeneration across all maintained generator configurations: passed with no generated changes and no new native functions.\n- Managed build via \u0060build_managed.py\u0060: passed.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 validation via \u0060run_tests.py\u0060: passed.\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,472 passed, 33 platform-policy skips, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n\nNo backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\nReview the glyph-buffer safety fix and confirm the whitespace-only follow-up is acceptable as a separate post-merge commit. Review the preserved fork-patch and dependency decisions in the staged audit artifacts.\n\nOnly Linux x64 was built and executed here. Windows, macOS, Android, iOS/tvOS, Tizen, and WASM native builds/backends remain for CI or platform-owner review.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-02T12:51:50Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-02T12:51:57",
+  "updatedAt": "2026-11-02T14:58:52",
+  "closedAt": "2026-11-02T14:58:51",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m156",
+  "additions": 108,
+  "deletions": 1,
+  "changedFiles": 2,
+  "commits": 3,
+  "reviews": []
+}

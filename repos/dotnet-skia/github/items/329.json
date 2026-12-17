@@ -1,0 +1,42 @@
+{
+  "number": 329,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4633\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nSync of the SkiaSharp Skia fork from milestone **m151** to **m152**.\n\n- **Upstream ref / SHA:** \u0060chrome/m152\u0060 @ \u00602a9b593bab4b2fd019fa494c8d401ff1fab0b883\u0060 (base upstream \u0060755b89e0a89dfc1e7a07e0bc259db23ae8196b76\u0060).\n- **Genuine two-parent merge** \u0060d2b59025e9\u0060 of \u0060upstream/chrome/m152\u0060 into \u0060skia-sync/m152\u0060 (fork base \u0060a0dd072787a63edb9c7c6e358c2ec5ea83f1b300\u0060). Four conflicts resolved, all preserving fork intent:\n  - \u0060DEPS\u0060 \u2014 kept every fork enabled/commented state and pin.\n  - \u0060RELEASE_NOTES.md\u0060 \u2014 took upstream.\n  - \u0060GrDriverBugWorkaroundsAutogen.h\u0060, \u0060GrGLGpu.cpp\u0060 \u2014 merged upstream workaround changes over fork.\n- **Dependency decisions:**\n  - \u0060VulkanMemoryAllocator\u0060 rolled \u0060c788c521\u0060 \u2192 \u0060eb744ea7\u0060 (VMA 3.4.0) in commit \u00601b32c7047d\u0060, required because m152 \u0060VulkanAMDMemoryAllocator.cpp\u0060 needs \u0060minAlignment\u0060 / \u0060vkGetPhysicalDeviceProperties2KHR\u0060. This is the only fork pin advanced beyond the fork base (plus CI-only \u0060vars\u0060).\n  - HarfBuzz stays on the fork revision (unchanged).\n- **C API change (fork-owned \u0060src/c/\u0060):** commit \u00603599efe321\u0060 adds a default VMA-backed allocator fallback to \u0060gr_direct_context_make_vulkan\u0060 and \u0060gr_direct_context_make_vulkan_with_options\u0060. m152 removed the internal \u0060SK_USE_VMA\u0060 fallback from \u0060GrVkGpu::Make\u0060, so \u0060GrDirectContexts::MakeVulkan\u0060 now returns null unless the caller supplies \u0060fMemoryAllocator\u0060. The shim now builds one via \u0060skgpu::VulkanMemoryAllocators::Make(ctx, skgpu::ThreadSafe::kNo)\u0060 when none is provided, mirroring the existing Graphite Vulkan C API. C API signatures are unchanged (no binding surface change).\n- **Fork-patch audit:** all 8 changed fork patches carry a current disposition; gate passed. See \u0060skia-fork-patch-audit.md\u0060.\n\n## Testing\n\nNative library rebuilt from source (\u0060dotnet cake --target=externals-linux --arch=x64\u0060) \u2014 0 compile errors; \u0060libSkiaSharp.so.152.0.0\u0060 produced. Full unfiltered solution test gate on linux/x64:\n\n- Core (\u0060SkiaSharp.Tests\u0060): Passed **6084**, Skipped 33, Failed **0**.\n- Vulkan (\u0060SkiaSharp.Vulkan.Tests\u0060, lavapipe ICD): Passed **23**, Skipped 2, Failed **0** (the 9 pre-fix \u0060GRContext.CreateVulkan returned null\u0060 failures are resolved).\n- Direct3D (\u0060SkiaSharp.Direct3D.Tests\u0060): Passed **2**, Skipped 3, Failed **0**.\n\nNo **required** \u0060GpuPolicy\u0060 backend was skipped; remaining skips are platform-capability skips owned by existing policy.\n\n## Human review\n\n- Confirm the VMA 3.4.0 roll and the Ganesh Vulkan allocator fallback are acceptable fork-owned changes.\n- Only linux/x64 was built and tested locally; macOS, Windows, Android, iOS and other backends (Metal, D3D on real hardware) were not executed here and need CI/cross-platform verification.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-02T21:30:21Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-02T21:30:26",
+  "updatedAt": "2026-08-02T22:49:35",
+  "closedAt": "2026-08-02T22:49:32",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20645,
+  "deletions": 9969,
+  "changedFiles": 431,
+  "commits": 330,
+  "reviews": []
+}

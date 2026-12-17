@@ -1,0 +1,29 @@
+{
+  "number": 240,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m149",
+  "body": "Automated upstream merge of \u0060chrome/m149\u0060.\n\n# mono/skia Sync: m147 \u2192 m149\n\n## Upstream Merge\n\nMerged \u0060upstream/chrome/m149\u0060 into \u0060skia-sync/m149\u0060 branch.\n\n## Conflicts Resolved\n\n| File | Resolution |\n|------|-----------|\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream SHA |\n| \u0060src/core/SkPixmap.cpp\u0060 | Dropped m147 fork patch \u2014 upstream m149 fixed the BGRA_1010102 channel swap bug properly with \u0060std::swap\u0060 |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream (added \u0060atexit\u0060 callback for \u0060onExit()\u0060) |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Removed orphaned \u0060getColorTypeInfos()\u0060 override \u2014 base class virtual was removed upstream |\n| \u0060DEPS\u0060 | Kept our pinned deps (expat, freetype, harfbuzz, libjpeg-turbo, libpng, libwebp); took upstream for brotli, vulkan-headers, vulkanmemoryallocator, etc. |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream (removed \u0060leakTracer\u0060 param, added \u0060onExit()\u0060 virtual) |\n\n## C API Changes\n\n**New enum value added:**\n- \u0060R16_FLOAT_SK_COLORTYPE\u0060 added to \u0060include/c/sk_types.h\u0060 between \u0060A16_FLOAT_SK_COLORTYPE\u0060 and \u0060R16G16_FLOAT_SK_COLORTYPE\u0060\n- Static assert added in \u0060src/c/sk_enums.cpp\u0060 to verify \u0060kR16_float_SkColorType == R16_FLOAT_SK_COLORTYPE\u0060\n- **SK_C_INCREMENT** reset to 0 (new milestone; no new C API functions added)\n\n## Key m148/m149 Breaking Changes\n\n- **\u0060kR16_float_SkColorType\u0060** inserted at position 21 in the SkColorType enum (between \u0060kA16_float\u0060 and \u0060kR16G16_float\u0060) \u2014 m148\n- **\u0060SkEventTracer::SetInstance()\u0060** lost \u0060leakTracer\u0060 parameter \u2014 m148\n- **\u0060Caps::getColorTypeInfos()\u0060** virtual removed from Graphite (MtlCaps.mm override dropped)\n- **\u0060SkPixmap.cpp\u0060** BGRA_1010102 channel swap fixed upstream (our fork patch removed)\n\n## Human Attention Items\n\nNone \u2014 all conflicts resolved cleanly. Upstream changes to Graphite/GPU internals are unaffected by our C API shim.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-21T18:35:44",
+  "updatedAt": "2026-06-04T19:32:31",
+  "closedAt": "2026-06-04T19:32:25",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m149",
+  "additions": 450406,
+  "deletions": 29728,
+  "changedFiles": 3167,
+  "commits": 676,
+  "reviews": []
+}

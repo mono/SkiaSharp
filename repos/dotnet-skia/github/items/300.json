@@ -1,0 +1,42 @@
+{
+  "number": 300,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "Automated upstream merge of \u0060chrome/m152\u0060.\n\n# mono/skia: Merge upstream \u0060chrome/m152\u0060\n\nMerges Google Skia \u0060chrome/m152\u0060 (tip \u00608f54ee31423f0fe3dc452f81c2da982fd7d0522f\u0060) into the fork branch \u0060skiasharp\u0060 via \u0060skia-sync/m152\u0060.\n\n## Merge\n\n- Merge-base: \u006079e2e1538e94bb1d6b5bbbc56279036aa7574b10\u0060\n- Two-parent commit: \u0060ca747e44af\u0060 (verified proper merge history, C API files intact, no residual conflict markers).\n- Base of \u0060skiasharp\u0060: \u0060600719ca76\u0060 (Add C API shim for the Graphite GPU backend).\n\n## Conflicts resolved\n\n| File | Resolution | Notes |\n|------|------------|-------|\n| \u0060DEPS\u0060 | **Combined** \u2014 kept fork\u0027s commented-out entries and older pinned SHAs (angle2, brotli, dawn/abseil/etc., freetype, harfbuzz, libpng, libwebp, vulkan-headers, etc.); accepted upstream\u0027s \u0060task_drivers_revision\u0060 bump (\u0060b5d31abb\u0060 \u2192 \u0060348e064d\u0060) and new \u0060checkout_agents_internal: False\u0060 var. | Deliberate SHA divergence from upstream is preserved (see fork history: several \u0022Roll \u003Cdep\u003E\u0022 commits). |\n| \u0060tests/GrSurfaceResolveTest.cpp\u0060 | **Took upstream** \u2014 the fork\u0027s \u0060[M151]\u0060 cherry-pick \u0060c3226a9bcd\u0060 corresponds to upstream \u006004dbd15284\u0060 which is present in m152 (further refined by \u006030d6603d43\u0060). | Fork patch: **upstreamed as \u006004dbd15284\u0060**. |\n| \u0060tests/ReadWritePixelsGpuTest.cpp\u0060 | **Took upstream** \u2014 the fork\u0027s \u0060[M151]\u0060 cherry-pick \u0060b4204f7ff9\u0060 corresponds to upstream \u0060731888c38e\u0060 which is present in m152 (further refined by \u0060cee83412c5\u0060). | Fork patch: **upstreamed as \u0060731888c38e\u0060**. |\n\nAll other conflicts were auto-merged by git. Snapshot of fork patches taken pre-merge: 1057 commits on \u0060skiasharp..upstream/chrome/m152\u0060 merge-base; no lost patches (verified: only fork patches touching conflicted files were the two M151 cherry-picks above, and both are upstreamed).\n\n## Post-merge fix\n\n- **\u0060DEPS\u0060**: Bumped \u0060vulkanmemoryallocator\u0060 from \u0060c788c52156f3ef7bc7ab769cb03c110a53ac8fcb\u0060 to \u0060eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7\u0060 (upstream m152\u0027s pin). Upstream m152\u0027s \u0060src/gpu/vk/vulkanmemoryallocator/VulkanAMDMemoryAllocator.cpp\u0060 now requires \u0060VmaAllocationCreateInfo::minAlignment\u0060 and \u0060VmaVulkanFunctions::vkGetPhysicalDeviceProperties2KHR\u0060 \u2014 only present in the newer VMA. Commit: \u0060be1da2a9b8\u0060.\n- **Ganesh Vulkan allocator compatibility**: m152 removed the \u0060SK_USE_VMA\u0060 fallback from \u0060GrVkGpu::Make\u0060, causing SkiaSharp callers that omit \u0060fMemoryAllocator\u0060 to receive null contexts. The C API shim now creates the default VMA-backed allocator when absent, matching the existing Graphite shim while preserving caller-supplied allocators. Commit: \u0060438d3fba52\u0060.\n\n## C API\n\n- \u0060src/c/gr_context.cpp\u0060 now supplies a default VMA allocator for Ganesh Vulkan contexts when callers omit one. No C API signatures changed, so this is ABI-safe.\n- \u0060SK_C_INCREMENT\u0060 reset to 0 by the version-update script (part of the mono/SkiaSharp PR).\n\n## Verification\n\n- Native build (\u0060dotnet cake --target=externals-linux --arch=x64\u0060): \u2705 produced \u0060libSkiaSharp.so\u0060 and \u0060libHarfBuzzSharp.so\u0060.\n- No new upstream source files needed to be added to \u0060BUILD.gn\u0060 (no unresolved \u0060A\u0060-status source files after diffing \u0060merge-base..upstream/chrome/m152\u0060).\n\n## Items needing human attention\n\n1. **VMA bump review** \u2014 The VMA dep advance from \u0060c788c521\u0060 \u2192 \u0060eb744ea7\u0060 is the first roll on this dep in a while; please confirm it\u0027s acceptable across the platforms this Linux CI run didn\u0027t cover (Windows/macOS/iOS/Android/WASM).\n2. **DEPS SHA divergence policy** \u2014 This sync preserved the fork\u0027s deliberately older SHAs for expat/brotli/freetype/harfbuzz/libpng/libwebp/vulkan-headers rather than syncing to upstream m152\u0027s SHAs. If a future dep bump is desired, do it as a follow-up PR under \u0060native-dependency-update\u0060, not silently as part of a milestone sync.\n3. **Companion PR** \u2014 [mono/SkiaSharp #4564](https://github.com/mono/SkiaSharp/pull/4564).\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-28T14:46:56",
+  "updatedAt": "2026-07-28T21:56:47",
+  "closedAt": "2026-07-28T21:56:44",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20957,
+  "deletions": 9986,
+  "changedFiles": 434,
+  "commits": 330,
+  "reviews": []
+}

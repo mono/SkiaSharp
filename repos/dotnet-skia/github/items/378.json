@@ -1,0 +1,29 @@
+{
+  "number": 378,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/4.152.x] Disable DNG SDK and PIEX source downloads",
+  "body": "## Description\n\nBackport of mono/skia#373 for the M152 release line. Comment out the \u0060dng_sdk\u0060 and \u0060piex\u0060 entries in \u0060DEPS\u0060 following this fork\u0027s disabled-dependency convention, so SkiaSharp dependency synchronization no longer downloads either source tree. All other dependency revisions remain unchanged. The companion parent mono/SkiaSharp#5188 disables RAW/DNG decoding and PIEX preview extraction through the shared GN configuration.\n\nExisting downloaded checkouts are not automatically deleted. This PR does not change the C API, ABI, milestone, upstream Bazel configuration, or broad third-party notices. Standalone Skia builds that explicitly re-enable the RAW codec would need to supply its dependencies.\n\n**SkiaSharp issue**\n\nNone. Release backport of the already-merged mono/SkiaSharp#5162 and mono/skia#373.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5188. The parent pins native head \u0060457ae3f21b00651666daf98d152a085409707d6c\u0060 in both gitlink and manifest. Merge this native PR first, then repin the parent to the actual merged native release commit before merging the parent PR.\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior (the companion SkiaSharp configuration disables RAW decoding)\n- [ ] Other\n\n## Changes\n\n**C API:** None. No exports, signatures, generated bindings, ABI increment, or milestone change.\n\n**Behavior:** Dependency sync no longer fetches DNG SDK or PIEX. Together with the parent PR, RAW/DNG decoding and PIEX JPEG preview extraction become unsupported; standalone JPEG decoding is unchanged.\n\n## Testing\n\n- macOS ARM64 native source build (\u0060dotnet cake --target=externals-macos --arch=arm64\u0060) passed after initializing the missing \u0060externals/depot_tools\u0060 submodule. Both removed dependency directories were absent after sync; generated GN args set both flags false; Skia/Skottie transitive Ninja graph and commands exclude \u0060SkRawCodec.cpp\u0060, DNG SDK, PIEX, and \u0060SK_CODEC_DECODES_RAW\u0060.\n- Companion parent Gallery shared \u0060net10.0\u0060 build and focused \u0060DngIsNotDecoded\u0060 regression passed (1/1).\n- **Unfiltered \u0060net10.0\u0060 console solution did not pass locally:** sole failure was \u0060VisualMatrixTests.RenderMatchesGolden(ganesh-gl, DiagonalLines)\u0060: 1,832/65,536 pixels exceeded tolerance 12 (1,310 allowed), maximum delta 64. Core: 6,137 passed, 23 skipped, 1 failed; singleton: 1 passed; Vulkan: 4 passed, 21 existing skips; Direct3D: 2 passed, 3 existing skips. No tests were skipped or golden/tolerance changed for this backport. The M152 visual test and golden are unchanged from its release base. Expected PNG SHA256 \u00601f7c78ab0effb6ff0dc58842712d412a35ce7a5e8d00d5ef8a441dce7aed6d04\u0060; local actual SHA256 \u00601797ced58eedf95405ebb06be4fc72def9e40088bf565c5145e6b66cf5e9c332\u0060. An untouched M151 original-base source build reproduced this same host/golden mismatch, but an untouched M152 baseline was not run. Publication with this documented, non-green local suite was explicitly approved; remote CI and review remain pending.\n- Other native platforms were not built locally. No rendering goldens were updated and no before/after screenshot is applicable to this dependency-sync-only native diff.\n\n## Checklist\n\n- [x] Targets \u0060release/4.152.x\u0060 (release backport, not \u0060skiasharp\u0060)\n- [x] \u0060Changes\u0060 lists all changed C API exports (none)\n- [x] Companion mono/SkiaSharp#5188 linked (submodule pin included; no C API change or binding regeneration needed)",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-09-28T21:47:58",
+  "updatedAt": "2026-09-29T13:52:00",
+  "closedAt": "2026-09-29T13:51:42",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-29T13:51:42",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.152.x",
+  "headBranch": "dev/remove-dng-piex-4.152",
+  "additions": 2,
+  "deletions": 2,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

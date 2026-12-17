@@ -1,0 +1,28 @@
+{
+  "number": 466,
+  "type": "pr",
+  "state": "open",
+  "title": "Add Graphite Vulkan presentation C API",
+  "body": "\u003C!--\nThanks for contributing to the SkiaSharp fork of Skia!\n\n\u2022 Target the \u0060skiasharp\u0060 branch (our long-lived integration branch) \u2014 not \u0060main\u0060.\n\u2022 This fork adds the C API shim in include/c/ and src/c/ plus build tweaks.\n  Keep changes minimal and additive so upstream Skia merges stay clean.\n\u2022 Just fill in the Description \u2014 the other sections have sensible defaults. Each\n  section\u0027s comment holds a copy-paste block; drop it in only when you have something.\n--\u003E\n\n## Description\n\nExposes the C API primitives required for Graphite Vulkan swapchain presentation and recording synchronization:\n- \u0060sk_graphite_backend_semaphore_t\u0060 and \u0060sk_graphite_vk_backend_semaphore_new\u0060 / \u0060sk_graphite_backend_semaphore_delete\u0060 for wrapping 64-bit \u0060VkSemaphore\u0060 handles.\n- \u0060sk_graphite_mutable_texture_state_t\u0060 and \u0060sk_graphite_vk_mutable_texture_state_new\u0060 / \u0060sk_graphite_mutable_texture_state_delete\u0060 for requesting Vulkan image layout and queue-family transitions after recording execution.\n- \u0060sk_graphite_vk_backend_texture_new_uint64\u0060 for wrapping non-dispatchable 64-bit \u0060VkImage\u0060 handles without truncation on 32-bit targets.\n- \u0060sk_graphite_insert_recording_args_t\u0060, \u0060sk_graphite_finished_proc\u0060, and \u0060sk_graphite_context_insert_recording_with_args\u0060 for inserting recordings with target surface, mutable texture state, wait/signal semaphores, and completion callbacks while keeping the P/Invoke argument count within Mono WASM interpreter limits.\n- Enables \u0060skgpu::ThreadSafe::kYes\u0060 on the default VMA allocator in \u0060sk_graphite_context_make_vulkan\u0060 so independent Graphite recorders can allocate concurrently.\n\n**SkiaSharp issue**\n\nRelated to https://github.com/mono/SkiaSharp/pull/5807\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5810\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [x] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n**C API**\n\n\u0060\u0060\u0060c\n// added\ntypedef struct sk_graphite_backend_semaphore_t sk_graphite_backend_semaphore_t;\ntypedef struct sk_graphite_mutable_texture_state_t sk_graphite_mutable_texture_state_t;\ntypedef struct sk_graphite_insert_recording_args_t {\n    sk_graphite_recording_t* fRecording;\n    sk_surface_t* fTargetSurface;\n    const sk_graphite_mutable_texture_state_t* fTargetTextureState;\n    const sk_graphite_backend_semaphore_t* const* fWaitSemaphores;\n    size_t fWaitSemaphoreCount;\n    const sk_graphite_backend_semaphore_t* const* fSignalSemaphores;\n    size_t fSignalSemaphoreCount;\n} sk_graphite_insert_recording_args_t;\ntypedef void (*sk_graphite_finished_proc)(void* context, bool success);\n\nSK_C_API sk_graphite_insert_status_t sk_graphite_context_insert_recording_with_args(\n    sk_graphite_context_t* context,\n    const sk_graphite_insert_recording_args_t* args,\n    sk_graphite_finished_proc finishedProc,\n    void* finishedContext);\nSK_C_API void sk_graphite_backend_semaphore_delete(sk_graphite_backend_semaphore_t* semaphore);\nSK_C_API void sk_graphite_mutable_texture_state_delete(sk_graphite_mutable_texture_state_t* state);\nSK_C_API sk_graphite_backend_texture_t* sk_graphite_vk_backend_texture_new_uint64(\n    const sk_isize_t* dimensions,\n    const sk_graphite_vk_texture_info_t* info,\n    int32_t imageLayout,\n    uint32_t queueFamilyIndex,\n    uint64_t vkImage);\nSK_C_API sk_graphite_backend_semaphore_t* sk_graphite_vk_backend_semaphore_new(uint64_t vkSemaphore);\nSK_C_API sk_graphite_mutable_texture_state_t* sk_graphite_vk_mutable_texture_state_new(\n    int32_t imageLayout,\n    uint32_t queueFamilyIndex);\n\u0060\u0060\u0060\n\n**Behavior**\n\n\u0060sk_graphite_context_make_vulkan\u0060 creates its default VMA allocator with \u0060skgpu::ThreadSafe::kYes\u0060 so worker-thread Graphite recorders can allocate concurrently.\n\n## Testing\n\n- Built macOS ARM64 \u0060libSkiaSharp.dylib\u0060 from source (\u0060dotnet cake --target=externals-macos --arch=arm64\u0060) \u2014 passed.\n- Verified \u0060SK_GRAPHITE \u0026\u0026 SK_VULKAN\u0060 compilation path with \u0060clang\u002B\u002B -fsyntax-only -std=c\u002B\u002B20 -DSK_GRAPHITE -DSK_VULKAN\u0060 \u2014 passed.\n- Validated via companion SkiaSharp PR console test suite (\u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060) \u2014 passed.\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-18T00:46:49",
+  "updatedAt": "2026-11-18T00:48:06",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/graphite-vulkan-presentation",
+  "additions": 195,
+  "deletions": 1,
+  "changedFiles": 5,
+  "commits": 1,
+  "reviews": []
+}

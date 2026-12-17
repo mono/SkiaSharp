@@ -1,0 +1,29 @@
+{
+  "number": 213,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n# mono/skia PR Summary \u2014 Skia m147 \u2192 m148\n\n## Upstream Merge\n\n- **Source branch**: \u0060upstream/chrome/m148\u0060\n- **Merge commit**: \u0060487212f9fe\u0060 (two-parent merge on \u0060skia-sync/m148\u0060)\n- **C API commit**: \u00608ad687eeaa\u0060 (R16_FLOAT_SK_COLORTYPE \u002B sk_enums.cpp static_assert)\n\n## Conflicts Resolved\n\n| File | Resolution |\n|------|-----------|\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream \u2014 adds \u0060atexit()\u0060 calling new \u0060onExit()\u0060 virtual |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream \u2014 removes \u0060getColorTypeInfos\u0060 (Graphite, deleted upstream) |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream \u2014 updated doc comment for \u0060onExit()\u0060 |\n| \u0060DEPS\u0060 | Combined \u2014 kept our commented-out deps (angle2, dawn, emsdk, egl-registry); accepted upstream version bumps for active deps (brotli, freetype, harfbuzz, libpng, libwebp, expat, vulkanmemoryallocator, vulkan-headers) |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream \u2014 prepended Milestone 148 section |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream \u2014 added Test-Ubuntu24.04 Vulkan entry |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream (\u006092c795\u0060) |\n\n## C API Changes\n\n### New enum value: \u0060R16_FLOAT_SK_COLORTYPE = 21\u0060\n\nUpstream inserted \u0060kR16_float_SkColorType\u0060 **between** \u0060kA16_float_SkColorType\u0060 and \u0060kR16G16_float_SkColorType\u0060 in \u0060SkColorType\u0060. This shifts all subsequent native enum integer values.\n\n**Files changed:**\n- \u0060include/c/sk_types.h\u0060: Added \u0060R16_FLOAT_SK_COLORTYPE = 21\u0060 in correct position between \u0060A16_FLOAT_SK_COLORTYPE\u0060 and \u0060R16G16_FLOAT_SK_COLORTYPE\u0060\n- \u0060src/c/sk_enums.cpp\u0060: Added \u0060static_assert((int)SkColorType::kR16_float_SkColorType == (int)R16_FLOAT_SK_COLORTYPE, ...)\u0060 to enforce alignment\n\nNo other C API changes were needed (the \u0060GrBackendSurface\u0060 Mock API removals do not affect our C shim; the \u0060SkImages::WrapTexture\u0060 change is not in our C API).\n\n## Notable Upstream Changes in m148\n\n- \u0060kR16_float_SkColorType\u0060 new enum value (handled above)\n- \u0060SkEventTracer::SetInstance\u0060 leakTracer arg removed; new \u0060onExit()\u0060 virtual added\n- Mock-specific methods moved from \u0060GrBackendSurface.h\u0060 to \u0060GrMockBackendSurface.h\u0060 (no C API impact)\n- Active dependency bumps: brotli, freetype (264b5f), harfbuzz (9cb1fe), libpng (d5515b), libwebp (845d54), expat (6154446)\n\n## Items Needing Human Attention\n\n- **Native build not verified locally**: \u0060gn\u0060 binary unavailable in the automated build environment (proxy blocks chrome-infra-packages.appspot.com). CI must verify native build.\n- **\u0060bin/fetch-gn\u0060 patched**: Added a skip-if-exists guard so CI doesn\u0027t break; the patch is benign for CI environments that supply gn normally.\n- **harfbuzz bump**: Upstream bumped harfbuzz to \u00609cb1fee\u0060. HarfBuzz bindings were regenerated and then reverted (per policy \u2014 HarfBuzz updates are separate PRs). Verify no HarfBuzz API breaks.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-05T23:57:01",
+  "updatedAt": "2026-05-06T00:11:35",
+  "closedAt": "2026-05-06T00:11:33",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432201,
+  "deletions": 21208,
+  "changedFiles": 2942,
+  "commits": 321,
+  "reviews": []
+}

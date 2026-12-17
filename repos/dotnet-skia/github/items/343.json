@@ -1,0 +1,38 @@
+{
+  "number": 343,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m151",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m151\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4692\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nTwo-parent merge of upstream \u0060chrome/m151\u0060 tip\n\u00607ad44b72c93c242f96f2563edb566439fe816c0a\u0060 into the fork base\n\u0060bdd0c3a8eaba1afa7148f02bba3a07f94e682847\u0060 on \u0060skia-sync/release-4.151.x\u0060.\nMerge commit: \u006066cd2dabe6389b8420b770dd4ece26e26a25d16e\u0060 (parents = fork base \u002B\ntarget upstream).\n\nAuthoritative upstream range \u006086bb2f25..7ad44b72\u0060 (3 commits):\n\n- \u00607ad44b72\u0060 [ganesh][gl] ARM FBO query workaround (adds private\n  \u0060fHasUnflushedQueries\u0060 / \u0060forcefullyFlushQueries()\u0060 in \u0060GrGLGpu\u0060, one entry in\n  \u0060gpu_workaround_list.txt\u0060 \u002B \u0060GrDriverBugWorkaroundsAutogen.h\u0060).\n- \u006093458b5f\u0060 [M151][ganesh] Check result inside\n  \u0060GrResourceProvider::writePixels\u0060.\n- \u006066cca05a\u0060 [infra] Update task drivers.\n\n**Conflict resolution:** only \u0060DEPS\u0060 conflicted. Resolved by accepting the\nupstream \u0060task_drivers_revision\u0060 (\u0060b5d31abb\u0060\u2192\u00605e4f3217\u0060) and the new\n\u0060checkout_agents_internal\u0060 var \u2014 CI-infra only, untracked in cgmanifest. The\nfork\u0027s curated \u0060third_party/externals/*\u0060 enable/disable customization was fully\npreserved (merged \u0060third_party/externals\u0060 lines are byte-identical to the fork\nbase). \u0060GrGLGpu.cpp\u0060 auto-merged cleanly.\n\n**Fork-patch audit:** \u0060audit_fork_patches.py --validate\u0060 passes. 198 fork\npatches unchanged; the single \u0060DEPS\u0060 row is disposed \u0060preserved\u0060 (only the\naccepted CI-infra roll shifted the fork-relative delta).\n\n**Dependencies:** \u0060skia-dependency-changes.json\u0060 reports zero tracked\ndependency changes. No \u0060cgmanifest.json\u0060 dependency-version action required.\n\n**C API / bindings:** no \u0060src/c\u0060 or \u0060include/c\u0060 files touched by the range;\nbinding regeneration produced no changes.\n\n## Testing\n\nNative library built from source (never \u0060externals-download\u0060) on Linux/x64:\n\u0060libSkiaSharp.so.151.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61421.0\u0060.\n\nFull unfiltered \u0060tests/SkiaSharp.Tests.Console.sln\u0060 (net10.0/x64), software GL\n(Mesa softpipe) and Vulkan (lavapipe):\n\n- Core: 5721 passed, 181 skipped, 0 failed\n- SingletonInit: 1 passed, 0 skipped, 0 failed\n- Vulkan: 2 passed, 10 skipped, 0 failed\n- Direct3D: 2 passed, 3 skipped, 0 failed\n\nExit code 0. No **required** GPU backend was skipped; skips are platform-policy\nskips (e.g. Direct3D on Linux) and explicitly-checked capability gaps.\n\n## Human review\n\n- Release-line bug-fix sync: versions intentionally unchanged; only Skia hashes\n  and the CI \u0060task_drivers_revision\u0060 advanced.\n- Only Linux/x64 was built and tested in this run. Windows, macOS (arm64/x64),\n  Android, iOS, and WASM were **not** exercised locally and need CI coverage.\n- ARM FBO GL workaround is inert on the non-ARM software GL validation host;\n  its real effect is only exercised on ARM GL devices.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.151.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-18T19:25:58Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-06T01:38:30",
+  "updatedAt": "2026-08-19T23:56:55",
+  "closedAt": "2026-08-19T23:52:52",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-08-19T23:52:52",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.151.x",
+  "headBranch": "skia-sync/release-4.151.x",
+  "additions": 97,
+  "deletions": 53,
+  "changedFiles": 9,
+  "commits": 4,
+  "reviews": []
+}

@@ -1,0 +1,37 @@
+{
+  "number": 292,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream Skia main (tip)",
+  "body": "Automated upstream merge of google/skia main (tip).\n\n# mono/skia \u2014 skia-sync/main (upstream main tip merge)\n\nMerges \u0060google/skia\u0060 \u0060main\u0060 (HEAD \u00603424966b8a2b1e96427f3eab2bd069954ff745e7\u0060) into\n\u0060skia-sync/main\u0060 off \u0060skiasharp\u0060. Merge base: \u006079e2e1538e\u0060.\n\n## \u26A0\uFE0F Milestone advanced (m151 \u2192 m152)\n\nThe workflow was pre-computed with \u0060TARGET=151\u0060, but upstream \u0060main\u0060 now declares\n\u0060SK_MILESTONE 152\u0060 in \u0060include/core/SkMilestone.h\u0060. This is therefore effectively\na **milestone bump** from m151 to m152 (not the \u0022same-milestone tip sync\u0022 the\nworkflow assumed). Version files in the parent repo were updated accordingly\n(soname 151 \u2192 152, NuGet 4.151.0 \u2192 4.152.0). Please confirm this is intended\nbefore merging.\n\n## Conflicts resolved\n\n| File | Fork patch(es) touching it | State | Resolution |\n|---|---|---|---|\n| \u0060DEPS\u0060 | many (dep pins; commented-out deps) | Not upstreamed | Re-applied: kept fork structure (commented-out deps, our pinned hashes for brotli/expat/freetype/harfbuzz/libjpeg-turbo/libpng/libwebp/piex/spirv-cross/vulkan-headers/wuffs/zlib). Same set of dep entries as upstream \u2014 only hash values differ. |\n| \u0060tests/GrSurfaceResolveTest.cpp\u0060 | \u0060c3226a9bcd [M151] [Ganesh] If a resolve task fails to execute unwind the dirty tracking.\u0060 | **Upstreamed** as \u006004dbd15284\u0060 (original) \u002B refined as \u006030d6603d43 [ganesh] Skip resolve/mipmap step on flush failure\u0060 | Took upstream\u0027s refined form. |\n\nAll other conflicts auto-merged (BUILD.gn, gn/BUILDCONFIG.gn, gn/core.gni, gn/skia/BUILD.gn,\ninfra/bots/*, src/core/SkTextBlob.cpp, src/gpu/ganesh/GrDrawingManager.cpp,\nsrc/gpu/ganesh/gl/GrGLGpu.cpp).\n\n## Post-merge fix: bump VulkanMemoryAllocator\n\nUpstream m152 code (\u0060src/gpu/vk/vulkanmemoryallocator/VulkanAMDMemoryAllocator.cpp\u0060) now\nreferences \u0060VmaVulkanFunctions::vkGetPhysicalDeviceProperties2KHR\u0060 and\n\u0060VmaAllocationCreateInfo::minAlignment\u0060, which do not exist in the fork\u0027s previously-pinned\nVMA (\u0060c788c521\u0060). Bumped \u0060DEPS\u0060 VMA pin to upstream\u0027s current pin\n(\u0060eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7\u0060) \u2014 kept as separate commit for auditability.\n\n**Items needing human attention:**\n- Please confirm the VMA bump is acceptable across ALL platforms (only Linux x64 was\n  built here). VMA is a customized dep per \u0060gotcha #8\u0060 and its version changes should\n  normally go through the \u0060native-dependency-update\u0060 skill.\n\n## Verification\n\n- \u0060ls src/c/*.cpp include/c/*.h\u0060 \u2014 all fork C API files intact (41 cpp / 39 h).\n- \u0060git diff --check\u0060 \u2014 no conflict markers.\n- Native build (Linux x64, clang, \u0060dotnet cake --target=externals-linux --arch=x64\u0060): \u2705 succeeded.\n\n## Fork patches audit\n\nSnapshot of 1050 fork patches captured before merge; only 2 files conflicted (DEPS and\n\u0060tests/GrSurfaceResolveTest.cpp\u0060) and both are handled above. All other fork patches\nmerged cleanly.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-23T00:45:49",
+  "updatedAt": "2026-07-24T21:23:55",
+  "closedAt": "2026-07-24T21:23:52",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/main",
+  "additions": 20078,
+  "deletions": 9792,
+  "changedFiles": 410,
+  "commits": 301,
+  "reviews": []
+}

@@ -1,0 +1,42 @@
+{
+  "number": 321,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4621\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerge Chrome milestone **m151 \u2192 m152** into \u0060mono/skia\u0060 \u0060skiasharp\u0060, as a genuine two-parent\nmerge preserving all fork patches.\n\n- **Merge commit** \u00601c61d0f12b\u0060 \u2014 two parents: fork base \u0060a0dd072787\u0060 (\u0060skiasharp\u0060) and upstream\n  target \u00602a9b593bab\u0060 (\u0060chrome/m152\u0060, base upstream \u0060755b89e0a8\u0060).\n- **DEPS** \u2014 fork enabled/commented shape preserved (all commented deps stay commented;\n  harfbuzz \u006056feae4035\u0060 and the libjpeg-turbo github mirror URL preserved). Adopted only genuine\n  non-fork upstream rolls: \u0060infra_revision \u2192 d47334d0785d\u0060, \u0060task_drivers_revision \u2192 348e064d\u0060.\n- **\u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060** \u2014 fork emscripten guard re-applied on top of m152 content.\n- **VMA pin bump** (\u0060f5c312e68b\u0060): \u0060vulkanmemoryallocator c788c521 \u2192 eb744ea7a2\u0060. m152\u0027s\n  \u0060VulkanAMDMemoryAllocator.cpp\u0060 uses the newer VMA API (\u0060minAlignment\u0060,\n  \u0060vkGetPhysicalDeviceProperties2KHR\u0060); the old fork pin fails to compile. This is an adopted\n  upstream revision, not a fork customization.\n- **\u0060src/c/sk_types_priv.h\u0060** (\u0060ca22800265\u0060): restore the default VMA-backed allocator in the\n  Ganesh Vulkan C shim. m152 removed \u0060GrVkGpu::Make\u0060\u0027s internal \u0060SK_USE_VMA\u0060 fallback, so\n  \u0060GrDirectContexts::MakeVulkan\u0060 now returns null when the caller passes no allocator. The shim\n  now builds \u0060skgpu::VulkanMemoryAllocators::Make(ctx, ThreadSafe::kNo)\u0060 when none is supplied,\n  mirroring the existing fork-owned graphite Vulkan shim (\u0060src/c/sk_graphite_vulkan.cpp\u0060) and\n  preserving the pre-existing C-API contract.\n\nFork-patch audit: every changed fork delta has a current, evidence-backed disposition\n(GATE PASSED). See \u0060skia-fork-patch-audit.md\u0060.\n\n## Testing\n\nNative build (\u0060libSkiaSharp\u0060, Linux/x64, source build) succeeds against the merged tree with the\nbumped VMA pin and the shim fix. Binding regeneration reports no C-API surface change.\n\nFull unfiltered solution \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 (net10.0/x64), exit code 0:\n\n- Core: **6084 passed**, 33 skipped\n- SingletonInit: **1 passed**\n- Direct3D: **2 passed**, 3 skipped\n- Vulkan (lavapipe / GpuPolicy-required): **23 passed**, 2 skipped, **0 failed**\n\nNo **required** GPU backend was skipped. The Vulkan backend initializes and executes on lavapipe.\n\n## Human review\n\n- Confirm the C-shim allocator restoration is the desired long-term contract vs. exposing allocator\n  creation through the C API (the graphite shim carries the same deferred-to-follow-up note).\n- Non-Linux platforms/backends (Windows/Direct3D real device, macOS/Metal, Android) were not\n  executed on this Linux/x64 host and need CI coverage.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-01T09:09:03Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-01T07:58:42",
+  "updatedAt": "2026-08-01T14:34:49",
+  "closedAt": "2026-08-01T14:34:46",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20628,
+  "deletions": 9967,
+  "changedFiles": 431,
+  "commits": 330,
+  "reviews": []
+}

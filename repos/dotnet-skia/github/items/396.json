@@ -1,0 +1,35 @@
+{
+  "number": 396,
+  "type": "pr",
+  "state": "closed",
+  "title": "Build emdawnwebgpu\u0027s webgpu.cpp into SkiaSharp on WASM",
+  "body": "## Description\r\n\r\nDawn\u0027s emdawnwebgpu port ships \u0060webgpu.cpp\u0060 as source, and SkiaSharp\u0027s WASM packages currently have apps compile it on their own \u0060emcc\u0060 link line with \u0060-std=c\u002B\u002B20\u0060. The .NET WebAssembly SDK compiles every source on that line with the same flags, so any C file an app links fails (\u0060invalid argument \u0027-std=c\u002B\u002B20\u0027 not allowed with \u0027C\u0027\u0060). Uno Platform 7\u0027s WebAssembly runtime links one, so every Uno Platform 7 WASM app breaks on SkiaSharp 4.152\u002B.\r\n\r\nThis adds a \u0060skiasharp_emdawnwebgpu_dir\u0060 GN arg. When it\u0027s set on a WASM build, \u0060//:emdawnwebgpu\u0060 builds the port\u0027s \u0060webgpu.cpp\u0060 as a \u0060static_library\u0060, and \u0060SkiaSharp\u0060 depends on it. The library gets the default configs, so it compiles with the same flags as the rest of SkiaSharp: C\u002B\u002B20, no exceptions, optimized, \u0060NDEBUG\u0060, plus the variant\u0027s \u0060extra_cflags\u0060 (SIMD, threads, wasm exceptions). The include paths come from the arg. Unset, nothing changes: no target is defined and no other platform is affected.\r\n\r\nThe source lives outside this tree (SkiaSharp fetches the port into \u0060externals/emdawnwebgpu_pkg\u0060), so the path comes in through the arg rather than being hardcoded.\r\n\r\n**SkiaSharp issue**\r\n\r\nRelated to https://github.com/mono/SkiaSharp/issues/5174\r\n\r\n**Required SkiaSharp PR**\r\n\r\nRequires https://github.com/mono/SkiaSharp/pull/5316 (passes the arg from \u0060native/wasm/build.cake\u0060, bumps the submodule, and removes the source from the app\u0027s link).\r\n\r\n**Areas affected**\r\n\r\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\r\n- [ ] Native dependency / \u0060DEPS\u0060\r\n- [x] Build (gn / build files)\r\n- [ ] Upstream Skia merge or rebase\r\n- [ ] Rendering output / behavior\r\n- [ ] Other\r\n\r\n## Changes\r\n\r\nNone: build-only, no C API change. The new arg defaults to empty, so builds that don\u0027t set it are unchanged.\r\n\r\n## Testing\r\n\r\n- \u0060gn gen\u0060 for WASM with SkiaSharp\u0027s Graphite args plus the new arg: \u0060//:emdawnwebgpu\u0060 resolves, \u0060SkiaSharp\u0060 depends on it, and \u0060gn desc\u0060 shows \u0060-std=c\u002B\u002B20 -fno-exceptions -O3 -DNDEBUG\u0060, the variant\u0027s \u0060-msimd128\u0060, and the port\u0027s include dirs.\r\n- \u0060webgpu.cpp\u0060 compiled by hand with exactly those flags (emsdk 3.1.56, plus the \u0060-frtti\u0060 SkiaSharp\u0027s build appends). The resulting object, archived into \u0060libSkiaSharp.a\u0060, links into an Uno Platform 7 WASM app that also links a C source. \u0060_wgpuCreateInstance\u0060 / \u0060_wgpuTextureRelease\u0060 stay exported despite \u0060-fvisibility=hidden\u0060, and the app runs.\r\n- **Not run:** the full Linux WASM native build, and Graphite/WebGPU rendering at runtime.\r\n\r\n## Checklist\r\n\r\n- [x] Targets the \u0060skiasharp\u0060 branch\r\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\r\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\r\n\r\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\r\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-10-09T15:55:01",
+  "updatedAt": "2026-10-15T11:01:39",
+  "closedAt": "2026-10-14T22:10:27",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-14T22:10:27",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/rara/wasm-emdawnwebgpu-gn",
+  "additions": 21,
+  "deletions": 0,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "mattleibow",
+      "state": "APPROVED",
+      "submittedAt": "2026-10-14T22:10:05"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "number": 359,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m154",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m154\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5054\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m154\u0060 at \u00609f9e6beb751091ef69163d2b4fdcd1e711b594ac\u0060\ninto \u0060mono/skia\u0060 \u0060skiasharp\u0060 as two-parent merge\n\u006066295011cd382d31ba9140f1f0fa167640fe1c89\u0060.\n\nThe three upstream bug-fix commits:\n\n- separate Ganesh flush success from semaphore submission and propagate render-task/submit failures;\n- stop image factories and backend-handle extraction when their prerequisite flush fails;\n- complete unsupported Ganesh async readbacks with a null callback result; and\n- correct partial glyph-atlas generation tracking in Ganesh and Graphite.\n\nThere were no merge conflicts and no overlap with the existing fork delta. The deterministic\nfork-patch audit reports 0 removed, 0 changed, and 0 added fork patches. Upstream changed no DEPS\nentry in this range, so the final \u0060DEPS\u0060 remains byte-identical to the fork base: all existing\nsecurity-reviewed pins and disabled optional dependencies are preserved. No dependency identity,\nsemantic version, or Component Governance dependency registration changed.\n\nThe C API required no adaptation. Existing \u0060void\u0060 flush exports safely discard the new C\u002B\u002B\n\u0060FlushResult\u0060; existing false/null/invalid-result contracts cover propagated factory and backend\naccess failures. No C ABI, generated binding, or managed wrapper changed.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060libSkiaSharp.so.154.0.0\u0060 and\n  \u0060libHarfBuzzSharp.so.0.61421.0\u0060), 18m31s.\n- Binding regeneration: passed; no generated changes and no new native functions.\n- Managed \u0060SkiaSharp.csproj\u0060 build: passed with 0 errors.\n- Full unfiltered \u0060SkiaSharp.Tests.Console.slnx\u0060:\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Core: 6,319 passed, 33 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 skipped, 0 failed.\n\nAll Linux-required GPU backends executed; no required backend was skipped. The Vulkan skips are\nthe Windows-only SharpVk path, and Direct3D is not required on Linux.\n\n## Human review\n\nReview the new failure propagation in Ganesh image factory/backend extraction and async callback\npaths. Cross-platform native builds and backend runs were not executed here: Windows x64/Direct3D,\nmacOS x64 and arm64/Metal, Linux arm64, Android, Apple mobile targets, and browser/Graphite Dawn\nremain for CI and maintainer review.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-12T01:35:39Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-09T01:37:44",
+  "updatedAt": "2026-09-16T18:53:35",
+  "closedAt": "2026-09-16T18:53:32",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-16T18:53:32",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m154",
+  "additions": 375,
+  "deletions": 282,
+  "changedFiles": 48,
+  "commits": 4,
+  "reviews": []
+}

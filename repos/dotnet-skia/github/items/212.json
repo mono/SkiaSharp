@@ -1,0 +1,29 @@
+{
+  "number": 212,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n## mono/skia PR Summary: Merge upstream chrome/m148\n\n### Upstream Merge Details\n\n- **Branch**: \u0060skia-sync/m148\u0060 (based on \u0060origin/skiasharp\u0060)\n- **Upstream**: \u0060upstream/chrome/m148\u0060 (Google Skia)\n- **New upstream commits merged**: 319 commits\n- **Total commits in branch**: 321 (includes 2 SkiaSharp commits)\n\n### Conflicts Resolved\n\n| File | Strategy | Notes |\n|------|----------|-------|\n| \u0060DEPS\u0060 | Combine | Kept our pinned deps (expat@f31adfd, libpng@3061454, libwebp@4fa21912); kept dawn/emsdk/angle2/abseil-cpp etc. commented out |\n| \u0060RELEASE_NOTES.md\u0060 | Take upstream | Standard upstream file |\n| \u0060infra/bots/tasks.json\u0060 | Take upstream | Infrastructure file, no SkiaSharp patches |\n| \u0060modules/skcms/version.sha1\u0060 | Take upstream | Updated skcms dependency version |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Take upstream | No SkiaSharp-specific patches; upstream added \u0060atexit(onExit)\u0060 |\n| \u0060include/utils/SkEventTracer.h\u0060 | Take upstream | Upstream added \u0060onExit()\u0060 virtual method |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Take upstream | No SkiaSharp-specific patches |\n\n### C API Shim Fixes Applied\n\n| Fix | File | Details |\n|-----|------|---------|\n| Added \u0060R16_FLOAT_SK_COLORTYPE\u0060 enum value | \u0060include/c/sk_types.h\u0060 | Inserted between \u0060A16_FLOAT_SK_COLORTYPE\u0060 and \u0060R16G16_FLOAT_SK_COLORTYPE\u0060 to match upstream \u0060kR16_float_SkColorType\u0060 insertion |\n| Added \u0060kR16_float_SkColorType\u0060 static_assert | \u0060src/c/sk_enums.cpp\u0060 | Verifies enum value alignment |\n\n### Key Upstream Changes in m148\n\n- **\u0060kR16_float_SkColorType\u0060** added to \u0060SkColorType\u0060 enum (inserted mid-enum, shifting subsequent values)\n- **Mock-specific methods** removed from \u0060GrBackendSurface.h\u0060 (no C API impact)\n- **\u0060SkImages::WrapTexture\u0060** signature changed (no C API impact)\n- **\u0060SkEventTracer::SetInstance\u0060** \u0060leakTracer\u0060 arg removed; \u0060onExit()\u0060 virtual added (no C API impact)\n\n### Items Needing Human Attention\n\n- **Native build not verified** on this agent (Linux x64 build required GitHub-hosted runner with Skia build tools)\n- **DEPS freetype/harfbuzz**: Kept our m147 versions; upstream m148 has newer versions \u2014 CI may want to update these separately\n- C API static_asserts will catch any remaining enum mismatches at compile time\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-05T21:18:59",
+  "updatedAt": "2026-05-05T23:21:02",
+  "closedAt": "2026-05-05T23:20:59",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432182,
+  "deletions": 21166,
+  "changedFiles": 2941,
+  "commits": 321,
+  "reviews": []
+}

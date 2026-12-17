@@ -1,0 +1,42 @@
+{
+  "number": 328,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4632\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nSync the SkiaSharp fork of Skia from Chrome milestone **m151** to **m152**.\n\n- **Upstream ref / SHA:** \u0060chrome/m152\u0060 at \u00602a9b593bab4b2fd019fa494c8d401ff1fab0b883\u0060.\n- **Merge:** genuine two-parent merge of the target upstream SHA into the fork base\n  \u0060a0dd072787a63edb9c7c6e358c2ec5ea83f1b300\u0060 (\u0060skiasharp\u0060). Merge commit\n  \u0060f68ca8de09\u0060 (parents \u0060a0dd072787\u0060 \u002B \u00602a9b593bab\u0060); merged head at\n  \u0060cab9a62c5e\u0060.\n- **Conflicts resolved (4):**\n  - \u0060DEPS\u0060 \u2014 kept the fork structure (commented-out unused deps, fork pins); rolled only\n    \u0060vulkanmemoryallocator\u0060 to the m152 revision \u0060eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7\u0060.\n  - \u0060RELEASE_NOTES.md\u0060 \u2014 took upstream (superset).\n  - \u0060GrDriverBugWorkaroundsAutogen.h\u0060 \u2014 took upstream (regenerated superset).\n  - \u0060GrGLGpu.cpp\u0060 \u2014 took upstream; the fork FBO workaround was upstreamed / preserved outside\n    conflict markers.\n- **Dependency roll (H1):** \u0060vulkanmemoryallocator\u0060 \u0060c788c52156\u0060 \u2192 \u0060eb744ea7a2\u0060 (target).\n  m152\u0027s \u0060VulkanAMDMemoryAllocator.cpp\u0060 requires \u0060info.minAlignment\u0060 and\n  \u0060vkGetPhysicalDeviceProperties2KHR\u0060, both absent in the fork pin. The hydrated VMA header\n  reports \u0060VMA_VERSION 3.4.0\u0060 (was 3.2.1).\n- **C API adaptation (H2):** m152 removed \u0060GrVkGpu::Make\u0060\u0027s internal \u0060#if defined(SK_USE_VMA)\u0060\n  default-allocator fallback. \u0060src/c/gr_context.cpp\u0060 now builds a default allocator via\n  \u0060skgpu::VulkanMemoryAllocators::Make(ctx, skgpu::ThreadSafe::kNo)\u0060 when the caller supplies\n  none, so \u0060gr_direct_context_make_vulkan[_with_options]\u0060 keep working for callers that pass no\n  allocator (all SkiaSharp Ganesh Vulkan paths). Commit \u0060cab9a62c5e\u0060.\n- **Fork-patch audit:** \u0060audit_fork_patches.py --validate\u0060 **PASSED** \u2014 209 unchanged fork\n  patches; 7 changed rows classified (D3DBackendSurface=upstreamed; go rename set=preserved;\n  DEPS=adapted; DawnCaps=preserved; gr_context.cpp=adapted). No fork patch silently dropped.\n\n## Testing\n\nNative build from source (**linux / x64**, \u0060dotnet cake --target=externals-linux --arch=x64\u0060)\nsucceeded (libSkiaSharp \u002B libHarfBuzzSharp). Managed build clean. Full unfiltered solution\n\u0060tests/SkiaSharp.Tests.Console.slnx\u0060 (net10.0):\n\n- Core \u0060SkiaSharp.Tests.dll\u0060: **6084 passed**, 33 skipped, 0 failed.\n- \u0060SkiaSharp.Tests.SingletonInit.dll\u0060: **1 passed**, 0 skipped, 0 failed.\n- \u0060SkiaSharp.Vulkan.Tests.dll\u0060: **23 passed**, 2 skipped, 0 failed.\n- \u0060SkiaSharp.Direct3D.Tests.dll\u0060: **2 passed**, 3 skipped, 0 failed (D3D unavailable on Linux \u2014\n  platform policy).\n\nMesa softpipe \u002B lavapipe pinned. No **required** GpuPolicy backend was skipped on this platform;\nVulkan (Ganesh) executed and passed, confirming the H2 allocator fallback.\n\n## Human review\n\n- Confirm the DEPS VMA roll and the \u0060gr_context.cpp\u0060 allocator fallback are the intended m152\n  adaptations.\n- Native builds and per-host tests were executed only on **linux / x64**. macOS, Windows,\n  Android, iOS, and WASM builds/backends were not run locally and need CI coverage.\n- Direct3D backend not exercisable on Linux; verify on Windows CI.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-08-02T19:46:35Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-02T19:46:42",
+  "updatedAt": "2026-08-02T19:57:35",
+  "closedAt": "2026-08-02T19:57:32",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20643,
+  "deletions": 9968,
+  "changedFiles": 431,
+  "commits": 329,
+  "reviews": []
+}

@@ -1,0 +1,29 @@
+{
+  "number": 276,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream Skia main (tip)",
+  "body": "Automated upstream merge of google/skia main (tip).\n\n# [skia-sync] Merge upstream \u0060main\u0060 bug fixes into \u0060skiasharp\u0060 (m151)\n\nThis is a **main-tip sync** (\u0060upstream/main\u0060 \u2192 \u0060skiasharp\u0060), not a milestone\nbump. Both current and target milestones stay at **m151**; the upstream tip\nwas \u00600fc8ba72e802af1003cf3e8cbbcda1fffdad88c1\u0060 at merge time.\n\n## Range merged\n\n- **Base:** \u0060e1be35b25f2a32371d9a1924ef4d18e62ccff1f3\u0060 (previous mono/skia \u0060skiasharp\u0060 HEAD)\n- **Upstream tip:** \u00600fc8ba72e802af1003cf3e8cbbcda1fffdad88c1\u0060 (google/skia \u0060main\u0060)\n- **Commits merged:** 34 upstream commits since the last sync\n- **Merge commit:** \u0060e34a0689b57959482c1930ae90a1b0797a3592d3\u0060\n- **Final head:** \u00600e4c4c4a1fabc94cbe82835ae41292f37ce92751\u0060 (merge \u002B 1 fork-patch commit)\n\n## Conflicts resolved\n\nOnly two files conflicted during the merge \u2014 both required the\nverify-upstream-or-reapply policy from the update-skia skill.\n\n### 1. \u0060include/core/SkMilestone.h\u0060 (reverted to 151)\n\nUpstream advanced \u0060SK_MILESTONE\u0060 from 151 \u2192 152 in commit \u00603149a8f0ac\u0060\n(\u0060Update Skia milestone to 152\u0060) as part of their normal branch-cut cadence.\n\nWe reverted the merge result back to \u0060#define SK_MILESTONE 151\u0060 because:\n\n- \u0060src/c/sk_general.cpp\u0060 reads \u0060SK_MILESTONE\u0060 and returns it via the C API\n  to C#.\n- The value must match \u0060scripts/VERSIONS.txt\u0060 on the SkiaSharp side (also\n  \u0060151\u0060); otherwise the runtime \u0022incompatible native library\u0022 smoke test\n  fails.\n- This is a **release-line-adjacent bug-fix sync**, not a milestone bump \u2014\n  the milestone will advance in a dedicated \u0060update-skia\u0060 run.\n\n### 2. \u0060DEPS\u0060 (kept active pins, refreshed disabled-dep hashes)\n\n- **Kept our active pins** unchanged:\n  - \u0060brotli\u0060 \u2192 \u0060028fb5a2\u0060 (our vendored version)\n  - \u0060vulkanmemoryallocator\u0060 \u2192 \u0060c788c521\u0060 (VMA 3.2.1 \u2014 deliberately pinned in PR #152)\n  - \u0060vulkan-headers\u0060 \u2192 \u006074d8a6cb\u0060\n  - \u0060spirv-cross\u0060 \u2192 active pin retained\n- **Refreshed commented-out disabled-dep hashes** to upstream latest\n  (\u0060angle2\u0060, \u0060swiftshader\u0060, \u0060vulkan-deps\u0060, \u0060spirv-headers\u0060, \u0060spirv-tools\u0060,\n  \u0060vello\u0060, \u0060vulkan-tools\u0060, \u0060vulkan-utility-libraries\u0060, \u0060unicodetools\u0060) so the\n  only diff from upstream on those lines is the leading \u0060#\u0060.\n\n\u0060bazel/deps.json\u0060 had drifted from \u0060DEPS\u0060 already (we don\u0027t build with Bazel)\nand was accepted from upstream unchanged.\n\n## C API / fork patches\n\n### New fork patch this sync\n\n**\u0060[skiasharp] Keep VulkanAMDMemoryAllocator compatible with pinned VMA 3.2.1\u0060**\n(commit \u00600e4c4c4a1f\u0060)\n\nReverts the additions from upstream \u0060272ed8a1f3\u0060 (\u0060Fix Vulkan Memory\nAllocator\u0060) that reference API surface only present in newer VMA versions:\n\n- \u0060SKGPU_COPY_FUNCTION_KHR(GetPhysicalDeviceProperties2)\u0060 \u2014 the pinned VMA\n  3.2.1 \u0060VmaVulkanFunctions\u0060 struct has no\n  \u0060vkGetPhysicalDeviceProperties2KHR\u0060 field (only the memory-properties\n  variant).\n- \u0060VmaAllocationCreateInfo::minAlignment\u0060 and \u0060::priority\u0060 (2 places each) \u2014\n  not present in the 3.2.1 struct.\n\nWe deliberately pin VMA to 3.2.1 (see PR #152), so this patch adapts the\nupstream file to compile against our pinned dep rather than bumping the pin.\n\n### Pre-existing fork patches\n\nNo pre-existing fork patches were affected. Snapshot in\n\u0060fork-patches-before.txt\u0060 (artifact) was unchanged after the merge.\n\n## C API surface changes\n\n**None.** \u0060pwsh .agents/skills/update-skia/scripts/regenerate-bindings.ps1\u0060\nreported \u0022No new functions found\u0022 \u2014 the C API shim and the generated C#\n\u0060SkiaApi.generated.cs\u0060 did not change.\n\n## Items needing human attention\n\n- **VMA fork patch is Linux-tested only.** Only Linux x64 native was built in\n  this workflow. Windows/macOS/iOS/Android/WASM builds should verify that\n  removing the two \u0060info.priority = 1.0f\u0060 and \u0060info.minAlignment = 0\u0060\n  assignments and the \u0060GetPhysicalDeviceProperties2\u0060 copy does not regress\n  anything on those platforms.\n- **VMA pin re-evaluation.** If we intend to eventually adopt the new\n  upstream VMA API (\u0060priority\u0060/\u0060minAlignment\u0060), we should bump the\n  \u0060vulkanmemoryallocator\u0060 pin in \u0060DEPS\u0060 and drop this fork patch. Filed here\n  as a follow-up.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-07-01T20:20:55",
+  "updatedAt": "2026-07-02T10:17:42",
+  "closedAt": "2026-07-02T10:17:40",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/main",
+  "additions": 2677,
+  "deletions": 539,
+  "changedFiles": 48,
+  "commits": 36,
+  "reviews": []
+}

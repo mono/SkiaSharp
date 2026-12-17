@@ -1,0 +1,29 @@
+{
+  "number": 199,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add sk_webpencoder_encode_animated to C API",
+  "body": "## Summary\n\nAdd animated WebP encoding support to the C API shim by wrapping \u0060SkWebpEncoder::EncodeAnimated\u0060.\n\n### New types\n- \u0060sk_webpencoder_frame_t\u0060 \u2014 struct containing a \u0060sk_pixmap_t*\u0060 and \u0060int duration\u0060 (milliseconds)\n\n### New functions\n- \u0060sk_webpencoder_encode_animated(sk_wstream_t*, const sk_webpencoder_frame_t*, int count, const sk_webpencoder_options_t*)\u0060 \u2014 returns \u0060bool\u0060\n\n### Implementation notes\n- \u0060sk_webpencoder_frame_t\u0060 is not layout-compatible with \u0060SkEncoder::Frame\u0060 (pointer vs value for pixmap), so the implementation does manual conversion via \u0060std::vector\u003CSkEncoder::Frame\u003E\u0060\n- Reuses existing \u0060sk_webpencoder_options_t\u0060 and its \u0060AsWebpEncoderOptions\u0060 mapping\n- No \u0060DEF_MAP\u0060 or \u0060static_assert\u0060 needed for the frame struct\n\nCompanion PR: mono/SkiaSharp#3771\n\n\u003Cdetails\u003E\u003Csummary\u003ESquash commit message\u003C/summary\u003E\n\n\u0060\u0060\u0060\nAdd sk_webpencoder_encode_animated to C API (#199)\n\nContext: https://github.com/mono/SkiaSharp/issues/3768\nCompanion: https://github.com/mono/SkiaSharp/pull/3771\n\nWrap SkWebpEncoder::EncodeAnimated (Skia m107\u002B) in the C API shim\nso SkiaSharp can expose animated WebP encoding to managed code.\n\n  * New sk_webpencoder_frame_t struct (const sk_pixmap_t* \u002B int\n    duration in ms) in sk_types.h\n  * New sk_webpencoder_encode_animated function in sk_pixmap.h/cpp\n    with manual std::vector\u003CSkEncoder::Frame\u003E conversion because\n    the C struct uses a pointer where C\u002B\u002B uses a value type\n  * AsWebpEncoderOptions returns by value in m147, so the animated\n    call uses the value form (no pointer dereference)\n\nCo-authored-by: Matthew Leibowitz \u003Cmattleibow@live.com\u003E\nCo-authored-by: Copilot \u003C223556219\u002BCopilot@users.noreply.github.com\u003E\n\u0060\u0060\u0060\n\n\u003C/details\u003E",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-28T03:02:44",
+  "updatedAt": "2026-05-05T21:08:55",
+  "closedAt": "2026-05-05T19:58:49",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-05-05T19:58:49",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/animated-webp-encoding-m147",
+  "additions": 18,
+  "deletions": 0,
+  "changedFiles": 3,
+  "commits": 1,
+  "reviews": []
+}

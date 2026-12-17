@@ -1,0 +1,38 @@
+{
+  "number": 490,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5960\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged upstream Skia \u0060chrome/m156\u0060 at\n\u0060cb12317334da12602f8c5eea76514e500f08c426\u0060 into the \u0060release/4.156.x\u0060 fork as genuine two-parent\nmerge \u0060e69e8b850b7c2746eaa6a69956fe657fb4df712a\u0060.\n\nThe upstream change fixes Graphite glyph-atlas token stamping when paint-key generation replays a\nnested picture shader and flushes the shared recorder. There were no merge conflicts, C API changes,\nDEPS changes, generated binding changes, or fork-patch adaptations. The fork audit confirms all 196\nexisting fork-delta files are preserved unchanged.\n\n## Testing\n\n- Linux x64 native source build passed: \u0060externals-linux\u0060, including\n  \u0060libSkiaSharp.so.156.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61440.0\u0060.\n- Binding regeneration passed with no generated changes or new native functions.\n- Managed build passed.\n- Full unfiltered SkiaSharp solution passed:\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,493 passed, 33 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n\nNo backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\n- Confirm the Graphite glyph-atlas rendering fix is appropriate for the m156 release line.\n- Linux x64 was built and executed. Windows, macOS, Android, iOS/tvOS, Tizen, and WASM native\n  builds were not executed in this job; their CI remains required.\n- Companion SkiaSharp PR must land only after this native PR is merged and the parent gitlink is\n  repinned to the resulting release-branch commit.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.156.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-12-02T22:56:35Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-12-02T22:56:43",
+  "updatedAt": "2026-12-02T23:28:02",
+  "closedAt": "2026-12-02T23:27:59",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 494,
+  "deletions": 33,
+  "changedFiles": 9,
+  "commits": 2,
+  "reviews": []
+}

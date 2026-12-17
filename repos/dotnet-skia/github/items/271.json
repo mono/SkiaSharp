@@ -1,0 +1,35 @@
+{
+  "number": 271,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add sk_paint_compute_fast_bounds C API",
+  "body": "## Summary\n\nAdds two C API functions wrapping the **public** \u0060SkPaint\u0060 quick-reject API:\n\n\u0060\u0060\u0060c\nbool sk_paint_can_compute_fast_bounds(const sk_paint_t* cpaint);\nvoid sk_paint_compute_fast_bounds(const sk_paint_t* cpaint, const sk_rect_t* orig, sk_rect_t* storage);\n\u0060\u0060\u0060\n\n\u0060sk_paint_compute_fast_bounds\u0060 returns the conservative device-space bounds a paint can draw into for a given source rect, composing the paint\u0027s path effect, stroke radius, mask filter and image filter. This lets SkiaSharp expose \u0060SKPaint.ComputeFastBounds\u0060 / \u0060SKPaint.CanComputeFastBounds\u0060, completing the documented quick-reject pattern alongside the existing \u0060sk_canvas_quick_reject\u0060.\n\nConsumer PR: **mono/SkiaSharp#4271**.\n\n## Why \u0060SkPaint\u0060 and not \u0060SkMaskFilter\u0060?\n\nThis work originally targeted \u0060SkMaskFilter::computeFastBounds\u0060, but that method is **private** \u2014 and has been since 2018.\n\n| When | Commit | What |\n|------|--------|------|\n| 2012-01-30 | \u00609efd9a048a\u0060 | \u0060computeFastBounds\u0060 added to the public \u0060SkMaskFilter\u0060, for quick-rejecting shadow/blur draws. |\n| 2018-01-23 | \u006080747ef591\u0060 (Mike Reed) | \u0022move the guts of \u0060SkMaskFilter.h\u0060 into \u0060SkMaskFilterBase.h\u0060\u0022 \u2014 made it **private**. Pure encapsulation (empty bug field); part of making all effect types opaque handles, with implementation methods moved to internal \u0060*Base\u0060 classes. |\n\nBinding the private method would require the C shim to \u0060#include \u0022src/core/SkMaskFilterBase.h\u0022\u0060 and call \u0060as_MFB()\u0060 \u2014 fragile private coupling. The **public** \u0060SkPaint::computeFastBounds\u0060 calls the mask-filter bounds internally (\u0060doComputeFastBounds\u0060), so it is a strict superset and the canonical entry point. \u0060SkPaint::computeFastBounds\u0060 does carry a \u0060(to be made private)\u0060 doc note (added 2018-01-03, \u00602823f9f06c1\u0060), but it has remained public and unchanged for ~8 years with no move to privatize it.\n\nCommunity threads on groups.google.com/g/skia-discuss confirm \u0060computeFastBounds\u0060 is the recommended way to get visual bounds including blur/shadow/stroke (e.g. [\u0022How to get the path bound including border?\u0022](https://groups.google.com/g/skia-discuss/c/EFbFlfJjNxE), 2024-01-28).\n\n## Implementation\n\n\u0060\u0060\u0060cpp\nbool sk_paint_can_compute_fast_bounds(const sk_paint_t* cpaint) {\n    return AsPaint(cpaint)-\u003EcanComputeFastBounds();\n}\n\nvoid sk_paint_compute_fast_bounds(const sk_paint_t* cpaint, const sk_rect_t* orig, sk_rect_t* storage) {\n    *AsRect(storage) = AsPaint(cpaint)-\u003EcomputeFastBounds(*AsRect(orig), AsRect(storage));\n}\n\u0060\u0060\u0060\n\n\u0060computeFastBounds\u0060 returns a reference that is either \u0060orig\u0060 (the ultra-fast fill-with-no-effects case) or \u0060*storage\u0060; assigning it into \u0060*storage\u0060 is correct and safe for both (self-assignment of a trivially-copyable \u0060SkRect\u0060 in the latter case). Uses only the already-included public \u0060SkPaint.h\u0060 \u2014 no private headers.\n\n## Testing\n\nVerified via the consumer PR: native rebuilt from source (macOS arm64), symbols exported, and the full managed test suite passes (5743 passed, 0 failed). Behavior covered: blur outsets by 3\u00D7sigma, stroke outsets by strokeWidth/2, stroke\u002Bblur composition, fill no-op, and managed/native parity.\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-27T20:44:36",
+  "updatedAt": "2026-06-29T15:15:24",
+  "closedAt": "2026-06-29T15:15:07",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-06-29T15:15:07",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/bind-maskfilter-computefastbounds",
+  "additions": 10,
+  "deletions": 0,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": [
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-06-29T15:07:26"
+    }
+  ]
+}

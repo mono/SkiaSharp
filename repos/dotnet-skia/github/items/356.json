@@ -1,0 +1,38 @@
+{
+  "number": 356,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream Skia main (tip)",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of google/skia main (tip).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5021\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged upstream Skia \u0060main\u0060 at \u0060eaf9f82813ebb65546de238278f344de52fe8306\u0060 into\n\u0060mono/skia\u0060 branch \u0060skia-sync/main\u0060. The merge commit\n\u00607fed6fce1c9ab8d0c53ca0b14a245b1bdf7f4080\u0060 is a genuine two-parent merge from fork base\n\u0060cc43af052d3d98e605bee4ddc98671dafded1c57\u0060.\n\nThe only textual merge conflict was \u0060DEPS\u0060. The resolution preserves the fork\u0027s reviewed active\npins and disabled dependency set, including the separately managed ANGLE/Dawn families, while\naccepting the target \u0060infra_revision\u0060 and \u0060task_drivers_revision\u0060. The deterministic dependency\ncomparison reports only the untracked Skia-infra revision change\n\u0060d18d86b514cf79c69e5fa8dc32c324f296bb8bc6\u0060 to\n\u0060fe7060b135d0df87dd30b31c15c1a30181c7bcaa\u0060.\n\nThe fork\u0027s bounds-aware three-argument \u0060SkTextBlobBuilder::allocRunRSXform\u0060 declaration and\nimplementation were retained because the exported C API passes caller-supplied bounds. Generated\nCI metadata was aligned exactly with target upstream in \u0060ff1df3543a\u0060, and \u006040b27064f6\u0060 retains\n\u0060SK_MILESTONE 154\u0060 for upstream-main mode. The final fork audit accounts for 212 unchanged fork\npatches, five adapted/renamed manifest patches, and the intentional milestone adaptation.\n\n## Testing\n\n- \u0060dotnet cake --target=externals-linux --arch=x64\u0060: passed from merged source; built\n  \u0060libSkiaSharp.so.154.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61421.0\u0060.\n- Binding regeneration across all maintained configurations: passed with no generated changes and\n  no new native functions.\n- \u0060dotnet build binding/SkiaSharp/SkiaSharp.csproj\u0060: passed.\n- Core host: 6,319 passed, 33 skipped, 0 failed.\n- Singleton host: 1 passed, 0 skipped, 0 failed.\n- Vulkan host: 23 passed, 2 platform-policy skips, 0 failed.\n- Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n\nNo backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\nReview the Ganesh \u0060FlushResult\u0060 behavior change, preserved RSXform bounds compatibility patch,\nupstream-main milestone retention, and the complete dependency/fork-patch audit artifacts.\nWindows native/Direct3D, Apple Metal, Android, Dawn, and WebAssembly native builds were not\nexecuted on this Linux host and remain CI/cross-platform review items.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-13T19:11:49Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-05T20:27:24",
+  "updatedAt": "2026-09-21T23:41:11",
+  "closedAt": "2026-09-21T23:41:09",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": false,
+  "merged": false,
+  "mergeableState": "dirty",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/main",
+  "additions": 12057,
+  "deletions": 6661,
+  "changedFiles": 480,
+  "commits": 167,
+  "reviews": []
+}

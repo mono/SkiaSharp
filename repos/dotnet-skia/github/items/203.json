@@ -1,0 +1,28 @@
+{
+  "number": 203,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add SkMesh C API for mesh specification, buffers, and canvas drawMesh",
+  "body": "Adds the C API shim for Skia\u0027s SkMesh, enabling custom vertex mesh drawing with SkSL shaders.\n\n### New functions\n\n**Mesh Specification:**\n- \u0060sk_meshspecification_make\u0060 \u2014 create from attributes, varyings, stride, and SkSL programs\n- \u0060sk_meshspecification_ref/unref\u0060 \u2014 NVRefCnt management\n- \u0060sk_meshspecification_get_stride\u0060, \u0060sk_meshspecification_get_uniform_byte_size\u0060\n\n**Buffers:**\n- \u0060sk_mesh_vertex_buffer_make/copy/get_size\u0060\n- \u0060sk_mesh_index_buffer_make/copy/get_size\u0060\n\n**Mesh:**\n- \u0060sk_mesh_make\u0060 \u2014 non-indexed mesh\n- \u0060sk_mesh_make_indexed\u0060 \u2014 indexed mesh\n- \u0060sk_mesh_delete\u0060, \u0060sk_mesh_get_is_valid\u0060\n\n**Canvas:**\n- \u0060sk_canvas_draw_mesh\u0060\n\n### Files changed\n- \u0060include/c/sk_types.h\u0060 \u2014 opaque types, enums, structs\n- \u0060include/c/sk_mesh.h\u0060 \u2014 new header\n- \u0060include/c/sk_canvas.h\u0060 \u2014 drawMesh declaration\n- \u0060src/c/sk_mesh.cpp\u0060 \u2014 new implementation\n- \u0060src/c/sk_canvas.cpp\u0060 \u2014 drawMesh implementation\n- \u0060src/c/sk_types_priv.h\u0060 \u2014 DEF_CLASS_MAP \u002B As/To helpers\n- \u0060src/xamarin/SkiaKeeper.c\u0060 \u2014 symbol retention\n- \u0060gn/core.gni\u0060 \u2014 build entries\n\nCompanion to mono/SkiaSharp#3777",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-28T03:12:43",
+  "updatedAt": "2026-11-17T21:03:31",
+  "closedAt": "2026-11-17T21:03:31",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/skmesh-api",
+  "additions": 401,
+  "deletions": 0,
+  "changedFiles": 8,
+  "commits": 1,
+  "reviews": []
+}

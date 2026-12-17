@@ -1,0 +1,42 @@
+{
+  "number": 319,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m152",
+  "body": "## Description\n\nAutomated upstream merge of \u0060chrome/m152\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4618\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nTwo-parent merge of upstream **chrome/m152** (\u00602a9b593bab4b2fd019fa494c8d401ff1fab0b883\u0060)\ninto the fork base \u0060skiasharp\u0060 (\u0060a0dd072787a63edb9c7c6e358c2ec5ea83f1b300\u0060). Range\n\u0060755b89e0..2a9b593\u0060 (327 upstream commits). Merged tip: \u0060cd1ddbec1f\u0060.\n\n**Merge conflicts (4) resolved:**\n\n- \u0060src/gpu/ganesh/gl/GrGLGpu.cpp\u0060 \u2014 took upstream\u0027s reworked \u0060flush_queries\u0060 block while\n  **preserving** the fork\u0027s emscripten guard (\u0060#if !defined(__EMSCRIPTEN__)\u0060, fork patch\n  \u00603ecf3d298d\u0060) and the Imagination FBO workaround (converged to upstream).\n- \u0060include/gpu/ganesh/GrDriverBugWorkaroundsAutogen.h\u0060 \u2014 took upstream (superset).\n- \u0060RELEASE_NOTES.md\u0060 \u2014 took upstream.\n- \u0060DEPS\u0060 \u2014 kept fork shape (commented/disabled deps, fork-pinned enabled revisions) and\n  accepted upstream infra vars (\u0060task_drivers_revision\u0060 348e064, \u0060checkout_agents_internal\u0060).\n\n**Dependency decisions:**\n\n- **VulkanMemoryAllocator bumped to m152\u0027s \u0060eb744ea7\u0060** (from the fork\u0027s 3.2.1 pin\n  \u0060c788c521\u0060). Build-driven: m152 source uses \u0060VmaAllocationCreateInfo::minAlignment\u0060 and\n  \u0060vkGetPhysicalDeviceProperties2KHR\u0060, absent from 3.2.1. This is the only dependency where\n  build evidence downgraded \u0022preserve fork\u0022 to \u0022adopt upstream\u0022. All other enabled deps keep\n  fork revisions (harfbuzz 56feae4, libpng 3061454, etc.).\n\n**Fork C API adaptation:**\n\n- \u0060src/c/gr_context.cpp\u0060 \u2014 restored the Ganesh Vulkan VMA fallback. m152 removed\n  \u0060GrVkGpu\u0060\u0027s internal allocator fallback (upstream \u00605e183e5aea\u0060, \u0022Remove\n  legacy_ganesh_vulkan target that had VMA baked in\u0022), so \u0060GrVkGpu::Make\u0060 now returns\n  nullptr when the backend context supplies no memory allocator. The fork\u0027s managed\n  \u0060GRVkBackendContext\u0060 exposes no allocator, so \u0060GRContext.CreateVulkan\u0060 returned null. The\n  Ganesh C shim now builds the default VMA-backed allocator when the caller supplies none,\n  mirroring the existing Graphite Vulkan shim (\u0060sk_graphite_vulkan.cpp\u0060). No C API surface\n  change (header unchanged); bindings unaffected.\n\nFork-patch audit: 1 removed (D3D guard, upstreamed), 7 changed (all dispositioned:\nDEPS\u002BVMA adapted, gr_context.cpp adapted, go/DawnCaps preserved). \u0060--validate\u0060 gate passed.\n\n## Testing\n\nNative build (linux/x64) from source: **SUCCESS** \u2014 \u0060libSkiaSharp.so.152.0.0\u0060,\n\u0060libHarfBuzzSharp.so\u0060.\n\nFull unfiltered managed solution \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 (net10.0/x64,\nexit 0):\n\n| Host | Passed | Skipped | Failed |\n|---|---|---|---|\n| Core (SkiaSharp.Tests) | 6084 | 33 | 0 |\n| Singleton init | 1 | 0 | 0 |\n| Direct3D | 2 | 3 | 0 |\n| Vulkan | 23 | 2 | 0 |\n\nBefore the gr_context.cpp fix, the Vulkan host had 9 failures\n(\u0060GRContext.CreateVulkan returned null\u0060); after, 0. All \u0060GpuPolicy\u0060-required Linux backends\n(Ganesh Vulkan via lavapipe) initialize and execute. No required backend was skipped; the 2\nVulkan skips and 3 Direct3D skips are platform-policy skips (e.g. SharpVk/Direct3D not\nrequired on Linux).\n\n## Human review\n\n- Only linux/x64 was built and tested locally. macOS (Metal), Windows (D3D12), Android,\n  iOS, and WASM builds/tests were not executed and need CI coverage.\n- Confirm the VMA \u0060eb744ea7\u0060 bump is acceptable for all shipped platforms (it is the\n  upstream m152 pin).\n- Confirm the gr_context.cpp VMA fallback matches the intended ownership/threading model\n  (built with \u0060skgpu::ThreadSafe::kNo\u0060, same as the Graphite shim).\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-07-31T22:48:54Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-bump",
+      "color": "6f42c1"
+    },
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-07-31T22:48:59",
+  "updatedAt": "2026-07-31T23:14:34",
+  "closedAt": "2026-07-31T23:14:31",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m152",
+  "additions": 20645,
+  "deletions": 9969,
+  "changedFiles": 431,
+  "commits": 330,
+  "reviews": []
+}

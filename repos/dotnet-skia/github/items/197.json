@@ -1,0 +1,35 @@
+{
+  "number": 197,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add color font palette support to C API",
+  "body": "## Summary\n\nExtends the variable font C API (merged in #185) with color palette support, enabling SkiaSharp to clone typefaces with specific palette selections and per-color overrides for COLRv1/COLR fonts.\n\nCompanion PR: https://github.com/mono/SkiaSharp/pull/3742\n\n## Changes\n\n### New struct\n- \u0060sk_fontarguments_palette_override_t\u0060 \u2014 maps to \u0060SkFontArguments::Palette::Override\u0060 with \u0060index\u0060 (uint16_t) and \u0060color\u0060 (sk_color_t) fields\n\n### Extended function\n- \u0060sk_typeface_clone_with_arguments\u0060 \u2014 extended from 4 to 7 parameters:\n  - \u0060paletteIndex\u0060 \u2014 select a built-in palette by index\n  - \u0060paletteOverrides\u0060 \u2014 pointer to array of color overrides\n  - \u0060paletteOverrideCount\u0060 \u2014 number of overrides\n\n### Type mapping (sk_types_priv.h)\n- \u0060DEF_MAP(SkFontArguments::Palette::Override, sk_fontarguments_palette_override_t, PaletteOverride)\u0060 \u2014 layout-compatible, uses \u0060reinterpret_cast\u0060\n- \u0060AsSkFontArguments\u0060 helper updated to call \u0060setPalette()\u0060 with the new parameters\n\n### ABI verification (sk_structs.cpp)\n- \u0060static_assert\u0060 for \u0060sk_fontarguments_palette_override_t\u0060 size matching \u0060SkFontArguments::Palette::Override\u0060\n\n## Files changed\n\n| File | Change |\n|------|--------|\n| \u0060include/c/sk_typeface.h\u0060 | New struct \u002B extended function signature |\n| \u0060src/c/sk_typeface.cpp\u0060 | Updated clone implementation |\n| \u0060src/c/sk_types_priv.h\u0060 | DEF_MAP \u002B updated AsSkFontArguments helper |\n| \u0060src/c/sk_structs.cpp\u0060 | static_assert for palette override |",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-25T17:02:21",
+  "updatedAt": "2026-04-26T16:31:13",
+  "closedAt": "2026-04-26T16:31:10",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-04-26T16:31:10",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/font-enhancements",
+  "additions": 12,
+  "deletions": 4,
+  "changedFiles": 4,
+  "commits": 13,
+  "reviews": [
+    {
+      "author": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "submittedAt": "2026-04-26T13:25:11"
+    }
+  ]
+}

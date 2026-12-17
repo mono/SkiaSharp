@@ -1,0 +1,29 @@
+{
+  "number": 175,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add Tizen x64 and arm64 target_cpu support in GN build config",
+  "body": "## Summary\n\nAdd x64 and arm64 \u0060target_cpu\u0060 branches to the Tizen \u0060is_tizen\u0060 block in \u0060gn/BUILDCONFIG.gn\u0060, enabling 64-bit native library builds for Tizen.\n\n### Changes\n\n- \u0060gn/BUILDCONFIG.gn\u0060: Default \u0060ncli_version\u0060 changed from \u00604.0\u0060 to \u00608.0\u0060 (callers override via GN args for older rootstraps)\n- Added \u0060x64\u0060 branch: \u0060x86_64-tizen-linux-gnu\u0060 target with \u0060tizen-{ver}-emulator64.core\u0060 rootstrap\n- Added \u0060arm64\u0060 branch: \u0060aarch64-tizen-linux-gnu\u0060 target with \u0060tizen-{ver}-device64.core\u0060 rootstrap\n\n### Architecture mapping\n\n| target_cpu | ncli_target | rootstrap | gcc dir |\n|-----------|-------------|-----------|---------|\n| \u0060arm\u0060 | \u0060arm-tizen-linux-gnueabi\u0060 | \u0060mobile-{ver}-device.core\u0060 | \u0060arm-linux-gnueabi-gcc-9.2\u0060 |\n| \u0060x86\u0060 | \u0060i586-tizen-linux-gnueabi\u0060 | \u0060mobile-{ver}-emulator.core\u0060 | \u0060i586-linux-gnueabi-gcc-9.2\u0060 |\n| **\u0060x64\u0060** | **\u0060x86_64-tizen-linux-gnu\u0060** | **\u0060tizen-{ver}-emulator64.core\u0060** | **\u0060x86_64-linux-gnu-gcc-9.2\u0060** |\n| **\u0060arm64\u0060** | **\u0060aarch64-tizen-linux-gnu\u0060** | **\u0060tizen-{ver}-device64.core\u0060** | **\u0060aarch64-linux-gnu-gcc-9.2\u0060** |\n\n### Related\n\n- mono/SkiaSharp#3620 \u2014 SkiaSharp PR that adds build.cake, packaging, and submodule update",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-03-29T17:39:27",
+  "updatedAt": "2026-04-09T16:08:36",
+  "closedAt": "2026-04-09T16:08:32",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-04-09T16:08:32",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/tizen-x64-arm64-support",
+  "additions": 9,
+  "deletions": 1,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

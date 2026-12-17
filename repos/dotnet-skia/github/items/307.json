@@ -1,0 +1,39 @@
+{
+  "number": 307,
+  "type": "pr",
+  "state": "open",
+  "title": "Expose a public Vulkan memory allocator C API (#4567)",
+  "body": "## Description\r\n\r\nExposes a public Vulkan memory allocator on the C API so managed callers can supply one to both Ganesh and Graphite.\r\n\r\nMotivation: Skia m152 removes the internal \u0060SK_USE_VMA\u0060 fallback from \u0060src/gpu/ganesh/vk/GrVkGpu.cpp\u0060 (upstream commit \u00605e183e5aea\u0060, \u0022Remove legacy_ganesh_vulkan target that had VMA baked in\u0022). After that lands here, \u0060gr_direct_context_make_vulkan\u0060 will refuse to construct whenever \u0060gr_vk_backendcontext_t.fMemoryAllocator\u0060 is null. Today SkiaSharp callers have no way to fill that slot \u2014 there is no C API to create an allocator. Graphite\u0027s Vulkan factory already fails silently on null (only the shim\u0027s internal auto-create hides it).\r\n\r\nNew \u0060gr_vk_allocator.h\u0060 / \u0060gr_vk_allocator.cpp\u0060 exposes a ref-counted default allocator factory. The factory delegates to \u0060skgpu::VulkanMemoryAllocators::Make\u0060 from \u0060src/gpu/vk/vulkanmemoryallocator/VulkanMemoryAllocatorPriv.h\u0060. Google keeps that path private \u2014 deliberately, so embedders own allocator policy \u2014 but it is the same code Skia\u0027s own tools use, and copying VMA into our tree would be a substantial maintenance tax. If upstream ever removes the private module, swap this for our own VMA adapter. See mono/SkiaSharp#4567 for the discussion.\r\n\r\nExtends \u0060sk_graphite_vk_backend_context_init_t\u0060 with \u0060fMemoryAllocator\u0060 so Graphite consumers can plug in the same handle, and adds an auto-create fallback to \u0060gr_context.cpp\u0060 so pre-m152 and post-m152 Ganesh callers that leave the slot null keep working. Both fallbacks match the allocator lifetime contract: Context takes its own \u0060sk_ref_sp\u0060, caller can \u0060unref\u0060 immediately.\r\n\r\n**SkiaSharp issue**\r\n\r\nRelated to https://github.com/mono/SkiaSharp/issues/4567\r\n\r\n**Required SkiaSharp PR**\r\n\r\nRequires https://github.com/mono/SkiaSharp/pull/4585\r\n\r\n**Areas affected**\r\n\r\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\r\n- [ ] Native dependency / \u0060DEPS\u0060\r\n- [x] Build (gn / build files)\r\n- [ ] Upstream Skia merge or rebase\r\n- [ ] Rendering output / behavior\r\n- [ ] Other\r\n\r\n## Changes\r\n\r\n**C API**\r\n\r\n\u0060\u0060\u0060c\r\n// new\r\ntypedef struct {\r\n    vk_instance_t*        fInstance;\r\n    vk_physical_device_t* fPhysicalDevice;\r\n    vk_device_t*          fDevice;\r\n    vk_queue_t*           fQueue;          // required \u2014 see below\r\n    uint32_t              fMaxAPIVersion;\r\n    gr_vk_get_proc        fGetProc;\r\n    void*                 fGetProcUserData;\r\n    bool                  fProtectedContext;\r\n    bool                  fThreadSafe;\r\n} gr_vk_allocator_default_options_t;\r\n\r\ngr_vk_memory_allocator_t* gr_vk_memory_allocator_make_default(gr_vk_allocator_default_options_t options);\r\nvoid gr_vk_memory_allocator_ref(gr_vk_memory_allocator_t*);\r\nvoid gr_vk_memory_allocator_unref(gr_vk_memory_allocator_t*);\r\n\r\n// sk_graphite_vk_backend_context_init_t gains\r\ngr_vk_memory_allocator_t* fMemoryAllocator;   // nullable\r\n\u0060\u0060\u0060\r\n\r\n**Behavior**\r\n\r\n- Ganesh Vulkan: \u0060gr_direct_context_make_vulkan\u0060 now auto-creates Skia\u0027s default VMA-backed allocator when \u0060fMemoryAllocator\u0060 is null. Callers that already supply one are unaffected.\r\n- Graphite Vulkan: existing auto-create fallback preserved; new field lets callers plug in a shared allocator.\r\n\r\n**Queue requirement (revised after review).** \u0060skgpu::VulkanMemoryAllocators::Make\u0060 opens with \u0060SkASSERT(backendContext.fQueue != VK_NULL_HANDLE)\u0060. The queue is not actually read during allocator construction \u2014 neither \u0060VulkanAMDMemoryAllocator::Make\u0060 nor \u0060skgpu::MakeInterface\u0060 touches it \u2014 so an earlier revision left it null, which aborted every Vulkan-enabled **debug** build while release builds (and therefore CI) passed. \u0060fQueue\u0060 is now a required field, passed through, and \u0060make_default\u0060 rejects a null queue alongside the other asserted handles so invalid input returns null in release builds too.\r\n\r\nNot verified locally: no Vulkan-enabled debug build was available. A debug Vulkan CI leg would be the right place to keep this from regressing.\r\n\r\n## Testing\r\n\r\nVerified in the companion SkiaSharp PR \u2014 see \u0060tests/VulkanTests/GRVkMemoryAllocatorTest.cs\u0060 for argument validation, \u0060CreateDefault\u0060 happy path, and dispose-wrapper-then-use pass-through on both Ganesh and Graphite. Locally on Linux/Lavapipe (Vulkan software rasterizer): 4/4 new tests pass, full Vulkan suite 27 pass / 2 skip / 0 fail.\r\n\r\nNot yet tested on Windows or Android Vulkan; API surface is identical across platforms so I don\u0027t expect surprises there.\r\n\r\n## Checklist\r\n\r\n- [x] Targets the \u0060skiasharp\u0060 branch\r\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\r\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\r\n\r\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\r\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-07-30T00:51:10",
+  "updatedAt": "2026-11-17T20:59:30",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/issue-4567-vulkan-memory-allocator",
+  "additions": 189,
+  "deletions": 2,
+  "changedFiles": 5,
+  "commits": 3,
+  "reviews": [
+    {
+      "author": "mattleibow",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-15T10:13:14"
+    },
+    {
+      "author": "ramezgerges",
+      "state": "COMMENTED",
+      "submittedAt": "2026-11-16T19:29:52"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "number": 237,
+  "type": "pr",
+  "state": "closed",
+  "title": "Update libjpeg-turbo to 3.1.4.1",
+  "body": "Context: https://github.com/mono/SkiaSharp/issues/3689\nChanges: https://github.com/libjpeg-turbo/libjpeg-turbo/compare/3.1.0...3.1.4.1\n\nSwitch DEPS from Chromium\u0027s libjpeg-turbo fork to the upstream GitHub repo\n(libjpeg-turbo/libjpeg-turbo) at tag 3.1.4.1 (commit 9217719d). Chromium\u0027s\nfork has not rolled past 3.1.0, so pointing directly at upstream is the only\nway to pick up the new release.\n\nSince upstream relies on CMake\u0027s configure_file() and Skia uses GN, we provide\npre-baked versions of the four generated config headers:\n\n- \u0060jconfig.h\u0060 (from \u0060src/jconfig.h.in\u0060)\n- \u0060jconfigint.h\u0060 (from \u0060src/jconfigint.h.in\u0060)\n- \u0060jversion.h\u0060 (from \u0060src/jversion.h.in\u0060)\n- \u0060neon-compat.h\u0060 (from \u0060simd/arm/neon-compat.h.in\u0060)\n\nBUILD.gn gains a \u0060config(\u0022libjpeg_config\u0022)\u0060 with \u0060public_configs\u0060 on\n\u0060libjpeg_headers\u0060 so all dependents (including libjpeg12/libjpeg16) resolve\nthe overlay headers. The SIMD target also picks up \u0060\u0022.\u0022\u0060 in include_dirs.\n\n### Improvements over what Chromium shipped\n\n- \u0060HAVE_BUILTIN_CTZL\u0060 guarded by \u0060__SIZEOF_LONG__ == __SIZEOF_SIZE_T__\u0060 to prevent silent truncation on Windows clang-cl (LLP64: long=4, size_t=8)\n- \u0060SIZEOF_SIZE_T\u0060 uses compiler-defined macros instead of glibc\u0027s \u0060__WORDSIZE\u0060\n- \u0060HAVE_VLD1_*\u0060 NEON intrinsics guarded by \u0060__clang__ || _MSC_VER\u0060 (matches Chromium; upstream uses a CMake compile-test)\n- Defensive \u0060#undef\u0060 of \u0060C_ARITH\u0060/\u0060D_ARITH\u0060/\u0060WITH_SIMD\u0060 for \u0060BITS_IN_JSAMPLE != 8\u0060\n\n### Verification\n\n- \u2705 Native build (macOS arm64)\n- \u2705 Tests: 5662 passed, 0 failed (1 pre-existing unrelated failure)\n\nRequired SkiaSharp PR: https://github.com/mono/SkiaSharp/pull/4012",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-20T01:23:07",
+  "updatedAt": "2026-05-21T00:11:16",
+  "closedAt": "2026-05-21T00:10:58",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-05-21T00:10:58",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/update-libjpeg-turbo",
+  "additions": 359,
+  "deletions": 4,
+  "changedFiles": 6,
+  "commits": 1,
+  "reviews": []
+}

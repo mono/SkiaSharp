@@ -1,0 +1,29 @@
+{
+  "number": 221,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m147",
+  "body": "Automated upstream merge of \u0060chrome/m147\u0060.\n\n# mono/skia PR: Sync Skia m147 upstream bug fixes\n\n## Overview\n\nSame-milestone sync (m147 \u2192 m147). No milestone bump \u2014 merged 3 new upstream bug-fix commits that landed in \u0060chrome/m147\u0060 after our last sync.\n\n## Upstream Commits Merged\n\n| Commit | Description |\n|--------|-------------|\n| \u00606e0fbe154c\u0060 | [m147] Reject SkRegions with multiple empty slices in a row |\n| \u00604eda6e72ad\u0060 | [m147] Make local optimized copy of program when creating SkRP version |\n| \u0060dcbd374c13\u0060 | [m147] Avoid removing too many stack entries in SkRP during discard_stack |\n\n## Files Changed\n\n- \u0060include/core/SkRegion.h\u0060 \u2014 Documentation and validation improvements\n- \u0060include/effects/SkRuntimeEffect.h\u0060 \u2014 Program storage uses \u0060const\u0060 pointer\n- \u0060src/core/SkRegion.cpp\u0060 \u2014 Reject malformed regions with multiple empty slices\n- \u0060src/core/SkRegionPriv.h\u0060 \u2014 Minor cleanup\n- \u0060src/core/SkRuntimeEffect.cpp\u0060 \u2014 Local optimized copy of program\n- \u0060src/sksl/codegen/SkSLRasterPipelineBuilder.cpp\u0060 \u2014 Stack entry fix\n- Tests updated\n\n## Breaking Change Analysis\n\n| Change | Risk | C API Impact |\n|--------|------|-------------|\n| SkRegion validation | \uD83D\uDFE2 LOW | None \u2014 internal validation, no API surface |\n| SkRuntimeEffect private \u0060const\u0060 members | \uD83D\uDFE2 LOW | None \u2014 private members |\n| SkRP codegen fix | \uD83D\uDFE2 LOW | None \u2014 internal codegen |\n\n**No C API changes required.** All 3 commits are internal bug fixes with no public API changes.\n\n## Conflicts\n\nNone \u2014 the merge was clean.\n\n## Items Needing Human Attention\n\nNone.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-06T23:20:32",
+  "updatedAt": "2026-05-06T23:33:19",
+  "closedAt": "2026-05-06T23:33:19",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m147",
+  "additions": 245,
+  "deletions": 42,
+  "changedFiles": 8,
+  "commits": 4,
+  "reviews": []
+}

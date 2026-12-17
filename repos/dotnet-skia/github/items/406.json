@@ -1,0 +1,38 @@
+{
+  "number": 406,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5397\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060upstream/chrome/m156\u0060 at \u0060c68d7fd343dec7c835e774fef7798d40452322bf\u0060 into the exact\nmono/skia fork base \u00609498c6f4c8eb201ab9f21363191d855bc695d2d0\u0060 as two-parent merge\n\u0060f595e010e7fbde9f21f9d2a784fe17632feb6e59\u0060.\n\nThe four upstream bug fixes:\n\n- widen private image-filter cache IDs to 64 bits;\n- correct Ganesh resource-cache ownership while replacing unique keys;\n- prevent Imagination GL driver use-after-free during framebuffer deletion; and\n- treat Vulkan \u0060VK_ERROR_UNKNOWN\u0060 as device loss in Ganesh and Graphite.\n\nNo C API export, public Skia header, generated binding, or managed wrapper changes. The complete\n205-file fork delta is preserved unchanged, including SkiaSharp\u0027s retained \u0060SkFont::breakText\u0060 and\nbounds-taking \u0060SkTextBlobBuilder::allocRunRSXform\u0060 compatibility APIs. The upstream range changes\nno \u0060DEPS\u0060; all 42 fork-vs-upstream dependency revision/state decisions preserve the reviewed fork\nstate, and deterministic dependency comparison reports no final DEPS identity changes.\n\n## Testing\n\n- \u0060python3 \u0022$SKIA_SYNC_SKILL_DIR/scripts/build_native.py\u0022 --repo-root \u0022$GITHUB_WORKSPACE\u0022 --artifact-dir /tmp/gh-aw/agent --platform linux --arch x64\u0060 \u2014 passed; built \u0060libSkiaSharp.so.156.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61440.0\u0060 from source.\n- Binding regeneration \u2014 passed with no generated changes and no new native functions.\n- Managed binding build \u2014 passed with 0 errors.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 validation on Linux x64 \u2014 passed:\n  - Singleton: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,374 passed, 33 policy skips, 0 failed.\n  - Vulkan: 23 passed, 2 policy skips, 0 failed.\n  - Direct3D: 2 passed, 3 Linux platform-policy skips, 0 failed.\n\nMesa software GL/Vulkan were used by the provisioned validation host. No backend required by\nLinux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\nReview the private Ganesh GL framebuffer-lifetime workaround and the Vulkan device-loss behavior,\nespecially on affected Imagination hardware. Windows, macOS/Metal, Android, iOS/tvOS,\nMac Catalyst, Tizen, and WASM/Dawn native builds were not executed in this Linux job and remain\nCI/cross-platform review coverage.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-10-24T07:15:33Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-10-18T07:13:11",
+  "updatedAt": "2026-10-28T15:27:55",
+  "closedAt": "2026-10-28T15:27:45",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-10-28T15:27:45",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m156",
+  "additions": 857,
+  "deletions": 42,
+  "changedFiles": 13,
+  "commits": 5,
+  "reviews": []
+}

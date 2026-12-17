@@ -1,0 +1,29 @@
+{
+  "number": 206,
+  "type": "pr",
+  "state": "closed",
+  "title": "[autobump] Update skia to milestone 148",
+  "body": "Automated upstream merge of chrome/m148.\n\n# Skia Milestone Bump: m147 \u2192 m148\n\n## Breaking Change Analysis\n\n| Change | Risk | C API Impact |\n|--------|------|--------------|\n| \u0060kR16_float_SkColorType\u0060 enum added | \uD83D\uDFE2 LOW | Additive \u2014 new enum value, no C API change needed |\n| \u0060SkEventTracer::onExit()\u0060 virtual method added | \uD83D\uDFE2 LOW | Additive \u2014 no C API reference |\n| \u0060SkImages::WrapTexture\u0060 signature loosened (SkColorType optional) | \uD83D\uDFE2 LOW | Not wrapped in C API |\n| Mock-specific calls removed from GrBackendSurface.h | \u26AA SKIP | Graphite/mock only, not in C API |\n| \u0060leakTracer\u0060 parameter removed from \u0060SkEventTracer::SetInstance\u0060 | \u26AA SKIP | No C API wrapper |\n\n**Conclusion:** No breaking changes affect the SkiaSharp C API shim layer.\n\n## Conflicts Resolved\n\n| File | Strategy | Resolution |\n|------|----------|------------|\n| \u0060DEPS\u0060 | Combine | Kept our libpng (1.6.58) and libexpat (2.7.5) pins; updated brotli, freetype, harfbuzz, libwebp, vulkanmemoryallocator, vulkan-headers to upstream; kept angle2/dawn/emsdk commented out |\n| \u0060RELEASE_NOTES.md\u0060 | Take upstream | Upstream version accepted |\n| \u0060include/utils/SkEventTracer.h\u0060 | Combine | Updated doc comment with new \u0060onExit()\u0060 description |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Take upstream | Accepted upstream\u0027s new \u0060atexit()\u0060 callback for \u0060onExit()\u0060 |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Take upstream | Removed \u0060getColorTypeInfos()\u0060 (Graphite-only, upstream removed it) |\n| \u0060infra/bots/tasks.json\u0060 | Take upstream | Infrastructure file |\n| \u0060modules/skcms/version.sha1\u0060 | Take upstream | Dependency version SHA |\n\n## C API Fixes Applied\n\nNone required \u2014 m148 changes do not affect the C API shim layer.\n\n## Version Updates\n\n- \u0060scripts/VERSIONS.txt\u0060: milestone 147 \u2192 148, nuget 4.147.0 \u2192 4.148.0\n- \u0060cgmanifest.json\u0060: chrome_milestone 147 \u2192 148, commitHash \u2192 \u00602a6d17d78b82a9543961a3717848d30b1aa77265\u0060, upstream_merge_commit \u2192 \u0060afe8b760ada5128164f9826866b4381a3463df41\u0060\n- \u0060SK_C_INCREMENT\u0060: confirmed 0 (reset for new milestone)\n\n## Submodule State\n\n- Branch: \u0060autobump/skia-m148\u0060\n- Merge commit: \u00602a6d17d78b82a9543961a3717848d30b1aa77265\u0060\n- Source: \u0060origin/skiasharp\u0060 \u002B \u0060upstream/chrome/m148\u0060 (319 new upstream commits)\n\n## Build and Test Results\n\n- **Binding regeneration**: \u274C Skipped \u2014 NuGet package restore blocked by network proxy. CI will regenerate bindings.\n- **C# build**: \u274C Skipped \u2014 requires NuGet restore. CI will build.\n- **Native build**: \u274C Skipped \u2014 environment does not support native compilation. CI will build.\n- **Tests**: \u274C Skipped \u2014 requires native binaries. CI will run tests.\n\n## Items Requiring Human Attention\n\n1. **Binding regeneration must run in CI** \u2014 The SkiaSharpGenerator requires NuGet packages unavailable in this environment.\n2. **Native build must verify no C\u002B\u002B compilation errors** \u2014 Analysis shows no C API changes needed, but build will confirm.\n3. **\u0060kR16_float_SkColorType\u0060** \u2014 New enum value in upstream. Consider exposing it in SkiaSharp\u0027s \u0060SKColorType\u0060 enum in a future PR.\n\nCreated by auto-skia-track workflow.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-02T18:14:54",
+  "updatedAt": "2026-05-04T22:55:57",
+  "closedAt": "2026-05-04T22:55:54",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "autobump/skia-m148",
+  "additions": 432175,
+  "deletions": 21160,
+  "changedFiles": 2939,
+  "commits": 320,
+  "reviews": []
+}

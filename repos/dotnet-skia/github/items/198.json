@@ -1,0 +1,29 @@
+{
+  "number": 198,
+  "type": "pr",
+  "state": "closed",
+  "title": "Add missing sk_fontmgr_legacy_create_typeface C API",
+  "body": "## Context\n\n- https://github.com/mono/SkiaSharp/issues/3693\n- https://github.com/mono/skia/pull/195\n\n## What happened\n\nDuring the review of PR #195, the \u0060sk_fontmgr_legacy_create_typeface\u0060 function was added\nin a separate commit (\u0060e6736d19f\u0060) pushed to a local branch (\u0060dev/issue-3693-legacy-typeface\u0060)\non mono/skia \u2014 but this commit was **not pushed to the PR author\u0027s fork branch**. When PR #195\nwas squash-merged, only the commits on the fork\u0027s branch were included. The separately pushed\ncommit was left behind, so the function that the PR was named after was never actually merged.\n\nThis was a process error: the fix should have been pushed to the PR branch (on the author\u0027s\nfork) before merging, not to a separate branch on the upstream repo.\n\n## Fix\n\nThis PR cherry-picks commit \u0060e6736d19f23da0746c4291ed7223e69ffbce3ac1\u0060 onto \u0060skiasharp\u0060 to\nadd the missing function.\n\n## What the function does\n\n\u0060sk_fontmgr_legacy_create_typeface\u0060 exposes \u0060SkFontMgr::legacyMakeTypeface()\u0060 to the C API.\nIt is needed by SkiaSharp\u0027s \u0060SKTypeface.Default\u0060 to reliably resolve the platform default\ntypeface on Android, where \u0060matchFamilyStyle(null)\u0060 returns null because \u0060onMatchFamily(null)\u0060\nrejects null family names. \u0060legacyMakeTypeface(null)\u0060 bypasses this by using \u0060fDefaultStyleSet\u0060\n(which searches \u0022sans-serif\u0022, \u0022Roboto\u0022, then falls back to style set 0).\n\nWithout this function, \u0060SKTypeface.Default\u0060 falls back to the empty typeface on Android API 36,\ncausing all text measurement and drawing to produce zero/nothing.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-25T21:34:47",
+  "updatedAt": "2026-04-25T21:38:02",
+  "closedAt": "2026-04-25T21:37:58",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-04-25T21:37:58",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/fix-missing-legacy-api",
+  "additions": 5,
+  "deletions": 0,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

@@ -1,0 +1,38 @@
+{
+  "number": 371,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m154",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m154\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5141\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged \u0060google/skia\u0060 \u0060chrome/m154\u0060 at\n\u00602466dcf3937437e217e7f284afe0e1aae15891ce\u0060 into the mono/skia \u0060skiasharp\u0060\nbase \u00609af1dc69083843cb11faf236fab8eb6ec6742e20\u0060 as genuine two-parent merge\n\u00608865c49945331e47e422270c59f63e4f481613df\u0060.\n\nThe single upstream change prevents Ganesh from silently continuing after GPU buffer\nupload failures. Failed uploads now propagate through buffer-pool/flush execution,\nstatic and GL buffer creation fail safely, and triangulated paths retain CPU data and\ndrop the current draw instead of drawing stale GPU contents.\n\nThe merge had no conflicts. The fork audit found all 217 fork-delta files unchanged:\n0 removed, 0 changed, and 0 added fork patches. The authoritative upstream range did\nnot change \u0060DEPS\u0060; the final \u0060DEPS\u0060 blob exactly preserves all fork dependency pins\nand enabled/commented choices. No C API, public header, source-list, or build-list\nchanges were required.\n\n## Testing\n\n- Hydrated the exact merged \u0060DEPS\u0060 revisions with \u0060tools/git-sync-deps\u0060.\n- Built native Linux x64 from source with\n  \u0060dotnet cake --target=externals-linux --arch=x64\u0060.\n- \u0060libSkiaSharp.so.154.0.0\u0060 built successfully: 1,648 Ninja targets, 18m39s.\n- Regenerated every maintained binding configuration: no generated binding changes\n  and no new native functions.\n- Built \u0060binding/SkiaSharp/SkiaSharp.csproj\u0060: 0 errors.\n- Ran the unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 gate:\n  - Core: 6,319 passed, 33 skipped, 0 failed.\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 skipped, 0 failed.\n- All Linux \u0060GpuPolicy\u0060-required backends executed; no required backend was skipped.\n\n## Human review\n\n- Confirm the Ganesh high-memory-pressure failure behavior on additional supported\n  platforms/backends. Only Linux x64 was built and executed locally; Windows, macOS,\n  Android, iOS/tvOS/Mac Catalyst, and WebAssembly were not executed.\n- Review the internal-only failure reporting: Skia now drops unsafe draws, while the\n  existing void C/managed flush wrappers intentionally expose no new failure result.\n- Review \u0060skia-validation-review.md\u0060 and \u0060skia-validation-followup.md\u0060 for the\n  independent finding and its resolved classification.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-20T07:13:07Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-20T07:13:13",
+  "updatedAt": "2026-09-21T23:40:50",
+  "closedAt": "2026-09-21T23:39:49",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.154.x",
+  "headBranch": "skia-sync/m154",
+  "additions": 69,
+  "deletions": 37,
+  "changedFiles": 9,
+  "commits": 1,
+  "reviews": []
+}

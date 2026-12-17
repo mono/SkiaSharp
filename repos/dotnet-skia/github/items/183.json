@@ -1,0 +1,29 @@
+{
+  "number": 183,
+  "type": "pr",
+  "state": "closed",
+  "title": "Update ANGLE to chromium/8074",
+  "body": "## Description\n\nAdds ANGLE to the Windows-specific \u0060DEPS\u0060 set and updates it to \u0060chromium/8074\u0060 (\u00604cb3bebdc3b96723bb501328afe50f4f5cbc1de3\u0060). SkiaSharp can fetch the pinned checkout through \u0060tools/git-sync-deps win\u0060 while its Windows build helper initializes only the required ANGLE submodules.\n\nThis remains a \u0060DEPS\u0060-only change; \u0060tools/git-sync-deps\u0060 is unchanged.\n\n**SkiaSharp issue**\n\nN/A.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/3701\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nNone \u2014 dependency metadata only; no C API or rendering behavior change.\n\n## Testing\n\nValidation is performed by mono/SkiaSharp#3701:\n\n- Built WinUI ANGLE x86, x64, and ARM64.\n- Built UWP ANGLE \u0060libEGL.dll\u0060 and \u0060libGLESv2.dll\u0060 for x86, x64, and ARM64 as build-only validation.\n- Verified selective synchronization initializes 11 required ANGLE top-level submodules and leaves 68 of 79 uninitialized.\n- Built and dependency-verified Windows x64 \u0060libSkiaSharp.dll\u0060 from source.\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-04-20T16:10:19",
+  "updatedAt": "2026-11-19T03:15:50",
+  "closedAt": "2026-11-19T03:15:50",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/unify-angle-deps",
+  "additions": 8,
+  "deletions": 0,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

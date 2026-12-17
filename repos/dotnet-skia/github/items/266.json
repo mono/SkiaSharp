@@ -1,0 +1,29 @@
+{
+  "number": 266,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n## Upstream merge\n\nMerged \u0060upstream/chrome/m148\u0060 (\u006046f2e16555cac1211f4087cf24728fd741ac6495\u0060) into\n\u0060skia-sync/release-4.148.x\u0060 on top of the existing release-line tip\n(\u00601a155bae3ac86db6d3efbd996f00e774b6a7b722\u0060, which was the m148 merge that shipped in 4.148.0).\n\nThis is a **release-line, bug-fix-only sync** (current \u0060m148\u0060 == target \u0060m148\u0060).\nTwo upstream cherry-picks were applied since the last sync (\u006054851b68b\u0060):\n\n| SHA | Subject | Files touched | Affects SkiaSharp? |\n|-----|---------|---------------|--------------------|\n| \u006046f2e16555\u0060 | \u0060[m148] Resolved a Data Race on fStream in SkTypeface_Mac\u0060 | \u0060src/ports/SkTypeface_mac_ct.{cpp,h}\u0060 | Yes (macOS only) \u2014 eliminates a TOCTOU race on \u0060fStream\u0060 in the global \u0060gTFCache\u0060 |\n| \u00603a90f6662a\u0060 | \u0060[graphite] Use stable collection for static bindings\u0060 | \u0060src/gpu/graphite/dawn/DawnGraphicsPipeline.cpp\u0060 | No \u2014 Graphite/Dawn-only; SkiaSharp ships Ganesh, not Graphite |\n\n## Conflicts resolved\n\nNone. \u0060git merge --no-commit upstream/chrome/m148\u0060 reported\n\u0022Automatic merge went well; stopped before committing as requested\u0022 and \u0060git diff --check\u0060\nshowed zero conflict markers. The C API shim (\u0060src/c/*.cpp\u0060, \u0060include/c/*.h\u0060,\n\u0060include/xamarin/**\u0060) was untouched by both upstream commits.\n\n## C API fixes\n\nNone. Neither commit touches headers consumed by \u0060src/c/\u0060 or \u0060include/c/\u0060, so no\nshim adaptation was needed. \u0060SK_C_INCREMENT\u0060 (in \u0060include/c/sk_types.h\u0060) is unchanged.\n\n## Build verification\n\n- \u0060dotnet cake --target=externals-linux --arch=x64\u0060 succeeded (\u0060libSkiaSharp 14m04s\u0060,\n  \u0060libHarfBuzzSharp 01m12s\u0060, total 15m28s). The resulting \u0060libSkiaSharp.so.148.0.0\u0060\n  links cleanly with the documented dependency set (\u0060libfontconfig.so.1\u0060, \u0060libc\u002B\u002B.so.1\u0060,\n  \u0060libc\u002B\u002Babi.so.1\u0060, \u0060libunwind.so.1\u0060, libm/libc/ld-linux).\n- macOS / Windows / Android / iOS native builds are NOT exercised by this workflow \u2014\n  the actual cherry-pick (\u0060SkTypeface_mac_ct\u0060) is Mac-only, so the multi-platform CI\n  on the resulting PR is the source of truth for that file.\n\n## Items needing human attention\n\n- **macOS native validation.** The headline fix is macOS-only and cannot be compiled on\n  the Linux CI used for this sync. Verify the macOS leg of the resulting PR\u0027s\n  cross-platform build passes before merging.\n- **No DEPS or BUILD.gn changes.** This is purely a source-only sync; depot_tools/gn\n  metadata is untouched.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-25T23:59:11",
+  "updatedAt": "2026-06-26T20:30:44",
+  "closedAt": "2026-06-26T20:30:33",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "release/4.148.x",
+  "headBranch": "skia-sync/release-4.148.x",
+  "additions": 20,
+  "deletions": 13,
+  "changedFiles": 3,
+  "commits": 3,
+  "reviews": []
+}

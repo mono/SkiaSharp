@@ -1,0 +1,29 @@
+{
+  "number": 235,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m149",
+  "body": "Automated upstream merge of \u0060chrome/m149\u0060.\n\n## Skia m149 Upstream Merge Summary\n\n### Upstream Merge\n- **Source**: \u0060upstream/chrome/m149\u0060\n- **Base**: \u0060origin/skiasharp\u0060 (was on m147)\n- **Merge commit**: \u0060bcb81e7982\u0060\n- **C API commit**: \u0060d8ecd069cd\u0060\n\n### Conflicts Resolved\n\n| File | Resolution |\n|------|-----------|\n| \u0060DEPS\u0060 | Combined \u2014 kept our custom pins (expat 2.7.5, freetype, harfbuzz, libpng 1.6.58, libwebp, libjpeg-turbo, vulkanmemoryallocator, spirv-cross); updated vulkan-headers and brotli to upstream |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream (new \u0060onExit()\u0060 virtual) |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream |\n| \u0060src/core/SkPixmap.cpp\u0060 | Took upstream \u2014 our m147 fork patch (RGBA/BGRA 1010102 bit order fix) was made redundant; upstream fixed the same issue in m149 |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream \u2014 \u0060getColorTypeInfos()\u0060 was removed from upstream in m149 |\n\n### Key Changes in m148/m149\n\n**\u0060kR16_float_SkColorType\u0060 added in m148**: New single-channel 16-bit float color type inserted at position 22 in \u0060SkColorType\u0060 enum (between \u0060kA16_float\u0060 = 21 and \u0060kR16G16_float\u0060 = 23), shifting all subsequent enum values by 1.\n\n### C API Changes\n\nAdded \u0060R16_FLOAT_SK_COLORTYPE\u0060 to \u0060sk_colortype_t\u0060 enum in \u0060include/c/sk_types.h\u0060:\n\u0060\u0060\u0060c\nR16_FLOAT_SK_COLORTYPE,\n\u0060\u0060\u0060\n\nAdded static_assert in \u0060src/c/sk_enums.cpp\u0060:\n\u0060\u0060\u0060c\nstatic_assert((int)SkColorType::kR16_float_SkColorType == (int)R16_FLOAT_SK_COLORTYPE, \u0022sk_colortype_t mismatch\u0022);\n\u0060\u0060\u0060\n\n\u0060SK_C_INCREMENT\u0060 bumped from 0 to 1 (new enum value added to C API).\n\n### Items Needing Human Attention\n\n- **DEPS review**: Please verify the \u0060DEPS\u0060 conflict resolution preserved all intended custom dependency pins, particularly for security-sensitive libraries (expat, libpng, harfbuzz, freetype). The \u0060vulkan-headers\u0060 pin was updated to upstream.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-09T18:12:22",
+  "updatedAt": "2026-05-20T21:11:31",
+  "closedAt": "2026-05-20T21:11:30",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m149",
+  "additions": 449679,
+  "deletions": 29355,
+  "changedFiles": 3140,
+  "commits": 658,
+  "reviews": []
+}

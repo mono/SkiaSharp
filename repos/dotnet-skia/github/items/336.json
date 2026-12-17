@@ -1,0 +1,38 @@
+{
+  "number": 336,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m150",
+  "body": "Automated upstream merge of \u0060chrome/m150\u0060.\n\n## Upstream merge\n\nBug-fix sync on the \u0060release/4.150.x\u0060 line \u2014 merged \u0060upstream/chrome/m150\u0060\n(tip \u0060a81173f17b197686dc1e6c78515de86e92ddc861\u0060) into\n\u0060skia-sync/release-4.150.x\u0060.\n\nTwo new upstream commits since the previous sync:\n\n- \u0060a81173f17b\u0060 [M150] Address incorrect handling of a map pointer in SkRP\n- \u00604452d2cbf4\u0060 Roll infra dep to 055b758759c89b0cfafc8264ae2100a9aa6582d3\n\nUpstream files touched: \u0060DEPS\u0060, \u0060go.mod\u0060/\u0060go.sum\u0060, \u0060infra/bots/**\u0060 (Go task\ndrivers \u002B \u0060tasks.json\u0060), \u0060src/sksl/codegen/SkSLRasterPipelineCodeGenerator.cpp\u0060,\n\u0060tests/RasterPipelineCodeGeneratorTest.cpp\u0060. No files added or removed\nunder \u0060src/\u0060 or \u0060include/\u0060, so \u0060BUILD.gn\u0060 needed no source-list update.\n\n## Conflicts resolved\n\n| File  | Resolution |\n|-------|------------|\n| \u0060DEPS\u0060 | Combined \u2014 took upstream\u0027s \u0060infra_revision\u0060 bump (\u00605997e027\u2026\u0060 \u2192 \u0060055b7587\u2026\u0060), kept all fork dependency pins (harfbuzz, expat, libjpeg-turbo, freetype, zlib, libpng, libwebp, brotli, deps-removal). No fork patch has ever touched \u0060infra_revision\u0060; verified by \u0060git log --oneline release/4.150.x -- DEPS\u0060 against the pre-merge fork-patch snapshot in \u0060/tmp/gh-aw/agent/fork-patches-before.txt\u0060. |\n\nNo other conflicts. C API files (\u0060src/c/\u0060, \u0060include/c/\u0060) untouched by the merge.\n\n## C API fixes\n\nNone \u2014 no upstream C\u002B\u002B API changes affected our C API shim. \u0060SK_C_INCREMENT\u0060\nremains \u00600\u0060 (release-line policy).\n\n## Items needing human attention\n\nNone. Straightforward bug-fix sync; native build \u002B full C# test suite are green.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-08-04T13:04:57",
+  "updatedAt": "2026-08-04T16:25:38",
+  "closedAt": "2026-08-04T16:24:57",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-08-04T16:24:57",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.150.x",
+  "headBranch": "skia-sync/release-4.150.x",
+  "additions": 1094,
+  "deletions": 1049,
+  "changedFiles": 13,
+  "commits": 3,
+  "reviews": []
+}

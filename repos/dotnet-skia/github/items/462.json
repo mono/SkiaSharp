@@ -1,0 +1,29 @@
+{
+  "number": 462,
+  "type": "pr",
+  "state": "closed",
+  "title": "[m155] Backport four Skia CVE fixes and the emdawnwebgpu GN hook",
+  "body": "## Description\n\nBackports four more upstream Skia security fixes, and the emdawnwebgpu GN hook from #396, to the m155 servicing line. Google cherry-picked the four fixes to chrome/m156 and later, but not to m155.\n\n| CVE | Chromium bug | Upstream fix | M156 cherry-pick | This PR |\n|---|---|---|---|---|\n| [CVE-2026-118340](https://www.cve.org/CVERecord?id=CVE-2026-118340): integer overflow, cross-origin data (High) | [568936530](https://issues.chromium.org/issues/568936530) | \u00608700229923\u0060 [skif] Update SkImageFilter_Base uniqueID to 64-bit | \u0060c68d7fd343\u0060 | \u00602a577849f2\u0060 |\n| [CVE-2026-119261](https://www.cve.org/CVERecord?id=CVE-2026-119261): buffer overflow (High) | [574213633](https://issues.chromium.org/issues/574213633) | \u00600a8b2fc486\u0060 [SkSL] Reject invalid types when parsing | \u0060961c7e83d9\u0060 | \u00601a5c8ccd7c\u0060 |\n| [CVE-2026-121086](https://www.cve.org/CVERecord?id=CVE-2026-121086): heap OOB write (High) | [569674218](https://issues.chromium.org/issues/569674218) | \u006050a301ac1c\u0060 Fix potential heap OOB write in SkRgnBuilder for conic paths | \u0060c433a0fce9\u0060 | \u0060e0b3fd51df\u0060 |\n| [CVE-2026-126912](https://www.cve.org/CVERecord?id=CVE-2026-126912): heap-buffer-overflow (High) | [569286603](https://issues.chromium.org/issues/569286603) | \u0060866b61ca92\u0060 Reland \u0022Fix heap-buffer-overflow in RunBasedAdditiveBlitter and AAA convex walker\u0022 | \u00600ac7dc6087\u0060 | \u00608cba45b732\u0060 |\n\n\u0060221ae11c53\u0060 cherry-picks #396 (\u0022Build emdawnwebgpu\u0027s webgpu.cpp into SkiaSharp on WASM\u0022), the Skia half of mono/SkiaSharp#5316. It adds a \u0060skiasharp_emdawnwebgpu_dir\u0060 GN argument, which is inert unless the SkiaSharp build passes it.\n\n**Backport notes**\n\nAll five cherry-picks applied cleanly (\u0060-x\u0060 provenance kept). Because applying cleanly does not prove they build on m155, each was also checked against m155:\n\n- **skif:** the only \u0060SkImageFilter_Base::uniqueID()\u0060 consumer is \u0060SkImageFilterCacheKey\u0060, which the fix updates. No other m155 code, including the C API, reads a filter\u0027s unique ID as 32-bit.\n- **SkSL:** \u0060fTypes.fInvalid\u0060, \u0060Type::matches\u0060 and \u0060Parser::error(Token, \u2026)\u0060 exist on m155, and the new check sits beside existing \u0060this-\u003Eerror(type, \u2026)\u0060 calls in \u0060Parser::type\u0060.\n- **SkRgnBuilder:** \u0060kMaxConicToQuadPOW2\u0060 moves from a file \u0060#define\u0060 to \u0060SkConic::kMaxConicToQuadPOW2\u0060. Its remaining unqualified uses are inside \u0060SkConic::computeQuadPOW2\u0060 and \u0060SkConic::chopIntoQuadsPOW2\u0060. \u0060SkSafeMath\u0060 is already included.\n- **AAA:** the changes are guarded by \u0060#if !defined(SK_LEGACY_ALPHA_RUNS)\u0060. Neither this repo\u0027s GN config nor SkiaSharp\u0027s build defines that macro, so **the fix is active**. \u0060Sk32_sat_add\u0060 and \u0060Sk64_pin_to_s32\u0060 exist in \u0060SkSafe32.h\u0060, which the touched files already include. The upstream \u0060RasterizationTests.cpp\u0060 regression test is added.\n- **#396:** \u0060is_wasm\u0060 and the \u0060SkiaSharp\u0060 target exist on m155. The new argument defaults to empty.\n\n**SkiaSharp issue**\n\nNone filed. The CVE records and Chromium bugs above are the tracking references, plus mono/SkiaSharp#5316.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5797\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [x] Rendering output / behavior\n- [x] Other: security backport (upstream cherry-picks)\n\n## Changes\n\nNone. No C API or \u0060DEPS\u0060 changes.\n\n**Behavior**\n\n- **Hardening only:** malformed or pathological inputs (SkSL with reserved types, extreme conic regions, AAA edge overflow, image-filter ID wraparound) are rejected or clamped instead of overflowing.\n- **WASM:** when \u0060skiasharp_emdawnwebgpu_dir\u0060 is set, the build compiles \u0060webgpu.cpp\u0060 into \u0060libSkiaSharp.a\u0060.\n\n## Testing\n\n- Each cherry-pick was reviewed against its M156 version, and every symbol it relies on was checked on m155, as above.\n- **Not compiled locally.** The native toolchain is unavailable on the authoring machine. The companion SkiaSharp PR builds natives from this commit on every platform in CI and runs the test suites.\n\n## Checklist\n\n- [ ] Targets the \u0060skiasharp\u0060 branch. Not applicable: this is a servicing backport targeting \u0060release/4.155.x\u0060, like #447 and #461.\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n\n\uD83E\uDD16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "author": {
+    "login": "ramezgerges",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-17T19:22:50",
+  "updatedAt": "2026-11-17T20:50:20",
+  "closedAt": "2026-11-17T20:50:20",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-17T20:50:20",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.155.x",
+  "headBranch": "dev/backport-4.155-security-batch-2",
+  "additions": 359,
+  "deletions": 44,
+  "changedFiles": 38,
+  "commits": 5,
+  "reviews": []
+}

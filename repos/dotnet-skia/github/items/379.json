@@ -1,0 +1,29 @@
+{
+  "number": 379,
+  "type": "pr",
+  "state": "closed",
+  "title": "[release/4.153.x] Disable DNG SDK and PIEX source downloads",
+  "body": "## Description\n\nBackport mono/skia#373 to M153, commenting out dng_sdk and piex in DEPS so source synchronization no longer downloads the unsupported RAW/DNG codecs. No upstream merge, milestone/version, or C API change. Native base \u0060release/4.153.x\u0060 at \u0060d457ae4d1c82de55c9a84c8957869c8617be3939\u0060.\n\n**SkiaSharp issue**\n\nNo separate issue; related to merged source PR mono/SkiaSharp#5162.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5187 (parent gitlink and cgmanifest point to native head \u00605536f341c7405dc1e0a8e78abccdd2f2d5ce0c77\u0060). Merge native first; repin both parent gitlink and manifest to the actual merged native release commit before parent merge.\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior (no supported rendering-output change)\n- [ ] Other\n\n## Changes\n\n**C API:** None; generated bindings unchanged.\n\n**Behavior:** With the companion GN flags, DNG/RAW decoding is unsupported on every platform. Public Dng enum numeric ABI remains unchanged.\n\n## Testing\n\nmacOS ARM64 source build **passed**; DEPS sync fetched neither dependency, GN flags both false, Ninja has no dng_sdk/piex/SkRawCodec sources. Gallery Shared net10 build **passed**. Required unfiltered net10 console solution **failed** only local \u0060ganesh-gl/DiagonalLines\u0060: 1832/65536 pixels beyond tolerance 12 (allowed 1310), max delta 64. Core 6137 passed/23 skipped/1 failed; singleton, Vulkan and Direct3D hosts passed. No changed skips/tolerances/goldens. Untouched M151 native release baseline reproduced identical expected/actual hashes; M153 visual tests/goldens are unchanged and share the hashes; **no untouched M153 native baseline was run**. Maintainer permitted review publication with this failure documented. CI/review outstanding; **not merge-ready**. Other platforms not locally tested; no supported rendering-output change or before/after screenshots.\n\n## Checklist\n\n- [ ] Targets \u0060skiasharp\u0060 (release backport intentionally targets \u0060release/4.153.x\u0060)\n- [x] C API export list (None)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (DEPS-only, bindings regeneration N/A)",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-09-28T21:52:12",
+  "updatedAt": "2026-09-29T13:52:04",
+  "closedAt": "2026-09-29T13:51:52",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-29T13:51:52",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.153.x",
+  "headBranch": "dev/remove-dng-piex-4.153",
+  "additions": 2,
+  "deletions": 2,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

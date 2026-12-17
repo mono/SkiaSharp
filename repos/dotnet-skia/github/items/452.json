@@ -1,0 +1,38 @@
+{
+  "number": 452,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m158",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m158\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5739\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged \u0060google/skia\u0060 \u0060chrome/m158\u0060 commit \u0060707e33875fb45f2997a4d781128bec122fb777b4\u0060 into \u0060release/4.158.x\u0060 as genuine two-parent merge \u006032d6e44d3a89dbb684fcf83b27db4d9fac638433\u0060.\n- The upstream bug fix hardens mask-filtered \u0060SkScalerContext::getImage\u0060 buffer handling and adds regression coverage in \u0060SkStrikeTest.cpp\u0060; no public headers, C API declarations, build lists, or generated binding inputs changed.\n- The fork audit found 196 unchanged fork-delta files, with 0 removed, 0 changed, and 0 added patches. The fork C API and native build configuration are byte-identical to the base.\n- Preserved all 41 pre-existing fork-versus-upstream \u0060DEPS\u0060 decisions. The exact upstream bug-fix range has no \u0060DEPS\u0060 change, and the final dependency-change signal is empty.\n\n## Testing\n\n- Linux x64 native source build passed in 13m36s, producing \u0060libSkiaSharp.so.158.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61500.0\u0060.\n- Binding regeneration passed with no generated binding changes or new native functions; the managed build passed with 0 errors.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed: Singleton 1 passed/0 skipped; Gallery 50/0; Core 6547/33; Vulkan 23/2; Direct3D 2/3. All failures were 0. Skips were platform-policy skips; no backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\n- Review the upstream glyph mask-format, clipping, and multi-plane copy hardening and its regression cases.\n- Native compilation and execution were validated only on Linux x64. Windows/Direct3D, macOS/Metal, Apple mobile, Android, and WebAssembly platform builds remain CI/human cross-platform review items.\n- The publishing workflow must push this native commit first, then update the parent PR to the resulting reachable mono/skia branch commit before merge.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.158.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-14T01:15:28Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-14T01:15:35",
+  "updatedAt": "2026-11-15T10:00:46",
+  "closedAt": "2026-11-15T10:00:40",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-15T10:00:40",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.158.x",
+  "headBranch": "skia-sync/release-4.158.x",
+  "additions": 404,
+  "deletions": 29,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

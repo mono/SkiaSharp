@@ -1,0 +1,39 @@
+{
+  "number": 255,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync/m150] Backport PDF backend to C\u002B\u002B17 for the Tizen toolchain",
+  "body": "Stacked on #253 (skia-sync/m150).\n\n## Why\nSkia m150 modernized the PDF backend to require **C\u002B\u002B20** stdlib/language features:\n- \u0060src/pdf/SkPDFTypes.h\u0060 includes \u0060\u003Ccompare\u003E\u0060 and uses defaulted \u0060operator\u003C=\u003E\u0060 (three-way comparison).\n- \u0060src/pdf/SkPDFTag.cpp\u0060 uses \u0060\u003Cranges\u003E\u0060 (\u0060std::views::reverse\u0060), a defaulted \u0060operator\u003C=\u003E\u0060, and defaulted \u0060operator==\u0060.\n\nThe Tizen native build uses Tizen Studio\u0027s **clang 10 \u002B gcc 9.2 libstdc\u002B\u002B** (tizen-8.0 rootstrap), which predates C\u002B\u002B20: \u0060\u003Ccompare\u003E\u0060 is missing and clang 10 crashes parsing the defaulted spaceship operator. As a stopgap, SkiaSharp disabled \u0060skia_enable_pdf\u0060 on Tizen (SkiaSharp issue #4155).\n\n## What\nReplace the C\u002B\u002B20-only spellings with equivalent C\u002B\u002B17 code so PDF compiles on the existing Tizen toolchain \u2014 no ABI-breaking platform bump, no toolchain container required:\n\n**\u0060src/pdf/SkPDFTypes.h\u0060**\n- Drop \u0060\u003Ccompare\u003E\u0060.\n- \u0060SkPDFIndirectReference\u0060 / \u0060SkPDFParentTreeKey\u0060: replace defaulted \u0060operator\u003C=\u003E\u0060 with explicit \u0060==,!=,\u003C,\u003C=,\u003E,\u003E=\u0060 over \u0060fValue\u0060.\n\n**\u0060src/pdf/SkPDFTag.cpp\u0060**\n- Drop \u0060\u003Ccompare\u003E\u0060 and \u0060\u003Cranges\u003E\u0060.\n- \u0060ContentIndex\u0060: explicit comparison operators (lexicographic over \u0060fParentId\u0060 then \u0060fMcid\u0060).\n- \u0060ContentSpan::Data\u0060 and \u0060ContentSpan\u0060: explicit \u0060operator==\u0060 replacing the defaulted ones.\n- Replace \u0060std::views::reverse(childSpans)\u0060 with an \u0060rbegin()/rend()\u0060 reverse-iterator loop.\n\nBehaviour is identical. This unblocks re-enabling \u0060skia_enable_pdf\u0060 on Tizen in SkiaSharp (issue #4155).\n\nVerified across all 48 \u0060src/pdf\u0060 files: these two are the only ones using the C\u002B\u002B20 constructs.",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-06-12T00:49:11",
+  "updatedAt": "2026-07-11T17:47:17",
+  "closedAt": "2026-06-12T00:55:34",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": false,
+  "merged": true,
+  "mergedAt": "2026-06-12T00:55:34",
+  "mergeableState": "dirty",
+  "baseBranch": "skia-sync/m150",
+  "headBranch": "dev/issue-4155-pdf-cxx17-backport",
+  "additions": 27,
+  "deletions": 8,
+  "changedFiles": 2,
+  "commits": 1,
+  "reviews": []
+}

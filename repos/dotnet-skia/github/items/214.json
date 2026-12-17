@@ -1,0 +1,29 @@
+{
+  "number": 214,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m148",
+  "body": "Automated upstream merge of \u0060chrome/m148\u0060.\n\n## mono/skia PR Summary: Merge upstream chrome/m148\n\n### Upstream Merge\n- Merged \u0060upstream/chrome/m148\u0060 into \u0060skia-sync/m148\u0060 branch (based on \u0060skiasharp\u0060)\n- Merge commit: \u0060e9e9dd2da972c9fe8f198b6fe06a04582a7b7b51\u0060\n\n### Conflicts Resolved\n| File | Resolution |\n|------|-----------|\n| \u0060DEPS\u0060 | Kept our pinned libpng (\u00603061454\u0060) and expat (\u0060f31adfd\u0060) security versions; took upstream hashes for freetype, harfbuzz, libwebp, vulkanmemoryallocator, vulkan-headers, brotli; kept optional deps (dawn, emsdk, angle2, etc.) commented out |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream |\n| \u0060infra/bots/tasks.json\u0060 | Took upstream |\n| \u0060modules/skcms/version.sha1\u0060 | Took upstream |\n| \u0060include/utils/SkEventTracer.h\u0060 | Took upstream (docs update for new \u0060onExit()\u0060 virtual) |\n| \u0060src/utils/SkEventTracer.cpp\u0060 | Took upstream (adds \u0060atexit\u0060 callback for \u0060onExit()\u0060) |\n| \u0060src/gpu/graphite/mtl/MtlCaps.mm\u0060 | Took upstream |\n\n### C API Changes (Post-Merge Commits)\n1. **Added \u0060R16_FLOAT_SK_COLORTYPE\u0060** \u2014 New enum value in \u0060sk_colortype_t\u0060 inserted between \u0060A16_FLOAT_SK_COLORTYPE\u0060 and \u0060R16G16_FLOAT_SK_COLORTYPE\u0060. Added corresponding \u0060static_assert\u0060 in \u0060sk_enums.cpp\u0060.\n2. **Removed \u0060libwebp_avx2\u0060 build target** \u2014 Upstream m148 dropped \u0060lossless_avx2.c\u0060 from the libwebp dependency; removed the \u0060libwebp_avx2\u0060 GN target and updated \u0060libwebp\u0060 to only depend on \u0060libwebp_sse41\u0060.\n\n### Items Needing Human Attention\n- None known. The DEPS still pins our patched libpng/expat versions which may need a future update if upstream catches up to the same versions.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-track.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-05-06T02:06:39",
+  "updatedAt": "2026-05-06T02:07:30",
+  "closedAt": "2026-05-06T02:07:29",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m148",
+  "additions": 432178,
+  "deletions": 21177,
+  "changedFiles": 2942,
+  "commits": 321,
+  "reviews": []
+}

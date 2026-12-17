@@ -1,0 +1,28 @@
+{
+  "number": 254,
+  "type": "pr",
+  "state": "open",
+  "title": "Emit Apple .framework from the skiasharp_build GN target",
+  "body": "## What\n\nSkiaSharp-fork build change: make the \u0060skiasharp_build\u0060 GN targets produce the Apple \u0060.framework\u0060 (and a correctly-linked dylib) directly, so SkiaSharp can build \u0060libSkiaSharp\u0060/\u0060libHarfBuzzSharp\u0060 for iOS/tvOS/Mac Catalyst from GN instead of hand-maintained Xcode projects. Companion to mono/SkiaSharp#4147.\n\n## Commits\n\n- **Fix invalid \u0060-Wl,macosx/ios/tvos_version_min\u0060 ldflags for the GN Apple dylib link** \u2014 the deployment-target minimum is already supplied by the SDK/\u0060-target\u0060; the raw \u0060-Wl,..._version_min\u0060 linker flags are invalid under the current toolchain and broke the Apple dylib link.\n- **Set Apple framework install_name at link time via GN** \u2014 \u0060ldflags\u0060 on both \u0060skiasharp_build\u0060 targets set \u0060@rpath/lib\u003CN\u003E.framework[/Versions/A]/lib\u003CN\u003E\u0060; a toolchain solink reorder (\u0060$rpath\u0060 before \u0060{{ldflags}}\u0060) lets the target-supplied \u0060-install_name\u0060 win.\n- **GN emits the Apple \u0060.framework\u0060 bundle directly** \u2014 when \u0060skiasharp_apple_framework=true\u0060, the template links the dylib under an internal \u0060*_dylib\u0060 target and runs a GN \u0060action\u0060 (\u0060gn/skiasharp/assemble_apple_framework.{py,sh}\u0060) that assembles a complete single-arch \u0060lib\u003CName\u003E.framework\u0060: bundle layout, arm64e thinning, and the provenance-complete \u0060Info.plist\u0060 (CFBundle* \u002B \u0060DT*\u0060/\u0060BuildMachineOSBuild\u0060 keys App Store / notarization validation expects). First-party Apple CLIs only (\u0060lipo\u0060/\u0060plutil\u0060/\u0060xcrun\u0060/\u0060xcodebuild\u0060/\u0060sw_vers\u0060); the \u0060.py\u0060 is just the launcher GN\u0027s python3-pinned actions require. The \u0060declare_args\u0060 live in \u0060gn/BUILDCONFIG.gn\u0060 so the template sees them.\n\n## Notes\n\n- \u0060skiasharp_apple_framework\u0060/\u0060_versioned\u0060 default **false** \u2014 macOS and every non-Apple platform are unaffected (they keep the original \u0060target()\u0060 branch / plain dylib).\n- No codesigning here: the SkiaSharp packaging layer lipos additional arch slices in afterwards and signs last.\n- Verified end-to-end from mono/SkiaSharp: 887 sk_/gr_ \u002B 560 hb_ symbols, fat archs, framework-relative install_name, plist key set identical to released 3.119.0; iOS sim \u002B Mac Catalyst runtime tests 5517/0.\n- Base is \u0060dev/move-capi-to-libskiasharp\u0060; retarget to \u0060skiasharp\u0060 after that merges.\n\nCo-authored-by: Copilot \u003C223556219\u002BCopilot@users.noreply.github.com\u003E\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-11T20:23:34",
+  "updatedAt": "2026-06-12T22:33:55",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "clean",
+  "baseBranch": "dev/move-capi-to-libskiasharp",
+  "headBranch": "dev/apple-gn-dylib-link",
+  "additions": 477,
+  "deletions": 128,
+  "changedFiles": 8,
+  "commits": 8,
+  "reviews": []
+}

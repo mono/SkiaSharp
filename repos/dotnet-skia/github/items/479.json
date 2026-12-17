@@ -1,0 +1,29 @@
+{
+  "number": 479,
+  "type": "pr",
+  "state": "closed",
+  "title": "Update brotli, expat, libpng and zlib",
+  "body": "## Description\n\nUpdates bundled native dependencies:\n\n| Dependency | Old | New | Changelog |\n| --- | --- | --- | --- |\n| brotli | 1.2.0 | 1.2.1 (\u0060db24a98\u0060) | https://github.com/google/brotli/compare/v1.2.0...v1.2.1 |\n| expat | 2.8.1 | 2.11.0 (\u0060bbdb35e\u0060) | https://github.com/libexpat/libexpat/blob/R_2_11_0/expat/Changes |\n| libpng | 1.6.58 | 1.6.59 (\u0060cd952f4\u0060) | https://github.com/pnggroup/libpng/blob/v1.6.59/CHANGES |\n| zlib (Chromium fork) | 1.3.2.1-motley (\u00608992138\u0060) | 1.4 (\u00604133c30\u0060) | https://chromium.googlesource.com/chromium/src/third_party/zlib/\u002Blog/89921383f1f51331f48a2dc843403779770ea3a9..4133c30a16e0ab6865decda289e837cabc1cd5f6 |\n\n\u0060third_party/expat/BUILD.gn\u0060:\n- Adds the new \u0060lib/xcs.c\u0060 compilation unit and new headers (\u0060entities.h\u0060, \u0060fallthrough.h\u0060, \u0060hash_table.h\u0060, \u0060memory_sanitizer.h\u0060, \u0060xcs.h\u0060).\n- Applies Skia\u0027s \u0060//gn/skia:no_strict_aliasing\u0060 config to expat, as now required by upstream expat for embedders. It is appended after the default \u0060strict_aliasing\u0060 config, so \u0060-fno-strict-aliasing\u0060 takes effect on non-Windows builds.\n\nNo build changes are needed for brotli, libpng, or zlib.\n\n**SkiaSharp issue**\n\nNone.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5903\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [ ] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nNone.\n\n## Testing\n\n- \u0060dotnet cake --target=externals-macos --arch=arm64\u0060 \u2014 passed at \u006048fe7d4\u0060; expat sources recompiled, and \u0060obj/third_party/expat/expat.ninja\u0060 \u0060cflags\u0060 has \u0060-fno-strict-aliasing\u0060 after \u0060-fstrict-aliasing\u0060\n- \u0060dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0\u0060 (in the companion SkiaSharp PR) \u2014 passed: 0 failures (SkiaSharp.Tests 6706 passed / 25 skipped; Testing 69, Gallery 53, SingletonInit 1, Vulkan 4 passed / 21 skipped, Direct3D 2 passed / 3 skipped)\n- Other platforms: not built locally; covered by SkiaSharp CI.\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export (or \u0022None.\u0022)\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above (submodule bump at minimum; regenerates bindings \u002B adds tests for C API changes)\n\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-11-30T19:40:13",
+  "updatedAt": "2026-12-02T19:42:43",
+  "closedAt": "2026-12-02T19:42:43",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/update-native-deps",
+  "additions": 15,
+  "deletions": 4,
+  "changedFiles": 2,
+  "commits": 2,
+  "reviews": []
+}

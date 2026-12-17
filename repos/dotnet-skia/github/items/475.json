@@ -1,0 +1,38 @@
+{
+  "number": 475,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m158",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m158\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5877\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged \u0060upstream/chrome/m158\u0060 at \u00605fab46f9aae6b48b396321b8ea98128ce4bfb51f\u0060 into \u0060release/4.158.x\u0060 as genuine two-parent merge \u0060e126416a7328952f473b79405c9fc9fe59004990\u0060.\n- Applied the Ganesh \u0060SoftwarePathRenderer\u0060 fix that removes the rounding-sensitive mask domain and retains subset clamping for recycled approximate-fit A8 mask textures.\n- Retained the upstream \u0060SoftwarePathRenderer_HugeTranslateStaysInMaskSubset\u0060 regression test and its GN/Bazel source-list entries.\n- Preserved the complete fork \u0060DEPS\u0060, C API, and build configuration. The fork-delta audit found 0 removed, 0 changed, and 0 added fork patches relative to the new upstream base; validation passed with no provisional disposition.\n- No C API declaration, asserted struct, dependency identity, or generated binding changed. All tracked dependency semantic versions and reviewed identities remain unchanged.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060native-build-exit-code.txt\u0060: \u00600\u0060).\n- Binding regeneration: passed; no generated binding changes or new native functions.\n- Managed binding build: passed (\u0060managed-build-exit-code.txt\u0060: \u00600\u0060).\n- Unfiltered test solution: passed (\u0060test-exit-code.txt\u0060: \u00600\u0060).\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,547 passed, 33 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 skipped, 0 failed.\n  - Direct3D: 2 passed, 3 skipped, 0 failed.\n- The provisioned Linux policy executed every required backend; no required backend was skipped. Platform-policy skips remain in the totals above.\n\n## Human review\n\n- Review the rendering fix and upstream regression test as the only semantic native change.\n- Linux x64 with software OpenGL and Vulkan was validated. Windows Direct3D hardware, macOS/iOS Metal, Android GPU drivers, and other cross-platform native builds were not executed locally.\n- Merge this native PR before the parent PR; the parent currently points to the exact tested PR-head commit.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.158.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-26T19:02:39Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-26T19:02:47",
+  "updatedAt": "2026-11-27T18:36:49",
+  "closedAt": "2026-11-27T18:20:36",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-27T18:20:36",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.158.x",
+  "headBranch": "skia-sync/release-4.158.x",
+  "additions": 167,
+  "deletions": 2,
+  "changedFiles": 4,
+  "commits": 2,
+  "reviews": []
+}

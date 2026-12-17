@@ -1,0 +1,38 @@
+{
+  "number": 474,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5868\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\n- Merged upstream \u0060chrome/m156\u0060 at \u0060afb64bc7315b45b6600ebc085881150716845ee9\u0060 into \u0060release/4.156.x\u0060 as genuine two-parent merge \u00601220b047d7d278c755ded1f315055d0ae55c14e8\u0060.\n- The upstream fix removes the float-rounded mask domain from Ganesh \u0060SoftwarePathRenderer\u0060, forcing nearest-neighbor sampling to clamp to the initialized mask subset for huge cancelled translations.\n- Corrected the stale upstream subset/domain comment in follow-up commit \u0060dfe0263cfd659c21b0ce4a489d97e09da0861e56\u0060.\n- Preserved all fork dependency revisions and enabled/commented states. The exact upstream range contains no \u0060DEPS\u0060 change, and the deterministic final signal reports zero dependency identity changes.\n- Preserved the complete fork C API and build configuration. No public headers, C API declarations, asserted layouts, generated bindings, or managed wrappers changed.\n- Fork audit: 196 existing fork patches unchanged; one evidence-backed intentional comment-only addition; no removed or changed fork patch.\n\n## Testing\n\n- Linux x64 native source build passed: \u0060libSkiaSharp.so.156.0.0\u0060 and \u0060libHarfBuzzSharp.so.0.61440.0\u0060 built successfully in 17m34s.\n- Binding regeneration passed for all maintained configurations with no generated changes or new native functions.\n- Managed build passed with exit code 0.\n- Unfiltered \u0060tests/SkiaSharp.Tests.Console.slnx\u0060 passed:\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Core: 6,489 passed, 33 policy/capability skips, 0 failed.\n  - Direct3D host: 2 passed, 3 platform-policy skips, 0 failed.\n  - Vulkan host: 23 passed, 2 platform-policy skips, 0 failed.\n- Mesa software OpenGL and Vulkan/lavapipe executed the Linux-required Ganesh GL, Ganesh Vulkan, and Graphite Vulkan coverage; no backend required by Linux \u0060GpuPolicy\u0060 was skipped.\n\n## Human review\n\n- Review the internal Ganesh sampling change and the comment-only fork addition.\n- Cross-platform runtime coverage remains for Windows Direct3D and SharpVk Vulkan, Apple Metal, browser Dawn/Graphite, Android, and hardware-specific GPU drivers. Upstream reported GL/Vulkan, Android, and canary coverage for the rendering fix, but this workflow executed Linux x64 only.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.156.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-26T07:12:00Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-26T07:12:08",
+  "updatedAt": "2026-11-27T19:22:22",
+  "closedAt": "2026-11-27T19:22:10",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-27T19:22:10",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 167,
+  "deletions": 2,
+  "changedFiles": 4,
+  "commits": 4,
+  "reviews": []
+}

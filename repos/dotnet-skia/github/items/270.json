@@ -1,0 +1,28 @@
+{
+  "number": 270,
+  "type": "pr",
+  "state": "open",
+  "title": "[ports] CoreText: honor SkFontArguments COLR/CPAL palette selection",
+  "body": "## Summary\n\nCoreText exposes **no public API** to select a COLR/CPAL palette and always renders the font\u0027s **default palette (index 0)**; the only color input it honors is the \u0060CGContext\u0060 fill color, which it maps to the COLR **foreground** entry. As a result \u0060SkTypeface::makeClone()\u0060 with a non-default \u0060SkFontArguments::Palette\u0060 (selected index and/or per-entry overrides) had **no visual effect on macOS/iOS**, while FreeType (Linux) and DirectWrite (Windows) honor it.\n\nThis is the CoreText half of SkiaSharp\u0027s \u0060SKTypeface.Clone(paletteIndex)\u0060 / \u0060SKFontArguments.PaletteOverrides\u0060 being silently ignored on Apple platforms.\n\n## Fix\n\nHonor the requested palette using **public API only**. At clone/load time (\u0060onMakeClone\u0060 and \u0060MakeFromStream\u0060):\n\n1. Open the font\u0027s sfnt bytes (already reconstructed for any CTFont, incl. system fonts).\n2. Find the \u0060CPAL\u0060 table and **bake the resolved palette** (selected index \u002B per-entry overrides, BGRA, out-of-range index falls back to palette 0) into **palette 0\u0027s color records** of an in-memory copy.\n3. Rebuild the CTFont from those bytes via \u0060CTFontManagerCreateFontDescriptorFromData\u0060.\n\nCoreText then renders the requested colors because it still performs all of the drawing. The overwrite is in place (same size, no sfnt relayout); only the \u0060CPAL\u0060 bytes and that table\u0027s directory checksum change. When there is no usable \u0060CPAL\u0060 table or the request is the identity, the original font is kept.\n\n## Scope / known limitation (COLRv1)\n\nCoreText renders **COLRv0** (layered solid colors) and honors the edited palette, but **does not paint COLRv1** (gradients) at all on current macOS \u2014 it falls back to a monochrome outline regardless of palette. So this fix makes palette selection work for COLRv0 fonts; full COLRv1 palette support on Apple platforms would require Skia\u0027s own COLR engine (out of scope here). Verified empirically with standalone CoreText probes (no Skia): Apple Color Emoji paints; a COLRv0 font paints and follows edited palette-0 bytes; the official \u0060test_glyphs-COLRv1.ttf\u0060 always renders black.\n\n## Why not the private SPI\n\nA previous upstream attempt used the private \u0060kCTFontPaletteAttribute\u0060 SPI (CL 867836) and was **reverted** (CL 918416) because it is not App Store safe (see flutter/flutter#158423). This approach uses **only public CoreText API** and carries no App Store risk.\n\n## Testing\n\nVerified on macOS arm64 (macOS 26.5) via SkiaSharp\u0027s managed test suite (\u0060SKColorFontPaletteRenderingTest\u0060): \u0060Clone(0/1/2)\u0060 of a 3-palette COLRv0 font now render distinct, correct colors and per-entry overrides recolor the targeted entry; typeface/font regression slice clean (162 tests). The consuming SkiaSharp PR links here.\n\nCo-authored-by: Copilot \u003C223556219\u002BCopilot@users.noreply.github.com\u003E\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-26T22:12:43",
+  "updatedAt": "2026-06-29T15:25:49",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/coretext-colr-palette",
+  "additions": 164,
+  "deletions": 2,
+  "changedFiles": 1,
+  "commits": 1,
+  "reviews": []
+}

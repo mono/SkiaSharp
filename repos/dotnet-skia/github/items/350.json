@@ -1,0 +1,38 @@
+{
+  "number": 350,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m153",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m153\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/4927\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nTwo-parent merge of upstream \u0060chrome/m153\u0060 into \u0060skiasharp\u0060 (fork base\n\u0060ca4e52cbb95210aaf4cc5d2deaa32b478a28429a\u0060).\n\n- Upstream ref: \u0060chrome/m153\u0060\n- Base upstream: \u00609d07e5bad9e3e21da2426946e589daa647218271\u0060\n- Target upstream: \u00604f574af2444846ceca4d277a8095c5d4229d175f\u0060 \u2014 *[M153] Fix UAF in SkCachedData::internalUnref*\n- Merge commit: \u0060d87457da65b27386267485bb10253b5ab9112121\u0060 (parents: fork base \u002B target upstream)\n\nThe range is a single upstream commit touching exactly one file,\n\u0060src/core/SkCachedData.cpp\u0060: it destroys the \u0060AutoMutexWritable\u0060 RAII guard before\n\u0060delete this\u0060 in \u0060internalUnref\u0060, fixing a use-after-free (mutex unlocked after the\nowning object was freed).\n\n- **Conflicts:** none \u2014 automatic merge, no fork patch touched.\n- **Fork patches:** \u0060audit_fork_patches.py --validate\u0060 reports 0 added / 0 changed / 0 removed. Every fork patch preserved.\n- **Dependencies:** \u0060DEPS\u0060 byte-identical between fork base and target; \u0060skia-dependency-changes.json\u0060 shows \u0060changes: []\u0060. No revision, cgmanifest, or Component Governance change.\n- **C API / build lists:** no changes under \u0060include/c\u0060 or \u0060src/c\u0060; no GN build-list changes.\n\n## Testing\n\nNative library built from source on Linux/x64 (\u0060externals-linux --arch=x64\u0060,\n\u0060libSkiaSharp.so.153.0.0\u0060, \u0060libHarfBuzzSharp.so.0.61421.0\u0060). Bindings regenerated: no\nnew native functions, no generated diff. Full unfiltered\n\u0060tests/SkiaSharp.Tests.Console.slnx\u0060 (net10.0/x64) passed:\n\n- SkiaSharp.Tests: Passed 6127, Skipped 33, Failed 0\n- SkiaSharp.Tests.SingletonInit: Passed 1, Failed 0\n- SkiaSharp.Vulkan.Tests: Passed 23, Skipped 2, Failed 0\n- SkiaSharp.Direct3D.Tests: Passed 2, Skipped 3, Failed 0\n\nNo \u0060GpuPolicy\u0060-required backend was skipped; the Vulkan backend (lavapipe) initialized\nand executed. Remaining skips are the existing platform-policy skips (Direct3D on\nLinux, etc.).\n\n## Human review\n\n- Only Linux/x64 was built and tested here. Windows (x64/Direct3D), macOS (arm64/x64/Metal), Android, iOS, and WASM were not executed and need CI/reviewer coverage.\n- Change is an internal-only correctness fix with no API/ABI surface; risk is low.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-09-03T00:49:16Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-09-03T00:49:23",
+  "updatedAt": "2026-09-03T05:02:08",
+  "closedAt": "2026-09-03T05:02:02",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-09-03T05:02:02",
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m153",
+  "additions": 6,
+  "deletions": 1,
+  "changedFiles": 1,
+  "commits": 2,
+  "reviews": []
+}

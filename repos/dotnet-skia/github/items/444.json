@@ -1,0 +1,38 @@
+{
+  "number": 444,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m156",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of \u0060chrome/m156\u0060.\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5687\n\n**Areas affected**\n\n- [ ] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [ ] Native dependency / \u0060DEPS\u0060\n- [ ] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged upstream \u0060chrome/m156\u0060 at \u006024e65cdd9b6421351dde22acd81dc604bd8073b8\u0060\ninto \u0060release/4.156.x\u0060 as genuine two-parent commit\n\u00608c8de9aa05950b0b251924873c361a5441997b54\u0060.\n\nThe three upstream fixes correct Ganesh oval/rrect skew geometry, advance Ganesh flush tokens after\nempty flushes, and make Graphite pathological clip stacks fail gracefully. There were no conflicts,\npublic API changes, C API changes, generated binding changes, or managed wrapper changes.\n\nThe fork-patch audit found all 197 fork-delta files unchanged. \u0060DEPS\u0060 remains byte-identical to the\nfork base: all fork dependency pins and disabled states were preserved, with zero final dependency\nidentity changes.\n\n## Testing\n\n- Native Linux x64 source build: passed (\u0060native-build-exit-code.txt\u0060 = 0).\n- Binding regeneration: passed; no generated changes and no new native functions.\n- Managed binding build: passed (\u0060managed-build-exit-code.txt\u0060 = 0).\n- Full unfiltered solution: passed (\u0060test-exit-code.txt\u0060 = 0).\n  - Core: 6,489 passed, 33 skipped, 0 failed (6,522 total).\n  - Gallery: 50 passed, 0 skipped, 0 failed.\n  - Singleton initialization: 1 passed, 0 skipped, 0 failed.\n  - Vulkan: 23 passed, 2 platform-policy skips, 0 failed.\n  - Direct3D: 2 passed, 3 platform-policy skips, 0 failed.\n\nNo backend required by Linux \u0060GpuPolicy\u0060 was skipped; the required software GL/Vulkan/Graphite\npaths executed with zero failures.\n\n## Human review\n\nReview the internal Ganesh geometry/token fixes and Graphite clip-limit handling against the\nanalysis and preserved independent review. Cross-platform native builds were not executed for\nWindows, macOS, Android, WASM, or Tizen; their normal CI remains required.\n\n\n## Checklist\n\n- [x] Targets the \u0060release/4.156.x\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-11T07:05:27Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-11T07:05:33",
+  "updatedAt": "2026-11-11T18:29:30",
+  "closedAt": "2026-11-11T18:29:30",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": false,
+  "merged": true,
+  "mergedAt": "2026-11-11T18:29:30",
+  "mergeableState": "unknown",
+  "baseBranch": "release/4.156.x",
+  "headBranch": "skia-sync/release-4.156.x",
+  "additions": 154,
+  "deletions": 24,
+  "changedFiles": 8,
+  "commits": 4,
+  "reviews": []
+}

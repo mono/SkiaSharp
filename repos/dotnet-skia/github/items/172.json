@@ -1,0 +1,29 @@
+{
+  "number": 172,
+  "type": "pr",
+  "state": "closed",
+  "title": "[OLD DO NOT READ] Practice run \u2014 incomplete, do not reference",
+  "body": "## Summary\nMerge upstream google/skia \u0060chrome/m120\u0060 into the \u0060skiasharp\u0060 branch.\n\n## Changes\n- **Upstream merge** of chrome/m120 (full Skia milestone 120)\n- **C API fix**: Migrated \u0060GrDirectContext::MakeGL\u0060 \u2192 \u0060GrDirectContexts::MakeGL\u0060 (removed from \u0060GrDirectContext.h\u0060 in m120, moved to \u0060include/gpu/ganesh/gl/GrGLDirectContext.h\u0060)\n- **Custom patch preservation**: Restored \u0060SkTypeface::UniqueID\u0060 declaration (removed in m120 but needed by our C API)\n- **DEPS management**: Updated harfbuzz, freetype, libjpeg-turbo, spirv-cross, vulkan-headers to m120 versions; kept fork\u0027s newer versions for brotli, expat, libpng, zlib, vulkanmemoryallocator, libwebp\n\n## Merge Conflict Resolutions\n| File | Resolution |\n|------|-----------|\n| \u0060DEPS\u0060 | Kept fork\u0027s commented-out deps pattern, updated hashes |\n| \u0060RELEASE_NOTES.md\u0060 | Took upstream |\n| \u0060infra/bots/jobs.json\u0060 | Took upstream |\n| \u0060src/core/SkTypeface.cpp\u0060 | Kept RefDefault()/UniqueID() \u002B added MakeEmpty() |\n| \u0060src/gpu/ganesh/ops/DrawMeshOp.cpp\u0060 | Took upstream (overflow fix) |\n\n## Testing\n- Native build: \u2705 macOS arm64\n- C# build: \u2705 0 errors\n- Tests: \u2705 5040 passed, 2 failed (pre-existing GC failures), 3 skipped",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-03-24T19:19:47",
+  "updatedAt": "2026-04-23T23:07:20",
+  "closedAt": "2026-03-24T19:36:14",
+  "commentCount": 1,
+  "reactionCount": 0,
+  "draft": false,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "dev/skia-m120",
+  "additions": 33076,
+  "deletions": 20763,
+  "changedFiles": 1304,
+  "commits": 470,
+  "reviews": []
+}

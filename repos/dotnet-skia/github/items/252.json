@@ -1,0 +1,28 @@
+{
+  "number": 252,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream chrome/m149",
+  "body": "Automated upstream merge of \u0060chrome/m149\u0060.\n\n# mono/skia PR Summary: Merge upstream chrome/m149\n\n## Overview\n\nUpstream Skia milestone m149 merged into \u0060skia-sync/m149\u0060 branch targeting \u0060skiasharp\u0060.\n\n## Upstream Merge\n\n- **Source branch:** \u0060upstream/chrome/m149\u0060 (google/skia)\n- **Base:** \u0060origin/skiasharp\u0060 at \u00601a155bae3a\u0060 ([skia] Merge upstream chrome/m148 #250)\n- **Upstream merge commit:** see \u0060cgmanifest.json\u0060 \u0060upstream_merge_commit\u0060 field\n\n## Conflicts Resolved\n\n| File | Strategy | Notes |\n|------|----------|-------|\n| \u0060DEPS\u0060 | Keep ours (fork pins), update \u0060infra_revision\u0060 | Kept our pins for: expat 2.8.1, freetype 2.14.3, harfbuzz 14.2.0, libjpeg-turbo 3.1.4.1, libpng 1.6.58, libwebp, brotli, zlib, vulkanmemoryallocator; kept Dawn/emsdk commented out |\n| \u0060RELEASE_NOTES.md\u0060 | Take upstream | Added m149 release notes |\n| \u0060src/core/SkPixmap.cpp\u0060 | Keep ours | Preserves fork patch for kRGBA_1010102/kBGRA_1010102 bit extraction order fix |\n| \u0060src/gpu/graphite/render/SDFTextLCDRenderStep.cpp\u0060 | Take upstream | Graphite-only, no fork patches |\n| \u0060tests/RegionTest.cpp\u0060 | Take upstream | No fork patches |\n| \u0060tests/SkGlyphTest.cpp\u0060 | Take upstream | No fork patches |\n\n## Breaking Change Analysis (m148\u2192m149)\n\n| Change | Risk | C API Impact |\n|--------|------|--------------|\n| \u0060SkCodec::Register\u0060 removed from public API | \uD83D\uDD34 HIGH | \u2705 None \u2014 not used in C shim |\n| \u0060SkShader::isOpaque()\u0060 made pure virtual | \uD83D\uDFE1 MEDIUM | \u2705 None \u2014 C shim never subclasses SkShader |\n| \u0060SkFontMgr::match()\u0060 \u002B \u0060fallback()\u0060 new APIs with \u0060Request\u0060 struct | \uD83D\uDFE2 LOW | \u2705 None \u2014 additive, not yet wrapped |\n| \u0060SkFontArguments::Coordinate\u0060 tag constants (wght, wdth, slnt, ital, opsz) | \uD83D\uDFE2 LOW | \u2705 None \u2014 additive |\n| \u0060GpuStatsFlags\u0060 bitfield operators added | \u26AA SKIP | \u2705 None \u2014 Graphite only |\n| \u0060AdaptiveGlobalToneMap::isValid()\u0060 method added | \uD83D\uDFE2 LOW | \u2705 None \u2014 additive |\n| New sparse strips files in \u0060src/gpu/graphite/\u0060 | \u26AA SKIP | \u2705 None \u2014 Graphite only |\n\n## C API Changes\n\nNone. No new C API functions added in this milestone update.\n\u0060SK_C_INCREMENT\u0060 remains at 0. No changes to \u0060src/c/*.cpp\u0060 or \u0060include/c/*.h\u0060.\n\n## Validation\n\n- Validated by independent explore agent (claude-opus-4-5)\n- All 75 C API shim files: zero conflict markers, zero impact from m149 upstream changes\n- BUILD.gn: clean merge, no renamed/removed GN args\n- DEPS: fork-specific dependency pins preserved correctly\n\n## Items Needing Human Attention\n\n1. **SkFontMgr new APIs**: \u0060match()\u0060 and \u0060fallback()\u0060 with \u0060Request\u0060 struct are new in m149. These are higher-level font matching APIs. Consider wrapping in a future API-add PR if needed by SkiaSharp users.\n\n2. **SkPixmap.cpp fork patch**: The fix for kRGBA_1010102/kBGRA_1010102 bit extraction was preserved. Upstream m149 has functionally equivalent logic (reads bits 0-9 as \u0060r\u0060, swaps for BGRA). This patch could be removed in a follow-up PR after verification.\n\nCreated by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [],
+  "assignees": [],
+  "createdAt": "2026-06-11T15:01:11",
+  "updatedAt": "2026-06-12T23:38:47",
+  "closedAt": "2026-06-12T23:38:46",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "merged": false,
+  "mergeableState": "unknown",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/m149",
+  "additions": 18742,
+  "deletions": 9448,
+  "changedFiles": 339,
+  "commits": 365,
+  "reviews": []
+}

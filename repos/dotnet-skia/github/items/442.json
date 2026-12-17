@@ -1,0 +1,38 @@
+{
+  "number": 442,
+  "type": "pr",
+  "state": "closed",
+  "title": "[skia-sync] Merge upstream Skia main (tip)",
+  "body": "\u003E [!NOTE]\n\u003E **Required merge method**\n\u003E\n\u003E **Merge commit only. Do not squash or rebase this PR.** The two-parent merge ancestry is required\n\u003E so future syncs can prove which upstream commits are already integrated.\n\n## Description\n\nAutomated upstream merge of google/skia main (tip).\n\nThis pull request was produced by [skia-upstream-sync](https://github.com/mono/SkiaSharp/actions/workflows/auto-skia-sync.lock.yml).\n\n**SkiaSharp issue**\n\nN/A \u2014 automated upstream synchronization.\n\n**Required SkiaSharp PR**\n\nRequires https://github.com/mono/SkiaSharp/pull/5682\n\n**Areas affected**\n\n- [x] C API (\u0060include/c\u0060, \u0060src/c\u0060)\n- [x] Native dependency / \u0060DEPS\u0060\n- [x] Build (gn / build files)\n- [x] Upstream Skia merge or rebase\n- [ ] Rendering output / behavior\n- [ ] Other\n\n## Changes\n\nMerged upstream Skia \u0060main\u0060 at \u0060243c0dc9f662b22ad9632d8711120663803152f1\u0060 into \u0060skiasharp\u0060 with genuine two-parent merge \u006066ef72b23c34fdb57d43d3ccafe0f274706f8881\u0060, then committed the compatibility adaptation as \u0060b9e833bebc34ad735e965884611fa6e7ddf797b8\u0060.\n\n- Preserved the fork\u0027s disabled optional dependency shape and newer brotli, expat, harfbuzz, libjpeg-turbo, libpng, libwebp, and zlib pins.\n- Accepted FreeType \u0060d68990db70d9066096c2a6af805af631a6af9ab2\u0060 (2.15.0) and Vulkan-Headers \u0060d277a0a3cda9c682708c93279f0c72cd6b0ae3f3\u0060 (1.4.369) with source-backed version evidence.\n- Retained \u0060SK_MILESTONE 159\u0060 for upstream-main validation so the native and managed 4.159 version surfaces remain coherent.\n- Added \u0060BGR_888X_SK_COLORTYPE\u0060 and its compile-time native mapping assertion.\n- Kept upstream\u0027s refined \u0060SK_CLANG_REINITIALIZES\u0060 implementation, preserved the Dawn async-wait compatibility patch, and retained the fork\u0027s disabled Go-tooling/CQ configuration policies.\n- Accepted the shipped security-critical skcms update from \u006028c6804147982fedb8e07c411531e7ef75cae864\u0060 to \u0060074a8d439d75df5bff2746458306f7760ee74dd8\u0060.\n\n## Testing\n\n- Linux x64 native source build: passed (\u0060native-build-exit-code.txt\u0060 = 0).\n- Managed build against the produced native library: passed (\u0060managed-build-exit-code.txt\u0060 = 0).\n- Downstream unfiltered solution: passed every maintained host; detailed totals are in the parent summary and \u0060test-output.txt\u0060.\n- Fork-patch audit: passed with 187 unchanged patches and evidence-backed dispositions for all 12 changed/added rows.\n- Dependency/version metadata gate: passed.\n\n## Human review\n\nReview the explicit upstream-main \u0060SK_MILESTONE 159\u0060 retention, the FreeType/Vulkan-Headers decisions, the BGR888x C ABI addition, and the skcms security hardening. Linux x64 was executed locally; Windows, macOS, iOS/tvOS/Mac Catalyst, Android, and WASM native builds remain for CI/cross-platform review. No backend required by Linux \u0060GpuPolicy\u0060 was skipped; platform-policy skips included non-required Direct3D and Graphite Dawn coverage.\n\n\n## Checklist\n\n- [x] Targets the \u0060skiasharp\u0060 branch\n- [x] \u0060Changes\u0060 above lists every added/changed C API export or states that none changed\n- [x] Companion \u0060mono/SkiaSharp\u0060 PR linked above\n\n_Last rendered by the sync workflow: 2026-11-24T21:17:58Z_\n",
+  "author": {
+    "login": "mattleibow",
+    "type": "User"
+  },
+  "labels": [
+    {
+      "name": "type/milestone-sync",
+      "color": "a371f7"
+    },
+    {
+      "name": "partner/agentic-workflows",
+      "color": "A2C0F9"
+    }
+  ],
+  "assignees": [],
+  "createdAt": "2026-11-10T01:23:36",
+  "updatedAt": "2026-11-24T22:21:05",
+  "closedAt": "2026-11-24T22:21:04",
+  "commentCount": 0,
+  "reactionCount": 0,
+  "draft": true,
+  "mergeable": true,
+  "merged": false,
+  "mergeableState": "blocked",
+  "baseBranch": "skiasharp",
+  "headBranch": "skia-sync/main",
+  "additions": 35284,
+  "deletions": 21996,
+  "changedFiles": 741,
+  "commits": 287,
+  "reviews": []
+}
