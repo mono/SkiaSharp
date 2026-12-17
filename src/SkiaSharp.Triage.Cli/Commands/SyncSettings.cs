@@ -14,7 +14,7 @@ public class SyncSettings : CommandSettings
     public string CachePath { get; set; } = "./.data-cache";
 
     [CommandOption("-r|--repo <REPO>")]
-    [Description("Repository in owner/name format (e.g., mono/SkiaSharp)")]
+    [Description("Repository in owner/name format (e.g., dotnet/SkiaSharp)")]
     public string? Repository { get; set; }
 
     [CommandOption("-v|--verbose")]
@@ -40,7 +40,7 @@ public class SyncSettings : CommandSettings
     public (string Owner, string Name) ParseRepository()
     {
         if (string.IsNullOrEmpty(Repository))
-            return ("mono", "SkiaSharp"); // Default
+            return ("dotnet", "SkiaSharp"); // Default
 
         var parts = Repository.Split('/');
         if (parts.Length != 2)

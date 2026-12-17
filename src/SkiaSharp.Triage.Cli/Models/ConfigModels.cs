@@ -24,7 +24,7 @@ public record RepoConfig(
 )
 {
     /// <summary>
-    /// Full repository path (e.g., "mono/SkiaSharp")
+    /// Full repository path (e.g., "dotnet/SkiaSharp")
     /// </summary>
     public string FullName => $"{Owner}/{Name}";
 }

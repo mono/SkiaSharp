@@ -1,7 +1,7 @@
 # Migration Plan: Dashboard → Main Branch
 
 > **Status:** Waiting for .NET 10 PR to land on main
-> **Prerequisites:** [.NET 10 SDK upgrade PR](https://github.com/mono/SkiaSharp/pulls) must be merged first
+> **Prerequisites:** [.NET 10 SDK upgrade PR](https://github.com/dotnet/SkiaSharp/pulls) must be merged first
 
 ## Why
 
@@ -23,7 +23,7 @@ The dashboard, collector, and triage models live on an orphan `docs-dashboard` b
 ## Target Structure on Main
 
 ```
-mono/SkiaSharp (main branch)
+dotnet/SkiaSharp (main branch)
 ├── .github/
 │   ├── copilot-instructions.md        # Merged: SkiaSharp core + Dashboard
 │   ├── skills/triage-issue/           # Schema source of truth

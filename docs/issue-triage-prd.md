@@ -496,7 +496,6 @@ For support questions:
 
 4. **Scope:** 
    - Start with SkiaSharp only?
-   - Include Extended repo too?
 
 ---
 

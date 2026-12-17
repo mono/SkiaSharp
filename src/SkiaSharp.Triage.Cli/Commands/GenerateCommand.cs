@@ -463,8 +463,7 @@ public class GenerateCommand : AsyncCommand<GenerateSettings>
             ("Native Views", ["SkiaSharp.Views", "SkiaSharp.Views.WPF", "SkiaSharp.Views.WinUI", "SkiaSharp.Views.WindowsForms"]),
             ("Cross-Platform Views", ["SkiaSharp.Views.Forms", "SkiaSharp.Views.Maui.Core", "SkiaSharp.Views.Uno.WinUI", "SkiaSharp.Views.Blazor"]),
             ("Integrations", ["SkiaSharp.HarfBuzz", "SkiaSharp.Skottie"]),
-            ("GPU Backends", ["SkiaSharp.Vulkan.SharpVk", "SkiaSharp.Direct3D.Vortice"]),
-            ("Extended", ["SkiaSharp.Extended", "SkiaSharp.Extended.UI.Maui"])
+            ("GPU Backends", ["SkiaSharp.Vulkan.SharpVk", "SkiaSharp.Direct3D.Vortice"])
         };
 
         var charts = new List<PackageChartData>();

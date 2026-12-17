@@ -44,7 +44,7 @@ else
             <div class="hot-issues-list">
                 @foreach (var issue in _issues.HotIssues.Take(3))
                 {
-                    <a href="@($"https://github.com/mono/SkiaSharp/issues/{issue.Number}")" target="_blank" class="hot-issue-item">
+                    <a href="@($"https://github.com/dotnet/SkiaSharp/issues/{issue.Number}")" target="_blank" class="hot-issue-item">
                         <span class="hot-issue-num">#@issue.Number</span>
                         <span class="hot-issue-text">@Truncate(issue.Title, 60)</span>
                         <span class="hot-score-small">🔥 @(issue.Engagement?.CurrentScore.ToString("F0") ?? "—")</span>

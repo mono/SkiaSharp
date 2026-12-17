@@ -15,8 +15,8 @@ This ensures continuity across AI sessions. Never end a session without updating
 
 This is the **SkiaSharp Project Dashboard** - a Blazor WebAssembly application that displays community metrics, project health, and PR triage for the SkiaSharp library.
 
-- **Live URL**: https://mono.github.io/SkiaSharp/dashboard/
-- **Repository**: mono/SkiaSharp (docs-dashboard branch)
+- **Live URL**: https://dotnet.github.io/SkiaSharp/dashboard/
+- **Repository**: dotnet/SkiaSharp (docs-dashboard branch)
 - **Parent Project**: SkiaSharp is a cross-platform 2D graphics library for .NET
 
 ## Solution Structure

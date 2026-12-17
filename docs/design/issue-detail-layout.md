@@ -75,7 +75,7 @@
 
 ```text
 +-----------------------------------------------------------------------+
-|  mono/SkiaSharp #1245                                                 |
+|  dotnet/SkiaSharp #1245                                                 |
 |  **Application Crashes on Startup when using GPU View**               |
 |  [Bug] [Severity: High] [Area: GPU] [Android]                         |
 |                                                                       |

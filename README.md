@@ -2,7 +2,7 @@
 
 A Blazor WebAssembly dashboard for monitoring SkiaSharp project health, community metrics, and PR triage.
 
-**Live**: https://mono.github.io/SkiaSharp/dashboard/
+**Live**: https://dotnet.github.io/SkiaSharp/dashboard/
 
 ## Features
 

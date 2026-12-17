@@ -92,7 +92,7 @@ public sealed class NuGetService : IDisposable
                 prefix,
                 searchFilter,
                 skip: 0,
-                take: 100, // Should be enough for Extended packages
+                take: 100,
                 NullLogger.Instance,
                 CancellationToken.None);
 

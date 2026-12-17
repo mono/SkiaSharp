@@ -20,9 +20,8 @@ on:
         type: choice
         options:
           - all
-          - mono/SkiaSharp
-          - mono/SkiaSharp.Extended
-          - mono/skia
+          - dotnet/SkiaSharp
+          - dotnet/skia
         default: all
       reset:
         description: 'Reset cache (delete all data and start fresh)'
@@ -49,7 +48,7 @@ jobs:
   # Sync SkiaSharp (main repo)
   # ============================================================
   sync-skiasharp:
-    if: inputs.repo != 'mono/SkiaSharp.Extended' && inputs.repo != 'mono/skia'
+    if: inputs.repo != 'dotnet/skia'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -94,7 +93,7 @@ jobs:
         if: steps.nuget-check.outputs.run == 'true'
         run: |
           dotnet run --project src/SkiaSharp.Triage.Cli -- sync nuget \
-            --repo mono/SkiaSharp \
+            --repo dotnet/SkiaSharp \
             --cache-path .data-cache
 
       - name: Sync Community
@@ -103,7 +102,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           dotnet run --project src/SkiaSharp.Triage.Cli -- sync community \
-            --repo mono/SkiaSharp \
+            --repo dotnet/SkiaSharp \
             --cache-path .data-cache
 
       - name: Push NuGet + Community
@@ -149,7 +148,7 @@ jobs:
             
             set +e
             dotnet run --project src/SkiaSharp.Triage.Cli -- sync github \
-              --repo mono/SkiaSharp \
+              --repo dotnet/SkiaSharp \
               --cache-path .data-cache \
               --items-only \
               --page-count $PAGE_COUNT \
@@ -211,7 +210,7 @@ jobs:
             
             set +e
             dotnet run --project src/SkiaSharp.Triage.Cli -- sync github \
-              --repo mono/SkiaSharp \
+              --repo dotnet/SkiaSharp \
               --cache-path .data-cache \
               --engagement-only \
               --engagement-count $ENGAGEMENT_COUNT
@@ -256,191 +255,11 @@ jobs:
           done
 
   # ============================================================
-  # Sync SkiaSharp.Extended (parallel job)
-  # ============================================================
-  sync-extended:
-    if: inputs.repo != 'mono/SkiaSharp' && inputs.repo != 'mono/skia'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout docs-dashboard
-        uses: actions/checkout@v4
-        with:
-          ref: docs-dashboard
-
-      - name: Checkout docs-data-cache
-        uses: actions/checkout@v4
-        with:
-          ref: docs-data-cache
-          path: .data-cache
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Configure git
-        working-directory: .data-cache
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-      # NuGet (every 6 hours)
-      - name: Check if NuGet sync needed
-        id: nuget-check
-        run: |
-          HOUR=$(date -u +%H)
-          SOURCE="${{ inputs.source || 'all' }}"
-          if [[ "$SOURCE" == "nuget" ]] || [[ "$SOURCE" == "all" && ("${{ github.event_name }}" != "schedule" || "$HOUR" == "00" || "$HOUR" == "06" || "$HOUR" == "12" || "$HOUR" == "18") ]]; then
-            echo "run=true" >> $GITHUB_OUTPUT
-          else
-            echo "run=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Sync NuGet
-        if: steps.nuget-check.outputs.run == 'true'
-        run: |
-          dotnet run --project src/SkiaSharp.Triage.Cli -- sync nuget \
-            --repo mono/SkiaSharp.Extended \
-            --cache-path .data-cache
-
-      - name: Sync Community
-        if: steps.nuget-check.outputs.run == 'true'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          dotnet run --project src/SkiaSharp.Triage.Cli -- sync community \
-            --repo mono/SkiaSharp.Extended \
-            --cache-path .data-cache
-
-      - name: Push NuGet + Community
-        if: steps.nuget-check.outputs.run == 'true'
-        working-directory: .data-cache
-        run: |
-          git add -A
-          if git diff --staged --quiet; then
-            echo "No changes"
-          else
-            git commit -m "Sync: Extended NuGet+Community $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            for i in 1 2 3 4 5; do
-              git push && break
-              git pull --rebase
-              sleep $((i * 2))
-            done
-          fi
-
-      # GitHub items (checkpoint loop - Extended is small so usually completes in 1 batch)
-      - name: Sync GitHub items
-        if: inputs.source != 'nuget'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          PAGE_COUNT="${{ inputs.page_count || '5' }}"
-          BATCH=1
-          RESET_DONE=false
-          
-          while true; do
-            echo "Extended items checkpoint $BATCH"
-            
-            # First batch only: use --reset if requested
-            if [ "${{ inputs.reset }}" == "true" ] && [ "$RESET_DONE" == "false" ]; then
-              SYNC_FLAG="--reset"
-              RESET_DONE=true
-            else
-              SYNC_FLAG=""
-            fi
-            
-            set +e
-            dotnet run --project src/SkiaSharp.Triage.Cli -- sync github \
-              --repo mono/SkiaSharp.Extended \
-              --cache-path .data-cache \
-              --items-only \
-              --page-count $PAGE_COUNT \
-              $SYNC_FLAG
-            EXIT_CODE=$?
-            set -e
-            
-            cd .data-cache
-            git add -A
-            if git diff --staged --quiet; then
-              cd ..
-              if [ $EXIT_CODE -ne 0 ]; then
-                [ $EXIT_CODE -eq 2 ] && echo "All done!"
-                break
-              fi
-              break
-            else
-              git commit -m "Sync: Extended items $BATCH $(date -u +%H:%M)"
-              for i in 1 2 3 4 5; do
-                git push && break
-                git pull --rebase
-                sleep $((i * 2))
-              done
-            fi
-            cd ..
-            
-            if [ $EXIT_CODE -eq 2 ] || [ $EXIT_CODE -eq 1 ]; then
-              break
-            fi
-            
-            BATCH=$((BATCH + 1))
-          done
-
-      # GitHub engagement (checkpoint loop - Extended is small, should finish quickly)
-      - name: Sync GitHub engagement
-        if: inputs.source != 'nuget'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ENGAGEMENT_COUNT="${{ inputs.engagement_count || '100' }}"
-          BATCH=1
-          
-          while true; do
-            echo "Extended engagement checkpoint $BATCH"
-            
-            set +e
-            dotnet run --project src/SkiaSharp.Triage.Cli -- sync github \
-              --repo mono/SkiaSharp.Extended \
-              --cache-path .data-cache \
-              --engagement-only \
-              --engagement-count $ENGAGEMENT_COUNT
-            EXIT_CODE=$?
-            set -e
-            
-            cd .data-cache
-            git add -A
-            if git diff --staged --quiet; then
-              cd ..
-              if [ $EXIT_CODE -ne 0 ]; then
-                [ $EXIT_CODE -eq 2 ] && echo "All done!"
-                break
-              fi
-              break
-            else
-              git commit -m "Sync: Extended engagement $BATCH $(date -u +%H:%M)"
-              for i in 1 2 3 4 5; do
-                git push && break
-                git pull --rebase
-                sleep $((i * 2))
-              done
-            fi
-            cd ..
-            
-            if [ $EXIT_CODE -eq 2 ] || [ $EXIT_CODE -eq 1 ]; then
-              break
-            fi
-            
-            BATCH=$((BATCH + 1))
-          done
-
-  # ============================================================
-  # Sync Skia (mono/skia fork - items only, no engagement)
+  # Sync Skia (dotnet/skia fork - items only, no engagement)
   # ============================================================
   sync-skia:
     needs: [sync-skiasharp]
-    if: ${{ !cancelled() && inputs.repo != 'mono/SkiaSharp' && inputs.repo != 'mono/SkiaSharp.Extended' }}
+    if: ${{ !cancelled() && inputs.repo != 'dotnet/SkiaSharp' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -476,7 +295,7 @@ jobs:
           set +e
           dotnet run --project src/SkiaSharp.Triage.Cli -- sync github \
             --cache-path .data-cache \
-            --repo mono/skia \
+            --repo dotnet/skia \
             --items-only \
             --quiet
           EXIT_CODE=$?
