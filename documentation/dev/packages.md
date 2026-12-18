@@ -201,7 +201,10 @@ Do not edit them by hand. `main` subscribes to the Arcade channel that matches
 the .NET SDK in `global.json` (currently `.NET 11 Eng`). Maestro opens a weekly
 `[main] Update dependencies from dotnet/arcade` PR and merges it once its checks
 pass. `.NET Eng - Latest` is not used because it carries Arcade `main`, which
-requires the next major's preview SDK. Release branches are not subscribed.
+requires the next major's preview SDK. The VMR (`dotnet/dotnet`, `.NET 11.0.1xx SDK`)
+is not used either: its flow pins unreleased servicing SDKs (for example
+`11.0.102-servicing.*`) in `global.json`. Arcade `release/11.0` pins only
+released SDKs. Release branches are not subscribed.
 
 Subscriptions are stored as configuration in
 [`maestro-configuration`](https://dev.azure.com/dnceng/internal/_git/maestro-configuration)
