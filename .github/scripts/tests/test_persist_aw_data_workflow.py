@@ -34,7 +34,7 @@ gh() {
 
 
 class PersistAwDataWorkflowTests(unittest.TestCase):
-    def resolve(self, event, **overrides):
+    def resolve(self, trigger, **overrides):
         run = {**RUN, **overrides}
         steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["persist"]["steps"]
         resolver = next(step["run"] for step in steps if step.get("id") == "resolve")
@@ -45,7 +45,7 @@ class PersistAwDataWorkflowTests(unittest.TestCase):
                 ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", MOCK_GH + resolver],
                 env={
                     **os.environ,
-                    "EVENT_NAME": event,
+                    "EVENT_NAME": trigger,
                     "GITHUB_REPOSITORY": "dotnet/SkiaSharp",
                     "GITHUB_OUTPUT": str(output),
                     "INPUT_URL": "https://github.com/dotnet/SkiaSharp/actions/runs/50360765356",
@@ -70,6 +70,19 @@ class PersistAwDataWorkflowTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("Only successful main-branch Skia review runs", result.stdout)
         self.assertEqual([], outputs)
+
+    def test_only_main_dispatch_can_publish_merge_messages(self):
+        merge_workflow = ".github/workflows/skia-sync-messages.lock.yml"
+        result, outputs = self.resolve("workflow_run", path=merge_workflow, event="workflow_dispatch")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertCountEqual(["run_id=50360765356", "data_key=skia-sync-messages"], outputs)
+        for overrides in ({"head_branch": "feature"}, {"event": "pull_request"}):
+            with self.subTest(**overrides):
+                run = {"path": merge_workflow, "event": "workflow_dispatch", **overrides}
+                result, outputs = self.resolve("workflow_dispatch", **run)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("Only successful main-branch Skia merge-message dispatch runs", result.stdout)
+                self.assertEqual([], outputs)
 
     def test_workflow_title_cannot_authorize_an_unmapped_path(self):
         result, outputs = self.resolve(

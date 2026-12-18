@@ -7,7 +7,7 @@ name: Sync - Agentic Data
 # Auto-persist (workflow_run) only fires for SUCCESSFUL runs on `main` from THIS repo,
 # so PR/branch/fork runs never write to aw-data even though they now upload the same
 # data artifact (for download/preview). Manual workflow_dispatch bypasses the
-# branch gate for other producers, but Skia review replays must also be from main.
+# branch gate for other producers, but Skia sync replays must also be from main.
 
 on:
   workflow_run:
@@ -16,6 +16,7 @@ on:
       - "Track - Benchmarks"
       - "Track - Artifact Sizes"
       - "Sync - Skia Review"
+      - "Sync - Skia Merge Messages"
     types: [completed]
 
   workflow_dispatch:
@@ -29,12 +30,12 @@ permissions:
   contents: write
   actions: read
   issues: read
-  # Skia reviews keep one advisory link comment on the companion SkiaSharp PR.
+  # Skia sync publications update one comment on the companion SkiaSharp PR.
   pull-requests: write
 
 concurrency:
   group: persist-aw-data
-  cancel-in-progress: false
+  queue: max
 
 env:
   DATA_BRANCH: aw-data
@@ -65,6 +66,7 @@ jobs:
               .github/workflows/track-benchmarks.yml) echo "benchmarks" ;;
               .github/workflows/track-artifact-sizes.yml) echo "sizes" ;;
               .github/workflows/review-skia-sync.lock.yml) echo "skia-sync" ;;
+              .github/workflows/skia-sync-messages.lock.yml) echo "skia-sync-messages" ;;
               *) return 1 ;;
             esac
           }
@@ -76,6 +78,7 @@ jobs:
               benchmarks) echo "report" ;;
               sizes) echo "nightly" ;;
               skia-sync) echo "agent" ;;
+              skia-sync-messages) echo "agent" ;;
             esac
           }
 
@@ -95,11 +98,16 @@ jobs:
             echo "::error::No data-key mapping for workflow path: ${WF_PATH:-<missing>}"
             exit 1
           fi
-          # Skia reviews link from PRs, so even manual replays must be trusted main runs.
-          if [ "$DATA_KEY" = skia-sync ] && ! jq -e --arg repo "$GITHUB_REPOSITORY" \
-            '.conclusion == "success" and .head_branch == "main" and .head_repository.full_name == $repo' \
+          # Both inputs to the Skia sync comment, including manual replays, must be trusted main runs.
+          if [[ "$DATA_KEY" == skia-sync* ]] && ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg key "$DATA_KEY" \
+            '.conclusion == "success" and .head_branch == "main" and .head_repository.full_name == $repo
+             and ($key == "skia-sync" or .event == "workflow_dispatch")' \
             <<<"$RUN" >/dev/null; then
-            echo "::error::Only successful main-branch Skia review runs can be published"
+            if [ "$DATA_KEY" = skia-sync ]; then
+              echo "::error::Only successful main-branch Skia review runs can be published"
+            else
+              echo "::error::Only successful main-branch Skia merge-message dispatch runs can be published"
+            fi
             exit 1
           fi
 
@@ -147,7 +155,7 @@ jobs:
           echo "has_data=true" >> "$GITHUB_OUTPUT"
 
       - name: Checkout persistence scripts
-        if: steps.check.outputs.has_data == 'true' && contains(fromJSON('["ai-triage","skia-sync"]'), steps.resolve.outputs.data_key)
+        if: steps.check.outputs.has_data == 'true' && contains(fromJSON('["ai-triage","skia-sync","skia-sync-messages"]'), steps.resolve.outputs.data_key)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: |
@@ -159,12 +167,12 @@ jobs:
           persist-credentials: false
 
       - name: Move persistence scripts out of the workspace
-        if: steps.check.outputs.has_data == 'true' && contains(fromJSON('["ai-triage","skia-sync"]'), steps.resolve.outputs.data_key)
+        if: steps.check.outputs.has_data == 'true' && contains(fromJSON('["ai-triage","skia-sync","skia-sync-messages"]'), steps.resolve.outputs.data_key)
         run: mv persist-scripts "$RUNNER_TEMP/persist-scripts"
 
       # The Skia review publisher validates each report against the skill's schema.
       - name: Install Skia review validation dependency
-        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'skia-sync'
+        if: steps.check.outputs.has_data == 'true' && startsWith(steps.resolve.outputs.data_key, 'skia-sync')
         run: |
           python3 -m venv "$RUNNER_TEMP/skia-review-venv"
           "$RUNNER_TEMP/skia-review-venv/bin/python" -m pip install --quiet jsonschema
@@ -199,10 +207,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           SKIA_REVIEW="$RUNNER_TEMP/persist-scripts/.agents/skills/review-skia-update/scripts/publish_review.py"
-          if [ "$DATA_KEY" = skia-sync ]; then
-            # Validates the single report, keeps per-pair history, advances latest.json
-            # only for the current pair, and rebuilds skia-sync/index.json.
-            "$RUNNER_TEMP/skia-review-venv/bin/python" "$SKIA_REVIEW" "$DATA_DIR" "$DATA_KEY"
+          if [[ "$DATA_KEY" == skia-sync* ]]; then
+            "$RUNNER_TEMP/skia-review-venv/bin/python" "$SKIA_REVIEW" persist "$DATA_KEY" "$DATA_DIR" .
           else
             cp -r "$DATA_DIR" .
           fi
@@ -226,11 +232,13 @@ jobs:
           git push origin "$DATA_BRANCH"
           echo "✅ Committed $DATA_KEY data: $ITEMS"
 
-      - name: Link the persisted Skia review
-        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'skia-sync'
+      - name: Refresh the Skia sync comment
+        if: steps.check.outputs.has_data == 'true' && startsWith(steps.resolve.outputs.data_key, 'skia-sync')
         env:
+          DATA_KEY: ${{ steps.resolve.outputs.data_key }}
           DATA_DIR: ${{ steps.check.outputs.data_dir }}
           GH_TOKEN: ${{ github.token }}
         run: |
           "$RUNNER_TEMP/skia-review-venv/bin/python" \
-            "$RUNNER_TEMP/persist-scripts/.agents/skills/review-skia-update/scripts/publish_review.py" "$DATA_DIR"
+            "$RUNNER_TEMP/persist-scripts/.agents/skills/review-skia-update/scripts/publish_review.py" \
+            notify "$DATA_KEY" "$DATA_DIR" .

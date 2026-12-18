@@ -252,6 +252,42 @@ release notes, or milestone assignments. Those belong to their detailed
 workflows. Exit codes are `0` no action, `1` pending work, `2` required remote
 service/tool unavailable. `-Json` is undecorated; redirected text is plain.
 
+## Landing a Skia sync
+
+The upstream sync publishes the paired draft PRs and independently dispatches
+**Sync - Skia Review** and **Sync - Skia Merge Messages**. The bot keeps one
+comment on the SkiaSharp PR showing the advisory review link, the two full head
+SHAs, and the proposed native merge and SkiaSharp squash messages. A same-milestone
+sync and a milestone bump both use the same flow.
+
+After inspecting the pair and its messages, a maintainer with write access can
+post exactly `/skia-sync-merge` on the **SkiaSharp** PR, or dispatch **Merge -
+Skia Sync** from `main` and enter the SkiaSharp PR number:
+
+```shell
+gh workflow run skia-sync-merge.yml --repo dotnet/SkiaSharp --ref main \
+  -f skiasharp_pr=<SkiaSharp-PR-number>
+```
+
+Either action **authorizes landing**, not a preview. The advisory report
+need not exist. Both messages must have been published for the exact pair
+before approval. If they are absent or stale, dispatch **Sync - Skia Merge
+Messages** with the two current PR numbers and head SHAs, wait for the bot
+comment, then approve again. This also covers updates made outside upstream
+sync publication. The message workflow itself never authorizes or lands a sync.
+
+Landing preserves the previous release branches when advancing a milestone,
+merge-commits `dotnet/skia`, verifies the native tree, advances only the parent
+gitlink and component hash, then squash-merges SkiaSharp. It uses the proposed
+messages, not GitHub defaults. Checks and normal GitHub protections (including
+any required GitHub PR approvals) still apply. In particular, the repin can
+trigger fresh checks or dismiss approvals. If the run stops there, satisfy
+GitHub's requirements and rerun or issue another command: the workflow verifies
+the exact mechanical repin and reuses the original message pair. If it stops
+after merging both PRs while waiting for base-branch CI, a rerun verifies the
+existing merges without merging again. Check the run summary for the stage
+and exact commits before resuming.
+
 ## Recovery and local entry points
 
 Matching branches, tags, Releases, PRs, and milestones are reused. Remote

@@ -9,6 +9,12 @@ param(
     [Parameter(Mandatory)]
     [string] $SkiaBranch,
 
+    [ValidatePattern('^[0-9a-f]{40}$')]
+    [string] $ExpectedSkiaSharpSha,
+
+    [ValidatePattern('^[0-9a-f]{40}$')]
+    [string] $ExpectedSkiaMergeSha,
+
     [switch] $Push
 )
 
@@ -35,6 +41,9 @@ $currentHead = git rev-parse 'HEAD^{commit}'
 $status = @(git status --porcelain=v1 --untracked-files=all)
 if ($currentBranch -ne $SkiaSharpBranch) {
     throw "Current branch is $currentBranch; expected $SkiaSharpBranch."
+}
+if ($ExpectedSkiaSharpSha -and $currentHead -ne $ExpectedSkiaSharpSha) {
+    throw "Current checkout is $currentHead; expected $ExpectedSkiaSharpSha."
 }
 if ($status) {
     throw "The SkiaSharp worktree is not clean:`n$($status -join "`n")"
@@ -66,12 +75,16 @@ if ($oldManifestGit.Count -ne 1 -or $oldManifestGit[0].commitHash -ne $oldGitlin
 }
 $oldManifestUrl = [regex]::Escape($oldManifestGit[0].repositoryUrl)
 
-git submodule update --init -- externals/skia | Out-Null
+git submodule update --init --checkout -- externals/skia | Out-Null
 $skiaRoot = Join-Path $repoRoot 'externals/skia'
 Set-Location $skiaRoot
 $nativeUrl = git remote get-url origin
 git fetch --no-tags origin "+refs/heads/${SkiaBranch}:refs/remotes/origin/${SkiaBranch}" | Out-Null
 $mergedSha = git rev-parse "refs/remotes/origin/${SkiaBranch}^{commit}"
+
+if ($ExpectedSkiaMergeSha -and $mergedSha -ne $ExpectedSkiaMergeSha) {
+    throw "dotnet/skia $SkiaBranch tip is $mergedSha; expected $ExpectedSkiaMergeSha."
+}
 
 $parents = (git rev-list --parents -n 1 $mergedSha) -split '\s+'
 if ($parents.Count -ne 3) {

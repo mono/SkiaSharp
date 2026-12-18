@@ -1,0 +1,45 @@
+name: Merge - Skia Sync
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      skiasharp_pr:
+        description: "SkiaSharp sync PR number. Dispatch authorizes landing."
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  land:
+    if: >-
+      github.repository == 'dotnet/SkiaSharp' &&
+      github.workflow_ref == 'dotnet/SkiaSharp/.github/workflows/skia-sync-merge.yml@refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.issue.pull_request != null && github.event.comment.body == '/skia-sync-merge' &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    concurrency:
+      group: skia-sync-landing
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      # Verify write access with the default token before any step can read the landing secret.
+      - name: Authorize the requester
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIASHARP_PR: ${{ inputs.skiasharp_pr }}
+        run: python3 .agents/skills/review-skia-update/scripts/land_sync.py --authorize-only
+      - name: Land the authorized sync pair
+        env:
+          GH_TOKEN: ${{ secrets.SKIASHARP_AUTOBUMP_TOKEN }}
+          SKIASHARP_PR: ${{ inputs.skiasharp_pr }}
+        run: python3 .agents/skills/review-skia-update/scripts/land_sync.py

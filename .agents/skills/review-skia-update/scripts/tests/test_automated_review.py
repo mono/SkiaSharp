@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from automated_review import SECTIONS, annotate, finalize, report_path
 from publish_review import MARKER, notify, persist
+from sync_messages import BOT_ID, pair
 
 
 class AutomatedReviewTests(unittest.TestCase):
@@ -89,14 +90,12 @@ class AutomatedReviewTests(unittest.TestCase):
             self.assertTrue((publish / report_path(1234, "c" * 40, "d" * 40)).is_file())
 
     def test_notification_keeps_one_link_for_the_current_pair(self):
-        meta = {"skiaPrNumber": 1234, "skiasharpPrNumber": 99,
-                "shas": {"prHead": "a" * 40, "companionHead": "b" * 40}}
+        revisions = pair(1234, 99, "a" * 40, "b" * 40)
         url = f"?pr=1234&skia={'a' * 40}&skiasharp={'b' * 40}"
-        bot = "github-actions[bot]"
         for current, comments, expected in (
             (False, [], []),
-            (True, [{"id": 7, "user": {"login": "someone"}, "body": MARKER}], ["POST"]),
-            (True, [{"id": 7, "user": {"login": bot}, "body": MARKER + " old"}], ["PATCH"]),
+            (True, [{"id": 7, "user": {"id": 123}, "body": MARKER}], ["POST"]),
+            (True, [{"id": 7, "user": {"id": BOT_ID}, "body": MARKER + " old"}], ["PATCH"]),
         ):
             calls = []
 
@@ -104,10 +103,14 @@ class AutomatedReviewTests(unittest.TestCase):
                 calls.append((endpoint, args, data))
                 return [comments] if "--paginate" in args else {}
 
-            with patch("publish_review.review_metadata", return_value=(None, meta)), \
-                    patch("publish_review.current", return_value=current), \
+            with tempfile.TemporaryDirectory() as tmp, \
+                    patch("publish_review.is_current", return_value=current), \
                     patch("publish_review.api", side_effect=api):
-                notify(Path("unused"))
+                root = Path(tmp)
+                report = root / "skia-sync" / report_path(1234, "a" * 40, "b" * 40)
+                report.parent.mkdir(parents=True)
+                report.touch()
+                notify(revisions, root)
             writes = [call for call in calls if "-X" in call[1]]
             self.assertEqual(expected, [call[1][1] for call in writes])
             for endpoint, _, data in writes:
