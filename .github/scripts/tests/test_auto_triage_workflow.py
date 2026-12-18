@@ -32,6 +32,18 @@ class AutoTriageWorkflowTests(unittest.TestCase):
         self.assertNotIn("issue-triage-workspace/", source)
         self.assertEqual(2, source.count("-label:agentic-workflows"))
 
+    def test_reports_are_published_in_the_aw_data_layout_persist_reads(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        workflow = yaml.safe_load(source.split("---", 2)[1])
+        self.assertIn("shared/aw-data.md", workflow["imports"])
+        self.assertIn("/tmp/gh-aw/outputs/ai-triage/$NUM/", source)
+        self.assertNotIn("/tmp/gh-aw/agent/ai-triage", source)
+        lock = SOURCE.with_suffix(".lock.yml").read_text(encoding="utf-8")
+        self.assertIn("cd /tmp/gh-aw/outputs", lock)
+        self.assertIn("name: aw-data", lock)
+        persist = (ROOT / ".github/workflows/persist-aw-data.yml").read_text(encoding="utf-8")
+        self.assertIn('aw-data-artifact/$DATA_KEY"', persist)
+
 
 if __name__ == "__main__":
     unittest.main()

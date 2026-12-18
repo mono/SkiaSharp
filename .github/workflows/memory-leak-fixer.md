@@ -141,6 +141,8 @@ safe-outputs:
     max: 1
   noop:
     report-as-issue: false
+imports:
+  - shared/aw-data.md
 ---
 
 # Fixer - Memory Leak
@@ -191,8 +193,10 @@ computation. If it is blank (schedule / PR / dispatch without the input), use th
 time-based round-robin. This is only a testing knob to target a specific focus area on demand; it
 changes nothing else about the run.
 
-Persist all intermediate state (the `/tmp/gh-aw/agent/leakprobe` project, notes) under
-`/tmp/gh-aw/agent/`.
+Keep scratch work (such as the `/tmp/gh-aw/agent/leakprobe` project) under `/tmp/gh-aw/agent/`.
+Before finishing, always write `/tmp/gh-aw/outputs/leak-fixer/notes.md` (focus area, candidates,
+probe results, outcome) and copy any probe logs there as `.log` files — not build outputs. The
+host publishes `/tmp/gh-aw/outputs/` as the run's `aw-data` artifact and fails if it is empty.
 Each bash call is a fresh subshell — re-`cd` as needed.
 
 ## Step 2 — Guardrails (in addition to the skill's golden rules)

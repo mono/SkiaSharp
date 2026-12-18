@@ -1,12 +1,12 @@
 name: Sync - Agentic Data
 
-# Downloads the agent artifact from a completed agentic workflow run and commits
+# Downloads the aw-data artifact from a completed workflow run and commits
 # files to the aw-data branch. The data-key (subfolder) is resolved from a
 # mapping of workflow names, or can be provided via manual dispatch with a run URL.
 #
 # Auto-persist (workflow_run) only fires for SUCCESSFUL runs on `main` from THIS repo,
 # so PR/branch/fork runs never write to aw-data even though they now upload the same
-# `agent` artifact (for download/preview). Manual workflow_dispatch bypasses the branch
+# data artifact (for download/preview). Manual workflow_dispatch bypasses the branch
 # gate on purpose (admin escape hatch to persist a specific run by URL).
 
 on:
@@ -27,6 +27,8 @@ on:
 permissions:
   contents: write
   actions: read
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: persist-aw-data
@@ -67,6 +69,15 @@ jobs:
             esac
           }
 
+          # --- Data-key → job that uploads the aw-data artifact ---
+          producer_job() {
+            case "$1" in
+              ai-triage) echo "agent" ;;
+              benchmarks) echo "report" ;;
+              sizes) echo "nightly" ;;
+            esac
+          }
+
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             # Extract run ID from URL: .../actions/runs/12345...
             RUN_ID=$(echo "$INPUT_URL" | grep -oE '/runs/[0-9]+' | grep -oE '[0-9]+')
@@ -90,37 +101,61 @@ jobs:
             fi
           fi
 
+          # A run can succeed without producing data (triage not activated, sizes in PR
+          # mode). Only runs whose producer job succeeded are eligible; for those, a
+          # missing artifact is an error.
+          JOB=$(producer_job "$DATA_KEY")
+          JOB_CONCLUSION=$(gh api --paginate "repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq ".jobs[] | select(.name == \"$JOB\") | .conclusion")
+          if [ "$JOB_CONCLUSION" != "success" ]; then
+            echo "::notice::Producer job '$JOB' of run $RUN_ID was '${JOB_CONCLUSION:-absent}' — nothing to persist"
+            exit 0
+          fi
+
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
           echo "data_key=$DATA_KEY" >> "$GITHUB_OUTPUT"
           echo "Resolved: run=$RUN_ID, data-key=$DATA_KEY"
 
-      - name: Download artifact
-        id: download
+      # Every producer uploads an `aw-data` artifact laid out as <data-key>/ at its root:
+      # agentic workflows via .github/workflows/shared/aw-data.md (from
+      # /tmp/gh-aw/outputs/), plain workflows (sizes, benchmarks) directly.
+      - name: Download aw-data artifact
         if: steps.resolve.outputs.data_key != ''
         uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
-          name: agent
+          name: aw-data
           run-id: ${{ steps.resolve.outputs.run_id }}
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/agent-artifact
+          path: ${{ runner.temp }}/aw-data-artifact
 
       - name: Check for data
         id: check
-        if: steps.download.outcome == 'success'
+        if: steps.resolve.outputs.data_key != ''
         env:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
         run: |
-          DATA_DIR="${RUNNER_TEMP}/agent-artifact/agent/$DATA_KEY"
-          if [ ! -d "$DATA_DIR" ] || [ -z "$(ls -A "$DATA_DIR" 2>/dev/null)" ]; then
-            echo "::notice::No $DATA_KEY data found in artifact"
-            echo "has_data=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          DATA_DIR="${RUNNER_TEMP}/aw-data-artifact/$DATA_KEY"
+          if [ ! -d "$DATA_DIR" ] || [ -z "$(ls -A "$DATA_DIR")" ]; then
+            echo "::error::The aw-data artifact has no $DATA_KEY/ data"
+            exit 1
           fi
-
           echo "Found data to persist:"
           find "$DATA_DIR" -type f | sort
+          echo "data_dir=$DATA_DIR" >> "$GITHUB_OUTPUT"
           echo "has_data=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout persistence scripts
+        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'ai-triage'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts/build-ai-triage-index.py
+          sparse-checkout-cone-mode: false
+          path: persist-scripts
+          persist-credentials: false
+
+      - name: Move persistence scripts out of the workspace
+        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'ai-triage'
+        run: mv persist-scripts "$RUNNER_TEMP/persist-scripts"
 
       - name: Checkout data branch
         if: steps.check.outputs.has_data == 'true'
@@ -148,8 +183,9 @@ jobs:
         env:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
           RUN_ID: ${{ steps.resolve.outputs.run_id }}
+          DATA_DIR: ${{ steps.check.outputs.data_dir }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          DATA_DIR="${RUNNER_TEMP}/agent-artifact/agent/$DATA_KEY"
 
           cp -r "$DATA_DIR" .
           git add "$DATA_KEY/"
@@ -160,6 +196,11 @@ jobs:
           fi
 
           ITEMS=$(git diff --cached --name-only | sed "s|^$DATA_KEY/||" | cut -d/ -f1 | sort -u | tr '\n' ', ' | sed 's/,$//')
+
+          if [ "$DATA_KEY" = "ai-triage" ]; then
+            python3 "$RUNNER_TEMP/persist-scripts/.github/scripts/build-ai-triage-index.py" ai-triage
+            git add ai-triage/index.json
+          fi
 
           git commit -m "$DATA_KEY: persist data ($ITEMS)
 
