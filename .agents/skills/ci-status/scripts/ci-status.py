@@ -96,7 +96,7 @@ GITHUB_WORKFLOWS = [
     {"repo": "dotnet/SkiaSharp", "workflow": "merge-message.lock.yml", "name": "Merge Message", "scope": "global", "trigger": "event"},
     # API-docs publishes independently. Regeneration workflow names are intentionally
     # not tracked until they are stable; Go Live is the established publish workflow.
-    {"repo": "mono/SkiaSharp-API-docs", "workflow": "go-live.yml", "name": "Go Live", "scope": "global", "trigger": "dispatch"},
+    {"repo": "dotnet/SkiaSharp-API-docs", "workflow": "go-live.yml", "name": "Go Live", "scope": "global", "trigger": "dispatch"},
 ]
 
 

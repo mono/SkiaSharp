@@ -356,6 +356,6 @@ Public API documentation is authored as `///` comments in managed source. A
 managed build generates compiler XML and packages it beside matching `lib` and
 `ref` assemblies. See [writing-docs.md](writing-docs.md) for the package
 contract and supported package acquisition paths. The external
-`mono/SkiaSharp-API-docs` repository owns ECMA/mdoc generation and Microsoft
+`dotnet/SkiaSharp-API-docs` repository owns ECMA/mdoc generation and Microsoft
 Learn publication; this repository has no local API-reference generation
 target.

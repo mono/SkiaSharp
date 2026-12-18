@@ -5,7 +5,7 @@
 #
 #   1. API diffs   — dotnet cake --target=docs-api-diff (run by the release-notes Prepare)
 #   2. Release notes      — .agents/skills/release-notes/scripts/prepare.sh (+ render.sh)
-# API reference generation belongs to mono/SkiaSharp-API-docs and is deliberately
+# API reference generation belongs to dotnet/SkiaSharp-API-docs and is deliberately
 # outside this image.
 FROM mcr.microsoft.com/dotnet/sdk:11.0.100
 

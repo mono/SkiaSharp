@@ -139,7 +139,7 @@ class RegistryTests(unittest.TestCase):
         external = [w for w in GITHUB_WORKFLOWS if w["repo"] != "dotnet/SkiaSharp"]
         self.assertEqual(
             [{
-                "repo": "mono/SkiaSharp-API-docs",
+                "repo": "dotnet/SkiaSharp-API-docs",
                 "workflow": "go-live.yml",
                 "name": "Go Live",
                 "scope": "global",
