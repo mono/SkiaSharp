@@ -30,7 +30,9 @@ carrying it. Native-assets payloads and build/analyzer diagnostics are separate.
 | `SKIA4001` | [Pixel comparison](../docfx/guides/testing/image-comparison.md) | `SkiaSharp.Testing` assembly | Experimental |
 
 No HarfBuzzSharp IDs are allocated. When adding an experiment, record its ID and
-link its conceptual/API documentation here. Keep published IDs fixed; when an
+link its conceptual/API documentation here. Set the attribute's `UrlFormat` to a
+`go.microsoft.com/fwlink` link that targets that documentation, not a direct
+site URL, so already-shipped assemblies keep working if the site moves. Keep published IDs fixed; when an
 API becomes stable, remove its marker but retain the entry as retired. Never
 recycle an ID.
 
