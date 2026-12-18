@@ -193,6 +193,30 @@ symbol blobs. `eng/SignCheckExclusionsFile.txt` marks transport packages
 
 Official BARs publish one branch-versioned transport package per ID.
 
+### Arcade toolset updates
+
+`eng/common/**`, `eng/Version.Details.xml`, `eng/Version.Details.props`, and the
+`Microsoft.DotNet.Arcade.Sdk` entry in `global.json` are owned by Maestro.
+Do not edit them by hand. `main` subscribes to the Arcade channel that matches
+the .NET SDK in `global.json` (currently `.NET 11 Eng`). Maestro opens a weekly
+`[main] Update dependencies from dotnet/arcade` PR and merges it once its checks
+pass. `.NET Eng - Latest` is not used because it carries Arcade `main`, which
+requires the next major's preview SDK. The VMR (`dotnet/dotnet`, `.NET 11.0.1xx SDK`)
+is not used either: its flow pins unreleased servicing SDKs (for example
+`11.0.102-servicing.*`) in `global.json`. Arcade `release/11.0` pins only
+released SDKs. Release branches are not subscribed.
+
+Subscriptions are stored as configuration in
+[`maestro-configuration`](https://dev.azure.com/dnceng/internal/_git/maestro-configuration)
+(`configuration/subscriptions/dotnet-skiasharp.yml`). Darc changes open a PR
+there that needs approval from Maestro Configuration Approvers:
+
+```sh
+darc get-subscriptions --target-repo https://github.com/dotnet/SkiaSharp
+darc trigger-subscriptions --id <subscription-id>   # pull the latest build now
+darc update-subscription --id <subscription-id>     # e.g. change the channel
+```
+
 See the [Release Guide](releasing.md) for the maintainer workflow and
 [Release process internals](release-process-internals.md) for branch, BAR,
 signing, testing, and publication mechanics.

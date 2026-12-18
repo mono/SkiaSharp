@@ -93,6 +93,12 @@ Re-run the script at the end. Every remaining hit should be deliberate.
 Do not add `workloadVersion` to `global.json`. Native jobs skip workload
 installation but still read `global.json`, so they would fail.
 
+Arcade follows the SDK major. Move the Maestro subscription for `main` to the
+new `.NET <N> Eng` channel with `darc update-subscription`; this opens a
+`maestro-configuration` PR. Then run `darc trigger-subscriptions` and let the
+Maestro PR update `eng/common` and the Arcade SDK. Do not hand-edit them.
+See [Arcade toolset updates](../../../../documentation/dev/packages.md#arcade-toolset-updates).
+
 `scripts/azure-templates-variables.yml` — the CI pins:
 
 ```yaml
