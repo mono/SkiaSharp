@@ -1,16 +1,21 @@
 {
-  "theme": "Browser WebAssembly AOT publishing",
-  "highlights_headline": "SkiaSharp 4.158.2 fixes browser WebAssembly AOT publishing affected by a .NET 11.0.0 Mono compiler abort.",
-  "highlights_body": null,
+  "theme": "Browser AOT publishing repairs",
+  "highlights_headline": "The next 4.158 servicing update fixes browser WebAssembly Mono AOT publishing on .NET 11.",
+  "highlights_body": "Package README links also follow the move to the dotnet organization, without changing the Skia revision.",
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Reliable browser AOT republishing",
-          "detail": "SkiaSharp and HarfBuzzSharp WASM native-assets packages strip calling-convention attributes for RunAOTCompilation=true and relink when the workaround changes, preserving Windows x86 cdecl metadata. Fixed runtime packs can opt out with SkiaSharpWasmAotRemoveUnmanagedCallConv=false. RunAOTCompilationAfterBuild is not covered.",
+          "lead": "Browser Mono AOT publishing no longer aborts on calling-convention metadata",
+          "detail": "SkiaSharp and HarfBuzzSharp WASM native-assets packages strip UnmanagedCallConv attributes for RunAOTCompilation=true and relink when the setting changes. Windows x86 cdecl metadata is preserved. With a fixed runtime pack, set SkiaSharpWasmAotRemoveUnmanagedCallConv=false to opt out. RunAOTCompilationAfterBuild is not covered.",
           "prs": [5999]
+        },
+        {
+          "lead": "Package README links follow the repository move",
+          "detail": "Package READMEs use the dotnet repository and Pages host, replacing old Pages URLs that do not redirect.",
+          "prs": [6021]
         }
       ]
     }
