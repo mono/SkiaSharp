@@ -18,7 +18,9 @@ Quick reference for `skia-review-schema.json` v1.0.
 }
 ```
 
-Every section has `summary` (brief overview) and `recommendations` (actionable items for reviewer).
+Every section has `summary` and `recommendations`. Use `[]` for a passing
+section with no follow-up, or for the top level when every section passes and
+there are no action items.
 
 **`companionPr` is required** — a Skia update always has a companion SkiaSharp PR.
 Both `meta.upstreamBranch` and `meta.oldUpstreamBranch` record the exact upstream

@@ -4,7 +4,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -14,7 +13,7 @@ from automated_review import SECTIONS, annotate, finalize, report_path
 class AutomatedReviewTests(unittest.TestCase):
     def test_same_report_is_staged_for_ci_and_embedded_locally(self):
         prose = {"summary": "The deterministic checks found no differences requiring review.",
-                 "recommendations": ["Confirm the published heads before merging."]}
+                 "recommendations": []}
         shas = {key: character * 40 for key, character in zip(
             ("prHead", "base", "upstream", "companionHead", "companionBase", "oldUpstream", "generator"),
             "abcdef0",
@@ -25,8 +24,16 @@ class AutomatedReviewTests(unittest.TestCase):
             **{section: {"status": "PASS", "unchanged": 0} for section in SECTIONS},
         }
         raw["generatedFiles"] = {"status": "PASS", "checked": ["binding/SkiaSharp/Generated"]}
-        raw["companionPr"]["prNumber"] = 4321
+        raw["companionPr"].update(prNumber=4321, status="REVIEW_REQUIRED", changed=[
+            {"path": "cgmanifest.json", "diff": "- old pin\n+ new pin"},
+        ])
         notes = {**prose, "riskAssessment": "LOW", **{section: prose for section in SECTIONS}}
+        notes["recommendations"] = ["Verify the new upstream pin."]
+        notes["companionPr"] = {
+            "summary": "The companion PR updates the upstream pin.",
+            "recommendations": ["Verify the new upstream pin."],
+            "changed": {"cgmanifest.json": {"summary": "Records the new upstream revision."}},
+        }
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             evidence = root / "raw-results.json"
@@ -39,6 +46,9 @@ class AutomatedReviewTests(unittest.TestCase):
             finalize(evidence, annotations, root / "local")
             pair = report_path(1234, shas["prHead"], shas["companionHead"])
             self.assertEqual((root / "artifact" / pair).read_bytes(), (root / "local" / pair).read_bytes())
+            report = json.loads((root / "artifact" / pair).read_text())
+            self.assertEqual([], report["generatedFiles"]["recommendations"])
+            self.assertEqual(["Verify the new upstream pin."], report["companionPr"]["recommendations"])
             self.assertFalse((root / "artifact" / pair.with_suffix(".html")).exists())
             page = (root / "local" / pair.with_suffix(".html")).read_text()
             self.assertIn("const DATA = ", page)

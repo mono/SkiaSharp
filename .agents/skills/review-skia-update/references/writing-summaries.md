@@ -97,11 +97,11 @@ Example: `"New SKFoo wrapper — factory method FromData() wrapping sk_foo_new_f
 
 Every section needs:
 - `summary` — brief overview of the section (50+ chars)
-- `recommendations` — actionable items specific to that section (array, at least 1)
+- `recommendations` — actionable items specific to that section. Use `[]` for a `PASS` section with no follow-up; include at least one action for `REVIEW_REQUIRED` or `FAIL`.
 
 Top level needs:
 - `summary` — executive summary for 30-second comprehension
-- `recommendations` — top-level action items
+- `recommendations` — top-level action items. Use `[]` only if all sections pass and there is no follow-up.
 - `riskAssessment` — see risk rules below
 
 ### Risk Assessment
