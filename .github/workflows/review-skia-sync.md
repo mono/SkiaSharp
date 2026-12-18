@@ -92,8 +92,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/skia-review-venv"
           PYTHON="$RUNNER_TEMP/skia-review-venv/bin/python"
           "$PYTHON" -m pip install --quiet jsonschema
-          "$PYTHON" .agents/skills/review-skia-update/scripts/publish_review.py \
-            "$RUNNER_TEMP/review-artifact/skia-sync" --notify
+          "$PYTHON" .agents/skills/review-skia-update/scripts/review_comment.py \
+            "$RUNNER_TEMP/review-artifact/skia-sync"
       - name: Report comment delivery failure
         if: steps.notify.outcome != 'success'
         run: echo "::warning::The Skia review comment could not be delivered. The report can still be published."

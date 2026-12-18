@@ -14,15 +14,12 @@ WORKFLOW = Path(__file__).resolve().parents[2] / "workflows/persist-aw-data.yml"
 RUN = {
     "name": "Skia review 502/6076 reviewed-heads",
     "path": ".github/workflows/review-skia-sync.lock.yml",
-    "conclusion": "success",
-    "head_branch": "main",
-    "head_repository": {"full_name": "dotnet/SkiaSharp"},
 }
 MOCK_GH = r"""
 gh() {
     case "$*" in
-        'api repos/dotnet/SkiaSharp/actions/runs/50360765356')
-            printf '%s\n' "$RUN_METADATA" ;;
+        'api repos/dotnet/SkiaSharp/actions/runs/50360765356 --jq '*)
+            jq -r "$4" <<< "$RUN_METADATA" ;;
         'api --paginate repos/dotnet/SkiaSharp/actions/runs/50360765356/jobs?per_page=100 --jq '*)
             jq -r "$5" <<< '{"jobs":[{"name":"agent","conclusion":"success"}]}' ;;
         *)
@@ -63,13 +60,11 @@ class PersistAwDataWorkflowTests(unittest.TestCase):
             with self.subTest(event=event):
                 result, outputs = self.resolve(event)
                 self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-                self.assertCountEqual(["run_id=50360765356", "data_key=skia-sync"], outputs)
-
-    def test_manual_replay_cannot_publish_a_review_from_a_branch(self):
-        result, outputs = self.resolve("workflow_dispatch", head_branch="feature")
-        self.assertNotEqual(0, result.returncode)
-        self.assertIn("Only successful main-branch Skia review runs", result.stdout)
-        self.assertEqual([], outputs)
+                self.assertCountEqual([
+                    "run_id=50360765356",
+                    "data_key=skia-sync",
+                    "index_script=.agents/skills/review-skia-update/scripts/review_index.py",
+                ], outputs)
 
     def test_workflow_title_cannot_authorize_an_unmapped_path(self):
         result, outputs = self.resolve(

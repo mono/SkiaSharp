@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
-"""Publish validated Skia sync data and summarize the currently reviewed pair."""
+"""Post or update the advisory Skia review comment on the companion SkiaSharp PR."""
 import argparse
-import json
 import re
-import shutil
 from html import escape
 from pathlib import Path
 from textwrap import shorten
 
 from automated_review import report_path, validated_report
 from common import gh_api as api, is_current
-from review_index import build_index
 
 SITE = "https://dotnet.github.io/SkiaSharp/skia-sync/report.html"
 MARKER = "<!-- skia-sync-review -->"
@@ -27,27 +24,10 @@ def read_review(source):
     shas = meta["shas"]
     if path.relative_to(source) != report_path(meta["skiaPrNumber"], shas["prHead"], shas["companionHead"]):
         raise ValueError("Artifact filename does not match the reviewed pair")
-    return path, report
+    return report
 
 
-def revision_pair(meta):
-    shas = meta["shas"]
-    return meta["skiaPrNumber"], meta["skiasharpPrNumber"], shas["prHead"], shas["companionHead"]
-
-
-def persist(source, dest):
-    source_path, report = read_review(source)
-    path = dest / source_path.relative_to(source)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.exists():
-        shutil.copyfile(source_path, path)
-    latest = path.parent / "latest.json"
-    if not latest.exists() or is_current(*revision_pair(report["meta"])):
-        latest.write_text(json.dumps({"report": path.name}) + "\n")
-    build_index(dest)
-
-
-def review_comment(report):
+def comment_body(report):
     meta = report["meta"]
     shas = meta["shas"]
     url = f"{SITE}?pr={meta['skiaPrNumber']}&skia={shas['prHead']}&skiasharp={shas['companionHead']}"
@@ -64,13 +44,14 @@ def review_comment(report):
     )
 
 
-def notify(source):
-    _, report = read_review(source)
-    pair = revision_pair(report["meta"])
-    if not is_current(*pair):
+def post_comment(source):
+    report = read_review(source)
+    meta = report["meta"]
+    shas = meta["shas"]
+    if not is_current(meta["skiaPrNumber"], meta["skiasharpPrNumber"], shas["prHead"], shas["companionHead"]):
         return
-    body = {"body": review_comment(report)}
-    endpoint = f"repos/dotnet/SkiaSharp/issues/{report['meta']['skiasharpPrNumber']}/comments"
+    body = {"body": comment_body(report)}
+    endpoint = f"repos/dotnet/SkiaSharp/issues/{meta['skiasharpPrNumber']}/comments"
     for page in api(endpoint, "--paginate", "--slurp"):
         for comment in page:
             if comment["user"]["login"] == "github-actions[bot]" and comment["body"].startswith(MARKER):
@@ -80,21 +61,7 @@ def notify(source):
     api(endpoint, "-X", "POST", data=body)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("dest", type=Path, nargs="?")
-    parser.add_argument("--notify", action="store_true", help="Update the advisory comment for a validated review")
-    args = parser.parse_args()
-    if args.notify:
-        if args.dest is not None:
-            parser.error("--notify does not take a destination")
-        notify(args.source)
-    elif args.dest is not None:
-        persist(args.source, args.dest)
-    else:
-        parser.error("dest is required for persistence")
-
-
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="The aw-data artifact's skia-sync directory")
+    post_comment(parser.parse_args().source)

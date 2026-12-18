@@ -43,7 +43,8 @@ other modules are its building blocks and have no command line of their own.
 | `check_companion.py` | Companion PR file diffs (filtered) | `companionPr` |
 | `validate-skia-review.py` | Schema and consistency validation | exit code |
 | `render-skia-review.py` | Local self-contained HTML | `.html` |
-| `publish_review.py` | `aw-data` persistence and the advisory PR summary (CI only) | — |
+| `review_comment.py` | Advisory PR summary comment (CI only) | — |
+| `review_index.py` | `latest.json` pointers and `index.json` after persistence (CI only) | `index.json` |
 | `common.py` | Shared git, PR and section helpers | — |
 
 Tests live in `scripts/tests/`; run them with

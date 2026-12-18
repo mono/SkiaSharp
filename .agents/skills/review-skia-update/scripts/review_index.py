@@ -1,22 +1,34 @@
 #!/usr/bin/env python3
-"""Rebuild skia-sync/index.json from each dotnet/skia PR's latest review.
+"""Rebuild skia-sync/index.json and each <skiaPR>/latest.json after persistence.
 
-Each item summarises <skiaPR>/latest.json's report; <skiaPR> is a dotnet/skia
-PR number. Unreadable entries are skipped so one bad report never hides the rest.
+<skiaPR> is a dotnet/skia PR number. Its newest report by analysis time becomes
+latest.json; the review gate already skips pairs that are no longer current.
+Unreadable entries are skipped so one bad report never hides the rest.
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 SECTIONS = ("generatedFiles", "upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr")
+REPORT = re.compile(r"[0-9a-f]{40}-[0-9a-f]{40}\.json")
+
+
+def newest(directory):
+    reports = []
+    for path in directory.iterdir():
+        if REPORT.fullmatch(path.name) and path.is_file() and not path.is_symlink():
+            report = json.loads(path.read_text("utf-8"))
+            reports.append((report["meta"]["analyzedAt"], path.name, report))
+    if not reports:
+        raise ValueError("No reports")
+    return max(reports)[1:]
 
 
 def entry(directory):
-    name = json.loads((directory / "latest.json").read_text("utf-8"))["report"]
-    if Path(name).name != name:
-        raise ValueError(f"Invalid report name {name!r}")
-    report = json.loads((directory / name).read_text("utf-8"))
+    name, report = newest(directory)
+    (directory / "latest.json").write_text(json.dumps({"report": name}) + "\n", "utf-8")
     meta = report.get("meta") or {}
     shas = meta.get("shas") or {}
     return {

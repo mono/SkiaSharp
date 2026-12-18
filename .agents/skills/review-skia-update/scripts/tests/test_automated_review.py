@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from automated_review import SECTIONS, annotate, finalize, report_path
-from publish_review import MARKER, notify, persist, review_comment
+from review_comment import MARKER, comment_body, post_comment
 
 
 class AutomatedReviewTests(unittest.TestCase):
@@ -66,30 +66,6 @@ class AutomatedReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must match all evidence"):
             annotate(raw, notes)
 
-    def test_late_pair_does_not_replace_current_report(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            publish = root / "aw-data"
-            for name, skia, companion, current in (
-                ("latest", "a" * 40, "b" * 40, True),
-                ("late", "c" * 40, "d" * 40, False),
-                ("duplicate", "a" * 40, "b" * 40, True),
-            ):
-                path = report_path(1234, skia, companion)
-                source = root / name
-                report = source / path
-                report.parent.mkdir(parents=True)
-                report.write_text(name)
-                meta = {"skiaPrNumber": 1234, "skiasharpPrNumber": 99,
-                        "shas": {"prHead": skia, "companionHead": companion}}
-                with patch("publish_review.read_review", return_value=(report, {"meta": meta})), \
-                        patch("publish_review.is_current", return_value=current):
-                    persist(source, publish)
-            latest = json.loads((publish / "1234/latest.json").read_text())
-            self.assertEqual(report_path(1234, "a" * 40, "b" * 40).name, latest["report"])
-            self.assertEqual("latest", (publish / "1234" / latest["report"]).read_text())
-            self.assertTrue((publish / report_path(1234, "c" * 40, "d" * 40)).is_file())
-
     def test_notification_keeps_one_summary_for_the_current_pair(self):
         report = {
             "meta": {"skiaPrNumber": 1234, "skiasharpPrNumber": 99,
@@ -98,14 +74,13 @@ class AutomatedReviewTests(unittest.TestCase):
             "riskAssessment": "LOW",
         }
         source = Path("artifact")
-        path = report_path(1234, "a" * 40, "b" * 40)
         url = f"?pr=1234&skia={'a' * 40}&skiasharp={'b' * 40}"
         bot = "github-actions[bot]"
         for current, comments, expected in (
             (False, [], []),
             (True, [{"id": 7, "user": {"login": "someone"}, "body": MARKER}], ["POST"]),
             (True, [{"id": 7, "user": {"login": bot}, "body": MARKER + " old"}], ["PATCH"]),
-            (True, [{"id": 7, "user": {"login": bot}, "body": review_comment(report)}], []),
+            (True, [{"id": 7, "user": {"login": bot}, "body": comment_body(report)}], []),
         ):
             calls = []
 
@@ -113,10 +88,10 @@ class AutomatedReviewTests(unittest.TestCase):
                 calls.append((endpoint, args, data))
                 return [comments] if "--paginate" in args else {}
 
-            with patch("publish_review.read_review", return_value=(source / path, report)), \
-                    patch("publish_review.is_current", return_value=current), \
-                    patch("publish_review.api", side_effect=api):
-                notify(source)
+            with patch("review_comment.read_review", return_value=report), \
+                    patch("review_comment.is_current", return_value=current), \
+                    patch("review_comment.api", side_effect=api):
+                post_comment(source)
             writes = [call for call in calls if "-X" in call[1]]
             self.assertEqual(expected, [call[1][1] for call in writes])
             for endpoint, _, data in writes:
@@ -139,7 +114,7 @@ class AutomatedReviewTests(unittest.TestCase):
             "summary": summary,
         }
 
-        body = review_comment(report)
+        body = comment_body(report)
 
         excerpt = body.split("<blockquote>")[1].split("</blockquote>")[0]
         self.assertIn("&lt;/blockquote&gt;", excerpt)
