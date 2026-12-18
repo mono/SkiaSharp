@@ -3,7 +3,7 @@
 
 Reads the job tree from repo-deps.json and provides two commands:
 
-  cache-key   Compute a cache key for a job (hashes files + submodule SHAs)
+  cache-key   Hash tracked input paths and contents matched by the job, plus submodule SHAs
   validate    Check all tracked files are covered by a job or exclude pattern
 
 Usage:
@@ -13,19 +13,18 @@ Usage:
 """
 
 import argparse
-import fnmatch
 import hashlib
+import json
 import os
 import re
 import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Config loading
 # ---------------------------------------------------------------------------
-import json
-
 def load_config(path):
     text = Path(path).read_text(encoding="utf-8")
     return json.loads(text)
@@ -184,9 +183,14 @@ def all_jobs(config):
 # Path matching
 # ---------------------------------------------------------------------------
 
+@lru_cache(maxsize=None)
+def path_regex(pattern):
+    return re.compile(".*".join("[^/]*".join(map(re.escape, part.split("*")))
+                               for part in pattern.split("**")))
+
+
 def match(filepath, pattern):
-    regex = "^" + pattern.replace("**", "§§").replace("*", "[^/]*").replace("§§", ".*") + "$"
-    return bool(re.match(regex, filepath))
+    return path_regex(pattern).fullmatch(filepath) is not None
 
 
 def match_any(filepath, patterns):
@@ -199,6 +203,11 @@ def match_any(filepath, patterns):
 def git(*args):
     result = subprocess.run(["git"] + list(args), capture_output=True, text=True)
     return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def tracked_files():
+    entries = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+    return sorted({os.fsdecode(entry) for entry in entries if entry})
 
 
 def get_submodule_sha(path):
@@ -234,25 +243,24 @@ def cmd_cache_key(config, args):
         sub_by_source.setdefault(source, []).append(f"{sub}:{sha[:12]}")
 
     # Hash files grouped by source
-    file_hashes = []
+    file_hashes = {}
+    tracked = tracked_files()
     groups = {}  # source -> [(display, dirty)]
     for pattern in sorted(set(paths)):
-        dir_path = re.sub(r"/?\*\*$", "", pattern)
         source = provenance.get(pattern, "?")
-        p = Path(dir_path)
-        if p.is_dir():
-            files = sorted(f for f in p.rglob("*") if f.is_file()
-                           and not any(x in f.parts for x in ("bin", "obj", "libs", "tools", ".git")))
-            for f in files:
-                file_hashes.append(hashlib.sha256(f.read_bytes()).hexdigest())
-            dirty = any(c.startswith(dir_path + "/") for c in changed_files)
-            groups.setdefault(source, []).append((f"{dir_path}/ ({len(files)} files)", dirty))
-        elif p.is_file():
-            file_hashes.append(hashlib.sha256(p.read_bytes()).hexdigest())
-            dirty = dir_path in changed_files
-            groups.setdefault(source, []).append((dir_path, dirty))
+        files = [f for f in tracked if match(f, pattern) and Path(f).is_file()]
+        for f in files:
+            if f not in file_hashes:
+                file_hashes[f] = hashlib.sha256(Path(f).read_bytes()).digest()
+        dirty = any(match(f, pattern) for f in changed_files)
+        if files or dirty:
+            display = f"{pattern} ({len(files)} files)" if "*" in pattern else pattern
+            groups.setdefault(source, []).append((display, dirty))
 
-    composite = hashlib.sha256("|".join(file_hashes).encode()).hexdigest()[:24]
+    digest = hashlib.sha256()
+    for path, file_hash in sorted(file_hashes.items()):
+        digest.update(os.fsencode(path) + b"\0" + file_hash)
+    composite = digest.hexdigest()[:24]
     sub_parts = "_".join(s.replace(":", "-").replace("/", "-") for s in sub_shas)
     job_part = args.job.replace("/", "-")
     cache_key = f"{job_part}_{args.name}_{sub_parts}_{composite}"
@@ -354,9 +362,7 @@ def cmd_cache_key(config, args):
 
 
 def cmd_validate(config, args):
-    tracked = git("ls-files", "-z").split("\0")
-    tracked = [f.strip('"').encode().decode("unicode_escape") if f.startswith('"') else f
-               for f in tracked if f]
+    tracked = tracked_files()
 
     jobs = all_jobs(config)
     exclude = [p for p in config.get("exclude", []) if not p.startswith("#")]
