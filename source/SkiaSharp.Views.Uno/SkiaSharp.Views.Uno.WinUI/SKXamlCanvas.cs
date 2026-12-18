@@ -30,7 +30,7 @@ namespace SkiaSharp.Views.Windows
 		private bool ignorePixelScaling;
 		private bool isVisible = true;
 
-		// workaround for https://github.com/mono/SkiaSharp/issues/1118
+		// workaround for https://github.com/dotnet/SkiaSharp/issues/1118
 		private int loadUnloadCounter = 0;
 
 		private byte[] pixels;

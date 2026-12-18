@@ -19,7 +19,7 @@ description: >
 
 # Native Dependency Update Skill
 
-Update native dependencies in SkiaSharp's Skia fork (mono/skia).
+Update native dependencies in SkiaSharp's Skia fork (dotnet/skia).
 
 ## Key References
 
@@ -51,8 +51,8 @@ Before starting, confirm you will:
 
 | Repository | Protected Branches | Action Required |
 |------------|-------------------|-----------------|
-| **mono/SkiaSharp** (parent repo) | `main`, `release/*` | Create feature branch first |
-| **mono/skia** (`externals/skia` submodule) | `main`, `skiasharp` | Create feature branch first |
+| **dotnet/SkiaSharp** (parent repo) | `main`, `release/*` | Create feature branch first |
+| **dotnet/skia** (`externals/skia` submodule) | `main`, `skiasharp` | Create feature branch first |
 
 **Before ANY commit in either repository:**
 
@@ -142,7 +142,7 @@ If you're unsure which skia branch to target, **ask the user**. Do not guess.
 
 ### Phase 1: Discovery
 
-1. **Check for existing PRs** in mono/SkiaSharp and mono/skia
+1. **Check for existing PRs** in dotnet/SkiaSharp and dotnet/skia
 2. **Check current version** in `externals/skia/DEPS`
 3. **Find target version** — get commit hash with `git rev-parse {tag}^{commit}`
 
@@ -255,7 +255,7 @@ Do NOT assume all entries use the same schema. Check `component.type` first.
 
 Both repos use branch name `dev/update-{dep}`. The skia branch was already created by the setup script.
 
-#### Step 1: Create mono/skia PR
+#### Step 1: Create dotnet/skia PR
 
 The branch `dev/update-{dep}` already exists in `externals/skia` (created by setup script).
 
@@ -268,7 +268,7 @@ The branch `dev/update-{dep}` already exists in `externals/skia` (created by set
    ```
 3. **Push ONCE** and create a PR targeting `{skia_target_branch}`:
    ```bash
-   unset GH_TOKEN && gh pr create --repo mono/skia --base {skia_target_branch} --title "Update {dep} to {version}" --body "..."
+   unset GH_TOKEN && gh pr create --repo dotnet/skia --base {skia_target_branch} --title "Update {dep} to {version}" --body "..."
    ```
 
 Do NOT commit-then-amend. Every amend requires a force-push which re-triggers CI (wasting 2+ hours of compute).
@@ -284,15 +284,15 @@ Do NOT commit-then-amend. Every amend requires a force-push which re-triggers CI
    - If targeting `main`: use the `create_pull_request` tool
    - If targeting a release branch: use the `create_pull_request` tool, then immediately fix the base:
      ```bash
-     unset GH_TOKEN && gh pr edit {number} --repo mono/SkiaSharp --base {skiasharp_target_branch}
+     unset GH_TOKEN && gh pr edit {number} --repo dotnet/SkiaSharp --base {skiasharp_target_branch}
      ```
 
 #### Step 3: Cross-link the PRs
 
 Edit **both** PRs to reference each other:
 ```bash
-unset GH_TOKEN && gh pr edit {skia_pr_number} --repo mono/skia --body "...Required SkiaSharp PR: https://github.com/mono/SkiaSharp/pull/{number}..."
-unset GH_TOKEN && gh pr edit {skiasharp_pr_number} --repo mono/SkiaSharp --body "...Required skia PR: https://github.com/mono/skia/pull/{number}..."
+unset GH_TOKEN && gh pr edit {skia_pr_number} --repo dotnet/skia --body "...Required SkiaSharp PR: https://github.com/dotnet/SkiaSharp/pull/{number}..."
+unset GH_TOKEN && gh pr edit {skiasharp_pr_number} --repo dotnet/SkiaSharp --body "...Required skia PR: https://github.com/dotnet/skia/pull/{number}..."
 ```
 
 #### Phase 5 Completion Checklist
@@ -300,9 +300,9 @@ unset GH_TOKEN && gh pr edit {skiasharp_pr_number} --repo mono/SkiaSharp --body 
 Before proceeding, verify ALL of these:
 
 - [ ] Branch names follow `dev/update-{dep}` convention
-- [ ] mono/skia PR targets `{skia_target_branch}` branch
-- [ ] mono/SkiaSharp PR targets `{skiasharp_target_branch}` branch
-- [ ] **SkiaSharp's `externals/skia` submodule points to the mono/skia PR branch** (check with `git submodule status`)
+- [ ] dotnet/skia PR targets `{skia_target_branch}` branch
+- [ ] dotnet/SkiaSharp PR targets `{skiasharp_target_branch}` branch
+- [ ] **SkiaSharp's `externals/skia` submodule points to the dotnet/skia PR branch** (check with `git submodule status`)
 - [ ] `cgmanifest.json` updated with new version
 - [ ] `scripts/VERSIONS.txt` updated for independently-versioned deps (harfbuzz: `release`, `soname`, `file`, all `nuget` lines) — N/A for statically-linked deps
 - [ ] Both PRs cross-reference each other
@@ -310,7 +310,7 @@ Before proceeding, verify ALL of these:
 
 ### Phase 6: Monitor CI
 
-SkiaSharp uses Azure DevOps. mono/skia has no CI — relies on SkiaSharp's.
+SkiaSharp uses Azure DevOps. dotnet/skia has no CI — relies on SkiaSharp's.
 
 ### Phase 7: Merge
 
@@ -318,7 +318,7 @@ SkiaSharp uses Azure DevOps. mono/skia has no CI — relies on SkiaSharp's.
 
 > **🚨 CRITICAL: SQUASH MERGE CREATES NEW COMMITS**
 >
-> When you squash-merge mono/skia PR, GitHub creates a **NEW commit SHA** on the target branch.
+> When you squash-merge dotnet/skia PR, GitHub creates a **NEW commit SHA** on the target branch.
 > The original commits on `dev/update-{dep}` become **orphaned** when the branch is deleted.
 > 
 > **If SkiaSharp's submodule still points to the old (orphaned) commit, it will BREAK:**
@@ -330,7 +330,7 @@ SkiaSharp uses Azure DevOps. mono/skia has no CI — relies on SkiaSharp's.
 
 #### Merge Sequence (MANDATORY)
 
-1. **Merge mono/skia PR first** — This creates a new squashed commit on `{skia_target_branch}`
+1. **Merge dotnet/skia PR first** — This creates a new squashed commit on `{skia_target_branch}`
 2. **Fetch the updated `{skia_target_branch}`** and note the new commit SHA
 3. **Update the SkiaSharp submodule** to point to the new squashed commit (not the old branch commit)
 4. **Push the updated submodule reference** to the SkiaSharp PR branch
@@ -340,14 +340,14 @@ SkiaSharp uses Azure DevOps. mono/skia has no CI — relies on SkiaSharp's.
 
 Before proceeding past each step, verify:
 
-- [ ] mono/skia PR merged
+- [ ] dotnet/skia PR merged
 - [ ] Fetched `{skia_target_branch}` to get new SHA
 - [ ] Updated SkiaSharp submodule to new SHA (`cd externals/skia && git checkout {new-sha}`)
 - [ ] Pushed submodule update to SkiaSharp PR branch
 - [ ] SkiaSharp PR merged
 
 > ❌ **NEVER** merge both PRs in quick succession without updating the submodule in between.
-> ❌ **NEVER** assume the submodule reference is correct after squash-merging mono/skia.
+> ❌ **NEVER** assume the submodule reference is correct after squash-merging dotnet/skia.
 
 #### If You Must Amend a Pushed Commit
 If you must amend a commit in `externals/skia`:

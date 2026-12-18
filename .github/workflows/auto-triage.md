@@ -63,7 +63,7 @@ pre-agent-steps:
 tools:
   github:
     toolsets: [issues]
-    allowed-repos: ["mono/skiasharp", "mono/skia", "google/skia"]
+    allowed-repos: ["dotnet/skiasharp", "dotnet/skia", "google/skia"]
     min-integrity: none
   edit:
   bash: ["gh", "python3", "jq", "cat", "cp", "find", "git", "grep", "head", "ls", "mkdir", "printf", "rg", "tail", "test"]
@@ -79,7 +79,7 @@ safe-outputs:
     max: 12
     target: "*"
   update-project:
-    project: "https://github.com/orgs/mono/projects/1"
+    project: "https://github.com/orgs/dotnet/projects/693"
     max: 1
     github-token: ${{ secrets.GH_AW_WRITE_PROJECT_TOKEN }}
 imports:
@@ -88,7 +88,7 @@ imports:
 
 # Sync - Issue Triage
 
-Triage issue **#${{ needs.pre_activation.outputs.issue_number }}** using the issue-triage skill, then apply labels and update the SkiaSharp Backlog project board.
+Triage issue **#${{ needs.pre_activation.outputs.issue_number }}** using the issue-triage skill, then apply labels and update the SkiaSharp backlog project board (dotnet/projects/693).
 
 ## Step 1 — Run the issue-triage skill
 
@@ -121,7 +121,7 @@ Each `add_labels` call accepts at most 10 labels; a larger call is rejected enti
 
 ## Step 3 — Update project board fields
 
-Read the triage JSON and update the issue in the **SkiaSharp Backlog** project (https://github.com/orgs/mono/projects/1) with these custom fields:
+Read the triage JSON and update the issue in the **SkiaSharp** backlog project (https://github.com/orgs/dotnet/projects/693) with these custom fields:
 
 | Project Field | JSON Path | Notes |
 |--------------|-----------|-------|

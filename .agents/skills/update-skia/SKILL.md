@@ -1,7 +1,7 @@
 ---
 name: update-skia
 description: >
-  Update the Skia graphics library to a new Chrome milestone in SkiaSharp's mono/skia fork.
+  Update the Skia graphics library to a new Chrome milestone in SkiaSharp's dotnet/skia fork.
   Handles upstream merge, fork-patch preservation, dependency compatibility, C API adaptation,
   binding regeneration, full backend testing, and coordinated dual-repo PRs.
 
@@ -17,7 +17,7 @@ The workflow only supplies resolved inputs, a prepared host, and automated PR de
 
 `Skia C++ -> SkiaSharp C API -> generated P/Invoke -> managed wrappers`
 
-Run from the mono/SkiaSharp repository root. Each phase lives in a separate reference so only
+Run from the dotnet/SkiaSharp repository root. Each phase lives in a separate reference so only
 the current work enters context.
 
 ## Start state
@@ -33,9 +33,9 @@ names.
 | `{UPSTREAM_REF}` | `SKIA_SYNC_UPSTREAM_REF` | `chrome/m{TARGET}` or `main` |
 | `{BASE_BRANCH}` | `SKIA_SYNC_BASE_BRANCH` | Parent PR base |
 | `{PARENT_BASE_SHA}` | `SKIA_SYNC_PARENT_BASE_SHA` | Exact parent base commit used for metadata comparison |
-| `{SKIA_BASE_BRANCH}` | `SKIA_SYNC_SKIA_BASE_BRANCH` | mono/skia PR base |
-| `{PARENT_SKIA_SHA}` | `SKIA_SYNC_PARENT_SKIA_SHA` | mono/skia gitlink recorded by the parent base; the old state that parent metadata (DEPS, cgmanifest) describes |
-| `{SKIA_BASE_SHA}` | `SKIA_SYNC_SKIA_BASE_SHA` | Live tip of the mono/skia base branch; the native merge starting point. It equals the gitlink or descends from it when the parent lags |
+| `{SKIA_BASE_BRANCH}` | `SKIA_SYNC_SKIA_BASE_BRANCH` | dotnet/skia PR base |
+| `{PARENT_SKIA_SHA}` | `SKIA_SYNC_PARENT_SKIA_SHA` | dotnet/skia gitlink recorded by the parent base; the old state that parent metadata (DEPS, cgmanifest) describes |
+| `{SKIA_BASE_SHA}` | `SKIA_SYNC_SKIA_BASE_SHA` | Live tip of the dotnet/skia base branch; the native merge starting point. It equals the gitlink or descends from it when the parent lags |
 | `{SKIA_BASE_UPSTREAM_SHA}` | `SKIA_SYNC_SKIA_BASE_UPSTREAM_SHA` | Upstream commit already merged into `{SKIA_BASE_SHA}`; the old side of the fork-patch audit |
 | `{HEAD_BRANCH}` | `SKIA_SYNC_HEAD_BRANCH` | Feature branch used in both repositories |
 | `{IS_RELEASE}` | `SKIA_SYNC_IS_RELEASE` | Whether the selected base is a release line |
@@ -59,19 +59,19 @@ mkdir -p "$ARTIFACT_DIR"
 An update is complete only when:
 
 - The authoritative old-upstream-to-target range was analyzed before merging.
-- The mono/skia result is a genuine two-parent merge with every fork patch and dependency
+- The dotnet/skia result is a genuine two-parent merge with every fork patch and dependency
   decision accounted for.
 - The updated native source builds; downloaded old native artifacts were never substituted.
 - Bindings were regenerated and every required managed wrapper was reviewed.
 - The final **unfiltered** `tests/SkiaSharp.Tests.Console.slnx` run passes every host, including
   every GPU backend required by `GpuPolicy` on the validation host.
-- The parent points to the exact tested mono/skia commit.
+- The parent points to the exact tested dotnet/skia commit.
 - Both PR descriptions identify untested platforms and are ready for human review.
 
 ## Working rules
 
 - Create feature branches in both repositories before changes; never commit to protected branches.
-- Use a genuine two-parent merge in mono/skia; never use a tree-override merge.
+- Use a genuine two-parent merge in dotnet/skia; never use a tree-override merge.
 - Preserve every fork patch unless upstream contains an equivalent or improved form.
 - Mark a removed patch `upstreamed` only after enumerating every independent behavior in its old
   delta and locating each one in the target; one upstreamed hunk does not cover another lost hunk.

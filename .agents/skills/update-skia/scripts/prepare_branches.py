@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Create matched SkiaSharp and mono/skia update branches from exact bases."""
+"""Create matched SkiaSharp and dotnet/skia update branches from exact bases."""
 
 import argparse
 import os
@@ -76,7 +76,7 @@ def prepare_branches(
     """Create matched branches.
 
     The parent branch starts at the parent base and its submodule at the parent gitlink
-    (``parent_skia_sha``, defaulting to ``skia_base_sha``). The mono/skia branch starts at
+    (``parent_skia_sha``, defaulting to ``skia_base_sha``). The dotnet/skia branch starts at
     ``skia_base_sha``, the native base tip, which may be ahead of the gitlink.
     """
     repo_root = repo_root.resolve()
@@ -179,7 +179,7 @@ def prepare_branches(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Create matched SkiaSharp and mono/skia update branches."
+        description="Create matched SkiaSharp and dotnet/skia update branches."
     )
     parser.add_argument(
         "--repo-root",

@@ -91,4 +91,4 @@ dotnet test tests/SkiaSharp.Tests.Console.slnx    # Run all tests
 - [Skia Documentation](https://skia.org/)
 - [Skia API Reference](https://api.skia.org/)
 - [SkiaSharp on Microsoft Learn](https://learn.microsoft.com/dotnet/api/skiasharp)
-- [SkiaSharp Samples](https://github.com/mono/SkiaSharp/tree/main/samples)
+- [SkiaSharp Samples](https://github.com/dotnet/SkiaSharp/tree/main/samples)

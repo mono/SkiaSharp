@@ -62,7 +62,7 @@ SCHEMA_VERSION = 1
 
 ROLES = ("prev-major", "prev-stable", "curr-stable", "latest")
 
-USER_AGENT = "skiasharp-artifact-size-tracker/1.0 (+https://github.com/mono/SkiaSharp)"
+USER_AGENT = "skiasharp-artifact-size-tracker/1.0 (+https://github.com/dotnet/SkiaSharp)"
 
 # Native binary file extensions (managed .dll are filtered out separately).
 _NATIVE_EXTS = (".so", ".dylib", ".dll", ".a")

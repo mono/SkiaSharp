@@ -23,7 +23,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^[^/]+/[^/]+$')]
-    [string] $Repository = 'mono/SkiaSharp',
+    [string] $Repository = 'dotnet/SkiaSharp',
 
     [string] $File = '.github/ISSUE_TEMPLATE/bug-report.yml',
 

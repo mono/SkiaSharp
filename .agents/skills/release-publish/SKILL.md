@@ -64,11 +64,11 @@ milestone changes to the user and obtain **separate confirmation** before
 dispatching the *same* inputs with `push=true`:
 
 ```bash
-gh workflow run release-finish.yml --repo mono/SkiaSharp --ref main \
+gh workflow run release-finish.yml --repo dotnet/SkiaSharp --ref main \
   -f version=4.153.0-preview.1 -f push=false
 
 # After the plan is reviewed and separately approved:
-gh workflow run release-finish.yml --repo mono/SkiaSharp --ref main \
+gh workflow run release-finish.yml --repo dotnet/SkiaSharp --ref main \
   -f version=4.153.0-preview.1 -f push=true
 ```
 

@@ -165,7 +165,7 @@ class CollectShipmentsTests(unittest.TestCase):
         rc = next(item for item in result if item["tag"] == "v4.150.0-rc.1.1")
         self.assertEqual(
             rc["changelog_url"],
-            "https://github.com/mono/SkiaSharp/compare/v4.150.0-preview.2.1...v4.150.0-rc.1.1",
+            "https://github.com/dotnet/SkiaSharp/compare/v4.150.0-preview.2.1...v4.150.0-rc.1.1",
         )
 
     def test_prs_are_the_exact_delta_since_the_previous_tag(self):
@@ -275,7 +275,7 @@ def _valid_shipment(**overrides):
         "previous_tag": "v4.150.2",
         "target_sha": "a" * 40,
         "date": "2026-01-01",
-        "changelog_url": "https://github.com/mono/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1",
+        "changelog_url": "https://github.com/dotnet/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1",
         "prs": [1, 2],
         "attributions": [],
     }
@@ -338,7 +338,7 @@ class ValidateShipmentTests(unittest.TestCase):
         errors = shipments.validate_shipment(
             _valid_shipment(
                 changelog_url=(
-                    "https://github.com/mono/SkiaSharp/compare/"
+                    "https://github.com/dotnet/SkiaSharp/compare/"
                     "v4.150.2...v4.151.0-preview.2"
                 )
             )
@@ -373,7 +373,7 @@ class ValidateShipmentsTests(unittest.TestCase):
                 channel="stable",
                 label="Stable",
                 changelog_url=(
-                    "https://github.com/mono/SkiaSharp/compare/"
+                    "https://github.com/dotnet/SkiaSharp/compare/"
                     "v4.150.2...v4.151.0"
                 ),
             ),

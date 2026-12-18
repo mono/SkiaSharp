@@ -13,11 +13,11 @@ dispatch it on `main` with `push=false` first, inspect the read-only plan, and
 obtain confirmation before dispatching the same inputs with `push=true`:
 
 ```bash
-gh workflow run release-prepare.yml --repo mono/SkiaSharp --ref main \
+gh workflow run release-prepare.yml --repo dotnet/SkiaSharp --ref main \
   -f base=main -f release=4.153.0-preview.1 -f push=false
 
 # After reviewing the plan and receiving confirmation:
-gh workflow run release-prepare.yml --repo mono/SkiaSharp --ref main \
+gh workflow run release-prepare.yml --repo dotnet/SkiaSharp --ref main \
   -f base=main -f release=4.153.0-preview.1 -f push=true
 ```
 
@@ -46,7 +46,7 @@ explicitly requests local execution. It does not replace workflow verification:
 # Create and validate local branches and commits
 ./scripts/infra/publishing/prepare-release.ps1 -Base main -Release 4.153.0-preview.1 -Mode Apply
 
-# Create locally, push mono/skia then mono/SkiaSharp, and create a stable bump PR
+# Create locally, push dotnet/skia then dotnet/SkiaSharp, and create a stable bump PR
 ./scripts/infra/publishing/prepare-release.ps1 -Base main -Release 4.153.0-preview.1 -Mode Push
 ```
 

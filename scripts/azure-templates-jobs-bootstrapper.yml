@@ -55,7 +55,7 @@ jobs:
     variables:
       DOTNET_NOLOGO: true
       ${{ if eq(variables['System.TeamProject'], 'internal') }}:
-        SKIA_GIT_OPTIONS: --config-env=http.https://dev.azure.com/dnceng/internal/_git/mono-skia.extraheader=SKIA_MIRROR_AUTH_HEADER
+        SKIA_GIT_OPTIONS: --config-env=http.https://dev.azure.com/dnceng/internal/_git/dotnet-skia.extraheader=SKIA_MIRROR_AUTH_HEADER
       ${{ else }}:
         SKIA_GIT_OPTIONS: ''
       ${{ if ne(parameters.buildAgent.variables, '') }}:
@@ -91,7 +91,7 @@ jobs:
 
     steps:
       - ${{ if eq(variables['System.TeamProject'], 'internal') }}:
-        - pwsh: git config --global --replace-all url.https://dev.azure.com/dnceng/internal/_git/mono-skia.insteadOf https://github.com/mono/skia.git
+        - pwsh: git config --global --replace-all url.https://dev.azure.com/dnceng/internal/_git/dotnet-skia.insteadOf https://github.com/dotnet/skia.git
           displayName: Configure internal Skia mirror
 
       - pwsh: if ($IsLinux -or $IsMacOS) { df -h } else { Get-Volume }
@@ -189,6 +189,9 @@ jobs:
         - pwsh: |
             # Transient clone failures (connection resets, throttling) are not retried by git's
             # immediate submodule retry, so back off between attempts.
+            # Reused agents may still record a pre-transfer submodule URL; resync it from .gitmodules.
+            git submodule sync --recursive
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             for ($attempt = 1; $attempt -le 5; $attempt++) {
               git $(SKIA_GIT_OPTIONS) submodule update --init --recursive --depth 1 externals/skia
               if ($LASTEXITCODE -eq 0) { exit 0 }
@@ -207,6 +210,9 @@ jobs:
         - pwsh: |
             # Transient clone failures (connection resets, throttling) are not retried by git's
             # immediate submodule retry, so back off between attempts.
+            # Reused agents may still record a pre-transfer submodule URL; resync it from .gitmodules.
+            git submodule sync --recursive
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             for ($attempt = 1; $attempt -le 5; $attempt++) {
               git $(SKIA_GIT_OPTIONS) submodule update --init --recursive
               if ($LASTEXITCODE -eq 0) { exit 0 }

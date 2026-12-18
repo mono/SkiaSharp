@@ -25,9 +25,9 @@
 #                                               target milestone stays == main's milestone.
 #                                    * number → an exact milestone (e.g. 151); merge
 #                                               chrome/m<number>.
-#   --base-branch <branch>         Optional mono/SkiaSharp base override. A
+#   --base-branch <branch>         Optional dotnet/SkiaSharp base override. A
 #                                  release/<major>.<milestone>.x branch must match the
-#                                  target milestone and gets the same paired mono/skia
+#                                  target milestone and gets the same paired dotnet/skia
 #                                  release base as detected routing. Any other branch is a
 #                                  manual validation base. Normal runs omit this.
 #   --output <file>                Required destination for resolved `key=value` facts.
@@ -180,8 +180,8 @@ else
 fi
 
 # -- Target line: `main` (newest) vs a release/<major>.<TARGET>.x maintenance line.
-# A maintenance line lives under the SAME branch name in both mono/SkiaSharp and
-# mono/skia. A release line is considered when TARGET <= main's milestone: main keeps
+# A maintenance line lives under the SAME branch name in both dotnet/SkiaSharp and
+# dotnet/skia. A release line is considered when TARGET <= main's milestone: main keeps
 # reporting milestone N until the bump to N+1 merges, so servicing syncs for N must still
 # route to release/<major>.N.x even though TARGET == MAIN_MS. A TARGET newer than main
 # (a real bump) always goes to `main`. The release branch itself is owned by the release
@@ -212,7 +212,7 @@ if [ -n "$BASE_BRANCH_OVERRIDE" ]; then
   fi
   if [[ "$BASE_BRANCH_OVERRIDE" =~ $RELEASE_RE ]]; then
     # An explicit release-line base has the same semantics as detected routing: paired
-    # mono/skia release base, release head branch, and a milestone that matches the line.
+    # dotnet/skia release base, release head branch, and a milestone that matches the line.
     if [ "$MODE" = main ] || [ "${BASH_REMATCH[1]}" != "$TARGET" ]; then
       echo "::error::Base branch override '${BASE_BRANCH_OVERRIDE}' is the m${BASH_REMATCH[1]} release line and cannot receive a sync of '${UPSTREAM_REF}' (m${TARGET})."
       exit 1
@@ -242,9 +242,9 @@ if [ -n "$RELEASE_BRANCH" ]; then
   BASE_BRANCH="$RELEASE_BRANCH"
   SKIA_BASE_BRANCH="$RELEASE_BRANCH"
   HEAD_BRANCH="skia-sync/${RELEASE_BRANCH//\//-}"
-  # The matching mono/skia release branch MUST already exist.
-  if [ -z "$(git ls-remote --heads https://github.com/mono/skia.git "refs/heads/${SKIA_BASE_BRANCH}" | awk '{print $1}')" ]; then
-    echo "::error::mono/skia branch '${SKIA_BASE_BRANCH}' does not exist. Release branches are owned by the Release - Prepare workflow — create it before running a release sync for m${TARGET}."
+  # The matching dotnet/skia release branch MUST already exist.
+  if [ -z "$(git ls-remote --heads https://github.com/dotnet/skia.git "refs/heads/${SKIA_BASE_BRANCH}" | awk '{print $1}')" ]; then
+    echo "::error::dotnet/skia branch '${SKIA_BASE_BRANCH}' does not exist. Release branches are owned by the Release - Prepare workflow — create it before running a release sync for m${TARGET}."
     exit 1
   fi
 elif [ -z "$BASE_BRANCH_OVERRIDE" ] && [ "$MODE" != main ] && [ "$TARGET" -lt "$MAIN_MS" ] 2>/dev/null; then
@@ -300,15 +300,15 @@ if [ -z "$UPSTREAM_SHA" ]; then
 fi
 
 # Compare upstream HEAD against the existing sync branch if present; otherwise against
-# the resolved mono/skia base. This applies to both main and release destinations: a new
+# the resolved dotnet/skia base. This applies to both main and release destinations: a new
 # milestone naturally has work when its upstream HEAD is not contained in the base.
-SYNC_SHA=$(git ls-remote https://github.com/mono/skia.git "refs/heads/${HEAD_BRANCH}" | awk '{print $1}')
+SYNC_SHA=$(git ls-remote https://github.com/dotnet/skia.git "refs/heads/${HEAD_BRANCH}" | awk '{print $1}')
 COMPARE_REF="$SKIA_BASE_BRANCH"
 if [ -n "$SYNC_SHA" ]; then
   COMPARE_REF="$HEAD_BRANCH"
 fi
-if ! BEHIND=$(gh api "repos/mono/skia/compare/${UPSTREAM_SHA}...${COMPARE_REF}" --jq '.behind_by'); then
-  echo "::error::Unable to compare upstream ${UPSTREAM_REF} (${UPSTREAM_SHA}) against mono/skia ${COMPARE_REF}; ancestry is unknown, refusing to start sync."
+if ! BEHIND=$(gh api "repos/dotnet/skia/compare/${UPSTREAM_SHA}...${COMPARE_REF}" --jq '.behind_by'); then
+  echo "::error::Unable to compare upstream ${UPSTREAM_REF} (${UPSTREAM_SHA}) against dotnet/skia ${COMPARE_REF}; ancestry is unknown, refusing to start sync."
   exit 1
 fi
 if [ "$BEHIND" = 0 ]; then

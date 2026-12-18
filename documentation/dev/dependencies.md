@@ -136,7 +136,7 @@ identity did not change.
 Skia is the core dependency and has its own CVEs (integer overflows, heap buffer overflows, etc.). Unlike third-party dependencies, Skia CVEs require special tracking because they are **invisible to Component Governance**:
 
 1. **No standalone CPE** — Skia CVEs are filed under `cpe:2.3:a:google:chrome`, not `skia`
-2. **Fork URL mismatch** — cgmanifest references `mono/skia.git`, not upstream
+2. **Fork URL mismatch** — cgmanifest references `dotnet/skia.git`, not upstream
 3. **No package ecosystem** — GitHub Advisory DB has no Skia package mapping
 
 ### How to Query Skia CVEs
@@ -180,11 +180,11 @@ The Skia entry in cgmanifest.json includes custom fields for version tracking:
 | `upstream_merge_commit` | SHA of the upstream `chrome/mNNN` branch tip that was merged into the fork |
 
 The [`auto-skia-submodule-sync`](../../.github/workflows/auto-skia-submodule-sync.yml)
-workflow runs daily to advance `externals/skia` to the `mono/skia` `skiasharp`
+workflow runs daily to advance `externals/skia` to the `dotnet/skia` `skiasharp`
 branch and derive the Component Governance git registration's `commitHash` from
 the checked-out submodule. It opens a PR when either value changes, which also
 repairs manifest drift. The milestone fields above remain owned by the full Skia
-upstream update workflow. Scheduled runs sync `mono/skia`'s `skiasharp` branch
+upstream update workflow. Scheduled runs sync `dotnet/skia`'s `skiasharp` branch
 into SkiaSharp's `main`; manual runs can set `skia_branch` and `target_branch`
 independently.
 

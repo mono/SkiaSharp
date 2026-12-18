@@ -22,7 +22,7 @@ The helper fails instead of resetting existing branches or dirty files. On succe
 - every recursive submodule matches that parent commit;
 - the submodule pointer equals `{PARENT_SKIA_SHA}`, which must be an ancestor of `{SKIA_BASE_SHA}`
   (the `origin/{SKIA_BASE_BRANCH}` tip); and
-- the mono/skia feature branch is created from `{SKIA_BASE_SHA}`, so already-merged native history is
+- the dotnet/skia feature branch is created from `{SKIA_BASE_SHA}`, so already-merged native history is
   preserved even when the parent gitlink lags.
 
 If either feature branch already exists, stop and inspect its base and commits. Reuse it only when
@@ -105,7 +105,7 @@ Before committing:
   Preserve upstream formatting verbatim; do not edit unrelated imported lines or historical fork
   patches to silence a whole-merge whitespace check. Confirm no unresolved paths remain.
 
-Create the required two-parent merge commit. Verify its parents are the selected mono/skia base and
+Create the required two-parent merge commit. Verify its parents are the selected dotnet/skia base and
 the target upstream commit. Build-driven dependency or C API adaptations belong in later, separate
 commits after their need is proven.
 
@@ -135,7 +135,7 @@ do not justify needless cosmetic differences as `intentional-addition`. Undo tho
 
 ## Gate
 
-- Parent and mono/skia feature branches have the resolved bases.
+- Parent and dotnet/skia feature branches have the resolved bases.
 - The merge commit has exactly two parents.
 - Every fork patch and dependency difference is classified.
 - `audit_fork_patches.py --validate` passes with no provisional decisions.

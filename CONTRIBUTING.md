@@ -11,7 +11,7 @@ Before contributing, please review:
 
 ## 🐛 Reporting Issues
 
-If you think you've found a bug, please check the [Issues](https://github.com/mono/SkiaSharp/issues) page first to see if an issue has already been filed. This helps reduce duplicate reports.
+If you think you've found a bug, please check the [Issues](https://github.com/dotnet/SkiaSharp/issues) page first to see if an issue has already been filed. This helps reduce duplicate reports.
 
 ### Before Submitting
 

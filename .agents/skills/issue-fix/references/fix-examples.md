@@ -15,14 +15,14 @@ Each example conforms to [`fix-schema.json`](fix-schema.json).
 `Left < Right` and `Top < Bottom`. This discards negative scaling information. The fix
 replaces the Skia `mapRect` call with direct matrix multiplication that preserves orientation.
 
-Based on [#2997](https://github.com/mono/SkiaSharp/issues/2997).
+Based on [#2997](https://github.com/dotnet/SkiaSharp/issues/2997).
 
 ```json
 {
   "meta": {
     "schemaVersion": "1.0",
     "number": 2997,
-    "repo": "mono/SkiaSharp",
+    "repo": "dotnet/SkiaSharp",
     "analyzedAt": "2025-07-01T10:00:00Z"
   },
   "inputs": {
@@ -78,7 +78,7 @@ Based on [#2997](https://github.com/mono/SkiaSharp/issues/2997).
   },
   "pr": {
     "number": 3501,
-    "url": "https://github.com/mono/SkiaSharp/pull/3501",
+    "url": "https://github.com/dotnet/SkiaSharp/pull/3501",
     "status": "open"
   },
   "feedback": {
@@ -118,7 +118,7 @@ Based on a hypothetical issue.
   "meta": {
     "schemaVersion": "1.0",
     "number": 9999,
-    "repo": "mono/SkiaSharp",
+    "repo": "dotnet/SkiaSharp",
     "analyzedAt": "2025-07-05T15:00:00Z"
   },
   "inputs": {

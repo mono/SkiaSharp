@@ -53,12 +53,12 @@ pipeline artifacts from the public Azure DevOps CI.
 
 ```bash
 # Bash/Linux/macOS
-curl -fsSL https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.sh | bash -s -- 1234
+curl -fsSL https://raw.githubusercontent.com/dotnet/SkiaSharp/main/scripts/get-skiasharp-pr.sh | bash -s -- 1234
 ```
 
 ```powershell
 # PowerShell/Windows
-iex "& { $(irm https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 1234"
+iex "& { $(irm https://raw.githubusercontent.com/dotnet/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 1234"
 ```
 
 Then add as a NuGet source:

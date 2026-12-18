@@ -121,6 +121,23 @@ class CoreTupleTests(unittest.TestCase):
         self.assertEqual(common.core_tuple("3.119.0.1"), (3, 119, 0, 1))
 
 
+class CompanionPrTests(unittest.TestCase):
+    def test_extracts_current_and_pre_transfer_skia_references(self):
+        module = _load_release_notes_data_module()
+        for owner in ("mono", "dotnet"):
+            for body in (
+                f"Companion Skia PR: https://github.com/{owner}/skia/pull/42",
+                f"See {owner}/skia#42",
+            ):
+                with self.subTest(body=body):
+                    git_log = f"{'a' * 40}\nuser@example.test\nUser\nUpdate Skia (#123)\n{body}"
+                    with mock.patch.object(module, "run", return_value=git_log):
+                        with mock.patch.object(module, "_files_by_commit", return_value={}):
+                            pr, = module.get_prs_from_diff("base", "head")
+                    self.assertEqual(pr["skiaPr"], 42)
+                    self.assertEqual(pr["url"], "https://github.com/dotnet/SkiaSharp/pull/123")
+
+
 class NotesSidecarTests(unittest.TestCase):
     def setUp(self):
         self.module = _load_release_notes_data_module()
@@ -699,6 +716,47 @@ class WritePageShipmentOnlyChangeRegressionTests(unittest.TestCase):
             self.assertEqual(_json.loads(data_path.read_text()), new_data)
             self.assertTrue(prose_path.exists())
             self.assertIsNone(result)
+
+    def test_a_repository_transfer_rewrites_links_without_polishing(self):
+        import json
+        import tempfile
+
+        def facts(owner):
+            repo = f"https://github.com/{owner}/SkiaSharp"
+            return {
+                "banner": {"github_release_url": f"{repo}/releases/tag/v4.150.0"},
+                "previews": [{"changelog_url": f"{repo}/compare/v4.149.0...v4.150.0-preview.1"}],
+                "prs": {"123": {
+                    "url": f"{repo}/pull/123",
+                    "body": "See https://github.com/mono/SkiaSharp/issues/45",
+                }},
+            }
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            data_path = Path(tmp_dir) / "4.150.0.data.json"
+            prose_path = Path(tmp_dir) / "4.150.0.prose.json"
+            data_path.write_text(json.dumps(facts("mono")))
+            prose = json.dumps({
+                "theme": "Reviewed prose",
+                "release_summaries": {"v4.150.0": {"headline": "Reviewed summary"}},
+            })
+            prose_path.write_text(prose)
+
+            new_data = facts("dotnet")
+            self.assertIsNone(self._simulate_write_page(data_path, prose_path, new_data))
+            self.assertEqual(json.loads(data_path.read_text()), new_data)
+            self.assertEqual(prose_path.read_text(), prose)
+
+            for field, value in (
+                ("url", "https://github.com/dotnet/SkiaSharp/pull/456"),
+                ("url", "https://github.com/mono/SkiaSharp.Extended/pull/123"),
+                ("body", "See https://github.com/dotnet/SkiaSharp/issues/45"),
+            ):
+                with self.subTest(field=field, value=value):
+                    data_path.write_text(json.dumps(facts("mono")))
+                    changed = facts("dotnet")
+                    changed["prs"]["123"][field] = value
+                    self.assertFalse(self.module._website_content_unchanged(data_path, changed))
 
     def test_a_website_pr_fact_change_still_deletes_prose_and_polishes(self):
         import json as _json

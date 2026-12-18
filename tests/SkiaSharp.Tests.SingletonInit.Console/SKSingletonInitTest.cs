@@ -4,7 +4,7 @@ using Xunit;
 
 namespace SkiaSharp.Tests.SingletonInit
 {
-	// Regression guard for https://github.com/mono/SkiaSharp/issues/3817.
+	// Regression guard for https://github.com/dotnet/SkiaSharp/issues/3817.
 	//
 	// Touching SKFontManager.Default as the very first SkiaSharp type in a fresh
 	// process used to throw a TypeInitializationException: the SKObject static

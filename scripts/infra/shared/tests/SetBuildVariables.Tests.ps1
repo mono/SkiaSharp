@@ -69,7 +69,7 @@ function Invoke-BuildIdentityCase {
         BUILD_NUMBER = ''
         BUILD_BUILDNUMBER = ''
         BUILD_REPOSITORY_PROVIDER = 'GitHub'
-        BUILD_REPOSITORY_URI = 'https://github.com/mono/SkiaSharp.git'
+        BUILD_REPOSITORY_URI = 'https://github.com/dotnet/SkiaSharp.git'
         BUILD_SOURCEBRANCH = 'refs/heads/main'
         BUILD_SOURCEBRANCHNAME = 'main'
         BUILD_SOURCEVERSION = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
@@ -165,7 +165,7 @@ $githubPr = Invoke-BuildIdentityCase 'GitHub PR' @{
     SYSTEM_PULLREQUEST_PULLREQUESTNUMBER = '4803'
     SYSTEM_PULLREQUEST_SOURCEBRANCH = 'refs/heads/feature/foo_bar'
     SYSTEM_PULLREQUEST_SOURCECOMMITID = 'cccccccccccccccccccccccccccccccccccccccc'
-    SYSTEM_PULLREQUEST_SOURCEREPOSITORYURI = 'https://github.com/mono/SkiaSharp.git'
+    SYSTEM_PULLREQUEST_SOURCEREPOSITORYURI = 'https://github.com/dotnet/SkiaSharp.git'
 }
 Assert-Equal (Get-VariableValue $githubPr 'PREVIEW_LABEL') 'pr.4803' 'GitHub PR label'
 Assert-Equal (Get-VariableValue $githubPr 'GIT_SHA') 'cccccccccccccccccccccccccccccccccccccccc' 'GitHub PR commit'

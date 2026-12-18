@@ -68,14 +68,15 @@ Extract issue numbers from the output. Present the list to the user and confirm 
 
 ### 3. Skip already-processed issues
 
-Before launching triage/repro agents, check for existing result files:
+Before launching triage/repro agents, check for existing result files.
+`{cache-key}` is `{owner}-{repo}` (for example `dotnet-SkiaSharp`).
 
 ```bash
 # Check for existing triage results
-ls .data-cache/repos/{owner}-{repo}/ai-triage/{number}.json 2>/dev/null
+ls .data-cache/repos/{cache-key}/ai-triage/{number}.json 2>/dev/null
 
 # Check for existing repro results
-ls .data-cache/repos/{owner}-{repo}/ai-repro/{number}.json 2>/dev/null
+ls .data-cache/repos/{cache-key}/ai-repro/{number}.json 2>/dev/null
 ```
 
 - **Default behavior:** Skip issues that already have a triage JSON file. Skip reproduction for

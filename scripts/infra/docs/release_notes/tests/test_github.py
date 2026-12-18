@@ -37,12 +37,12 @@ class RestGitHubClientTests(unittest.TestCase):
             "prerelease": False,
             "target_commitish": "a" * 40,
             "body": "old",
-            "html_url": "https://github.com/mono/SkiaSharp/releases/tag/v4.152.0",
+            "html_url": "https://github.com/dotnet/SkiaSharp/releases/tag/v4.152.0",
         }
         responses = [_Response(payload), _Response(payload)]
         with mock.patch.object(github.request, "urlopen", side_effect=responses) as urlopen:
             client = github.RestGitHubClient(
-                "mono/SkiaSharp", token="secret", api_url="https://api.github.test"
+                "dotnet/SkiaSharp", token="secret", api_url="https://api.github.test"
             )
             release = client.get_release("v4.152.0")
             client.update_release_body(tag="v4.152.0", body="new")
@@ -54,7 +54,7 @@ class RestGitHubClientTests(unittest.TestCase):
         self.assertEqual(get_request.method, "GET")
         self.assertEqual(
             get_request.full_url,
-            "https://api.github.test/repos/mono/SkiaSharp/releases/tags/v4.152.0",
+            "https://api.github.test/repos/dotnet/SkiaSharp/releases/tags/v4.152.0",
         )
         self.assertEqual(patch_request.method, "PATCH")
         self.assertTrue(patch_request.full_url.endswith("/releases/42"))
@@ -63,7 +63,7 @@ class RestGitHubClientTests(unittest.TestCase):
     def test_requires_token_and_well_formed_repository(self):
         with mock.patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(github.GitHubError):
-                github.RestGitHubClient("mono/SkiaSharp")
+                github.RestGitHubClient("dotnet/SkiaSharp")
         with self.assertRaises(github.GitHubError):
             github.RestGitHubClient("../SkiaSharp", token="secret")
 

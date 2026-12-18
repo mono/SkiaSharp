@@ -52,7 +52,7 @@
 
 .EXAMPLE
     Piped execution
-    iex "& { $(irm https://raw.githubusercontent.com/mono/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 1234"
+    iex "& { $(irm https://raw.githubusercontent.com/dotnet/SkiaSharp/main/scripts/get-skiasharp-pr.ps1) } 1234"
 
 .NOTES
     No authentication required - SkiaSharp builds are public.
@@ -84,7 +84,7 @@ param(
 # Constants
 $Script:Organization = "dnceng-public"
 $Script:Project = "public"
-$Script:PipelineId = 345  # mono-SkiaSharp pipeline (dnceng-public/public)
+$Script:PipelineId = 345  # dotnet-SkiaSharp pipeline (dnceng-public/public)
 $Script:NuGetArtifact = "nuget"
 $Script:BaseUrl = "https://dev.azure.com/$($Script:Organization)/$($Script:Project)/_apis"
 

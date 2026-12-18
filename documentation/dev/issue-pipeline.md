@@ -25,12 +25,15 @@ the next run to continue the older-issue rotation and avoid repeating findings.
 
 ## Data cache layout (handoff mechanism)
 
+Cache directories are named `repos/{owner}-{repo}`. The cache is a local
+convenience only; no CI reads it, and a missing entry falls back to `gh`.
+
 All three skills should prefer the local cache worktree when available:
 
 ```bash
 [ -d ".data-cache" ] || git worktree add .data-cache docs-data-cache
 git -C .data-cache pull --rebase origin docs-data-cache
-CACHE=".data-cache/repos/mono-SkiaSharp"
+CACHE=".data-cache/repos/dotnet-SkiaSharp"
 ```
 
 Expected artifact locations:
@@ -174,7 +177,7 @@ Pipeline progress per issue can be determined by checking which artifacts exist:
 
 To check pipeline status for an issue:
 ```bash
-CACHE=".data-cache/repos/mono-SkiaSharp"
+CACHE=".data-cache/repos/dotnet-SkiaSharp"
 N=1234
 [ -f "$CACHE/ai-triage/$N.json" ] && echo "✅ Triaged"
 [ -f "$CACHE/ai-repro/$N.json" ] && echo "✅ Reproduced" && python3 -c "import json; print('  conclusion:', json.load(open('$CACHE/ai-repro/$N.json'))['conclusion'])"

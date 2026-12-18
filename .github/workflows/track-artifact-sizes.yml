@@ -54,7 +54,7 @@ jobs:
   # Shared entrypoint: pick the mode and, for pr mode, resolve the build/PR.
   # --------------------------------------------------------------------------- #
   resolve:
-    if: github.repository_owner == 'mono'
+    if: github.repository_owner == 'dotnet'
     runs-on: ubuntu-latest
     outputs:
       mode: ${{ steps.resolve.outputs.mode }}
@@ -68,7 +68,10 @@ jobs:
           python3 - <<'PY'
           import json, os, re, urllib.request
 
-          PACKAGE_CHECK = "mono-SkiaSharp (Package NuGets Package NuGets)"
+          PACKAGE_CHECKS = {
+              "dotnet-SkiaSharp (Package NuGets Package NuGets)",
+              "mono-SkiaSharp (Package NuGets Package NuGets)",
+          }
           event = os.environ["GITHUB_EVENT_NAME"]
           payload = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
 
@@ -87,7 +90,7 @@ jobs:
               cr = payload.get("check_run") or {}
               app = (cr.get("app") or {}).get("slug")
               if (app == "azure-pipelines"
-                      and cr.get("name") == PACKAGE_CHECK
+                      and cr.get("name") in PACKAGE_CHECKS
                       and cr.get("conclusion") == "success"):
                   m = re.search(r"[?&]buildId=(\d+)", cr.get("details_url") or "")
                   if m:
