@@ -1,16 +1,21 @@
 {
-  "theme": "Browser WebAssembly AOT publishing",
-  "highlights_headline": "SkiaSharp 4.159.1 fixes browser WebAssembly AOT publishing affected by a .NET 11.0.0 Mono compiler abort.",
-  "highlights_body": null,
+  "theme": "Browser AOT publishing fixes",
+  "highlights_headline": "SkiaSharp 4.159.1 fixes browser WebAssembly AOT publishing with the .NET 11.0.0 Mono compiler.",
+  "highlights_body": "The workaround applies to Blazor and plain WebAssembly SDK projects using SkiaSharp or HarfBuzzSharp WASM native assets. Package documentation and diagnostic help links also follow the repository transfer; the Skia revision is unchanged.",
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Reliable browser AOT republishing",
-          "detail": "SkiaSharp and HarfBuzzSharp WASM native-assets packages strip calling-convention attributes for RunAOTCompilation=true and relink when the workaround changes, preserving Windows x86 cdecl metadata. Fixed runtime packs can opt out with SkiaSharpWasmAotRemoveUnmanagedCallConv=false. RunAOTCompilationAfterBuild is not covered.",
+          "lead": "Browser WASM AOT publishing",
+          "detail": "WASM assets strip calling-convention attributes with RunAOTCompilation=true to avoid the Mono AOT abort, and relink when AOT or the workaround setting changes. With a fixed runtime pack, set SkiaSharpWasmAotRemoveUnmanagedCallConv=false to opt out. RunAOTCompilationAfterBuild is not covered; Windows x86 cdecl metadata is preserved.",
           "prs": [6001]
+        },
+        {
+          "lead": "Package and diagnostic help links",
+          "detail": "Package README links point to the dotnet repository and documentation site, repairing old Pages URLs that do not redirect. SKIA4001 retains its diagnostic ID and uses a redirectable help URL so documentation can move without rebuilding the assembly.",
+          "prs": [6023]
         }
       ]
     }
