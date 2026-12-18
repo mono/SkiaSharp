@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild ai-triage/index.json from every ai-triage/<number>/triage.json.
 
-Usage: build-ai-triage-index.py <ai-triage-dir> [--repo owner/name] [--no-fetch]
+Usage: build-ai-triage-index.py <ai-triage-dir> [--incoming path] [--repo owner/name] [--no-fetch]
 
 Issue titles are not stored in triage.json, so they are reused from the
 previous index and only missing titles are fetched (GraphQL, batched) when
@@ -11,6 +11,7 @@ GH_TOKEN or GITHUB_TOKEN is set. Titles that cannot be resolved are null.
 import argparse
 import json
 import os
+import shutil
 import sys
 import urllib.request
 from pathlib import Path
@@ -71,9 +72,13 @@ def fetch_titles(repo, numbers, token):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--incoming", type=Path, help="Artifact directory to copy before indexing")
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "dotnet/SkiaSharp"))
     parser.add_argument("--no-fetch", action="store_true")
     args = parser.parse_args()
+
+    if args.incoming is not None:
+        shutil.copytree(args.incoming, args.directory, dirs_exist_ok=True)
 
     index_path = args.directory / "index.json"
     known = {}

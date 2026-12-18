@@ -59,10 +59,11 @@ advisory summary and risk rating if the pair is still current; the dashboard
 link goes live once persistence finishes. `Sync - Agentic Data` copies the JSON
 unchanged to the `aw-data` branch as
 `skia-sync/<skiaPR>/<skiaHead>-<skiasharpHead>.json`. The shared persistence
-workflow then rebuilds the Skia sync index, keeping dashboard publishing outside
-the review skill. `<skiaPR>` is a dotnet/skia PR number, not a SkiaSharp one.
-Replay persistence from the successful review run if publication fails; do not
-generate a second review.
+workflow rebuilds the Skia sync index from the newest readable review per PR
+and never replaces a newer report for the same pair with an older one.
+`<skiaPR>` is a dotnet/skia PR number, not a SkiaSharp one. Replay persistence
+from the successful `main` review run in `dotnet/SkiaSharp` if publication
+fails; do not generate a second review.
 
 ## Run locally when CI is unavailable
 

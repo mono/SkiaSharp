@@ -7,7 +7,8 @@ name: Sync - Agentic Data
 # Auto-persist (workflow_run) only fires for SUCCESSFUL runs on `main` from THIS repo,
 # so PR/branch/fork runs never write to aw-data even though they upload the same
 # data artifact (for download/preview). Manual workflow_dispatch bypasses the branch
-# gate on purpose (admin escape hatch to persist a specific run by URL).
+# gate for preview producers. Skia review replays still require successful,
+# same-repository main runs because their reports are linked from PR comments.
 
 on:
   workflow_run:
@@ -30,10 +31,6 @@ permissions:
   actions: read
   pull-requests: read
 
-concurrency:
-  group: persist-aw-data
-  cancel-in-progress: false
-
 env:
   DATA_BRANCH: aw-data
 
@@ -46,6 +43,9 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
+    concurrency:
+      group: persist-aw-data
+      queue: max
 
     steps:
       - name: Resolve run ID and data key
@@ -77,7 +77,7 @@ jobs:
             esac
           }
 
-          # --- Data-key → optional script that rebuilds its index after persisting ---
+          # --- Data-key → optional script that imports data and rebuilds its index ---
           index_script() {
             case "$1" in
               ai-triage) echo ".github/scripts/build-ai-triage-index.py" ;;
@@ -95,9 +95,17 @@ jobs:
             RUN_ID="$WR_ID"
           fi
 
-          WF_PATH=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '.path // empty')
+          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          WF_PATH=$(jq -r '.path // empty' <<<"$RUN")
           if ! DATA_KEY=$(resolve_key "$WF_PATH"); then
             echo "::error::No data-key mapping for workflow path: ${WF_PATH:-<missing>}"
+            exit 1
+          fi
+          if [ "$EVENT_NAME" = workflow_dispatch ] && [ "$DATA_KEY" = skia-sync ] &&
+            ! jq -e --arg repo "$GITHUB_REPOSITORY" \
+              '.conclusion == "success" and .head_branch == "main" and .head_repository.full_name == $repo' \
+              <<<"$RUN" >/dev/null; then
+            echo "::error::Only successful main-branch Skia review runs from $GITHUB_REPOSITORY can be replayed"
             exit 1
           fi
 
@@ -190,11 +198,11 @@ jobs:
           INDEX_SCRIPT: ${{ steps.resolve.outputs.index_script }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp -r "$DATA_DIR" .
-          # Post-persist: rebuild the key's index from everything on the branch, so the
-          # data and its index land in one commit.
+          # Indexed data and its index land in one commit.
           if [ -n "$INDEX_SCRIPT" ]; then
-            python3 "$RUNNER_TEMP/index-script/$INDEX_SCRIPT" "$DATA_KEY"
+            python3 "$RUNNER_TEMP/index-script/$INDEX_SCRIPT" "$DATA_KEY" --incoming "$DATA_DIR"
+          else
+            cp -r "$DATA_DIR" .
           fi
           git add "$DATA_KEY/"
 

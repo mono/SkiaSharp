@@ -1,57 +1,88 @@
 #!/usr/bin/env python3
-"""Rebuild skia-sync/index.json and each <skiaPR>/latest.json after persistence.
+"""Import Skia reports and rebuild skia-sync/index.json and <skiaPR>/latest.json.
 
 <skiaPR> is a dotnet/skia PR number. Its newest report by analysis time becomes
-latest.json; the review gate already skips pairs that are no longer current.
-Unreadable entries are skipped so one bad report never hides the rest.
+latest.json. An older replay never replaces a newer report for the same pair.
+Unreadable archived reports are skipped individually.
 """
 import argparse
+from datetime import datetime
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
 SECTIONS = ("generatedFiles", "upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr")
 REPORT = re.compile(r"[0-9a-f]{40}-[0-9a-f]{40}\.json")
+PR = re.compile(r"[1-9][0-9]*")
 
 
-def newest(directory):
-    reports = []
-    for path in directory.iterdir():
-        if REPORT.fullmatch(path.name) and path.is_file() and not path.is_symlink():
-            report = json.loads(path.read_text("utf-8"))
-            reports.append((report["meta"]["analyzedAt"], path.name, report))
-    if not reports:
-        raise ValueError("No reports")
-    return max(reports)[1:]
+def reports(directory):
+    return (path for path in directory.iterdir()
+            if REPORT.fullmatch(path.name) and path.is_file() and not path.is_symlink())
 
 
-def entry(directory):
-    name, report = newest(directory)
-    (directory / "latest.json").write_text(json.dumps({"report": name}) + "\n", "utf-8")
-    meta = report.get("meta") or {}
-    shas = meta.get("shas") or {}
-    return {
-        "skiaPr": int(directory.name),
+def read_entry(path):
+    report = json.loads(path.read_text("utf-8"))
+    meta = report["meta"]
+    shas = meta["shas"]
+    analyzed_at = datetime.fromisoformat(meta["analyzedAt"])
+    pr = int(path.parent.name)
+    if (analyzed_at.tzinfo is None or meta["skiaPrNumber"] != pr
+            or path.name != f"{shas['prHead']}-{shas['companionHead']}.json"):
+        raise ValueError("Report timestamp or identity does not match the archive")
+    return analyzed_at, {
+        "skiaPr": pr,
         "skiasharpPr": meta.get("skiasharpPrNumber"),
         "upstreamBranch": meta.get("upstreamBranch"),
         "risk": report.get("riskAssessment"),
         "analyzedAt": meta.get("analyzedAt"),
         "skiaHead": shas.get("prHead"),
         "skiasharpHead": shas.get("companionHead"),
-        "report": name,
+        "report": path.name,
         "checks": {key: (report.get(key) or {}).get("status") for key in SECTIONS},
     }
 
 
+def archived_entry(path):
+    try:
+        return read_entry(path)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        print(f"::warning::Skipping {path}: {error}", file=sys.stderr)
+        return None
+
+
+def pr_directories(root):
+    return (path for path in root.iterdir()
+            if PR.fullmatch(path.name) and path.is_dir() and not path.is_symlink())
+
+
+def import_reports(root, incoming):
+    paths = [path for directory in pr_directories(incoming) for path in reports(directory)]
+    if not paths:
+        raise ValueError(f"No paired Skia review reports in {incoming}")
+    for path in paths:
+        analyzed_at, _ = read_entry(path)
+        target = root / path.parent.name / path.name
+        previous = archived_entry(target) if target.is_file() else None
+        if previous is not None and previous[0] >= analyzed_at:
+            print(f"Keeping the existing report for {target}: the replay is not newer")
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+
+
 def build_index(root):
-    root = Path(root)
     items = []
-    for directory in sorted((d for d in root.iterdir() if d.name.isdigit()), key=lambda d: -int(d.name)):
-        try:
-            items.append(entry(directory))
-        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-            print(f"::warning::Skipping {directory.name}: {error}", file=sys.stderr)
+    for directory in sorted(pr_directories(root), key=lambda d: -int(d.name)):
+        candidates = [entry for path in reports(directory) if (entry := archived_entry(path)) is not None]
+        if not candidates:
+            (directory / "latest.json").unlink(missing_ok=True)
+            continue
+        _, item = max(candidates, key=lambda candidate: (candidate[0], candidate[1]["report"]))
+        (directory / "latest.json").write_text(json.dumps({"report": item["report"]}) + "\n", "utf-8")
+        items.append(item)
     index = {"schemaVersion": "1.0", "count": len(items), "items": items}
     (root / "index.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", "utf-8")
     return index
@@ -60,4 +91,9 @@ def build_index(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    build_index(parser.parse_args().directory)
+    parser.add_argument("--incoming", type=Path, help="Artifact directory to import before indexing")
+    args = parser.parse_args()
+    if args.incoming is not None:
+        args.directory.mkdir(parents=True, exist_ok=True)
+        import_reports(args.directory, args.incoming)
+    build_index(args.directory)

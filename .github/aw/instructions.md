@@ -16,10 +16,10 @@ list is owned by gh-aw and changes between compiler versions (v1.0.1 stopped upl
   `track-benchmarks.yml` and `track-artifact-sizes.yml`).
 - To persist a key to the `aw-data` branch, add the workflow's registered name to the `workflow_run`
   trigger, map its repository-relative workflow file path to its key, and map the key to its
-  uploading job in `persist-aw-data.yml`. Persistence copies `<data-key>/` unchanged; a key that
-  needs an index maps to one standalone script under `.github/scripts/`, which the same job runs
-  against the branch's `<data-key>/` directory before the single commit. Keep validation and PR
-  comments in the producing workflow.
+  uploading job in `persist-aw-data.yml`. Persistence copies `<data-key>/` unchanged by default.
+  A key that needs an index maps to one standalone script under `.github/scripts/` that accepts the
+  branch directory and `--incoming <artifact-directory>`, imports the reports, and rebuilds the
+  index before the single commit. Keep report schema validation and PR comments in the producer.
   Use the run's `path`, not its `name`, for routing:
   GitHub can return a dynamic run title as `name`. Automatic persistence reads only
   `aw-data/<data-key>/` from successful `main` runs and fails if that is missing (runs whose

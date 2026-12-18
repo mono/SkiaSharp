@@ -14,12 +14,15 @@ WORKFLOW = Path(__file__).resolve().parents[2] / "workflows/persist-aw-data.yml"
 RUN = {
     "name": "Skia review 502/6076 reviewed-heads",
     "path": ".github/workflows/review-skia-sync.lock.yml",
+    "conclusion": "success",
+    "head_branch": "main",
+    "head_repository": {"full_name": "dotnet/SkiaSharp"},
 }
 MOCK_GH = r"""
 gh() {
     case "$*" in
-        'api repos/dotnet/SkiaSharp/actions/runs/50360765356 --jq '*)
-            jq -r "$4" <<< "$RUN_METADATA" ;;
+        'api repos/dotnet/SkiaSharp/actions/runs/50360765356')
+            printf '%s\n' "$RUN_METADATA" ;;
         'api --paginate repos/dotnet/SkiaSharp/actions/runs/50360765356/jobs?per_page=100 --jq '*)
             jq -r "$5" <<< '{"jobs":[{"name":"agent","conclusion":"success"}]}' ;;
         *)
@@ -73,3 +76,15 @@ class PersistAwDataWorkflowTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("No data-key mapping for workflow path", result.stdout)
         self.assertEqual([], outputs)
+
+    def test_manual_skia_replay_requires_a_successful_main_run_from_this_repo(self):
+        for overrides in (
+            {"head_branch": "preview"},
+            {"head_repository": {"full_name": "example/SkiaSharp"}},
+            {"conclusion": "failure"},
+        ):
+            with self.subTest(overrides=overrides):
+                result, outputs = self.resolve("workflow_dispatch", **overrides)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("Only successful main-branch Skia review runs", result.stdout)
+                self.assertEqual([], outputs)
