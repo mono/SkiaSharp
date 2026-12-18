@@ -28,9 +28,7 @@ on:
 permissions:
   contents: write
   actions: read
-  issues: read
-  # Skia reviews keep one advisory link comment on the companion SkiaSharp PR.
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
   group: persist-aw-data
@@ -95,7 +93,7 @@ jobs:
             echo "::error::No data-key mapping for workflow path: ${WF_PATH:-<missing>}"
             exit 1
           fi
-          # Skia reviews link from PRs, so even manual replays must be trusted main runs.
+          # Only trusted main runs can supply published Skia reviews, including manual replays.
           if [ "$DATA_KEY" = skia-sync ] && ! jq -e --arg repo "$GITHUB_REPOSITORY" \
             '.conclusion == "success" and .head_branch == "main" and .head_repository.full_name == $repo' \
             <<<"$RUN" >/dev/null; then
@@ -225,13 +223,3 @@ jobs:
           Source: ${{ github.server_url }}/${{ github.repository }}/actions/runs/$RUN_ID"
           git push origin "$DATA_BRANCH"
           echo "✅ Committed $DATA_KEY data: $ITEMS"
-
-      - name: Summarize the persisted Skia review
-        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'skia-sync'
-        env:
-          DATA_DIR: ${{ steps.check.outputs.data_dir }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          "$RUNNER_TEMP/skia-review-venv/bin/python" \
-            "$RUNNER_TEMP/persist-scripts/.agents/skills/review-skia-update/scripts/publish_review.py" \
-            "$DATA_DIR" skia-sync --notify

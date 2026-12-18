@@ -97,9 +97,7 @@ class AutomatedReviewTests(unittest.TestCase):
             "summary": "All generated bindings match and the dependency pins stayed the same.",
             "riskAssessment": "LOW",
         }
-        incoming = {**report, "summary": "New annotations from a replay, not the published summary."}
         source = Path("artifact")
-        dest = Path("aw-data")
         path = report_path(1234, "a" * 40, "b" * 40)
         url = f"?pr=1234&skia={'a' * 40}&skiasharp={'b' * 40}"
         bot = "github-actions[bot]"
@@ -115,15 +113,10 @@ class AutomatedReviewTests(unittest.TestCase):
                 calls.append((endpoint, args, data))
                 return [comments] if "--paginate" in args else {}
 
-            with patch("publish_review.read_review", return_value=(source / path, incoming)), \
-                    patch("publish_review.validated_report", return_value=report) as validate, \
+            with patch("publish_review.read_review", return_value=(source / path, report)), \
                     patch("publish_review.is_current", return_value=current), \
                     patch("publish_review.api", side_effect=api):
-                notify(source, dest)
-            if current:
-                validate.assert_called_once_with(dest / path)
-            else:
-                validate.assert_not_called()
+                notify(source)
             writes = [call for call in calls if "-X" in call[1]]
             self.assertEqual(expected, [call[1][1] for call in writes])
             for endpoint, _, data in writes:
@@ -131,6 +124,7 @@ class AutomatedReviewTests(unittest.TestCase):
                 self.assertTrue(data["body"].startswith(MARKER))
                 self.assertIn(report["summary"], data["body"])
                 self.assertIn("LOW risk", data["body"])
+                self.assertIn("available after data publication", data["body"])
             if expected == ["PATCH"]:
                 self.assertTrue(writes[0][0].endswith("/issues/comments/7"))
 

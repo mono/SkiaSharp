@@ -52,12 +52,14 @@ Write `/tmp/gh-aw/agent/skia-review-annotations.json` in CI:
 Do not copy or edit the SHA metadata, statuses, paths, or diffs. The shared
 finalizer joins annotations to the prepared evidence, validates the JSON, and
 stages it in `/tmp/gh-aw/outputs/skia-sync/` for the shared `aw-data` artifact.
-`Sync - Agentic Data` revalidates and copies it unchanged to the `aw-data` branch
+After validation, a separate job in `Sync - Skia Review` posts the advisory
+summary and risk rating if the pair is still current. The dashboard link can
+take longer to go live. `Sync - Agentic Data` revalidates and copies the JSON
+unchanged to the `aw-data` branch
 as `skia-sync/<skiaPR>/<skiaHead>-<skiasharpHead>.json`, advances
-`<skiaPR>/latest.json` only for the current pair, rebuilds `skia-sync/index.json`,
-and updates the advisory comment on the companion PR with the executive summary,
-risk rating, and link from the published report. `<skiaPR>` is a dotnet/skia PR
-number, not a SkiaSharp one. Replay persistence from the successful review run
+`<skiaPR>/latest.json` only for the current pair, and rebuilds `skia-sync/index.json`.
+`<skiaPR>` is a dotnet/skia PR number, not a SkiaSharp one.
+Replay persistence from the successful review run
 if publication fails; do not generate a second review.
 
 ## Run locally when CI is unavailable

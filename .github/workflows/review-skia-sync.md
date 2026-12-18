@@ -51,6 +51,52 @@ jobs:
   pre-activation:
     outputs:
       skip: ${{ steps.gate.outputs.skip }}
+  comment:
+    name: Post advisory Skia review comment
+    runs-on: ubuntu-latest
+    needs: [agent, detection]
+    if: >-
+      github.repository == 'dotnet/SkiaSharp' && github.ref == 'refs/heads/main' &&
+      needs.agent.result == 'success' &&
+      needs.detection.result == 'success' &&
+      needs.detection.outputs.detection_conclusion != 'failure'
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: skia-review-comment-${{ inputs.skiasharp_pr }}
+      queue: max
+    steps:
+      - name: Check out trusted comment script
+        id: checkout
+        continue-on-error: true
+        uses: actions/checkout@v7.0.1
+        with:
+          sparse-checkout: .agents/skills/review-skia-update
+          persist-credentials: false
+      - name: Download the validated report
+        id: download
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: aw-data
+          path: ${{ runner.temp }}/review-artifact
+      - name: Post or update the advisory comment
+        id: notify
+        if: steps.download.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/skia-review-venv"
+          PYTHON="$RUNNER_TEMP/skia-review-venv/bin/python"
+          "$PYTHON" -m pip install --quiet jsonschema
+          "$PYTHON" .agents/skills/review-skia-update/scripts/publish_review.py \
+            "$RUNNER_TEMP/review-artifact/skia-sync" --notify
+      - name: Report comment delivery failure
+        if: steps.notify.outcome != 'success'
+        run: echo "::warning::The Skia review comment could not be delivered. The report can still be published."
 if: github.ref == 'refs/heads/main' && needs.pre_activation.outputs.skip == 'false'
 imports:
   - shared/aw-data.md

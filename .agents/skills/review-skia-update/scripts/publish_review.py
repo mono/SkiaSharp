@@ -59,20 +59,16 @@ def review_comment(report):
         f"{MARKER}\n"
         f"**Skia sync review: {report['riskAssessment']} risk**\n\n"
         f"<blockquote>{escape(summary)}</blockquote>\n\n"
-        f"[Full review for this revision pair]({url}). "
+        f"[Full review for this revision pair]({url}) (available after data publication). "
         "Advisory only; this does not approve either PR."
     )
 
 
-def notify(source, dest):
-    source_path, incoming = read_review(source)
-    pair = revision_pair(incoming["meta"])
+def notify(source):
+    _, report = read_review(source)
+    pair = revision_pair(report["meta"])
     if not is_current(*pair):
         return
-    # A replay can carry different annotations for an already-published pair.
-    report = validated_report(dest / source_path.relative_to(source))
-    if revision_pair(report["meta"]) != pair:
-        raise ValueError("Published report does not match the reviewed pair")
     body = {"body": review_comment(report)}
     endpoint = f"repos/dotnet/SkiaSharp/issues/{report['meta']['skiasharpPrNumber']}/comments"
     for page in api(endpoint, "--paginate", "--slurp"):
@@ -87,13 +83,17 @@ def notify(source, dest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("dest", type=Path)
-    parser.add_argument("--notify", action="store_true", help="Update the advisory comment for a published review")
+    parser.add_argument("dest", type=Path, nargs="?")
+    parser.add_argument("--notify", action="store_true", help="Update the advisory comment for a validated review")
     args = parser.parse_args()
     if args.notify:
-        notify(args.source, args.dest)
-    else:
+        if args.dest is not None:
+            parser.error("--notify does not take a destination")
+        notify(args.source)
+    elif args.dest is not None:
         persist(args.source, args.dest)
+    else:
+        parser.error("dest is required for persistence")
 
 
 if __name__ == "__main__":
