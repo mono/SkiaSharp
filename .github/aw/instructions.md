@@ -23,3 +23,6 @@ list is owned by gh-aw and changes between compiler versions (v1.0.1 stopped upl
 - A trusted post-step may stage the outputs instead of the agent (see `review-skia-sync.md`),
   and a pre-activation gate may skip the agent job when there is nothing to produce. A run whose
   agent job ran must then stage at least one file.
+- `skia-sync-messages` stores one immutable pair of proposed merge messages per exact head pair.
+  The trusted publisher attests the record in the evergreen PR comment. Landing checks the
+  record and attestation, but does not read the advisory `skia-sync` report.

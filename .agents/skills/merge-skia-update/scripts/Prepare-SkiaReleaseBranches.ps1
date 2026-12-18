@@ -12,6 +12,17 @@ param(
     [Parameter(Mandatory)]
     [string] $SkiaBaseBranch,
 
+    [ValidatePattern('^[0-9a-f]{40}$')]
+    [string] $ExpectedSkiaSharpBaseSha,
+
+    [ValidatePattern('^[0-9a-f]{40}$')]
+    [string] $ExpectedSkiaSharpHeadSha,
+
+    [ValidatePattern('^[0-9a-f]{40}$')]
+    [string] $ExpectedSkiaBaseSha,
+
+    [switch] $VerifyPreserved,
+
     [switch] $Push
 )
 
@@ -98,6 +109,9 @@ $parentUrl = git remote get-url origin
 
 git fetch --no-tags origin "+refs/heads/${SkiaSharpBaseBranch}:refs/remotes/origin/${SkiaSharpBaseBranch}" | Out-Null
 $parentBaseSha = git rev-parse "refs/remotes/origin/${SkiaSharpBaseBranch}^{commit}"
+if ($ExpectedSkiaSharpBaseSha -and $parentBaseSha -ne $ExpectedSkiaSharpBaseSha) {
+    throw "SkiaSharp base is $parentBaseSha; expected $ExpectedSkiaSharpBaseSha."
+}
 
 if ($SkiaSharpBaseBranch -match '^release/(?<version>\d+\.\d+)\.x$') {
     Write-Host "Servicing branch: $SkiaSharpBaseBranch"
@@ -110,6 +124,9 @@ if ($SkiaSharpBaseBranch -ne 'main') {
 
 git fetch --no-tags origin "+refs/heads/${SkiaSharpHeadBranch}:refs/remotes/origin/${SkiaSharpHeadBranch}" | Out-Null
 $parentHeadSha = git rev-parse "refs/remotes/origin/${SkiaSharpHeadBranch}^{commit}"
+if ($ExpectedSkiaSharpHeadSha -and $parentHeadSha -ne $ExpectedSkiaSharpHeadSha) {
+    throw "SkiaSharp head is $parentHeadSha; expected $ExpectedSkiaSharpHeadSha."
+}
 
 $baseMilestone = Get-SkiaMilestone $parentBaseSha
 $headMilestone = Get-SkiaMilestone $parentHeadSha
@@ -140,16 +157,26 @@ if ($treeParts.Count -lt 3 -or $treeParts[1] -ne 'commit') {
     throw "$parentBaseSha does not contain the externals/skia gitlink."
 }
 $nativeBaseSha = $treeParts[2]
-$nativeBranchSha = Get-RemoteBranchSha $nativeUrl $SkiaBaseBranch
+$nativeBranchSha = if ($VerifyPreserved) { $ExpectedSkiaBaseSha } else { Get-RemoteBranchSha $nativeUrl $SkiaBaseBranch }
 if (-not $nativeBranchSha) {
     throw "dotnet/skia branch $SkiaBaseBranch does not exist."
 }
 if ($nativeBranchSha -ne $nativeBaseSha) {
     throw "SkiaSharp $SkiaSharpBaseBranch points to dotnet/skia $nativeBaseSha, but $SkiaBaseBranch points to $nativeBranchSha."
 }
+if ($ExpectedSkiaBaseSha -and $nativeBranchSha -ne $ExpectedSkiaBaseSha) {
+    throw "dotnet/skia base is $nativeBranchSha; expected $ExpectedSkiaBaseSha."
+}
 
 $nativeExisting = Assert-Destination $nativeRepository $nativeUrl $ReleaseBranch $nativeBaseSha
 $parentExisting = Assert-Destination $parentRepository $parentUrl $ReleaseBranch $parentBaseSha
+if ($VerifyPreserved) {
+    if ($Push -or -not $nativeExisting -or -not $parentExisting) {
+        throw "Cannot resume: both release branches must already be preserved at their original commits."
+    }
+    Write-Host "Verified previously preserved $ReleaseBranch in both repositories."
+    exit 0
+}
 
 Write-Host "Milestone bump:     m$baseMilestone -> m$headMilestone"
 Write-Host "Release branch:     $ReleaseBranch"

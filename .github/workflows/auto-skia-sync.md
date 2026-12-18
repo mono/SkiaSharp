@@ -158,6 +158,18 @@ jobs:
           gh workflow run review-skia-sync.lock.yml --repo dotnet/SkiaSharp --ref main \
             -f "skia_pr=$SKIA_PR" -f "skiasharp_pr=$SKIASHARP_PR" \
             -f "skia_head=$SKIA_HEAD" -f "skiasharp_head=$SKIASHARP_HEAD" -f "milestone=$MILESTONE"
+      - name: Dispatch merge messages for the published pair
+        if: "!cancelled() && github.ref == 'refs/heads/main' && steps.publish.outcome == 'success'"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIA_PR: ${{ steps.publish.outputs.skia_pr }}
+          SKIASHARP_PR: ${{ steps.publish.outputs.skiasharp_pr }}
+          SKIA_HEAD: ${{ steps.publish.outputs.skia_head }}
+          SKIASHARP_HEAD: ${{ steps.publish.outputs.skiasharp_head }}
+        run: |
+          gh workflow run skia-sync-messages.lock.yml --repo dotnet/SkiaSharp --ref main \
+            -f "skia_pr=$SKIA_PR" -f "skiasharp_pr=$SKIASHARP_PR" \
+            -f "skia_head=$SKIA_HEAD" -f "skiasharp_head=$SKIASHARP_HEAD"
 
 # -- Agent job gate --------------------------------------------------
 # Only run the agent if pre-activation succeeded and explicitly found work to do.
