@@ -81,7 +81,9 @@ jobs:
         continue-on-error: true
         uses: actions/checkout@v7.0.1
         with:
-          sparse-checkout: .agents/skills/review-skia-update
+          sparse-checkout: |
+            .agents/skills/review-skia-update
+            .github/scripts/skia_sync_review_comment.py
           persist-credentials: false
       - name: Download the validated report
         id: download
@@ -101,7 +103,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/skia-review-venv"
           PYTHON="$RUNNER_TEMP/skia-review-venv/bin/python"
           "$PYTHON" -m pip install --quiet jsonschema
-          "$PYTHON" .agents/skills/review-skia-update/scripts/review_comment.py \
+          "$PYTHON" .github/scripts/skia_sync_review_comment.py \
             "$RUNNER_TEMP/review-artifact/skia-sync"
       - name: Report comment delivery failure
         if: steps.notify.outcome != 'success'

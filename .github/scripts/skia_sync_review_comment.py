@@ -2,9 +2,13 @@
 """Post or update the advisory Skia review comment on the companion SkiaSharp PR."""
 import argparse
 import re
+import sys
 from html import escape
 from pathlib import Path
 from textwrap import shorten
+
+SKILL_SCRIPTS = Path(__file__).resolve().parents[2] / ".agents/skills/review-skia-update/scripts"
+sys.path.insert(0, str(SKILL_SCRIPTS))
 
 from automated_review import report_path, validated_report
 from common import gh_api as api, is_current
