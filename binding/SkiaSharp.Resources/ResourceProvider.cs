@@ -52,7 +52,7 @@ namespace SkiaSharp.Resources
 	}
 
 	/// <summary>A resource provider that can load resources from data URIs embedded in Lottie JSON files.</summary>
-	/// <remarks><para>Data URIs allow embedding image and font data directly in the Lottie JSON file using base64 encoding. This provider parses and decodes such embedded resources.</para><para>Use the constructor with a fallback provider to handle both embedded data URIs and external resources.</para></remarks>
+	/// <remarks><para>Data URIs allow embedding image and font data directly in the Lottie JSON file using base64 encoding. Pass a font manager to enable decoding embedded fonts.</para><para>Use the constructor with a fallback provider to handle both embedded data URIs and external resources.</para></remarks>
 	public sealed class DataUriResourceProvider : ResourceProvider
 	{
 		/// <summary>Creates a data URI resource provider without a fallback provider.</summary>
@@ -73,8 +73,29 @@ namespace SkiaSharp.Resources
 			Referenced (this, fallbackProvider);
 		}
 
+		/// <summary>Creates a data URI resource provider that can decode embedded fonts.</summary>
+		/// <param name="fallbackProvider">A provider for resources not embedded as data URIs, or <see langword="null" />.</param>
+		/// <param name="fontManager">The font manager that creates typefaces from embedded font data.</param>
+		/// <param name="preDecode">Whether to decode images at load time instead of during rendering.</param>
+		public DataUriResourceProvider (ResourceProvider? fallbackProvider, SKFontManager fontManager, bool preDecode)
+			: base (Create (fallbackProvider, fontManager, preDecode), true)
+		{
+			Referenced (this, fallbackProvider);
+		}
+
 		private static IntPtr Create (ResourceProvider? fallbackProvider, bool preDecode = false) =>
 			ResourcesApi.skresources_data_uri_resource_provider_proxy_make (fallbackProvider?.Handle ?? IntPtr.Zero, preDecode);
+
+		private static IntPtr Create (ResourceProvider? fallbackProvider, SKFontManager fontManager, bool preDecode)
+		{
+			if (fontManager == null)
+				throw new ArgumentNullException (nameof (fontManager));
+			var provider = ResourcesApi.skresources_data_uri_resource_provider_proxy_make_with_fontmgr (
+				fallbackProvider?.Handle ?? IntPtr.Zero, preDecode, fontManager.Handle);
+			GC.KeepAlive (fallbackProvider);
+			GC.KeepAlive (fontManager);
+			return provider;
+		}
 	}
 
 	/// <summary>A resource provider that loads resources from a directory on the file system.</summary>

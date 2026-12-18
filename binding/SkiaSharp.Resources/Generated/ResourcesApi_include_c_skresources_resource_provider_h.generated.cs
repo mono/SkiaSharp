@@ -54,6 +54,26 @@ namespace SkiaSharp
 			(skresources_data_uri_resource_provider_proxy_make_delegate ??= GetSymbol<Delegates.skresources_data_uri_resource_provider_proxy_make> ("skresources_data_uri_resource_provider_proxy_make")).Invoke (rp, predecode);
 		#endif
 
+		// skresources_resource_provider_t* skresources_data_uri_resource_provider_proxy_make_with_fontmgr(skresources_resource_provider_t* rp, bool predecode, sk_fontmgr_t* fontmgr)
+		#if !USE_DELEGATES
+		#if USE_LIBRARY_IMPORT
+		[LibraryImport (SKIA)]
+		[UnmanagedCallConv (CallConvs = new[] { typeof (CallConvCdecl) })]
+		internal static partial skresources_resource_provider_t skresources_data_uri_resource_provider_proxy_make_with_fontmgr (skresources_resource_provider_t rp, [MarshalAs (UnmanagedType.I1)] bool predecode, sk_fontmgr_t fontmgr);
+		#else // !USE_LIBRARY_IMPORT
+		[DllImport (SKIA, CallingConvention = CallingConvention.Cdecl)]
+		internal static extern skresources_resource_provider_t skresources_data_uri_resource_provider_proxy_make_with_fontmgr (skresources_resource_provider_t rp, [MarshalAs (UnmanagedType.I1)] bool predecode, sk_fontmgr_t fontmgr);
+		#endif
+		#else
+		private partial class Delegates {
+			[UnmanagedFunctionPointer (CallingConvention.Cdecl)]
+			internal delegate skresources_resource_provider_t skresources_data_uri_resource_provider_proxy_make_with_fontmgr (skresources_resource_provider_t rp, [MarshalAs (UnmanagedType.I1)] bool predecode, sk_fontmgr_t fontmgr);
+		}
+		private static Delegates.skresources_data_uri_resource_provider_proxy_make_with_fontmgr skresources_data_uri_resource_provider_proxy_make_with_fontmgr_delegate;
+		internal static skresources_resource_provider_t skresources_data_uri_resource_provider_proxy_make_with_fontmgr (skresources_resource_provider_t rp, [MarshalAs (UnmanagedType.I1)] bool predecode, sk_fontmgr_t fontmgr) =>
+			(skresources_data_uri_resource_provider_proxy_make_with_fontmgr_delegate ??= GetSymbol<Delegates.skresources_data_uri_resource_provider_proxy_make_with_fontmgr> ("skresources_data_uri_resource_provider_proxy_make_with_fontmgr")).Invoke (rp, predecode, fontmgr);
+		#endif
+
 		// skresources_resource_provider_t* skresources_file_resource_provider_make(sk_string_t* base_dir, bool predecode)
 		#if !USE_DELEGATES
 		#if USE_LIBRARY_IMPORT
