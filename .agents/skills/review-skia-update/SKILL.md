@@ -55,9 +55,10 @@ stages it in `/tmp/gh-aw/outputs/skia-sync/` for the shared `aw-data` artifact.
 `Sync - Agentic Data` revalidates and copies it unchanged to the `aw-data` branch
 as `skia-sync/<skiaPR>/<skiaHead>-<skiasharpHead>.json`, advances
 `<skiaPR>/latest.json` only for the current pair, rebuilds `skia-sync/index.json`,
-and updates the companion PR link. `<skiaPR>` is a dotnet/skia PR number, not a
-SkiaSharp one. Replay persistence from the
-successful review run if publication fails; do not generate a second review.
+and updates the advisory comment on the companion PR with the executive summary,
+risk rating, and link from the published report. `<skiaPR>` is a dotnet/skia PR
+number, not a SkiaSharp one. Replay persistence from the successful review run
+if publication fails; do not generate a second review.
 
 ## Run locally when CI is unavailable
 
