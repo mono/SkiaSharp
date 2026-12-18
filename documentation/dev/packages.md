@@ -52,7 +52,7 @@ Platform-specific UI controls for rendering SkiaSharp content. These provide rea
 | **SkiaSharp.Views.Gtk3** | GTK# 3 control: `SKDrawingArea`. netstandard2.0+. For Linux desktop apps. Depends on GtkSharp. |
 | **SkiaSharp.Views.Blazor** | Blazor WebAssembly controls: `SKCanvasView`, `SKGLView`. net6.0+ (WASM native assets require net9.0+). Auto-includes SkiaSharp.NativeAssets.WebAssembly. |
 | **SkiaSharp.Views.Maui.Core** | .NET MAUI shared view infrastructure. net8.0+. Depends on Microsoft.Maui.Core. |
-| **SkiaSharp.Views.Maui.Controls** | .NET MAUI controls: `SKCanvasView`, `SKGLView`. net8.0+. Depends on SkiaSharp.Views.Maui.Core and Microsoft.Maui.Controls. |
+| **SkiaSharp.Views.Maui.Controls** | .NET MAUI controls: `SKCanvasView`, `SKGLView`, `SKLottieView`. Depends on SkiaSharp.Views.Maui.Core, SkiaSharp.Skottie, and Microsoft.Maui.Controls. |
 | **SkiaSharp.Views.Uno.WinUI** | Uno Platform controls: `SKXamlCanvas`, and `SKSwapChainPanel`, which is GPU-accelerated on Windows and renders on the CPU elsewhere (Uno's own `SKCanvasElement` is the GPU-backed control there). net10.0+, Uno Platform 7+. Depends on Uno.WinUI; uses SkiaSharp.Views.WinUI on Windows targets. The Uno.Sdk supplies the native assets. |
 
 ---

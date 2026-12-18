@@ -92,6 +92,46 @@ AsRect(sk_rect_t*)     → SkRect*
 
 **Rule:** Don't use the same mutable object (Canvas/Paint/Path) from multiple threads.
 
+## Skottie Playback
+
+`SkiaSharp.Skottie.Animation` parses, evaluates and renders one native animation.
+The internal `AnimationPlayer` in `binding/SkiaSharp.Skottie/Playback/` adds
+play/pause/stop, ranges, signed speed and finite/infinite restart or ping-pong
+repetition. Its pure timeline accepts caller-supplied elapsed time; it has no
+timer, HTTP, UI framework, animation queue or owned drawing surface.
+
+Each player borrows one fixed `Animation`. Dispose the player before the
+animation, and serialize evaluation, rendering and disposal. Completion state is
+committed before callbacks, which may restart, seek or dispose the player.
+Different independently playing consumers need different native animations.
+The types remain internal while their contract is evaluated; existing public
+`Animation` seek/render APIs remain the offscreen entry point for applications.
+
+Positions and frame offsets are relative to the composition start, even when its
+native in point is nonzero. Range ends are exclusive: a logical end position
+renders just below that endpoint, accounting for native floating-point precision.
+Restart counts mean additional traversals; ping-pong counts mean additional
+outward-and-return pairs. The test suite covers both deterministic timeline state
+and actual offscreen pixels at composition and range boundaries.
+
+`SkiaSharp.Views.Maui.Controls.SKLottieView` composes that internal player with an
+existing `SKCanvasView` or `SKGLView`; it introduces no new public animated base
+or platform handler. Controls references Skottie and compiles the canonical
+internal playback sources until public promotion. Bindable properties and events
+stay on the MAUI dispatcher, while native evaluation/rendering/disposal share a
+per-view serialization gate. A software timer only requests paints; GPU templates
+use their existing render loop. Detaching stops the driver and removes window
+and ancestor subscriptions before releasing the animation.
+
+The MAUI source layer accepts JSON or a dotLottie v1/v2 archive through packaged
+files, absolute files, URI acquisition or fresh-stream factories. An archive
+supplies its own assets and selects one manifest animation per load; standalone
+JSON delegates external assets to an application-provided stream factory. The
+loader bounds input and decodes assets through Skottie's resource provider without
+extracting archives or following resource URLs on its own. Loading is independent
+of playback, and failed or stale loads never install a partially loaded animation.
+The Basic MAUI sample demonstrates playback, completion and failure handling.
+
 ## Code Generation
 
 - **C API layer:** Hand-written (`externals/skia/src/c/*.cpp`)
