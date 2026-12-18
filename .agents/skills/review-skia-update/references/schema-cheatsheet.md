@@ -44,7 +44,6 @@ other modules are its building blocks and have no command line of their own.
 | `validate-skia-review.py` | Schema and consistency validation | exit code |
 | `render-skia-review.py` | Local self-contained HTML | `.html` |
 | `review_comment.py` | Advisory PR summary comment (CI only) | — |
-| `review_index.py` | `latest.json` pointers and `index.json` after persistence (CI only) | `index.json` |
 | `common.py` | Shared git, PR and section helpers | — |
 
 Tests live in `scripts/tests/`; run them with

@@ -63,7 +63,7 @@ class PersistAwDataWorkflowTests(unittest.TestCase):
                 self.assertCountEqual([
                     "run_id=50360765356",
                     "data_key=skia-sync",
-                    "index_script=.agents/skills/review-skia-update/scripts/review_index.py",
+                    "index_script=.github/scripts/build-skia-sync-index.py",
                 ], outputs)
 
     def test_workflow_title_cannot_authorize_an_unmapped_path(self):

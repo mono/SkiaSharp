@@ -9,39 +9,6 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from automated_review import gate
-from review_index import build_index
-
-
-class ReviewIndexTests(unittest.TestCase):
-    def test_index_points_each_pr_at_its_newest_review_and_skips_broken_entries(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            good = root / "501"
-            good.mkdir()
-            for heads, analyzed, risk in (("a" * 40 + "-" + "b" * 40, "2026-12-18T02:00:00Z", "LOW"),
-                                          ("c" * 40 + "-" + "d" * 40, "2026-12-18T01:00:00Z", "HIGH")):
-                (good / f"{heads}.json").write_text(json.dumps({
-                    "meta": {"skiasharpPrNumber": 6046, "analyzedAt": analyzed,
-                             "shas": {"prHead": heads[:40]}},
-                    "riskAssessment": risk, "generatedFiles": {"status": "PASS"},
-                }))
-            (good / "latest.json").write_text(json.dumps({"report": "stale.json"}))
-            broken = root / "502"
-            broken.mkdir()
-            (broken / ("e" * 40 + "-" + "f" * 40 + ".json")).write_text("not json")
-            (root / "notes").mkdir()
-
-            index = build_index(root)
-
-            newest = "a" * 40 + "-" + "b" * 40 + ".json"
-            self.assertEqual(index, json.loads((root / "index.json").read_text()))
-            self.assertEqual({"report": newest}, json.loads((good / "latest.json").read_text()))
-            self.assertEqual(1, index["count"])
-            review = index["items"][0]
-            self.assertEqual((501, 6046, "LOW", "a" * 40, newest), (
-                review["skiaPr"], review["skiasharpPr"], review["risk"], review["skiaHead"], review["report"]))
-            self.assertEqual("PASS", review["checks"]["generatedFiles"])
-            self.assertIsNone(review["checks"]["depsAudit"])
 
 
 class GateTests(unittest.TestCase):
