@@ -226,11 +226,12 @@ jobs:
           git push origin "$DATA_BRANCH"
           echo "✅ Committed $DATA_KEY data: $ITEMS"
 
-      - name: Link the persisted Skia review
+      - name: Summarize the persisted Skia review
         if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key == 'skia-sync'
         env:
           DATA_DIR: ${{ steps.check.outputs.data_dir }}
           GH_TOKEN: ${{ github.token }}
         run: |
           "$RUNNER_TEMP/skia-review-venv/bin/python" \
-            "$RUNNER_TEMP/persist-scripts/.agents/skills/review-skia-update/scripts/publish_review.py" "$DATA_DIR"
+            "$RUNNER_TEMP/persist-scripts/.agents/skills/review-skia-update/scripts/publish_review.py" \
+            "$DATA_DIR" skia-sync --notify
