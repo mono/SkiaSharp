@@ -11,22 +11,22 @@ public partial class LottiePage : ContentPage
 		InitializeComponent();
 	}
 
-	private void OnPlay(object sender, EventArgs e) => animation.Play();
+	private void OnPlay(object? sender, EventArgs e) => animation.Play();
 
-	private void OnPause(object sender, EventArgs e) => animation.Pause();
+	private void OnPause(object? sender, EventArgs e) => animation.Pause();
 
-	private void OnStop(object sender, EventArgs e) => animation.Stop();
+	private void OnStop(object? sender, EventArgs e) => animation.Stop();
 
-	private void OnRestart(object sender, EventArgs e)
+	private void OnRestart(object? sender, EventArgs e)
 	{
 		animation.Stop();
 		animation.Play();
 	}
 
-	private void OnSpeedChanged(object sender, ValueChangedEventArgs e) =>
+	private void OnSpeedChanged(object? sender, ValueChangedEventArgs e) =>
 		animation.AnimationSpeed = e.NewValue;
 
-	private void OnLoopChanged(object sender, ToggledEventArgs e) =>
+	private void OnLoopChanged(object? sender, ToggledEventArgs e) =>
 		animation.RepeatCount = e.Value ? -1 : 0;
 
 	private void OnAnimationLoaded(object? sender, SKLottieAnimationLoadedEventArgs e) =>
