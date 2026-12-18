@@ -1,7 +1,7 @@
 name: Sync - Agentic Data
 
 # Copies the aw-data artifact from a completed workflow run to the aw-data branch,
-# then rebuilds that data key's index if it has one. The data key (subfolder) is
+# then rebuilds that data key's index in the same commit if it has one. The data key (subfolder) is
 # resolved from the producer's workflow file path, including when replaying a run by URL.
 #
 # Auto-persist (workflow_run) only fires for SUCCESSFUL runs on `main` from THIS repo,
@@ -46,9 +46,6 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
-    outputs:
-      data_key: ${{ steps.check.outputs.has_data == 'true' && steps.resolve.outputs.data_key || '' }}
-      index_script: ${{ steps.resolve.outputs.index_script }}
 
     steps:
       - name: Resolve run ID and data key
@@ -150,6 +147,19 @@ jobs:
           echo "data_dir=$DATA_DIR" >> "$GITHUB_OUTPUT"
           echo "has_data=true" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout index script
+        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.index_script != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: ${{ steps.resolve.outputs.index_script }}
+          sparse-checkout-cone-mode: false
+          path: index-script
+          persist-credentials: false
+
+      - name: Move index script out of the workspace
+        if: steps.check.outputs.has_data == 'true' && steps.resolve.outputs.index_script != ''
+        run: mv index-script "$RUNNER_TEMP/index-script"
+
       - name: Checkout data branch
         if: steps.check.outputs.has_data == 'true'
         run: |
@@ -177,8 +187,15 @@ jobs:
           DATA_KEY: ${{ steps.resolve.outputs.data_key }}
           RUN_ID: ${{ steps.resolve.outputs.run_id }}
           DATA_DIR: ${{ steps.check.outputs.data_dir }}
+          INDEX_SCRIPT: ${{ steps.resolve.outputs.index_script }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           cp -r "$DATA_DIR" .
+          # Post-persist: rebuild the key's index from everything on the branch, so the
+          # data and its index land in one commit.
+          if [ -n "$INDEX_SCRIPT" ]; then
+            python3 "$RUNNER_TEMP/index-script/$INDEX_SCRIPT" "$DATA_KEY"
+          fi
           git add "$DATA_KEY/"
 
           if git diff --cached --quiet; then
@@ -192,43 +209,3 @@ jobs:
           Source: ${{ github.server_url }}/${{ github.repository }}/actions/runs/$RUN_ID"
           git push origin "$DATA_BRANCH"
           echo "✅ Committed $DATA_KEY data: $ITEMS"
-
-  # Post-persist: rebuild the data key's index from everything now on the branch. The
-  # workflow-wide concurrency group keeps this ordered before the next run's persist job.
-  index:
-    name: Rebuild aw-data index
-    needs: persist
-    if: needs.persist.outputs.data_key != '' && needs.persist.outputs.index_script != ''
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout index script
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: ${{ needs.persist.outputs.index_script }}
-          sparse-checkout-cone-mode: false
-          path: scripts
-          persist-credentials: false
-
-      - name: Checkout data branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.DATA_BRANCH }}
-          path: data
-
-      - name: Rebuild and commit index
-        working-directory: data
-        env:
-          DATA_KEY: ${{ needs.persist.outputs.data_key }}
-          SCRIPT: ${{ github.workspace }}/scripts/${{ needs.persist.outputs.index_script }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 "$SCRIPT" "$DATA_KEY"
-          git add "$DATA_KEY/"
-          if git diff --cached --quiet; then
-            echo "::notice::$DATA_KEY index is up to date"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "$DATA_KEY: rebuild index"
-          git push origin "HEAD:$DATA_BRANCH"
