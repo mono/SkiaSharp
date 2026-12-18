@@ -1,13 +1,13 @@
 name: Sync - Agentic Data
 
 # Downloads the aw-data artifact from a completed workflow run and commits
-# files to the aw-data branch. The data-key (subfolder) is resolved from a
-# mapping of workflow names, or can be provided via manual dispatch with a run URL.
+# files to the aw-data branch. Resolve the data key (subfolder) from the
+# producer's workflow file path, including when replaying a run by URL.
 #
 # Auto-persist (workflow_run) only fires for SUCCESSFUL runs on `main` from THIS repo,
 # so PR/branch/fork runs never write to aw-data even though they now upload the same
-# data artifact (for download/preview). Manual workflow_dispatch bypasses the branch
-# gate on purpose (admin escape hatch to persist a specific run by URL).
+# data artifact (for download/preview). Manual workflow_dispatch bypasses the
+# branch gate for other producers, but Skia review replays must also be from main.
 
 on:
   workflow_run:
@@ -54,21 +54,18 @@ jobs:
         id: resolve
         env:
           EVENT_NAME: ${{ github.event_name }}
-          WR_NAME: ${{ github.event.workflow_run.name }}
           WR_ID: ${{ github.event.workflow_run.id }}
           INPUT_URL: ${{ inputs.run-url }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # --- Workflow name → data-key mapping ---
+          # A run can report its dynamic run-name as .name. Use the workflow path.
           resolve_key() {
             case "$1" in
-              "Sync - Issue Triage") echo "ai-triage" ;;
-              "Track - Benchmarks") echo "benchmarks" ;;
-              "Track - Artifact Sizes") echo "sizes" ;;
-              "Sync - Skia Review") echo "skia-sync" ;;
-              # Add future mappings here:
-              # "Auto-Repro SkiaSharp Issue") echo "ai-repro" ;;
-              *) echo "" ;;
+              .github/workflows/auto-triage.lock.yml) echo "ai-triage" ;;
+              .github/workflows/track-benchmarks.yml) echo "benchmarks" ;;
+              .github/workflows/track-artifact-sizes.yml) echo "sizes" ;;
+              .github/workflows/review-skia-sync.lock.yml) echo "skia-sync" ;;
+              *) return 1 ;;
             esac
           }
 
@@ -83,41 +80,34 @@ jobs:
           }
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            # Extract run ID from URL: .../actions/runs/12345...
-            RUN_ID=$(echo "$INPUT_URL" | grep -oE '/runs/[0-9]+' | grep -oE '[0-9]+')
-            if [ -z "$RUN_ID" ]; then
+            if [[ ! "$INPUT_URL" =~ /runs/([0-9]+)([/\?\#]|$) ]]; then
               echo "::error::Could not extract run ID from URL: $INPUT_URL"
               exit 1
             fi
-            # Fetch the workflow name from the API
-            RUN=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID")
-            WF_NAME=$(jq -r '.name' <<<"$RUN")
-            DATA_KEY=$(resolve_key "$WF_NAME")
-            if [ -z "$DATA_KEY" ]; then
-              echo "::error::No data-key mapping for workflow: $WF_NAME"
-              exit 1
-            fi
-            # Skia reviews link from PRs, so even manual replays must be trusted main runs.
-            if [ "$DATA_KEY" = skia-sync ] && ! jq -e --arg repo "$GITHUB_REPOSITORY" \
-              '.conclusion == "success" and .head_branch == "main" and .head_repository.full_name == $repo
-               and .path == ".github/workflows/review-skia-sync.lock.yml"' <<<"$RUN" >/dev/null; then
-              echo "::error::Only successful main-branch Skia review runs can be published"
-              exit 1
-            fi
+            RUN_ID="${BASH_REMATCH[1]}"
           else
             RUN_ID="$WR_ID"
-            DATA_KEY=$(resolve_key "$WR_NAME")
-            if [ -z "$DATA_KEY" ]; then
-              echo "::notice::No data-key mapping for workflow: $WR_NAME — skipping"
-              exit 0
-            fi
+          fi
+
+          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          WF_PATH=$(jq -r '.path // empty' <<<"$RUN")
+          if ! DATA_KEY=$(resolve_key "$WF_PATH"); then
+            echo "::error::No data-key mapping for workflow path: ${WF_PATH:-<missing>}"
+            exit 1
+          fi
+          # Skia reviews link from PRs, so even manual replays must be trusted main runs.
+          if [ "$DATA_KEY" = skia-sync ] && ! jq -e --arg repo "$GITHUB_REPOSITORY" \
+            '.conclusion == "success" and .head_branch == "main" and .head_repository.full_name == $repo' \
+            <<<"$RUN" >/dev/null; then
+            echo "::error::Only successful main-branch Skia review runs can be published"
+            exit 1
           fi
 
           # A run can succeed without producing data (triage not activated, sizes in PR
           # mode). Only runs whose producer job succeeded are eligible; for those, a
           # missing artifact is an error.
           JOB=$(producer_job "$DATA_KEY")
-          JOB_CONCLUSION=$(gh api --paginate "repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs?per_page=100" \
+          JOB_CONCLUSION=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" \
             --jq ".jobs[] | select(.name == \"$JOB\") | .conclusion")
           if [ "$JOB_CONCLUSION" != "success" ]; then
             echo "::notice::Producer job '$JOB' of run $RUN_ID was '${JOB_CONCLUSION:-absent}' — nothing to persist"
