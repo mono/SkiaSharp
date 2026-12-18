@@ -50,7 +50,8 @@ def main(argv: list[str]) -> int:
         "legs": legs,
     }
     with open(args.out_json, "w", encoding="utf-8") as fh:
-        json.dump(merged, fh, indent=2, sort_keys=True)
+        # Compact: this file is persisted to aw-data, which rejects files over 100 MiB.
+        json.dump(merged, fh, separators=(",", ":"), sort_keys=True)
     print(f"  merged {len(legs)} leg(s) -> {args.out_json}")
     return 0
 
