@@ -15,9 +15,9 @@
   "superseded_by": null,
   "api_links": [],
   "tallies": {
-    "product": 8,
+    "product": 10,
     "mixed": 0,
-    "internal": 27
+    "internal": 36
   },
   "breaking_candidates": [],
   "contributors": [
@@ -39,6 +39,94 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "6019": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6019",
+      "title": "Migrate SkiaSharp and Skia tooling to the dotnet organization",
+      "body": "Migrate SkiaSharp and Skia tooling to the dotnet organization (#6019)\n\nContext: https://github.com/dotnet/SkiaSharp/issues/6037\nContext: https://github.com/dotnet/SkiaSharp/pull/6053\nContext: https://github.com/dotnet/SkiaSharp/pull/6070\nContext: https://github.com/dotnet/SkiaSharp-API-docs/pull/239\n\nUse the canonical dotnet repositories for new operations while continuing to\nread historical inputs. GitHub redirects preserve many old links, but they\ndo not update exact owner checks, Azure repository resources, or Pages URLs.\nThe Skia gitlink is unchanged. DocFX link remaps and general CI hardening\nlanded separately in #6053 and #6070.\n\n~~ Restore internal builds after the mirror rename ~~\n\nAzure pipeline expansion still referenced the retired internal/mono-skia\nrepository. Point the package and test resources, native checkout URL rewrite,\nand scoped authorization header at internal/dotnet-skia. Update .gitmodules\nand cgmanifest.json to the canonical GitHub URL without changing the Skia pin.\n\nRun git submodule sync --recursive before both bootstrapper submodule updates.\nOn a reused checkout, .git/config can retain the old URL after .gitmodules\nchanges, so the new mirror rewrite would otherwise miss it. Land the mirror,\nmanifest and checkout changes together on the supported servicing branches.\n\nInternal package build 3165694 and its package-triggered tests, 3165909,\npassed on 1fb7eed. The final tree differs from that revision only in the\ngenerated release-note pages.\n\n~~ Keep live automation working under the new owner ~~\n\nRetarget canonical-repository guards, allowlists, and publishing and workflow\noperations to dotnet. Regenerate the agentic workflow locks with their source\nchanges so the compiled jobs use the same repository identities.\n\nUse dotnet-SkiaSharp for the current public CI identity. Artifact-size\ntracking accepts both the old and new package check names so it can still\nrecognize a check from before the rename. The PR package-download helpers\ncontinue to use Azure pipeline definition 345.\n\n~~ Route triage to the active backlog without requiring a cache migration ~~\n\nSend triage project writes to dotnet/projects/693. The mono/projects/1 board\nis retained for history, not as the active write target. The workflow's\nGH_AW_WRITE_PROJECT_TOKEN needs Projects write access in dotnet; successful\nlabel writes do not establish that the project update succeeded.\n\nUpdate the documented local issue-pipeline cache lookup path to\nrepos/dotnet-SkiaSharp. A cache miss falls back to GitHub; this change does\nnot migrate or rename stored cache data.\n\n~~ Keep Skia tools usable on pre-transfer inputs ~~\n\nUse dotnet/skia for new sync output and resolve old remote slugs to their\ncanonical GitHub repositories before creating release refs. A servicing ref\ncan still contain a mono/skia registration, so the submodule sync accepts\neither spelling, requires exactly one match, and writes the canonical URL\nand checked-out SHA together. Cached Skia review reports may retain\nmeta.repo = \"mono/skia\"; accept both values without invalidating the reports.\nThe Skia sync detector regression suite passed.\n\n~~ Preserve reviewed release prose when generated links change owner ~~\n\nResolve companion Skia PRs from both old and new URL and shorthand forms.\nWrite canonical links to refreshed facts, but normalize the repository owner\non equivalent generated links when deciding whether reviewed prose is stale.\n\nKeep that comparison separate from the decision to write updated facts.\nOtherwise a repository owner change can discard reviewed prose and exact-tag\nrelease summaries even when link destinations and release content have not\nchanged. Do not normalize the historical PR bodies. The release-note\nregression suite passed.\n\n~~ Repair published links without tying the diagnostic to a Pages host ~~\n\nUse dotnet.github.io for staging, site links, and links emitted in package\nREADMEs: the old Pages host does not redirect like github.com does. Point\nAPI-docs references at the transferred repository. SKIA4001 already shipped\nwith a direct Pages link, so use fwlink 2393728 in future builds to let the\ndestination move without rebuilding the assembly.\n\n~~ Keep PR package-download help compatible with the Azure mirror ~~\n\nKeep the one-line download example in versioning.md, but show downloading\nand executing the file as separate commands in the shell script's help.\nAzure DevOps push protection flagged the piped form inside the script as\nCredentialOutput, even though it was a usage example.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Alex Soto <alex@soto.dev>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "6070": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6070",
+      "title": "Harden CI checkouts, Docker images and sample workspaces",
+      "body": "Split out of the repository-transfer PR (#6019) so these general fixes can\nland independently:\n\n- Cache keys hash tracked input paths and contents, and build.cake moves to\n  the shared inputs, so cached natives are invalidated when inputs change.\n- Submodule checkouts back off and retry on transient clone failures, Node is\n  pinned to an exact version with download retries, and the Tizen image build\n  retries.\n- Docker images scope their build context with .dockerignore and keep\n  temporary and download caches out of layers; emsdk is cloned shallow.\n- The chiseled AOT sample owns its output folder; sample workspaces use short\n  paths so WASM AOT publish stays under MAX_PATH on Windows.\n- SKIA4001 links through a go.microsoft.com fwlink, and the experimental API\n  guide asks for fwlinks so shipped assemblies survive site moves.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
+    "6055": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6055",
+      "title": "Persist agentic workflow data through one aw-data artifact convention",
+      "body": "* Persist auto-triage reports via a dedicated aw-data artifact\n\nThe gh-aw recompile in #5566 changed the agent artifact to an explicit\nfile list, dropping /tmp/gh-aw/agent/ai-triage/. persist-aw-data then\nfound no data and silently succeeded, so no triage has reached aw-data\nsince Nov 3.\n\nStage the reports in a post-step and upload them as an aw-data artifact\nwith the same agent/<key>/ layout. persist-aw-data downloads aw-data\nfirst and falls back to the legacy agent artifact for sizes/benchmarks.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Rebuild ai-triage/index.json when persisting triage data\n\nEach ai-triage persist now regenerates an index of every triage.json\n(number, title, type, area, severity, platforms, analyzedAt,\nschemaVersion) in the same commit. Titles are reused from the previous\nindex and only missing ones are fetched from GitHub.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Stage only regular files from the redacted ai-triage directory\n\nDrop the $GITHUB_WORKSPACE/output/ai-triage fallback, which bypassed gh-aw\nredaction, and stage with find -type f so symlinks are never followed or\ncopied. Also drop the per-issue jq check and the unused manifest:\npersist-aw-data never reads the manifest, and build-ai-triage-index.py\nalready skips non-numeric or invalid entries.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Publish all aw-data through one artifact convention\n\nAgents write durable outputs to /tmp/gh-aw/outputs/<data-key>/ and a shared\nimport (shared/aw-data.md) uploads them as the aw-data artifact. Benchmarks\nand sizes upload the same layout. persist-aw-data reads only aw-data/<key>\nand fails when it is missing; the legacy agent-artifact fallback is gone.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Persist only runs whose producer job succeeded\n\nA workflow run can succeed without uploading aw-data (triage not activated,\nsizes outside nightly mode). Skip those; keep a missing artifact an error\nfor eligible runs.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Document the producer-job mapping\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6058": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6058",
+      "title": "Add a static issue triage page",
+      "body": "* Add a static issue triage page\n\nLoad public triage JSON directly from aw-data and reuse the report viewer for live and standalone reports.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* Accept null titles in the triage index\n\nThe index builder emits a null title when the issue lookup fails; rejecting\nthe whole index for that hid every report.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6040": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6040",
+      "title": "Pin the Skia sync agent to the host artifact directory",
+      "body": "Run 49734840102 (release/4.156.x) validated the sync but wrote its\nsummaries to /tmp/gh-aw/agent/skia-sync-agent after hardcoding\nARTIFACT_DIR, so the publish handoff failed with 'Required sync report is\nmissing' for /tmp/gh-aw/agent/skia-sync-skia-summary.md. The variable was\nforwarded (awf --env-all); the agent ignored it. Make the prompt require\nthe exact directory and forbid a hardcoded ARTIFACT_DIR.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6041": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6041",
+      "title": "Keep the persisted benchmark index under GitHub's 100 MiB limit",
+      "body": "benchmarks/index.json on aw-data reached 104,604,081 bytes on Nov 16:\n15 legs, a run every 6h, 365-day retention, pretty-printed. Every later\nSync - Agentic Data push was rejected (GH001), so no benchmark data has\npersisted since. Write the merged index compactly, and thin points older\nthan 30 days to the latest per UTC day. On the real index this drops it\nfrom 104.6 MB to 16.2 MiB; a full year is about 66 MiB.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6039": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6039",
+      "title": "Split issue-triage labels into batches of at most 10",
+      "body": "The add_labels safe output rejects any single call with more than 10\nlabels (E003), failing the whole safe_outputs job even though the\nfrontmatter allows max: 12. Run 49716607312 requested 11 labels in one\ncall. Instruct the agent to batch labels at most 10 per call.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6053": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6053",
+      "title": "Remap DocFX links to dotnet/SkiaSharp",
+      "body": "Update website navigation, source links, guides, and release-note URLs for the repository transfer. Preserve historical content and generation timestamps.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "5921": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/5921",
+      "title": "Add SkiaSharp support policy",
+      "body": "* docs: add support policy matching agreed PDF\n\nPreserve the agreed draft wording and link destinations as the review baseline. Convert local-file section links to portable Markdown anchors and link the policy from the README.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* docs: correct support policy facts and release guidance\n\nAcknowledge the maintained Skia fork and selected upstream backports. Correct Chrome cadence and distinguish its channels from explicitly maintained SkiaSharp support lines. Clarify versioning, platform scope, parser capabilities, and security responsibilities.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* docs: update support links to the dotnet organization\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* docs: remove draft label from support policy\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6036": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6036",
+      "title": "docs: regenerate API diffs and release notes",
+      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+      "author": "github-actions[bot]",
+      "community": false,
+      "tag": "internal"
+    },
+    "6027": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6027",
+      "title": "Refresh the Alpine apk bootstrap pin",
+      "body": "The Alpine 3.21 CDN dropped apk-tools-static 2.14.13-r0, breaking the shared musl cross-build bootstrap on a cache miss. Pin the available 2.14.14-r0 archive and its verified SHA-256.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
     "5985": {
       "url": "https://github.com/dotnet/SkiaSharp/pull/5985",
       "title": "Stop SKBitmap/SKPixmap scalar getters creating SKColorSpace wrappers",
