@@ -15,7 +15,7 @@
   "superseded_by": null,
   "api_links": [],
   "tallies": {
-    "product": 1,
+    "product": 2,
     "mixed": 0,
     "internal": 7
   },
@@ -24,6 +24,14 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "6023": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6023",
+      "title": "[release/4.159.x] Point CI at the dotnet org after the repository transfer",
+      "body": "[4.159] Restore servicing CI after the dotnet transfer (#6023)\n\nContext: https://github.com/dotnet/SkiaSharp/pull/6019\nContext: https://github.com/dotnet/SkiaSharp/pull/6070\n\nKeep release/4.159.x buildable and its published links usable after the\nrepository transfer. Leave the Skia revision and existing tvOS setup intact.\n\n~~ Resolve the renamed Skia mirror ~~\n\nPoint the package and test resources, URL rewrite and scoped authorization\nat internal/dotnet-skia. Update .gitmodules and cgmanifest.json to dotnet/skia\nat the existing revision. Sync submodule URLs before both checkout paths so\na reused worktree cannot bypass the rewrite with a stale .git/config URL.\n\n~~ Reduce transient Skia checkout failures ~~\n\nUse a shallow fetch for the pinned native checkout and back off between failed\nsubmodule updates. Git's immediate retry did not absorb connection resets\nor throttling; full checkouts retain their existing depth.\n\n~~ Retry Tizen image creation without changing builders ~~\n\nRetry only the Tizen Docker build task. Keep the existing builder selection:\na DOCKER_BUILDKIT override duplicates the key set by the 1ES task and\nprevents pipeline expansion.\n\n~~ Invalidate native caches when CI inputs change ~~\n\nHash tracked paths and contents matched by the configured globs and make\nbuild.cake a shared input. The old matcher skipped scripts/azure-*.yml\nduring hashing, so a cache hit could hide a broken native build.\n\n~~ Avoid Node version-index outages ~~\n\nPin Node 24.24.0 so setup no longer depends on the 24.x version-index lookup.\nRetry the direct download to tolerate transient nodejs.org failures.\n\n~~ Keep Windows WASM AOT sample paths within MAX_PATH ~~\n\nUse output/sw and shorter workspace suffixes to keep generated publish\nintermediates under the Windows path limit.\n\n~~ Keep repository-owned workflows eligible to run ~~\n\nRetarget the PR artifact comment, artifact-size and benchmark owner guards\nto dotnet. The default-branch artifact-size workflow owns check-name\ncompatibility; the servicing copy does not change its matcher.\n\n~~ Repair links emitted in packages ~~\n\nUpdate package README sources and defaults to the dotnet repository and\nPages host. Old Pages URLs do not redirect like GitHub repository URLs.\n\n~~ Decouple SKIA4001 help from the Pages host ~~\n\nKeep the diagnostic ID and use fwlink 2393728 for its help URL so the\ndocumentation can move without rebuilding the assembly.\n\nPublic CI 1738077, internal package build 3165695 and its triggered tests\n3165900 passed for 7652cc8.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Alex Soto <alex@soto.dev>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "product"
+    },
     "6030": {
       "url": "https://github.com/dotnet/SkiaSharp/pull/6030",
       "title": "Refresh the Alpine apk bootstrap pin",
