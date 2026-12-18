@@ -10,7 +10,7 @@
 [![discord](https://img.shields.io/badge/chat-.NET%20Discord-E60256.svg)](https://aka.ms/dotnet-discord)
 [![SkiaSharp API Docs](https://img.shields.io/badge/docs-skiasharp-1faece.svg)](https://docs.microsoft.com/dotnet/api/SkiaSharp)
 [![HarfBuzzSharp API Docs](https://img.shields.io/badge/docs-harfbuzzsharp-1faece.svg)](https://docs.microsoft.com/dotnet/api/SkiaSharp)
-[![SkiaSharp Guides](https://img.shields.io/badge/docs-guides-1faece.svg)](https://docs.microsoft.com/xamarin/graphics-games/skiasharp/)
+[![SkiaSharp Guides](https://img.shields.io/badge/docs-guides-1faece.svg)](https://dotnet.github.io/SkiaSharp/docs/guides/index.html)
 
 [![Build Status](https://dev.azure.com/dnceng-public/public/_apis/build/status/345?branchName=main)](https://dev.azure.com/dnceng-public/public/_build?definitionId=345&branchName=main)
 

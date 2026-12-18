@@ -45,7 +45,7 @@ Files matching `*.generated.cs` are auto-generated.
 C# `///` comments are authoritative public API prose. Managed builds generate
 compiler XML, which packages place beside managed `lib/` and `ref` assemblies;
 the `ref` copy is the consumer-visible surface. The external
-`mono/SkiaSharp-API-docs` repository consumes published package/XML/media inputs
+`dotnet/SkiaSharp-API-docs` repository consumes published package/XML/media inputs
 and owns ECMA/mdoc generation and Microsoft Learn publication.
 
 ### 4. ABI Stability

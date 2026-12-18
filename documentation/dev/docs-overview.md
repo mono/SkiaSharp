@@ -11,7 +11,7 @@ release-note and API-diff specification.
 | Conceptual site documentation | `documentation/docfx/guides/` | `dotnet/SkiaSharp` |
 | Public API prose | C# `///` comments in `binding/` and `source/` | `dotnet/SkiaSharp` |
 | Compiler XML and package sidecars | Managed build output; adjacent to `lib/<tfm>` and `ref/<tfm>` assemblies | `dotnet/SkiaSharp` |
-| ECMA/mdoc API reference and Microsoft Learn | Package/XML/media inputs | `mono/SkiaSharp-API-docs` |
+| ECMA/mdoc API reference and Microsoft Learn | Package/XML/media inputs | `dotnet/SkiaSharp-API-docs` |
 | Release notes and public API diffs | `documentation/docfx/releases/` | `dotnet/SkiaSharp` |
 
 ## Public API documentation flow
@@ -21,7 +21,7 @@ flowchart LR
   Source["C# /// source comments"] --> Build["Managed build compiler XML"]
   Build --> Package["lib/ref XML sidecars"]
   Media["documentation/api-media (_DocsMedia)"] --> External
-  Package --> External["mono/SkiaSharp-API-docs"]
+  Package --> External["dotnet/SkiaSharp-API-docs"]
   External --> ECMA["ECMA/mdoc + validation"]
   ECMA --> Learn["Microsoft Learn"]
 ```
@@ -41,7 +41,7 @@ interop code.
 ## External API reference boundary
 
 The parent repository has no `docs` submodule, mdoc generator, documentation
-sync workflow, or direct XML-editing workflow. `mono/SkiaSharp-API-docs`
+sync workflow, or direct XML-editing workflow. `dotnet/SkiaSharp-API-docs`
 independently retrieves published managed packages, compiler XML, and
 `_DocsMedia`, generates ECMA/mdoc, validates it, and publishes Microsoft Learn.
 It currently defers Uno output; that repository owns re-enabling it. Parent

@@ -55,7 +55,7 @@ paths. Packaging itself enforces the same rule while assembling assets.
 
 ## External API-reference generation
 
-`mono/SkiaSharp-API-docs` independently consumes published package/compiler-XML
+`dotnet/SkiaSharp-API-docs` independently consumes published package/compiler-XML
 and `_DocsMedia` inputs. It owns ECMA/mdoc generation, validation, Microsoft
 Learn publishing, and the temporary deferral of Uno output. The parent
 repository no longer contains a docs checkout, XML source, mdoc command, sync

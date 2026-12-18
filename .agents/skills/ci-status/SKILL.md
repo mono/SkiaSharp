@@ -5,7 +5,7 @@ description: >
   recent release branches. Collects the last N builds from the AzDO pipeline chain
   (Public plus the combined Build and connected Tests) and all GitHub Actions workflows from
   dotnet/SkiaSharp plus the established API-docs publication workflow in
-  mono/SkiaSharp-API-docs,
+  dotnet/SkiaSharp-API-docs,
   providing a daily dashboard view
   with AI-powered analysis of failures, regressions, and flakes.
 
@@ -44,7 +44,7 @@ including the current dnceng Build and Tests pipelines.
 The collector script requires:
 - **`az` CLI** — authenticated with access to `dnceng-public/public` and `dnceng/internal`
 - **`gh` CLI** — authenticated with read access to `dotnet/SkiaSharp` and
-  `mono/SkiaSharp-API-docs`
+  `dotnet/SkiaSharp-API-docs`
 - **Git remotes** — fetched recently so `git branch -r` returns up-to-date release branches
 
 ### Public CI (dnceng-public/public org — triggers on push/PR to main and release/*)
@@ -95,7 +95,7 @@ standard Darc/Maestro stages.
 | PR - Rebase | dotnet/SkiaSharp | PR comment | PR rebase automation broken |
 | PR - Artifacts Comment | dotnet/SkiaSharp | Workflow run events | Build links not posted to PRs |
 | Merge Message | dotnet/SkiaSharp | PR comment events | Merge commit messages not drafted |
-| Go Live | mono/SkiaSharp-API-docs | Workflow dispatch | API reference docs do not publish to Microsoft Learn |
+| Go Live | dotnet/SkiaSharp-API-docs | Workflow dispatch | API reference docs do not publish to Microsoft Learn |
 
 > Schedules above are deliberately imprecise for gh-aw generated `*.lock.yml` workflows
 > ("Every 6h", "Daily"). The compiler re-jitters their cron on every upgrade, so a literal
@@ -103,7 +103,7 @@ standard Darc/Maestro stages.
 > enforces this: any time it *does* find documented must match the workflow file.
 
 > External API documentation regeneration is intentionally not tracked. Its workflow in
-> `mono/SkiaSharp-API-docs` is maintained independently and its name is currently in flux;
+> `dotnet/SkiaSharp-API-docs` is maintained independently and its name is currently in flux;
 > add it to the registry only after a stable workflow name is established.
 
 ---
