@@ -79,7 +79,8 @@ Follow the guide's sections 3–7. Order matters, because later steps evaluate t
 earlier ones:
 
 1. `global.json`, `scripts/azure-templates-variables.yml`, `source/SkiaSharp.Build.props`
-   (the window, TPVs, `MauiVersion`, minimum OS, `UsePreviewTFM`).
+   (the window, TPVs, `MauiVersion`, minimum OS, `UsePreviewTFM`). Move the
+   Arcade Maestro subscription to `.NET <new> Eng` (guide section 3).
 2. Platforms: Apple pools and Xcode, Android legs and sdkmanager IDs, Tizen,
    the Emscripten mapping (all four targets files plus the native WASM matrix and
    merge lists), Blazor TFM order.
