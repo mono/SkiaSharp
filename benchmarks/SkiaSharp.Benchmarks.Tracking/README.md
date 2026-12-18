@@ -66,3 +66,29 @@ Every run produces:
 
 Results land in `BenchmarkDotNet.Artifacts/results/*-report-full.json`, which
 `scripts/infra/perf/benchmarks/track.py` parses.
+
+## Backfilling missed history
+
+If scheduled runs on `main` succeeded but persistence failed, recover their data from the
+retained run artifacts with `scripts/infra/perf/benchmarks/backfill.py`, before they expire. It
+reruns no benchmarks and does not push. It only adds points and raw reports that do not
+already exist, so newer `aw-data` state is never overwritten and a rerun changes nothing.
+
+```bash
+git fetch origin aw-data
+git worktree add -b backfill-benchmarks ../aw-data-backfill origin/aw-data
+python3 scripts/infra/perf/benchmarks/backfill.py \
+  --data-dir ../aw-data-backfill --since 2026-11-17 --until 2026-12-15 \
+  --cache ../backfill-cache
+
+# Verify: the rerun reports "Added 0 point(s) and 0 raw report(s)", and only additions to
+# raw/ plus the index appear.
+python3 scripts/infra/perf/benchmarks/backfill.py \
+  --data-dir ../aw-data-backfill --since 2026-11-17 --until 2026-12-15 \
+  --cache ../backfill-cache
+git -C ../aw-data-backfill status --short | grep -v '^?? benchmarks/raw/'
+```
+
+Commit in the worktree, push the branch, and open a PR against `aw-data` listing the source
+runs. If `aw-data` advances before merge, rerun on a fresh worktree from the new head rather
+than rebasing the index.
