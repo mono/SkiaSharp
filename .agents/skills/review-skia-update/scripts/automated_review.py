@@ -120,11 +120,16 @@ def published(pr, skia_sha, companion_sha):
         return False
 
 
-def gate(args):
-    """Decide in pre-activation whether this pair still needs a review."""
+def gate(args, *, force=False):
+    """Decide in pre-activation whether this pair still needs a review.
+
+    ``force`` re-reviews an already reviewed pair, but never a stale one.
+    """
     pr, companion, skia_sha, companion_sha = checked(args)
     if not is_current(pr, companion, skia_sha, companion_sha):
         reason = "the requested heads no longer identify an open PR pair"
+    elif force:
+        reason = None
     elif published(pr, skia_sha, companion_sha):
         reason = "a review is already published for this pair"
     elif previously_uploaded(pr, companion, skia_sha, companion_sha):
@@ -187,6 +192,7 @@ def main():
     sdk.add_argument("skiasharp_pr")
     check = commands.add_parser("gate")
     check.add_argument("inputs", nargs=4)
+    check.add_argument("--force", action="store_true")
     prep = commands.add_parser("prepare")
     prep.add_argument("work", type=Path)
     prep.add_argument("inputs", nargs=5)
@@ -199,7 +205,7 @@ def main():
     if args.command == "sdk":
         select_sdk(args.skiasharp_pr)
     elif args.command == "gate":
-        gate(args.inputs)
+        gate(args.inputs, force=args.force)
     elif args.command == "prepare":
         prepare(args.work, args.inputs, local=args.local)
     else:

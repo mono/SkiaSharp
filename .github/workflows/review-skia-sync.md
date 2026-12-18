@@ -26,10 +26,16 @@ on:
         description: "Resolved Chrome milestone number"
         required: true
         type: string
+      force:
+        description: "Review again even if this pair was already reviewed (stale pairs are always skipped)"
+        required: false
+        type: boolean
+        default: false
   bots: [github-actions]
   report-blocked-version: false
   # Pre-activation gate: a stale, already published, or already uploaded pair skips
   # the agent job, so every agent run yields exactly one report for persist-aw-data.
+  # `force` re-reviews a published or uploaded pair; a stale pair is still skipped.
   steps:
     - name: Check out the review gate
       uses: actions/checkout@v7.0.1
@@ -44,9 +50,12 @@ on:
         SKIASHARP_PR: ${{ inputs.skiasharp_pr }}
         SKIA_HEAD: ${{ inputs.skia_head }}
         SKIASHARP_HEAD: ${{ inputs.skiasharp_head }}
+        FORCE: ${{ inputs.force }}
       run: |
+        FORCE_FLAG=""
+        if [ "$FORCE" = "true" ]; then FORCE_FLAG="--force"; fi
         python3 .agents/skills/review-skia-update/scripts/automated_review.py gate \
-          "$SKIA_PR" "$SKIASHARP_PR" "$SKIA_HEAD" "$SKIASHARP_HEAD"
+          "$SKIA_PR" "$SKIASHARP_PR" "$SKIA_HEAD" "$SKIASHARP_HEAD" $FORCE_FLAG
 jobs:
   pre-activation:
     outputs:

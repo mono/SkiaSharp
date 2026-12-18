@@ -25,7 +25,9 @@ Read [schema-cheatsheet.md](references/schema-cheatsheet.md),
 [csharp-review.md](references/csharp-review.md).
 
 A pre-activation gate (`automated_review.py gate`) skips the whole run when the
-pair is no longer current, already published, or already uploaded. Otherwise CI
+pair is no longer current, already published, or already uploaded. Dispatch with
+`force` to review a published or uploaded pair again, for example after
+changing the skill; a stale pair is always skipped. Otherwise CI
 prepares `/tmp/gh-aw/agent/skia-review-evidence/raw-results.json` and the
 supporting diffs before the agent starts, and the agent must produce a report.
 A failed preparation step stops the run before the agent starts; its partial evidence and generator log are kept in the

@@ -72,6 +72,18 @@ class GateTests(unittest.TestCase):
             self.assertTrue(previously_uploaded("500", "6040", *heads))
             self.assertFalse(previously_uploaded("501", "6046", *heads))
 
+    def test_force_rereviews_a_current_pair_but_never_a_stale_one(self):
+        args = ["501", "6046", "a" * 40, "b" * 40]
+        for current, skip in ((True, "false"), (False, "true")):
+            with tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / "out"
+                with patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}), \
+                        patch("automated_review.is_current", return_value=current), \
+                        patch("automated_review.published", return_value=True), \
+                        patch("automated_review.previously_uploaded", return_value=True):
+                    gate(args, force=True)
+                self.assertEqual(f"skip={skip}\n", output.read_text())
+
     def test_gate_rejects_malformed_inputs(self):
         with self.assertRaises(ValueError):
             gate(["501", "6046", "main", "b" * 40])
