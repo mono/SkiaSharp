@@ -25,7 +25,7 @@ def main():
         print(f"❌ Cannot extract PR number from filename: {path.name}")
         sys.exit(2)
 
-    dest_dir = Path("output/ai/repos/mono-skia/ai-review")
+    dest_dir = Path("output/ai/repos/dotnet-skia/ai-review")
     dest_dir.mkdir(parents=True, exist_ok=True)
 
     # Validate before persisting

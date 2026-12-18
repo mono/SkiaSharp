@@ -42,7 +42,7 @@ Building a complete SkiaSharp is actually pretty simple, you just need to instal
 To get started with any type of development, you will have to fork and then clone SkiaSharp. If you are not going to be making changes, you can clone the main repository:
 
 ```
-> git clone https://github.com/mono/SkiaSharp
+> git clone https://github.com/dotnet/SkiaSharp
 ```
 
 Once the source is on your machine, you can get started with building. There are a few ways in which to get started, depending on what you are going to do.
@@ -356,6 +356,6 @@ Public API documentation is authored as `///` comments in managed source. A
 managed build generates compiler XML and packages it beside matching `lib` and
 `ref` assemblies. See [writing-docs.md](writing-docs.md) for the package
 contract and supported package acquisition paths. The external
-`mono/SkiaSharp-API-docs` repository owns ECMA/mdoc generation and Microsoft
+`dotnet/SkiaSharp-API-docs` repository owns ECMA/mdoc generation and Microsoft
 Learn publication; this repository has no local API-reference generation
 target.

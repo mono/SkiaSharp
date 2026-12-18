@@ -5,8 +5,8 @@ Import-Module (Join-Path $PSScriptRoot 'Git.Common.psm1')
 Import-Module (Join-Path $PSScriptRoot 'GitHub.Common.psm1')
 
 # Shared repository paths and release contracts.
-New-Variable -Scope Script -Option ReadOnly -Name ReleaseRepository -Value 'mono/SkiaSharp'
-New-Variable -Scope Script -Option ReadOnly -Name ReleaseSkiaRemote -Value 'https://github.com/mono/skia.git'
+New-Variable -Scope Script -Option ReadOnly -Name ReleaseRepository -Value 'dotnet/SkiaSharp'
+New-Variable -Scope Script -Option ReadOnly -Name ReleaseSkiaRemote -Value 'https://github.com/dotnet/skia.git'
 New-Variable -Scope Script -Option ReadOnly -Name ReleaseSkiaPath -Value 'externals/skia'
 New-Variable -Scope Script -Option ReadOnly -Name ReleaseVariablesPath -Value 'scripts/azure-templates-variables.yml'
 New-Variable -Scope Script -Option ReadOnly -Name ReleaseVersionsPath -Value 'scripts/VERSIONS.txt'

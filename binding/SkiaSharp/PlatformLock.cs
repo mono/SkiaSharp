@@ -8,7 +8,7 @@ using System.Threading;
 /*
  * This is a fix for issue #1383.
  *
- *    https://github.com/mono/SkiaSharp/issues/1383
+ *    https://github.com/dotnet/SkiaSharp/issues/1383
  *
  * On Windows, .NET locks are alertable when using the STA threading model and can
  * cause the Windows message loop to be dispatched (typically on WM_PAINT messages).

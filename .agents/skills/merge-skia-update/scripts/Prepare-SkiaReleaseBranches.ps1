@@ -35,7 +35,13 @@ function Get-GitHubRepository {
     if (-not $match.Success) {
         throw "Cannot derive a GitHub owner/repository from $RepositoryUrl."
     }
-    return $match.Groups['repository'].Value
+    # Resolve transferred repositories before using their names in GitHub ref creation.
+    $repository = $match.Groups['repository'].Value
+    $canonicalRepository = gh api "repos/$repository" --jq '.full_name'
+    if (-not $canonicalRepository) {
+        throw "Cannot resolve the canonical GitHub repository for $repository."
+    }
+    return $canonicalRepository
 }
 
 function Get-SkiaMilestone {
@@ -136,10 +142,10 @@ if ($treeParts.Count -lt 3 -or $treeParts[1] -ne 'commit') {
 $nativeBaseSha = $treeParts[2]
 $nativeBranchSha = Get-RemoteBranchSha $nativeUrl $SkiaBaseBranch
 if (-not $nativeBranchSha) {
-    throw "mono/skia branch $SkiaBaseBranch does not exist."
+    throw "dotnet/skia branch $SkiaBaseBranch does not exist."
 }
 if ($nativeBranchSha -ne $nativeBaseSha) {
-    throw "SkiaSharp $SkiaSharpBaseBranch points to mono/skia $nativeBaseSha, but $SkiaBaseBranch points to $nativeBranchSha."
+    throw "SkiaSharp $SkiaSharpBaseBranch points to dotnet/skia $nativeBaseSha, but $SkiaBaseBranch points to $nativeBranchSha."
 }
 
 $nativeExisting = Assert-Destination $nativeRepository $nativeUrl $ReleaseBranch $nativeBaseSha

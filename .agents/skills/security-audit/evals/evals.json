@@ -18,7 +18,7 @@
         "The audit searches for CVEs affecting each security-relevant third-party dependency (at minimum: libpng, zlib, freetype, libexpat, libwebp, harfbuzz, libjpeg-turbo, brotli)",
         "The audit checks known false positives: MiniZip in zlib is NOT compiled and CVE-2023-45853 should be marked as false positive",
         "The audit investigates Android SkiaRenderEngine CVEs without automatically dismissing them; missing Skia fix ancestry remains needs_review",
-        "The audit searches mono/SkiaSharp GitHub issues for existing security-related reports (CVE numbers, 'security', 'vulnerability')",
+        "The audit searches dotnet/SkiaSharp GitHub issues for existing security-related reports (CVE numbers, 'security', 'vulnerability')",
         "The audit produces a JSON file conforming to references/report-schema.md with meta, summary, versionVerification, findings, and nextSteps keys",
         "The JSON file contains a meta object with skiaMilestone, skiaSubmoduleCommit, skiaUpstreamCommit, and upstreamVerified fields",
         "The JSON findings array contains CVE objects with id, severity, cvss, fixedIn, description, source, and assessment fields",
@@ -67,7 +67,7 @@
         "The audit fetches version headers from at least 3 dependencies via Chromium mirror URLs or local file reads to verify actual versions",
         "If any cgmanifest.json version doesn't match the actual version, the report explicitly flags this as a finding with both the claimed and actual values",
         "The audit queries both the NVD API (for Skia) and web searches (for third-party deps) for CVE information",
-        "The report includes the actual mono/skia fork commit AND the upstream google/skia commit (not just one of them)",
+        "The report includes the actual dotnet/skia fork commit AND the upstream google/skia commit (not just one of them)",
         "The report uses reviewed fix-commit ancestry at actual Skia pins to classify fixed CVEs, retaining unresolved findings on every supported line",
         "The report ends with prioritized, actionable next steps"
       ]

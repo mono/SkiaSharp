@@ -44,7 +44,7 @@ public sealed class SampleWorkspace : IDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(folder);
         var name = new string(folder.Select(c => char.IsAsciiLetterOrDigit(c) ? char.ToLowerInvariant(c) : '-').ToArray());
-        return $"{name}-{Guid.NewGuid():N}";
+        return $"{name}-{Guid.NewGuid().ToString("N")[..8]}";
     }
 
     internal static void CopySample(string source, string folder, string destination)

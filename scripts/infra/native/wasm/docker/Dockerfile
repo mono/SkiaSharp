@@ -21,7 +21,7 @@ RUN curl https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.sh
     && dotnet help \
     && dotnet --info
 
-RUN git clone https://github.com/emscripten-core/emsdk ~/emsdk && \
+RUN git clone --depth 1 https://github.com/emscripten-core/emsdk ~/emsdk && \
     cd ~/emsdk && \
     ./emsdk install ${EMSCRIPTEN_VERSION} && \
     ./emsdk activate ${EMSCRIPTEN_VERSION}

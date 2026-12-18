@@ -24,7 +24,7 @@ None.
 <!--
 Touching the C API or the externals/skia submodule? Replace "None." above with:
 
-Requires https://github.com/mono/skia/pull/<number>
+Requires https://github.com/dotnet/skia/pull/<number>
 
 Native changes also require committing inside externals/skia (then `git add externals/skia`
 here) and re-running `pwsh ./utils/generate.ps1` to regenerate + commit Generated/.
@@ -101,4 +101,4 @@ this in to show the difference:
 - [ ] Tests added or updated (if omitted, explain why above)
 - [ ] `Changes` above lists all public API and behavioral changes (or "None.")
 - [ ] New/changed public API? Added or updated accurate source `///` documentation and regenerated bindings when applicable
-- [ ] Native change? Companion `mono/skia` PR linked above and bindings regenerated
+- [ ] Native change? Companion `dotnet/skia` PR linked above and bindings regenerated

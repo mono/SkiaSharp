@@ -23,7 +23,9 @@ Design notes
   block (runner CPU, physical/logical cores, arch, OS, runtime -- straight from the
   BenchmarkDotNet report's HostEnvironmentInfo) so a hardware/runtime change is visible.
 * History is retained for ``MAX_AGE_DAYS`` days, so changing the run cadence only
-  changes point density -- never the length of the retained window.
+  changes point density -- never the length of the retained window. Points older than
+  ``FULL_RESOLUTION_DAYS`` are thinned to the latest point per UTC day so the merged
+  summary stays below GitHub's 100 MiB file limit.
 
 Only the Python standard library is used so the script runs on a clean runner.
 The history document is persisted between runs on the ``aw-data`` branch; see
@@ -43,6 +45,7 @@ import sys
 
 SCHEMA_VERSION = 1
 MAX_AGE_DAYS = 365  # age of history retained on disk (dashboard zooms across all of it)
+FULL_RESOLUTION_DAYS = 30  # newer points keep every run; older ones keep one per UTC day
 
 # This tracker is specific to the tracking projects, so its locations are constants.
 # From scripts/infra/perf/benchmarks/track.py, the repo root is parents[4].
@@ -246,10 +249,20 @@ def upsert_day(history: dict, entry: dict, max_age_days: int) -> None:
     points = [d for d in history.get("days", []) if d.get("date") != entry["date"]]
     points.append(entry)
     points.sort(key=lambda d: _point_time(d) or _epoch)
-    cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=max_age_days)
+    now = dt.datetime.now(dt.timezone.utc)
+    cutoff = now - dt.timedelta(days=max_age_days)
+    full_cutoff = now - dt.timedelta(days=FULL_RESOLUTION_DAYS)
     # Keep points newer than the cutoff; unparseable dates are kept (never silently dropped).
+    # Older than FULL_RESOLUTION_DAYS, keep only the latest point of each UTC day.
+    latest_per_day: dict[dt.date, dict] = {}
+    for d in points:
+        t = _point_time(d)
+        if t is not None and cutoff <= t < full_cutoff:
+            latest_per_day[t.date()] = d
     history["days"] = [d for d in points
-                       if (t := _point_time(d)) is None or t >= cutoff]
+                       if (t := _point_time(d)) is None
+                       or t >= full_cutoff
+                       or (t >= cutoff and latest_per_day.get(t.date()) is d)]
 
 
 # --------------------------------------------------------------------------- #

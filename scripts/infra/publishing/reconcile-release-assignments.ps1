@@ -28,7 +28,7 @@ param(
     [string] $Version,
 
     [ValidatePattern('^[^/]+/[^/]+$')]
-    [string] $Repository = 'mono/SkiaSharp',
+    [string] $Repository = 'dotnet/SkiaSharp',
 
     [string] $PlannedTag = '',
 

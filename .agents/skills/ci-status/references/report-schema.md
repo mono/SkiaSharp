@@ -54,7 +54,7 @@ Classification rules:
       "risk": "low",
       "pipelines": [
         {
-          "name": "mono-SkiaSharp",
+          "name": "dotnet-SkiaSharp",
           "definitionId": 345,
           "org": "dnceng-public/public",
           "latestResult": "succeeded",
@@ -84,7 +84,7 @@ Classification rules:
   "regressions": [
     {
       "branch": "main",
-      "pipeline": "mono-SkiaSharp",
+      "pipeline": "dotnet-SkiaSharp",
       "lastGreenId": 157980,
       "lastGreenBuildNumber": "6.0.0-preview.3.24300.1",
       "firstRedId": 157985,
@@ -136,7 +136,7 @@ Array of chain analysis verdicts. One entry per branch with ≥1 red internal pi
   "severity": "high",
   "footprint": {
     "branches": ["release/3.119.x"],
-    "pipelines": ["mono-SkiaSharp", "skiasharp-tests"]
+    "pipelines": ["dotnet-SkiaSharp", "skiasharp-tests"]
   },
   "firstSeen": "2026-05-25T10:00:00Z",
   "lastSeen": "2026-05-29T10:00:00Z",
@@ -167,7 +167,7 @@ Array of chain analysis verdicts. One entry per branch with ≥1 red internal pi
   "workflows": [
     {
       "name": "Pages - Deploy",
-      "repo": "mono/SkiaSharp",
+      "repo": "dotnet/SkiaSharp",
       "trigger": "push",
       "scope": "branch",
       "severity": "high",
@@ -222,7 +222,7 @@ Array of chain analysis verdicts. One entry per branch with ≥1 red internal pi
     "name": "build-and-deploy",
     "failedSteps": ["Run build", "Deploy to Azure"],
     "runId": 26651087356,
-    "runUrl": "https://github.com/mono/SkiaSharp/actions/runs/..."
+    "runUrl": "https://github.com/dotnet/SkiaSharp/actions/runs/..."
   }
 ]
 ```
@@ -232,7 +232,7 @@ Array of chain analysis verdicts. One entry per branch with ≥1 red internal pi
 ```json
 {
   "branch": "main",
-  "pipeline": "mono-SkiaSharp",
+  "pipeline": "dotnet-SkiaSharp",
   "pattern": "✅❌✅❌✅",
   "confidence": "high",
   "description": "Alternating pass/fail on NUnit runner timeout"

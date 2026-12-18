@@ -67,7 +67,7 @@ class UpdateVersionsTests(unittest.TestCase):
                             "component": {
                                 "type": "git",
                                 "git": {
-                                    "repositoryUrl": "https://github.com/mono/skia.git",
+                                    "repositoryUrl": "https://github.com/dotnet/skia.git",
                                     "commitHash": "old",
                                 },
                             }
@@ -254,7 +254,7 @@ class UpdateVersionsTests(unittest.TestCase):
         self.assertEqual(3, updated.count("14.2.1.200"))
         self.assertNotIn("14.2.1.100", updated)
 
-    def test_same_milestone_updates_only_manifest_hashes(self) -> None:
+    def test_same_milestone_updates_legacy_manifest_without_changing_versions(self) -> None:
         versions_path = self.root / "scripts" / "VERSIONS.txt"
         pipeline_path = self.root / "scripts" / "azure-templates-variables.yml"
         sk_types_path = (
@@ -284,6 +284,10 @@ class UpdateVersionsTests(unittest.TestCase):
         )
         skia_root = self.root / "externals" / "skia"
         subprocess.run(["git", "branch", "upstream/main"], cwd=skia_root, check=True)
+        manifest_path = self.root / "cgmanifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["registrations"][0]["component"]["git"]["repositoryUrl"] = "https://github.com/mono/skia.git"
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
         before = {
             path: path.read_bytes()
@@ -293,7 +297,14 @@ class UpdateVersionsTests(unittest.TestCase):
 
         for path, content in before.items():
             self.assertEqual(content, path.read_bytes())
-        cgmanifest = json.loads((self.root / "cgmanifest.json").read_text(encoding="utf-8"))
+        cgmanifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            cgmanifest["registrations"][0]["component"]["git"],
+            {
+                "repositoryUrl": "https://github.com/dotnet/skia.git",
+                "commitHash": self.skia_base_sha,
+            },
+        )
         self.assertEqual("chrome/m151", cgmanifest["registrations"][1]["component"]["other"]["version"])
         self.assertEqual("main", cgmanifest["registrations"][1]["upstream_ref"])
         self.assertNotEqual("old", cgmanifest["registrations"][1]["upstream_merge_commit"])

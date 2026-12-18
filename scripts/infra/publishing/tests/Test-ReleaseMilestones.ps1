@@ -485,7 +485,7 @@ function global:gh {
     $script:FakeGhCalls.Add($command)
     $global:LASTEXITCODE = 0
     if ($script:FakeGhScenario -eq 'create-milestone') {
-        if ($command -match 'repos/mono/SkiaSharp/milestones .*POST .*title=4\.152\.1') {
+        if ($command -match 'repos/dotnet/SkiaSharp/milestones .*POST .*title=4\.152\.1') {
             $script:FakeCreatedMilestone = $true
             return '{"number":98,"title":"4.152.1","state":"open"}'
         } elseif ($command -match 'milestones\?state=all') {
@@ -496,7 +496,7 @@ function global:gh {
         }
     }
     if ($script:FakeGhScenario -eq 'create-milestone-race') {
-        if ($command -match 'repos/mono/SkiaSharp/milestones .*POST .*title=4\.152\.1') {
+        if ($command -match 'repos/dotnet/SkiaSharp/milestones .*POST .*title=4\.152\.1') {
             throw 'gh failed (1): Validation Failed (HTTP 422)'
         } elseif ($command -match 'milestones\?state=all') {
             return '[[{"number":98,"title":"4.152.1","state":"open"}]]'
@@ -625,8 +625,8 @@ function global:gh {
             return @'
 [
   {"data":{"repository":{"issue":{"closedByPullRequestsReferences":{"nodes":[
-    {"number":77,"repository":{"nameWithOwner":"mono/SkiaSharp"}},
-    {"number":88,"repository":{"nameWithOwner":"mono/SkiaSharp"}},
+    {"number":77,"repository":{"nameWithOwner":"dotnet/SkiaSharp"}},
+    {"number":88,"repository":{"nameWithOwner":"dotnet/SkiaSharp"}},
     {"number":99,"repository":{"nameWithOwner":"other/repository"}}
   ]}}}}}
 ]
@@ -635,11 +635,11 @@ function global:gh {
         @'
 [
   {"data":{"repository":{"pullRequest":{"closingIssuesReferences":{"nodes":[
-    {"number":12,"repository":{"nameWithOwner":"mono/SkiaSharp"}},
+    {"number":12,"repository":{"nameWithOwner":"dotnet/SkiaSharp"}},
     {"number":410,"repository":{"nameWithOwner":"appium/appium-mac2-driver"}}
   ]}}}}},
   {"data":{"repository":{"pullRequest":{"closingIssuesReferences":{"nodes":[
-    {"number":13,"repository":{"nameWithOwner":"mono/SkiaSharp"}}
+    {"number":13,"repository":{"nameWithOwner":"dotnet/SkiaSharp"}}
   ]}}}}}
 ]
 '@
@@ -658,7 +658,7 @@ The read-only Release - Finish run for `4.155.0-preview.2.26479.13` passed packa
     } elseif ($command -match 'issues/(?<number>\d+)$') {
         $number = [int] $Matches['number']
         if ($number -eq 90) {
-            return '{"number":90,"pull_request":{"url":"https://api.github.com/repos/mono/SkiaSharp/pulls/90"}}'
+            return '{"number":90,"pull_request":{"url":"https://api.github.com/repos/dotnet/SkiaSharp/pulls/90"}}'
         }
         if ($number -eq 91) {
             $global:LASTEXITCODE = 1
@@ -679,13 +679,13 @@ The read-only Release - Finish run for `4.155.0-preview.2.26479.13` passed packa
     }
 }
 
-$map = Get-GitHubMilestoneMap -Repository 'mono/SkiaSharp'
+$map = Get-GitHubMilestoneMap -Repository 'dotnet/SkiaSharp'
 Assert-Equal 70 $map['4.152.0-preview.1'].number 'The fake-gh milestone response was not parsed.'
 $dryRunMilestones = @{}
 $callsBeforeMilestonePlan = $script:FakeGhCalls.Count
 $dryRunMilestoneOutput = @(
     Ensure-GitHubReleaseMilestone `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Title '4.152.1' `
         -Milestones $dryRunMilestones `
         -VirtualNumber -42 6>&1
@@ -708,7 +708,7 @@ $callsBeforeProjectedAssignment = $script:FakeGhCalls.Count
 $dryRunAssignmentOutput = @(
     Set-PlannedReleaseAssignment `
         -Root 'fake-root' `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Item $dryRunAssignment.Operation `
         -Milestones $dryRunMilestones `
         -PlanningTags @('v4.152.1') 6>&1
@@ -726,7 +726,7 @@ $script:FakeCreatedMilestone = $false
 $pushMilestoneMap = @{}
 $pushMilestoneOutput = @(
     Ensure-GitHubReleaseMilestone `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Title '4.152.1' `
         -Milestones $pushMilestoneMap `
         -Push 6>&1
@@ -738,7 +738,7 @@ Assert-True ($pushMilestoneOutput -match 'Create milestone 4\.152\.1 verified') 
     'A pushed missing milestone was not verified.'
 $callsBeforeExistingMilestone = $script:FakeGhCalls.Count
 $null = Ensure-GitHubReleaseMilestone `
-    -Repository 'mono/SkiaSharp' `
+    -Repository 'dotnet/SkiaSharp' `
     -Title '4.152.1' `
     -Milestones $pushMilestoneMap `
     -Push
@@ -748,7 +748,7 @@ $script:FakeGhScenario = 'create-milestone-race'
 $racedMilestoneMap = @{}
 $racedMilestoneOutput = @(
     Ensure-GitHubReleaseMilestone `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Title '4.152.1' `
         -Milestones $racedMilestoneMap `
         -Push 6>&1
@@ -759,13 +759,13 @@ Assert-True ($racedMilestoneOutput -match 'created concurrently and verified') `
     'A concurrent milestone creation was not reported as verified.'
 $script:FakeGhScenario = 'read'
 
-$openItems = Get-OpenMilestoneItems -Repository 'mono/SkiaSharp' -MilestoneNumber 70
+$openItems = Get-OpenMilestoneItems -Repository 'dotnet/SkiaSharp' -MilestoneNumber 70
 Assert-Equal @('issue', 'pull-request') @($openItems.Kind) 'Issues and pull requests were not distinguished.'
-Assert-Equal @(12, 13, 34, 56) @(Get-LinkedIssues -Repository 'mono/SkiaSharp' -PullRequest 77) `
+Assert-Equal @(12, 13, 34, 56) @(Get-LinkedIssues -Repository 'dotnet/SkiaSharp' -PullRequest 77) `
     'GitHub references and visible closing keywords were not combined without HTML comment examples.'
-Assert-Equal @(12, 13, 64) @(Get-LinkedIssues -Repository 'mono/SkiaSharp' -PullRequest 78) `
+Assert-Equal @(12, 13, 64) @(Get-LinkedIssues -Repository 'dotnet/SkiaSharp' -PullRequest 78) `
     'An unterminated HTML comment was treated as a closing reference.'
-Assert-Equal @(12, 13) @(Get-LinkedIssues -Repository 'mono/SkiaSharp' -PullRequest 5213) `
+Assert-Equal @(12, 13) @(Get-LinkedIssues -Repository 'dotnet/SkiaSharp' -PullRequest 5213) `
     'The PR #5213 description treated its inline example as a real closing reference.'
 
 foreach ($bodyCase in @(
@@ -824,12 +824,12 @@ Fixes #65
     }
 )) {
     $script:LinkedIssueBody = $bodyCase.Body
-    Assert-Equal $bodyCase.Expected @(Get-LinkedIssues -Repository 'mono/SkiaSharp' -PullRequest 79) `
+    Assert-Equal $bodyCase.Expected @(Get-LinkedIssues -Repository 'dotnet/SkiaSharp' -PullRequest 79) `
         "Closing reference scanning failed for $($bodyCase.Name)."
 }
 $script:LinkedIssueBody = 'Fixes #34, fixes #34, closes #12; resolves #90; fixes #91.'
 $callsBeforeFallbackValidation = $script:FakeGhCalls.Count
-$fallbackResults = @(Get-LinkedIssues -Repository 'mono/SkiaSharp' -PullRequest 79 3>&1)
+$fallbackResults = @(Get-LinkedIssues -Repository 'dotnet/SkiaSharp' -PullRequest 79 3>&1)
 $fallbackWarnings = @($fallbackResults | Where-Object { $_ -is [Management.Automation.WarningRecord] })
 Assert-Equal @(12, 13, 34) @($fallbackResults | Where-Object { $_ -is [int] }) `
     'A fallback closing directive accepted a pull request or nonexistent issue.'
@@ -852,11 +852,11 @@ foreach ($failure in @(
 )) {
     $script:FallbackFailure = $failure
     Assert-Throws {
-        Get-LinkedIssues -Repository 'mono/SkiaSharp' -PullRequest 79
+        Get-LinkedIssues -Repository 'dotnet/SkiaSharp' -PullRequest 79
     } ([regex]::Escape($failure)) 'A fallback lookup silently ignored an operational GitHub failure.'
 }
 $linkedIssueOwner = Get-LinkedIssueOwner `
-    -Repository 'mono/SkiaSharp' `
+    -Repository 'dotnet/SkiaSharp' `
     -Issue 12 `
     -ViaPullRequest 77 `
     -PullRequestOwners @{
@@ -868,7 +868,7 @@ Assert-Equal '4.152.0-rc.1' $linkedIssueOwner.Title `
 
 $callsBeforeDryRun = $script:FakeGhCalls.Count
 $dryRunOutput = @(
-    Invoke-GitHubMutation -Arguments @('api', 'repos/mono/SkiaSharp/milestones/70', '-X', 'PATCH', '-f', 'state=closed') `
+    Invoke-GitHubMutation -Arguments @('api', 'repos/dotnet/SkiaSharp/milestones/70', '-X', 'PATCH', '-f', 'state=closed') `
         -Description 'Close milestone' 6>&1
 ) -join "`n"
 Assert-Equal $callsBeforeDryRun $script:FakeGhCalls.Count 'A dry-run mutation invoked gh.'
@@ -889,7 +889,7 @@ $pushMilestones = @{
 $Push = $true
 $writeRemote = $true
 try {
-    Complete-GitHubMilestone -Repository 'mono/SkiaSharp' -Operation $pushOperation -Milestones $pushMilestones
+    Complete-GitHubMilestone -Repository 'dotnet/SkiaSharp' -Operation $pushOperation -Milestones $pushMilestones
 } finally {
     $Push = $false
     $writeRemote = $false
@@ -913,7 +913,7 @@ $racedOperation = [pscustomobject] @{
 Assert-Throws {
     Set-PlannedReleaseAssignment `
         -Root 'fake-root' `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Item $racedOperation `
         -PlanningTags $script:FakeLiveReleaseTags `
         -Milestones @{
@@ -937,7 +937,7 @@ $closureRacedOperation = [pscustomobject] @{
 Assert-Throws {
     Set-PlannedReleaseAssignment `
         -Root 'fake-root' `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Item $closureRacedOperation `
         -PlanningTags $script:FakeLiveReleaseTags `
         -Milestones @{
@@ -964,7 +964,7 @@ $shipmentRacedOperation = [pscustomobject] @{
 Assert-Throws {
     Set-PlannedReleaseAssignment `
         -Root 'fake-root' `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Item $shipmentRacedOperation `
         -PlanningTags @('v4.153.0-preview.1.26454.6') `
         -Milestones @{
@@ -992,7 +992,7 @@ $postWriteRacedOperation = [pscustomobject] @{
 Assert-Throws {
     Set-PlannedReleaseAssignment `
         -Root 'fake-root' `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Item $postWriteRacedOperation `
         -PlanningTags $script:FakeLiveReleaseTags `
         -Milestones @{
@@ -1023,7 +1023,7 @@ $ownershipRacedOperation = [pscustomobject] @{
 Assert-Throws {
     Set-PlannedReleaseAssignment `
         -Root 'fake-root' `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Item $ownershipRacedOperation `
         -PlanningTags @('v4.153.0-preview.1.26454.6') `
         -Milestones @{
@@ -1053,7 +1053,7 @@ $issueOwnershipRacedOperation = [pscustomobject] @{
 Assert-Throws {
     Set-PlannedReleaseAssignment `
         -Root 'fake-root' `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Item $issueOwnershipRacedOperation `
         -PlanningTags @('v4.153.0-preview.1.26454.6') `
         -Milestones @{
@@ -1083,7 +1083,7 @@ $postWriteUnassignedOperation = [pscustomobject] @{
 Assert-Throws {
     Set-PlannedReleaseAssignment `
         -Root 'fake-root' `
-        -Repository 'mono/SkiaSharp' `
+        -Repository 'dotnet/SkiaSharp' `
         -Item $postWriteUnassignedOperation `
         -PlanningTags $script:FakeLiveReleaseTags `
         -Milestones @{
@@ -1098,12 +1098,12 @@ Assert-Equal '' $script:FakeItemMilestone `
 
 $script:FakeGhScenario = 'new-item'
 Assert-Throws {
-    Wait-MilestoneMoves -Repository 'mono/SkiaSharp' -MilestoneNumber 1 -MovedNumbers @(99)
+    Wait-MilestoneMoves -Repository 'dotnet/SkiaSharp' -MilestoneNumber 1 -MovedNumbers @(99)
 } 'gained open items.*issue #101' 'A newly appeared item did not block milestone closure.'
 
 $script:FakeGhScenario = 'duplicate'
 Assert-Throws {
-    $null = Get-GitHubMilestoneMap -Repository 'mono/SkiaSharp'
+    $null = Get-GitHubMilestoneMap -Repository 'dotnet/SkiaSharp'
 } 'Multiple milestones' 'Ambiguous duplicate milestone titles were not rejected.'
 
 Remove-Item Function:\gh

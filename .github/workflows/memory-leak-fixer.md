@@ -54,7 +54,7 @@ on:
 
 # Only ever run on the canonical repo — never on forks.
 if: |
-  github.repository == 'mono/SkiaSharp'
+  github.repository == 'dotnet/SkiaSharp'
 
 # Give the skill's Phase 5 report a writable step-summary sink (mirrors the
 # convention used by auto-triage).
@@ -99,7 +99,7 @@ permissions:
 tools:
   github:
     toolsets: [issues, pull_requests, search]
-    allowed-repos: ["mono/skiasharp"]
+    allowed-repos: ["dotnet/skiasharp"]
     min-integrity: none
   edit:
   bash: ["dotnet", "pwsh", "git", "gh", "find", "ls", "cat", "grep", "head", "tail", "wc", "jq", "tee", "sed", "awk", "tr", "cut", "sort", "uniq", "xargs", "echo", "date", "mkdir", "test", "env", "basename", "dirname", "bash", "sh", "chmod", "cp", "mv", "rm"]
@@ -141,6 +141,8 @@ safe-outputs:
     max: 1
   noop:
     report-as-issue: false
+imports:
+  - shared/aw-data.md
 ---
 
 # Fixer - Memory Leak
@@ -191,8 +193,10 @@ computation. If it is blank (schedule / PR / dispatch without the input), use th
 time-based round-robin. This is only a testing knob to target a specific focus area on demand; it
 changes nothing else about the run.
 
-Persist all intermediate state (the `/tmp/gh-aw/agent/leakprobe` project, notes) under
-`/tmp/gh-aw/agent/`.
+Keep scratch work (such as the `/tmp/gh-aw/agent/leakprobe` project) under `/tmp/gh-aw/agent/`.
+Before finishing, always write `/tmp/gh-aw/outputs/leak-fixer/notes.md` (focus area, candidates,
+probe results, outcome) and copy any probe logs there as `.log` files — not build outputs. The
+host publishes `/tmp/gh-aw/outputs/` as the run's `aw-data` artifact and fails if it is empty.
 Each bash call is a fresh subshell — re-`cd` as needed.
 
 ## Step 2 — Guardrails (in addition to the skill's golden rules)
@@ -205,7 +209,7 @@ Each bash call is a fresh subshell — re-`cd` as needed.
    **`noop`**. Never finish a run with no safe output at all (that makes the run look incomplete).
 2. **Cheap discovery and de-dup before bootstrap.** Complete the focused source scan and skill
    Phase 1.3 before any local-tool restore or native download; skip any candidate already covered
-   by an OPEN `[memory-leak]` issue or PR on `mono/SkiaSharp`. A candidate whose only prior item is
+   by an OPEN `[memory-leak]` issue or PR on `dotnet/SkiaSharp`. A candidate whose only prior item is
    CLOSED may be re-filed. Only after one managed-C# candidate has a citable ownership path and
    clears de-dup, run `dotnet tool restore && dotnet cake --target=externals-download` exactly
    once. This remains mandatory before any source build or test, but a quiet/duplicate run must

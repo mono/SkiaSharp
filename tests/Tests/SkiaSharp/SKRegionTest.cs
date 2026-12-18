@@ -141,7 +141,7 @@ namespace SkiaSharp.Tests
 			Assert.False(region.Intersects(rect));
 		}
 
-		// This was added for https://github.com/mono/SkiaSharp/issues/770
+		// This was added for https://github.com/dotnet/SkiaSharp/issues/770
 		[Fact]
 		public void RegionIntersectsWithRectI()
 		{

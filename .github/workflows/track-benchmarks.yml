@@ -24,7 +24,7 @@ name: Track - Benchmarks
 #   * a Markdown dashboard in the run summary (time + allocations, per OS);
 #   * `perf-dashboard` artifact: a self-contained interactive HTML page (time + alloc +
 #     size) with the data embedded — download it (incl. from any PR run) and open it;
-#   * the `agent` artifact (uploaded on every run for preview) that persist-aw-data
+#   * the `aw-data` artifact (uploaded on every run for preview) that persist-aw-data
 #     commits to `aw-data` — but only for runs on main — as benchmarks/index.json, which
 #     the live dashboard template loads directly.
 #
@@ -56,7 +56,7 @@ env:
 
 jobs:
   resolve:
-    if: github.repository_owner == 'mono'
+    if: github.repository_owner == 'dotnet'
     runs-on: ubuntu-latest
     outputs:
       versions: ${{ steps.resolve.outputs.versions }}
@@ -77,7 +77,7 @@ jobs:
 
   benchmark:
     needs: resolve
-    if: github.repository_owner == 'mono'
+    if: github.repository_owner == 'dotnet'
     strategy:
       fail-fast: false
       matrix:
@@ -170,7 +170,7 @@ jobs:
       - name: Upload raw BDN reports
         # The full BenchmarkDotNet report(s) for this leg — archived per run by the
         # report job (raw/<date>/<OS>-<role>/) so we can re-summarise later. The raw
-        # archive is a persistence concern, so keep it main-only; PR `agent` artifacts
+        # archive is a persistence concern, so keep it main-only; PR `aw-data` artifacts
         # carry just the summary index.json (the raw loop simply finds nothing).
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
@@ -196,7 +196,7 @@ jobs:
     # behind) and never on manual dispatch, so `workflow_dispatch` behaves exactly like the
     # cron: an on-demand nightly run, just the persisted baselines.
     if: >
-      github.repository_owner == 'mono' &&
+      github.repository_owner == 'dotnet' &&
       github.event_name == 'pull_request'
     strategy:
       fail-fast: false
@@ -370,7 +370,7 @@ jobs:
 
   report:
     needs: [benchmark, benchmark-source]
-    if: always() && github.repository_owner == 'mono'
+    if: always() && github.repository_owner == 'dotnet'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -424,33 +424,34 @@ jobs:
           if-no-files-found: warn
 
       - name: Assemble data for the aw-data branch
-        # Always build the payload (so PR runs can download the exact `agent` artifact and
+        # Always build the payload (so PR runs can download the exact `aw-data` artifact and
         # preview what would be persisted); the actual COMMIT to aw-data is gated to main
         # in persist-aw-data.yml (workflow_run head_branch == main). Writes the merged
         # summary (index.json, WITHOUT the ephemeral pr legs) and archives today's raw BDN
         # reports (plain JSON, additive) under raw/<date>/<OS>-<role>/ — raw is only
         # uploaded by the legs on main, so on PRs this is just index.json. The sentinel
-        # keeps the artifact's least-common-ancestor at aw-upload/, preserving the agent/ prefix.
+        # keeps the artifact's least-common-ancestor at aw-upload/, so benchmarks/ stays at the
+        # artifact root (the <data-key>/ layout persist-aw-data.yml reads).
         run: |
-          mkdir -p aw-upload/agent/benchmarks
+          mkdir -p aw-upload/benchmarks
           touch aw-upload/.artifact-root
           python3 scripts/infra/perf/merge_summaries.py histories \
-            aw-upload/agent/benchmarks/index.json --drop-role pr
+            aw-upload/benchmarks/index.json --drop-role pr
           date="$(date -u +%F)"
           for d in rawreports/rawbench-*; do
             [ -d "$d" ] || continue
             leg="${d##*/rawbench-}"
-            mkdir -p "aw-upload/agent/benchmarks/raw/$date/$leg"
+            mkdir -p "aw-upload/benchmarks/raw/$date/$leg"
             for f in "$d"/*.json; do
-              [ -f "$f" ] && cp "$f" "aw-upload/agent/benchmarks/raw/$date/$leg/"
+              [ -f "$f" ] && cp "$f" "aw-upload/benchmarks/raw/$date/$leg/"
             done
           done
 
-      - name: Upload aw-data payload (agent)
+      - name: Upload aw-data payload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: agent
+          name: aw-data
           path: aw-upload
           if-no-files-found: warn
 

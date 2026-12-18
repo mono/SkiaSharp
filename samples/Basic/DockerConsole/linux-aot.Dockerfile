@@ -12,8 +12,9 @@ RUN if [ "$TARGETARCH" = "arm64" ]; then RID=linux-arm64; else RID=linux-x64; fi
 # A NativeAOT app is a native executable, so it only needs the runtime dependencies, not .NET.
 # Chiseled images are minimal and run as a non-root user.
 FROM mcr.microsoft.com/dotnet/runtime-deps:11.0-resolute-chiseled
-WORKDIR /app
 
-COPY --from=build /app/out .
+# The chiseled image runs as the non-root app user, so it must own the folder it writes output to.
+COPY --from=build --chown=$APP_UID:$APP_UID /app/out /app
+WORKDIR /app
 
 ENTRYPOINT ["./SkiaSharpSample"]

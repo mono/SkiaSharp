@@ -54,7 +54,7 @@ causes the helper to fail until you:
 A revision-only roll may retain the same semantic version, but still requires the final reviewed
 identity and source evidence. The helper rejects a manifest version bump when that dependency's
 DEPS identity did not change. It is idempotent; rerun it after every final DEPS/native adaptation
-and after the final mono/skia fix commit so the parent records the exact tested state.
+and after the final dotnet/skia fix commit so the parent records the exact tested state.
 Every tracked registration, including an unchanged legacy entry, must have non-empty
 `version_source` evidence. Backfill missing `skia_dependency` evidence from the hydrated source so
 supported branches become compliant over time without changing semantic versions unnecessarily.
@@ -119,9 +119,9 @@ When evidence disproves an earlier dependency or risk conclusion, update
 `skia-dependency-decisions.md` and `skia-breaking-change-analysis.md` by replacing the provisional
 entry, and record the later finding and resolution in `skia-validation-followup.md`. Never rewrite
 the independent `skia-validation-review.md`. Commit each proven post-merge dependency/C API
-adaptation in mono/skia as a separate explanatory commit.
+adaptation in dotnet/skia as a separate explanatory commit.
 
-After every mono/skia adaptation, rerun `audit_fork_patches.py` with the Phase 05 arguments. Fill
+After every dotnet/skia adaptation, rerun `audit_fork_patches.py` with the Phase 05 arguments. Fill
 new or changed rows and require `--validate` to pass again. Reuse the exact Phase 05
 `python3 "${SKIA_SYNC_SKILL_DIR:-.agents/skills/update-skia}/scripts/audit_fork_patches.py"`
 command rather than searching for another copy of the helper. Once it passes for an unchanged set

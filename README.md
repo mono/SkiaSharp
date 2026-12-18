@@ -10,7 +10,7 @@
 [![discord](https://img.shields.io/badge/chat-.NET%20Discord-E60256.svg)](https://aka.ms/dotnet-discord)
 [![SkiaSharp API Docs](https://img.shields.io/badge/docs-skiasharp-1faece.svg)](https://docs.microsoft.com/dotnet/api/SkiaSharp)
 [![HarfBuzzSharp API Docs](https://img.shields.io/badge/docs-harfbuzzsharp-1faece.svg)](https://docs.microsoft.com/dotnet/api/SkiaSharp)
-[![SkiaSharp Guides](https://img.shields.io/badge/docs-guides-1faece.svg)](https://docs.microsoft.com/xamarin/graphics-games/skiasharp/)
+[![SkiaSharp Guides](https://img.shields.io/badge/docs-guides-1faece.svg)](https://dotnet.github.io/SkiaSharp/docs/guides/index.html)
 
 [![Build Status](https://dev.azure.com/dnceng-public/public/_apis/build/status/345?branchName=main)](https://dev.azure.com/dnceng-public/public/_build?definitionId=345&branchName=main)
 
@@ -38,6 +38,12 @@ SkiaSharp provides cross-platform bindings for:
 The [API Documentation](https://docs.microsoft.com/en-us/dotnet/api/SkiaSharp/) is
 available on the web to browse.
 
+## Support
+
+See the [SkiaSharp Support Policy](support.md) for the support scope and release-channel
+model. The [release notes](https://dotnet.github.io/SkiaSharp/docs/releases/) list current
+supported versions.
+
 ## Using SkiaSharp
 
 SkiaSharp is available as a convenient NuGet package, to use install the package like this:
@@ -46,7 +52,7 @@ SkiaSharp is available as a convenient NuGet package, to use install the package
 nuget install SkiaSharp
 ```
 
-_Because there are multiple distros of Linux, and we cannot possibly support them all, we have a separate NuGet package that will contain the supported binaries for a few distros: [SkiaSharp.NativeAssets.Linux](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux). ([distros](https://github.com/mono/SkiaSharp/issues/453)) ([more info](https://github.com/mono/SkiaSharp/issues/312))_
+_Because there are multiple distros of Linux, and we cannot possibly support them all, we have a separate NuGet package that will contain the supported binaries for a few distros: [SkiaSharp.NativeAssets.Linux](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux). ([distros](https://github.com/dotnet/SkiaSharp/issues/453)) ([more info](https://github.com/dotnet/SkiaSharp/issues/312))_
 
 There is also an early access feed that you can use to get the latest and greatest, before it goes out to the public:
 
@@ -77,8 +83,8 @@ For comprehensive documentation:
 
 ## Contributors
 
-<a href="https://github.com/mono/SkiaSharp/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=mono/SkiaSharp" />
+<a href="https://github.com/dotnet/SkiaSharp/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=dotnet/SkiaSharp" />
 </a>
 
 

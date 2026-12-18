@@ -403,7 +403,7 @@ def build_cadence(existing):
             "scheduleUrl", "https://chromiumdash.appspot.com/schedule"),
         "prsUrl": prev_cadence.get(
             "prsUrl",
-            "https://github.com/mono/SkiaSharp/pulls?q=is%3Apr+milestone+in%3Atitle"),
+            "https://github.com/dotnet/SkiaSharp/pulls?q=is%3Apr+milestone+in%3Atitle"),
         "caption": prev_cadence.get(
             "caption",
             "AI opens, tests, and lands the sync PR; humans review the API."),
@@ -476,7 +476,7 @@ def main(argv=None):
         "cost": build_cost(existing),
         "footerUrl": existing.get(
             "footerUrl",
-            "https://github.com/mono/SkiaSharp/tree/main/.github/workflows"),
+            "https://github.com/dotnet/SkiaSharp/tree/main/.github/workflows"),
     }
 
     text = json.dumps(result, indent=2, ensure_ascii=False) + "\n"

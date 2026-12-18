@@ -63,7 +63,7 @@ pre-agent-steps:
 tools:
   github:
     toolsets: [issues]
-    allowed-repos: ["mono/skiasharp", "mono/skia", "google/skia"]
+    allowed-repos: ["dotnet/skiasharp", "dotnet/skia", "google/skia"]
     min-integrity: none
   edit:
   bash: ["gh", "python3", "jq", "cat", "cp", "find", "git", "grep", "head", "ls", "mkdir", "printf", "rg", "tail", "test"]
@@ -79,14 +79,16 @@ safe-outputs:
     max: 12
     target: "*"
   update-project:
-    project: "https://github.com/orgs/mono/projects/1"
+    project: "https://github.com/orgs/dotnet/projects/693"
     max: 1
     github-token: ${{ secrets.GH_AW_WRITE_PROJECT_TOKEN }}
+imports:
+  - shared/aw-data.md
 ---
 
 # Sync - Issue Triage
 
-Triage issue **#${{ needs.pre_activation.outputs.issue_number }}** using the issue-triage skill, then apply labels and update the SkiaSharp Backlog project board.
+Triage issue **#${{ needs.pre_activation.outputs.issue_number }}** using the issue-triage skill, then apply labels and update the SkiaSharp backlog project board (dotnet/projects/693).
 
 ## Step 1 — Run the issue-triage skill
 
@@ -115,9 +117,11 @@ After applying classification labels, also add the `triage/triaged` label to mar
 
 Only apply labels that are non-null and non-empty. Skip any classification field that is absent or null.
 
+Each `add_labels` call accepts at most 10 labels; a larger call is rejected entirely. When more than 10 labels apply, split them across multiple `add_labels` calls with no more than 10 labels per call.
+
 ## Step 3 — Update project board fields
 
-Read the triage JSON and update the issue in the **SkiaSharp Backlog** project (https://github.com/orgs/mono/projects/1) with these custom fields:
+Read the triage JSON and update the issue in the **SkiaSharp** backlog project (https://github.com/orgs/dotnet/projects/693) with these custom fields:
 
 | Project Field | JSON Path | Notes |
 |--------------|-----------|-------|
@@ -137,17 +141,17 @@ Only include fields that have non-null values in the triage JSON. Omit any field
 
 ## Step 4 — Upload triage reports and write step summary
 
-Copy the triage output files into `/tmp/gh-aw/agent/ai-triage/{number}/` so they are included in the workflow's `agent` artifact and can be persisted to the `aw-data` branch. Then write the Markdown report to the step summary so it's visible on the Actions run page without downloading artifacts.
+Copy the triage output files into `/tmp/gh-aw/outputs/ai-triage/{number}/` so the host can publish them in the workflow's `aw-data` artifact (see `shared/aw-data.md`) and persist them to the `aw-data` branch. Then write the Markdown report to the step summary so it's visible on the Actions run page without downloading artifacts.
 
 ```bash
 NUM=${{ needs.pre_activation.outputs.issue_number }}
-mkdir -p /tmp/gh-aw/agent/ai-triage/$NUM
-cp output/ai-triage/$NUM/triage.json /tmp/gh-aw/agent/ai-triage/$NUM/
-cp output/ai-triage/$NUM/triage.md /tmp/gh-aw/agent/ai-triage/$NUM/
-cp output/ai-triage/$NUM/triage.html /tmp/gh-aw/agent/ai-triage/$NUM/
+mkdir -p /tmp/gh-aw/outputs/ai-triage/$NUM
+cp output/ai-triage/$NUM/triage.json /tmp/gh-aw/outputs/ai-triage/$NUM/
+cp output/ai-triage/$NUM/triage.md /tmp/gh-aw/outputs/ai-triage/$NUM/
+cp output/ai-triage/$NUM/triage.html /tmp/gh-aw/outputs/ai-triage/$NUM/
 cat output/ai-triage/$NUM/triage.md >> /tmp/gh-aw/agent/step-summary.md
 ```
 
 **IMPORTANT:** Write to the literal path `/tmp/gh-aw/agent/step-summary.md` — this file is symlinked to the step summary. Do NOT use `$GITHUB_STEP_SUMMARY` as it resolves to an inaccessible path.
 
-All three files MUST be copied into `/tmp/gh-aw/agent/ai-triage/{number}/` and the markdown MUST be appended to `/tmp/gh-aw/agent/step-summary.md`. Verify they exist before finishing.
+All three files MUST be copied into `/tmp/gh-aw/outputs/ai-triage/{number}/` and the markdown MUST be appended to `/tmp/gh-aw/agent/step-summary.md`. Verify they exist before finishing.

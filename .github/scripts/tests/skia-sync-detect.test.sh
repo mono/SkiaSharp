@@ -22,23 +22,23 @@ set -euo pipefail
 endpoint="${2:?missing API endpoint}"
 
 case "$endpoint" in
-  repos/mono/SkiaSharp/contents/scripts/VERSIONS.txt\?ref=*)
+  repos/dotnet/SkiaSharp/contents/scripts/VERSIONS.txt\?ref=*)
     ms="$TEST_MAIN_MS"
     if [[ "$endpoint" =~ ref=release/[0-9]+\.([0-9]+)\.x$ ]]; then
       ms="${BASH_REMATCH[1]}"
     fi
     printf 'libSkiaSharp test milestone %s\n' "$ms" | base64
     ;;
-  repos/mono/skia/compare/*)
+  repos/dotnet/skia/compare/*)
     printf '%s\n' "$endpoint" >>"$TEST_COMPARE_LOG"
     if [ "${TEST_COMPARE_FAIL:-false}" = true ]; then
       echo "gh: HTTP 503 Service Unavailable" >&2
       exit 1
     fi
     if [ -n "${TEST_SYNC_BRANCH:-}" ] &&
-        [ "$endpoint" = "repos/mono/skia/compare/${TEST_UPSTREAM_SHA}...${TEST_SYNC_BRANCH}" ]; then
+        [ "$endpoint" = "repos/dotnet/skia/compare/${TEST_UPSTREAM_SHA}...${TEST_SYNC_BRANCH}" ]; then
       printf '%s\n' "$TEST_SYNC_BEHIND"
-    elif [ "$endpoint" = "repos/mono/skia/compare/${TEST_UPSTREAM_SHA}...${TEST_SKIA_BASE_BRANCH}" ]; then
+    elif [ "$endpoint" = "repos/dotnet/skia/compare/${TEST_UPSTREAM_SHA}...${TEST_SKIA_BASE_BRANCH}" ]; then
       printf '%s\n' "$TEST_BASE_BEHIND"
     else
       echo "unexpected compare endpoint: $endpoint" >&2
@@ -74,7 +74,7 @@ case "$url" in
   https://github.com/google/skia.git)
     printf '%s\t%s\n' "$TEST_UPSTREAM_SHA" "$ref"
     ;;
-  https://github.com/mono/SkiaSharp.git)
+  https://github.com/dotnet/SkiaSharp.git)
     # A glob lists the release branch; an exact ref only matches that branch (or main).
     if [ -n "${TEST_RELEASE_BRANCH:-}" ] &&
         { [[ "$ref" == *'*'* ]] || [ "$ref" = "refs/heads/${TEST_RELEASE_BRANCH}" ]; }; then
@@ -85,7 +85,7 @@ case "$url" in
       exit 2
     fi
     ;;
-  https://github.com/mono/skia.git)
+  https://github.com/dotnet/skia.git)
     if [ -n "${TEST_SYNC_BRANCH:-}" ] &&
         [ "$ref" = "refs/heads/${TEST_SYNC_BRANCH}" ]; then
       printf '%s\t%s\n' "$TEST_SYNC_SHA" "$ref"
@@ -133,7 +133,7 @@ run_case() {
 
   if ! env \
       PATH="${MOCK_BIN}:$PATH" \
-      GITHUB_REPOSITORY=mono/SkiaSharp \
+      GITHUB_REPOSITORY=dotnet/SkiaSharp \
       GITHUB_SHA=trigger-sha \
       GITHUB_REF=refs/heads/main \
       TEST_MAIN_MS="$main_ms" \
@@ -164,10 +164,10 @@ run_case() {
     fail "$name: expected exactly one explicit skip output, got $skip_count"
   [ "$actual_skip" = "$expected_skip" ] ||
     fail "$name: expected skip=$expected_skip, got skip=$actual_skip"
-  [ "$actual_compare" = "repos/mono/skia/compare/${upstream_sha}...${expected_compare_ref}" ] ||
+  [ "$actual_compare" = "repos/dotnet/skia/compare/${upstream_sha}...${expected_compare_ref}" ] ||
     fail "$name: compared against '$actual_compare', expected '$expected_compare_ref'"
   grep -qx "skia_base_branch=${skia_base_branch}" "$output" ||
-    fail "$name: resolved the wrong mono/skia base"
+    fail "$name: resolved the wrong dotnet/skia base"
   grep -qx "head_branch=${head_branch}" "$output" ||
     fail "$name: resolved the wrong sync branch"
 
@@ -190,7 +190,7 @@ run_override_error_case() {
   mkdir -p "$case_dir"
   if env \
       PATH="${MOCK_BIN}:$PATH" \
-      GITHUB_REPOSITORY=mono/SkiaSharp \
+      GITHUB_REPOSITORY=dotnet/SkiaSharp \
       GITHUB_SHA=trigger-sha \
       GITHUB_REF=refs/heads/main \
       TEST_MAIN_MS=157 \
@@ -216,7 +216,7 @@ run_override_infers_target_case() {
   local case_dir="${TMP_DIR}/${name}"
   mkdir -p "$case_dir"
   env \
-      PATH="${MOCK_BIN}:$PATH" GITHUB_REPOSITORY=mono/SkiaSharp GITHUB_SHA=trigger-sha \
+      PATH="${MOCK_BIN}:$PATH" GITHUB_REPOSITORY=dotnet/SkiaSharp GITHUB_SHA=trigger-sha \
       GITHUB_REF=refs/heads/main GITHUB_RUN_NUMBER=3 TEST_MAIN_MS=157 \
       TEST_RELEASE_BRANCH=release/4.157.x TEST_RELEASE_SHA=release-sha TEST_SYNC_BRANCH="" \
       TEST_SYNC_SHA=sync-sha TEST_SKIA_BASE_BRANCH=release/4.157.x TEST_BASE_SHA=base-sha \
@@ -242,7 +242,7 @@ run_compare_failure_case() {
 
   if env \
       PATH="${MOCK_BIN}:$PATH" \
-      GITHUB_REPOSITORY=mono/SkiaSharp \
+      GITHUB_REPOSITORY=dotnet/SkiaSharp \
       GITHUB_SHA=trigger-sha \
       GITHUB_REF=refs/heads/main \
       TEST_MAIN_MS=152 \
@@ -267,7 +267,7 @@ run_compare_failure_case() {
   fi
   grep -Fq "gh: HTTP 503 Service Unavailable" "$log" ||
     fail "$name: did not preserve gh stderr"
-  grep -Fq "::error::Unable to compare upstream chrome/m152 (${upstream_sha}) against mono/skia skiasharp; ancestry is unknown, refusing to start sync." "$log" ||
+  grep -Fq "::error::Unable to compare upstream chrome/m152 (${upstream_sha}) against dotnet/skia skiasharp; ancestry is unknown, refusing to start sync." "$log" ||
     fail "$name: missing actionable error annotation"
 
   echo "PASS: $name"

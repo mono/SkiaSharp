@@ -7,8 +7,8 @@ deterministic links, and replaces the complete GitHub Release body. Each
 canonical body is recreated solely from committed release facts and reviewed
 prose; legacy GitHub-generated notes are migration input, never output.
 
-    update_github_summaries.py --event push --repository mono/SkiaSharp
-    update_github_summaries.py --event release --repository mono/SkiaSharp --tag v4.151.0
+    update_github_summaries.py --event push --repository dotnet/SkiaSharp
+    update_github_summaries.py --event release --repository dotnet/SkiaSharp --tag v4.151.0
     update_github_summaries.py --event workflow_dispatch --tag v4.151.0-preview.1
 """
 
@@ -245,7 +245,7 @@ def render_managed_summary(
     core_version = shipment["core_version"]
     links = [
         "\U0001F4D6 [Release notes]"
-        "(https://mono.github.io/SkiaSharp/docs/releases/{}.html)".format(core_version),
+        "(https://dotnet.github.io/SkiaSharp/docs/releases/{}.html)".format(core_version),
         "\U0001F4E6 [NuGet](https://www.nuget.org/packages/SkiaSharp/{})".format(
             public_version
         ),

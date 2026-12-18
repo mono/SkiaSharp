@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
-# skia-sync-prepare-skia.sh — Prepare the mono/skia checkout for the sync agent.
+# skia-sync-prepare-skia.sh — Prepare the dotnet/skia checkout for the sync agent.
 #
 # The agent job checks out the workflow branch (usually main), so the submodule may
 # sit at a different SHA than the base branch (`main` or a release line) expects. The
-# submodule tracks `$skia_base_branch` in mono/skia (skiasharp for a main sync,
+# submodule tracks `$skia_base_branch` in dotnet/skia (skiasharp for a main sync,
 # release/<major>.<milestone>.x for a release sync).
 #
 # Two native commits matter and are kept distinct:
@@ -21,7 +21,7 @@
 #
 # Requires (source skia-sync-detect.sh's output first):
 #   base_branch        parent base branch (main or release/<major>.<ms>.x)
-#   skia_base_branch   mono/skia base branch (skiasharp or release/<major>.<ms>.x)
+#   skia_base_branch   dotnet/skia base branch (skiasharp or release/<major>.<ms>.x)
 #   current            milestone currently shipped by the base branch
 #   upstream_ref       google/skia branch to merge
 #   GITHUB_WORKSPACE   parent repository checkout
@@ -38,7 +38,7 @@ WORKSPACE="${GITHUB_WORKSPACE:?GITHUB_WORKSPACE not set}"
 ENV_FILE="${GITHUB_ENV:?GITHUB_ENV not set}"
 SKIA_DIR="${WORKSPACE}/externals/skia"
 
-echo "Resolving native base: origin/${BASE_BRANCH} gitlink, mono/skia ${SKIA_BASE_BRANCH} tip"
+echo "Resolving native base: origin/${BASE_BRANCH} gitlink, dotnet/skia ${SKIA_BASE_BRANCH} tip"
 git -C "$WORKSPACE" fetch origin "$BASE_BRANCH" 2>&1
 PARENT_BASE_SHA=$(git -C "$WORKSPACE" rev-parse "origin/${BASE_BRANCH}^{commit}")
 PARENT_SKIA_SHA=$(git -C "$WORKSPACE" ls-tree "origin/${BASE_BRANCH}" -- externals/skia | awk '{print $3}')

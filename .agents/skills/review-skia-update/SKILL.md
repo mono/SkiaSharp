@@ -1,7 +1,7 @@
 ---
 name: review-skia-update
 description: >-
-  Review a Skia upstream merge PR in mono/skia. Produces a security-auditable
+  Review a Skia upstream merge PR in dotnet/skia. Produces a security-auditable
   report by diffing against the upstream branch, verifying generated P/Invoke
   bindings, checking source integrity, and auditing DEPS changes.
   Triggers: "review skia update PR #NNN", "review skia PR", "review skia bump",
@@ -10,7 +10,7 @@ description: >-
 
 # Review Skia Update
 
-Analyze a Skia upstream merge PR in `mono/skia` and produce a structured, schema-validated
+Analyze a Skia upstream merge PR in `dotnet/skia` and produce a structured, schema-validated
 review report. Reduces 100K–500K line diffs to focused, human-reviewable artifacts.
 
 ## ⛔ MANDATORY FIRST STEPS (do not skip)
@@ -21,7 +21,7 @@ review report. Reduces 100K–500K line diffs to focused, human-reviewable artif
 ## Overview
 
 A Skia update always involves two PRs that must be reviewed together:
-- **mono/skia PR** — the Skia submodule bump (C headers, DEPS, upstream merge)
+- **dotnet/skia PR** — the Skia submodule bump (C headers, DEPS, upstream merge)
 - **SkiaSharp PR** — the companion C# changes (generated bindings, hand-written wrappers)
 
 ```
@@ -123,7 +123,7 @@ Copy the validated JSON to `output/ai/` for collection.
 python3 .agents/skills/review-skia-update/scripts/persist-skia-review.py {output_dir}/{pr_number}.json
 ```
 
-This copies the JSON to `output/ai/repos/mono-skia/ai-review/` and generates an HTML report
+This copies the JSON to `output/ai/repos/dotnet-skia/ai-review/` and generates an HTML report
 alongside it. The HTML is a self-contained file (Bootstrap 5 + diff2html) suitable for attaching
 to a PR/issue or uploading as a gist.
 
@@ -146,7 +146,7 @@ After presenting the summary, ask the user if they'd like to open the HTML repor
 to review the full contents (diffs, recommendations, dependency table, etc.). If yes:
 
 ```bash
-open output/ai/repos/mono-skia/ai-review/{pr_number}.html  # macOS
+open output/ai/repos/dotnet-skia/ai-review/{pr_number}.html  # macOS
 # or: xdg-open ... (Linux) / start ... (Windows)
 ```
 

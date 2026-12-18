@@ -108,9 +108,9 @@ entire log into model context.
 ### Final deterministic reconciliation
 
 After the final full solution passes, complete every deterministic gate against the exact tested
-mono/skia tree before moving to Phase 11:
+dotnet/skia tree before moving to Phase 11:
 
-1. Ensure every post-merge mono/skia adaptation is committed and the worktree is clean.
+1. Ensure every post-merge dotnet/skia adaptation is committed and the worktree is clean.
 2. From the parent root, rerun Phase 06's complete version-helper command. In automation, the
    resolved inputs come from the environment, so this shorter invocation is sufficient:
 
@@ -121,7 +121,7 @@ mono/skia tree before moving to Phase 11:
 
    If it fails, reconcile every `skia-dependency-changes.json` row with checked-out source,
    `cgmanifest.json`, and `skia-dependency-decisions.md`, then rerun until it passes.
-3. Refresh the fork audit against the **current final mono/skia HEAD**:
+3. Refresh the fork audit against the **current final dotnet/skia HEAD**:
 
    ```bash
    python3 "${SKIA_SYNC_SKILL_DIR:-.agents/skills/update-skia}/scripts/audit_fork_patches.py" \
@@ -140,10 +140,10 @@ mono/skia tree before moving to Phase 11:
 4. Confirm `skia-dependency-changes.json`, `cgmanifest.json`, and
    `skia-dependency-decisions.md` agree on every changed URL/SHA, semantic version, version source,
    and manifest action.
-5. Confirm `skia-fork-patch-audit.md` has no `TODO` and describes the exact current mono/skia HEAD.
+5. Confirm `skia-fork-patch-audit.md` has no `TODO` and describes the exact current dotnet/skia HEAD.
 6. Commit version, binding, wrapper, test, and submodule changes in the parent.
 7. Verify no build-time side effects or unrelated files are staged.
-8. Verify the parent gitlink equals the mono/skia commit used by the green run.
+8. Verify the parent gitlink equals the dotnet/skia commit used by the green run.
 
 Any subsequent semantic or native change invalidates the green result and requires another
 canonical run. Deterministic metadata-only finalization does not. Do not read Phase 11 until both
@@ -155,8 +155,8 @@ helpers above pass against final state.
 - No required native function lacks a managed decision.
 - Final unfiltered solution passes every host.
 - Every `GpuPolicy`-required backend initializes and executes with zero failures.
-- Parent points to the exact tested mono/skia commit.
+- Parent points to the exact tested dotnet/skia commit.
 - The deterministic dependency metadata gate passes with source-backed version verification for
   every tracked DEPS change and no version-only manifest drift.
-- `audit_fork_patches.py --validate` passes against final mono/skia HEAD, and every final fork-delta
+- `audit_fork_patches.py --validate` passes against final dotnet/skia HEAD, and every final fork-delta
   change has one non-contradictory evidence-backed disposition.

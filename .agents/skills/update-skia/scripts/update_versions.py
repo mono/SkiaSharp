@@ -512,15 +512,16 @@ def update_versions(
             r"\g<1>0",
             "SK_C_INCREMENT",
         )
-    git_registration = None
+    skia_url = "https://github.com/dotnet/skia.git"
+    # Sync can run against servicing branches cut before the repository transfer.
+    skia_git_components = []
     version_registration = None
     for registration in cgmanifest["registrations"]:
         component = registration.get("component", {})
         git_component = component.get("git", {})
         other_component = component.get("other", {})
-        if git_component.get("repositoryUrl", "").endswith("/mono/skia.git"):
-            git_component["commitHash"] = submodule_hash
-            git_registration = registration
+        if git_component.get("repositoryUrl") in (skia_url, "https://github.com/mono/skia.git"):
+            skia_git_components.append(git_component)
         if other_component.get("name") == "skia":
             other_component["version"] = f"chrome/m{target}"
             registration["chrome_milestone"] = target
@@ -528,8 +529,9 @@ def update_versions(
             registration["upstream_merge_commit"] = upstream_hash
             version_registration = registration
 
-    if git_registration is None or version_registration is None:
-        raise RuntimeError("Could not find both Skia registrations in cgmanifest.json.")
+    if len(skia_git_components) != 1 or version_registration is None:
+        raise RuntimeError("Expected one Skia Git registration and a Skia version registration in cgmanifest.json.")
+    skia_git_components[0].update(repositoryUrl=skia_url, commitHash=submodule_hash)
 
     if bool(parent_base_sha) != bool(skia_base_sha):
         raise RuntimeError(

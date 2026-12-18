@@ -5,7 +5,7 @@
 // "possible loss of data" truncation warnings its policy requires to stay enabled.
 // This project used to pass /wd4244 /wd4267 in every ItemDefinitionGroup, so every
 // consumer of HarfBuzzSharp.NativeAssets.Win32 inherited a BA2007 failure. See
-// https://github.com/mono/SkiaSharp/issues/5108.
+// https://github.com/dotnet/SkiaSharp/issues/5108.
 //
 // Why suppress rather than fix: the warnings are entirely in vendored upstream
 // HarfBuzz (~1200 at /W3 -- harfbuzz-subset.cc is an amalgamation of 73 upstream

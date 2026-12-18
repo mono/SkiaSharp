@@ -26,7 +26,7 @@ def _sample_data(**overrides):
                 "target_sha": "a" * 40,
                 "date": "2026-01-01",
                 "changelog_url": (
-                    "https://github.com/mono/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1"
+                    "https://github.com/dotnet/SkiaSharp/compare/v4.150.2...v4.151.0-preview.1"
                 ),
                 "prs": [4294, 4300, 3788],
                 "attributions": [
@@ -45,7 +45,7 @@ def _sample_data(**overrides):
         "prs": {
             "4294": {
                 "title": "Improve rendering",
-                "url": "https://github.com/mono/SkiaSharp/pull/4294",
+                "url": "https://github.com/dotnet/SkiaSharp/pull/4294",
                 "author": "ramezgerges",
                 "community": True,
                 "first_time_contributor": True,
@@ -56,7 +56,7 @@ def _sample_data(**overrides):
             },
             "3788": {
                 "title": "Update generated assets",
-                "url": "https://github.com/mono/SkiaSharp/pull/3788",
+                "url": "https://github.com/dotnet/SkiaSharp/pull/3788",
                 "author": "dependabot[bot]",
                 "community": False,
                 "first_time_contributor": True,
@@ -66,7 +66,7 @@ def _sample_data(**overrides):
             },
             "4300": {
                 "title": "Fix image decoding",
-                "url": "https://github.com/mono/SkiaSharp/pull/4300",
+                "url": "https://github.com/dotnet/SkiaSharp/pull/4300",
                 "author": "returning-contributor",
                 "community": True,
                 "first_time_contributor": False,

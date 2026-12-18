@@ -54,7 +54,7 @@ jobs:
   # Shared entrypoint: pick the mode and, for pr mode, resolve the build/PR.
   # --------------------------------------------------------------------------- #
   resolve:
-    if: github.repository_owner == 'mono'
+    if: github.repository_owner == 'dotnet'
     runs-on: ubuntu-latest
     outputs:
       mode: ${{ steps.resolve.outputs.mode }}
@@ -68,7 +68,10 @@ jobs:
           python3 - <<'PY'
           import json, os, re, urllib.request
 
-          PACKAGE_CHECK = "mono-SkiaSharp (Package NuGets Package NuGets)"
+          PACKAGE_CHECKS = {
+              "dotnet-SkiaSharp (Package NuGets Package NuGets)",
+              "mono-SkiaSharp (Package NuGets Package NuGets)",
+          }
           event = os.environ["GITHUB_EVENT_NAME"]
           payload = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
 
@@ -87,7 +90,7 @@ jobs:
               cr = payload.get("check_run") or {}
               app = (cr.get("app") or {}).get("slug")
               if (app == "azure-pipelines"
-                      and cr.get("name") == PACKAGE_CHECK
+                      and cr.get("name") in PACKAGE_CHECKS
                       and cr.get("conclusion") == "success"):
                   m = re.search(r"[?&]buildId=(\d+)", cr.get("details_url") or "")
                   if m:
@@ -196,23 +199,24 @@ jobs:
           if-no-files-found: warn
 
       - name: Assemble data for the aw-data branch
-        # Always build the payload (so dispatch/PR runs can download the exact `agent`
+        # Always build the payload (so dispatch/PR runs can download the exact `aw-data`
         # artifact and preview what would be persisted); the actual COMMIT to aw-data is
         # gated to main in persist-aw-data.yml (workflow_run head_branch == main). Writes
         # the size summary (index.json) and today's raw per-file snapshot (plain JSON,
-        # additive) under agent/sizes/. The sentinel keeps the artifact's
-        # least-common-ancestor at aw-upload/, preserving the required agent/ prefix.
+        # additive) under sizes/. The sentinel keeps the artifact's
+        # least-common-ancestor at aw-upload/, so sizes/ stays at the artifact root (the
+        # <data-key>/ layout persist-aw-data.yml reads).
         run: |
-          mkdir -p aw-upload/agent/sizes/raw
+          mkdir -p aw-upload/sizes/raw
           touch aw-upload/.artifact-root
-          cp artifact-sizes.json aw-upload/agent/sizes/index.json
-          [ -f raw-sizes.json ] && cp raw-sizes.json "aw-upload/agent/sizes/raw/$(date -u +%F).json" || true
+          cp artifact-sizes.json aw-upload/sizes/index.json
+          [ -f raw-sizes.json ] && cp raw-sizes.json "aw-upload/sizes/raw/$(date -u +%F).json" || true
 
-      - name: Upload aw-data payload (agent)
+      - name: Upload aw-data payload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: agent
+          name: aw-data
           path: aw-upload
           if-no-files-found: warn
 

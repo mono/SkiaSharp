@@ -21,6 +21,7 @@ stages:
           buildAgent: ${{ parameters.buildAgentLinuxNative }}
           use1ESPipelineTemplates: ${{ parameters.use1ESPipelineTemplates }}
           docker: scripts/infra/native/tizen/docker
+          dockerBuildRetryCount: 2
           target: externals-tizen
           cacheJob: native/tizen
           enableCaching: ${{ parameters.enableCaching }}
@@ -33,6 +34,7 @@ stages:
           buildAgent: ${{ parameters.buildAgentLinuxNative }}
           use1ESPipelineTemplates: ${{ parameters.use1ESPipelineTemplates }}
           docker: scripts/infra/native/tizen/docker
+          dockerBuildRetryCount: 2
           target: externals-tizen
           cacheJob: native/tizen
           enableCaching: ${{ parameters.enableCaching }}

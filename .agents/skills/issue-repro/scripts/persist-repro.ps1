@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS Persist a validated repro JSON to output/ai/.
-.DESCRIPTION Copies the repro JSON to output/ai/repos/mono-SkiaSharp/ai-repro/{number}.json.
+.DESCRIPTION Copies the repro JSON to output/ai/repos/dotnet-SkiaSharp/ai-repro/{number}.json.
 .EXAMPLE  pwsh persist-repro.ps1 /tmp/skiasharp/repro/20250101-120000/3400.json
 #>
 param(
@@ -17,7 +17,7 @@ if ($number -notmatch '^\d+$') {
     exit 2
 }
 
-$dest = "output/ai/repos/mono-SkiaSharp/ai-repro/$number.json"
+$dest = "output/ai/repos/dotnet-SkiaSharp/ai-repro/$number.json"
 New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
 Copy-Item $Path $dest -Force
 Write-Host "✅ Persisted to $dest"

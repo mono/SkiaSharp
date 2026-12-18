@@ -10,13 +10,13 @@ metadata:
 
 # API Documentation
 
-Write and review the public API prose that `mono/SkiaSharp` owns. C# `///`
+Write and review the public API prose that `dotnet/SkiaSharp` owns. C# `///`
 comments on public declarations are authoritative. Managed builds generate
 compiler XML from those comments and package it beside the managed assemblies.
 
 This repository has no API-reference ECMA/mdoc source, mdoc engine, `docs`
 submodule, XML-editing workflow, or placeholder-writing workflow.
-`mono/SkiaSharp-API-docs` independently consumes package/compiler XML and
+`dotnet/SkiaSharp-API-docs` independently consumes package/compiler XML and
 `_DocsMedia`, produces ECMA/mdoc, preserves deferred Uno output, validates,
 and publishes Learn. Do not edit that repository or generated output here.
 

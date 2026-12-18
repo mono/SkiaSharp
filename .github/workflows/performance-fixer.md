@@ -56,7 +56,7 @@ on:
 
 # Only ever run on the canonical repo — never on forks.
 if: |
-  github.repository == 'mono/SkiaSharp'
+  github.repository == 'dotnet/SkiaSharp'
 
 # Give the skill's Phase 5 report a writable step-summary sink (mirrors the
 # convention used by memory-leak-fixer / auto-triage).
@@ -103,7 +103,7 @@ permissions:
 tools:
   github:
     toolsets: [issues, pull_requests, search]
-    allowed-repos: ["mono/skiasharp"]
+    allowed-repos: ["dotnet/skiasharp"]
     min-integrity: none
   edit:
   bash: ["dotnet", "pwsh", "git", "gh", "find", "ls", "cat", "grep", "head", "tail", "wc", "jq", "tee", "sed", "awk", "tr", "cut", "sort", "uniq", "xargs", "echo", "date", "mkdir", "test", "env", "basename", "dirname", "bash", "sh", "chmod", "cp", "mv", "rm"]
@@ -145,6 +145,8 @@ safe-outputs:
     max: 1
   noop:
     report-as-issue: false
+imports:
+  - shared/aw-data.md
 ---
 
 # Fixer - Performance
@@ -202,7 +204,10 @@ time-based round-robin. Use the skill's **Hot-path references** table to identif
 area's source surface and one reference file before scanning. This is only a testing knob to target
 a specific area on demand.
 
-Persist intermediate state (notes, benchmark logs) under `/tmp/gh-aw/agent/`. Commit the benchmark
+Keep scratch work under `/tmp/gh-aw/agent/`. Before finishing, always write
+`/tmp/gh-aw/outputs/perf-fixer/notes.md` (focus area, candidates, measurements, outcome) and copy
+benchmark logs there as `.log` files — not build outputs. The host publishes `/tmp/gh-aw/outputs/`
+as the run's `aw-data` artifact and fails if it is empty. Commit the benchmark
 itself to `benchmarks/SkiaSharp.Benchmarks/Benchmarks/` and the equivalence test to `tests/Tests/` —
 those are repo artifacts, not scratch. Each bash call is a fresh subshell — re-`cd` as needed.
 
@@ -216,7 +221,7 @@ those are repo artifacts, not scratch. Each bash call is a fresh subshell — re
    clears the bar → exactly one **`noop`**. Never finish a run with no safe output at all.
 2. **Cheap discovery and de-dup before bootstrap.** Complete the focused source scan and skill
    Phase 1.3 before any local-tool restore or native download; skip any candidate already covered
-   by an OPEN `[performance]` / `perf(...)` / `Optimize …` issue or PR on `mono/SkiaSharp`
+   by an OPEN `[performance]` / `perf(...)` / `Optimize …` issue or PR on `dotnet/SkiaSharp`
    (e.g. #4241, #3489, #4182, #3033). A candidate whose only prior item is CLOSED may be re-filed.
    Only after one managed-C# candidate has a citable hot path/invariant and clears de-dup, run
    `dotnet tool restore && dotnet cake --target=externals-download` exactly once. This remains

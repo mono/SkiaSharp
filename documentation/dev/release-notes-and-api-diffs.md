@@ -1516,10 +1516,10 @@ comparisons:
   `shipments`, and the exact preview NuGet URL derived
   from those shipments. It is true whenever the PRs/roster/previews/links/
   companions the prose depends on have not moved.
-- `_classify_data_write()` combines the two. A shipments-only change writes the
-  refreshed facts, preserves reviewed prose, and does not request another polish
-  pass. A website-content change writes the facts, discards stale prose, and
-  requests polish. A fully unchanged page skips unless `--force`.
+- `_classify_data_write()` combines the two. A prose-independent change writes
+  the refreshed facts, preserves reviewed prose, and does not request another
+  polish pass. A website-content change writes the facts, discards stale prose,
+  and requests polish. A fully unchanged page skips unless `--force`.
 
 The updater skips data not at the current format during broad convergence. It also reads
 `versions.json` and does not inspect or mutate pages below

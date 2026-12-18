@@ -27,7 +27,7 @@ on:
         required: false
         type: string
       target_branch:
-        description: "Optional mono/SkiaSharp base branch override. A release/<major>.<milestone>.x value must match the target milestone and selects that release line with its paired mono/skia release base. Empty uses normal main/release detection."
+        description: "Optional dotnet/SkiaSharp base branch override. A release/<major>.<milestone>.x value must match the target milestone and selects that release line with its paired dotnet/skia release base. Empty uses normal main/release detection."
         required: false
         type: string
 
@@ -72,8 +72,8 @@ on:
       run: |
         {
           echo "### Skia sync: ${MODE} m${CURRENT} -> m${TARGET}"
-          echo "- mono/SkiaSharp base: \`${BASE}\`"
-          echo "- mono/skia base: \`${SKIA_BASE}\`"
+          echo "- dotnet/SkiaSharp base: \`${BASE}\`"
+          echo "- dotnet/skia base: \`${SKIA_BASE}\`"
           echo "- skip: ${SKIP}"
         } >>"$GITHUB_STEP_SUMMARY"
 
@@ -163,7 +163,7 @@ concurrency:
 tools:
   github:
     toolsets: [repos, pull_requests]
-    allowed-repos: ["mono/skia", "mono/skiasharp"]
+    allowed-repos: ["dotnet/skia", "dotnet/skiasharp"]
     min-integrity: none
   bash: ["*"]
   edit:
@@ -395,7 +395,7 @@ post-steps:
       python3 "$SKIA_SYNC_SKILL_DIR/scripts/update_versions.py" --repo-root "$GITHUB_WORKSPACE"
 
       if ! git -C externals/skia diff --quiet || ! git -C externals/skia diff --cached --quiet; then
-        echo "::error::The finalizer changed mono/skia; the agent did not commit its native work."
+        echo "::error::The finalizer changed dotnet/skia; the agent did not commit its native work."
         exit 1
       fi
 
@@ -462,7 +462,7 @@ engineering process. Load one numbered phase reference at a time from the same d
 | Target milestone | `${{ needs.pre_activation.outputs.target }}` |
 | Upstream ref | `${{ needs.pre_activation.outputs.upstream_ref }}` |
 | Parent base | `${{ needs.pre_activation.outputs.base_branch }}` |
-| mono/skia base | `${{ needs.pre_activation.outputs.skia_base_branch }}` |
+| dotnet/skia base | `${{ needs.pre_activation.outputs.skia_base_branch }}` |
 | Shared head branch | `${{ needs.pre_activation.outputs.head_branch }}` |
 | Release-line mode | `${{ needs.pre_activation.outputs.is_release }}` |
 | Build target | `linux / x64` |
@@ -509,8 +509,11 @@ the supplied values.
 ## 4. Automated delivery
 
 After every gate passes, follow Phase 11's **Automated delivery** contract. Do not push branches or
-create real PRs/issues from the agent. Write the required artifacts under
-`/tmp/gh-aw/agent`, then call `noop` once to report that local validation is complete
+create real PRs/issues from the agent. Write the required artifacts directly in
+`$SKIA_SYNC_ARTIFACT_DIR` (`/tmp/gh-aw/agent`), not in a subdirectory: initialize
+`ARTIFACT_DIR` with the skill's snippet and never assign it a hardcoded path. The host
+rejects the handoff when `skia-sync-skia-summary.md` or `skia-sync-skiasharp-summary.md`
+is missing from that exact directory. Then call `noop` once to report that local validation is complete
 and publication is delegated to the host. This is a status signal only, not a claim
 that there was no engineering work or that PRs already exist.
 The host packages both committed branches and validation reports. The ordinary publishing

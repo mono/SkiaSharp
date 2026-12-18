@@ -1,6 +1,6 @@
 # Building the Website
 
-This guide covers how to build, preview, and iterate on the SkiaSharp documentation site at [mono.github.io/SkiaSharp](https://mono.github.io/SkiaSharp/).
+This guide covers how to build, preview, and iterate on the SkiaSharp documentation site at [dotnet.github.io/SkiaSharp](https://dotnet.github.io/SkiaSharp/).
 
 ## Site Structure
 
@@ -116,11 +116,11 @@ After CI deploys a same-repository pull request, the staging site is available
 at:
 
 ```
-https://mono.github.io/SkiaSharp/staging/<PR_NUMBER>/
+https://dotnet.github.io/SkiaSharp/staging/<PR_NUMBER>/
 ```
 
 The workflow posts the exact staging URL to the pull request. Production is
-published from `main` at <https://mono.github.io/SkiaSharp/>.
+published from `main` at <https://dotnet.github.io/SkiaSharp/>.
 
 ## CI Workflow
 

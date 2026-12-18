@@ -125,7 +125,7 @@ For several lines or a range, use the `release-audit` skill.
 
 ## 2. Prepare the release branches
 
-Run [Release - Prepare](https://github.com/mono/SkiaSharp/actions/workflows/release-prepare.yml)
+Run [Release - Prepare](https://github.com/dotnet/SkiaSharp/actions/workflows/release-prepare.yml)
 on `main`, through Actions or the `release-branch` skill.
 
 | Input | Value |
@@ -136,8 +136,8 @@ on `main`, through Actions or the `release-branch` skill.
 
 Review the resolved base SHA, coupled package versions, branch names, and
 remote writes. The push run creates or validates `release/<identity>` in both
-repositories, omitting `-stable`, and pushes `mono/skia` before
-`mono/SkiaSharp`. Verify both branches at the planned commits.
+repositories, omitting `-stable`, and pushes `dotnet/skia` before
+`dotnet/SkiaSharp`. Verify both branches at the planned commits.
 
 A three-part stable cut also creates or reuses the next-preview version-bump
 PR unless maintenance is already advanced. Four-part hotfix stable cuts do
@@ -280,7 +280,7 @@ Finish plan before dispatch.
 
 ## 5. Finish the public release
 
-Run [Release - Finish](https://github.com/mono/SkiaSharp/actions/workflows/release-finish.yml)
+Run [Release - Finish](https://github.com/dotnet/SkiaSharp/actions/workflows/release-finish.yml)
 on **`main`**, through Actions or the `release-publish` skill.
 
 | Input | Value |
@@ -318,7 +318,7 @@ through the normal repository process. Automation does not merge them.
 
 Finish normally reconciles milestones after every shipment. For independent
 inspection or repair, run
-[Release - Milestones](https://github.com/mono/SkiaSharp/actions/workflows/release-milestones.yml)
+[Release - Milestones](https://github.com/dotnet/SkiaSharp/actions/workflows/release-milestones.yml)
 on `main`:
 
 | Input | Value |
@@ -339,7 +339,7 @@ Keep these values together until verification and follow-ups are complete:
 | Identity | Record |
 | --- | --- |
 | Prepare | Requested identity and resolved base SHA |
-| Source | SkiaSharp and mono/skia release branches and commits |
+| Source | SkiaSharp and dotnet/skia release branches and commits |
 | Validation | Producing Build ID/URL/run number and matching Tests ID/URL |
 | Artifacts | BAR ID and exact SkiaSharp/HarfBuzzSharp package versions |
 | Publication | Dedicated parent/isolated run IDs/URLs, ESRP IDs, resolved publisher/tooling refs/SHAs, producer resource, `validateOnly`, and exact shipping set |

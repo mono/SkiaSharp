@@ -6,7 +6,7 @@ steps and workflow inputs, use the [Release Guide](releasing.md).
 ## Architecture and ownership
 
 ```text
-Release - Prepare -> paired mono/skia and SkiaSharp release branches
+Release - Prepare -> paired dotnet/skia and SkiaSharp release branches
   -> internal skiasharp-package -> signing -> BAR/default-channel promotion
   -> resource-triggered skiasharp-tests
 
@@ -87,7 +87,7 @@ commit. Local script modes are recovery tools, not extra release gates.
 `prepare-release.ps1` resolves `base` to one commit, validates version metadata,
 reads its exact Skia gitlink, and computes the coupled product versions. It
 creates or validates the deterministic SkiaSharp release version commit and
-the matching mono/skia branch. Push order is mono/skia, then SkiaSharp.
+the matching dotnet/skia branch. Push order is dotnet/skia, then SkiaSharp.
 
 Existing release branches are reused only when their metadata and gitlink
 match the request. Conflicting local or remote branches stop preparation;

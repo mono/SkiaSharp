@@ -16,14 +16,14 @@ Each example conforms to [`repro-schema.json`](repro-schema.json).
 `Left < Right` and `Top < Bottom`. This discards negative scaling information — a matrix
 that flips an axis produces a rect identical to one that doesn't.
 
-Based on [#2997](https://github.com/mono/SkiaSharp/issues/2997).
+Based on [#2997](https://github.com/dotnet/SkiaSharp/issues/2997).
 
 ```json
 {
   "meta": {
     "schemaVersion": "1.0",
     "number": 2997,
-    "repo": "mono/SkiaSharp",
+    "repo": "dotnet/SkiaSharp",
     "analyzedAt": "2025-06-20T14:32:00Z"
   },
   "conclusion": "reproduced",
@@ -149,14 +149,14 @@ Based on [#2997](https://github.com/mono/SkiaSharp/issues/2997).
 `TypeInitializationException` on .NET 10. Build succeeds — the bug only manifests in
 the browser. Cross-platform verification shows it's WASM-specific (console works fine).
 
-Based on [#3422](https://github.com/mono/SkiaSharp/issues/3422).
+Based on [#3422](https://github.com/dotnet/SkiaSharp/issues/3422).
 
 ```json
 {
   "meta": {
     "schemaVersion": "1.0",
     "number": 3422,
-    "repo": "mono/SkiaSharp",
+    "repo": "dotnet/SkiaSharp",
     "analyzedAt": "2025-06-15T14:30:00Z"
   },
   "inputs": {
@@ -288,7 +288,7 @@ Issue: "Add wheel/scroll event support to GTK3 SKDrawingArea"
   "meta": {
     "schemaVersion": "1.0",
     "number": 3540,
-    "repo": "mono/SkiaSharp",
+    "repo": "dotnet/SkiaSharp",
     "analyzedAt": "2025-07-15T10:00:00Z"
   },
   "conclusion": "confirmed",

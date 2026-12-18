@@ -43,6 +43,8 @@ RUN apt-get update -qq && \
 ENV CC=clang CXX=clang++
 
 # Install android workload (required — binding projects multi-target android TFMs)
-RUN dotnet workload install android --skip-sign-check
+RUN workload_temp="$(mktemp -d)" \
+    && dotnet workload install android --skip-sign-check --no-http-cache --temp-dir "$workload_temp" \
+    && rm -rf "$workload_temp"
 
 WORKDIR /src

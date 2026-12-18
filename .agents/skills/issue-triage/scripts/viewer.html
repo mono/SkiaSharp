@@ -43,7 +43,12 @@
 </head>
 <body>
 <!--INJECT_DATA_HERE-->
-<div class="page-shell mx-auto px-3 py-4">
+<div id="live-panel" class="page-shell mx-auto px-3 pt-4" hidden>
+  <p class="mb-0"><a id="live-back" href="./">Back to issue triage</a></p>
+  <p id="live-status" role="status"></p>
+</div>
+<noscript>Enable JavaScript to view this triage report.</noscript>
+<div id="report" class="page-shell mx-auto px-3 py-4" hidden>
   <div class="sticky-header py-2 px-3 mb-4">
     <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
       <div>
@@ -147,6 +152,18 @@ function listOrEmpty(items, formatter) {
   return `<ul class="mb-0">${items.map(item => `<li>${formatter ? formatter(item) : esc(item)}</li>`).join('')}</ul>`;
 }
 
+function evidenceLink(item) {
+  const url = item.url;
+  let label = esc(url);
+  if (/^https?:\/\//i.test(url) && URL.canParse(url)) {
+    const link = document.createElement('a');
+    link.textContent = url;
+    link.href = url;
+    label = link.outerHTML;
+  }
+  return label + (item.description ? ' — ' + esc(item.description) : '');
+}
+
 function renderMetricCards(data) {
   const classification = data.classification || {};
   const bug = (data.evidence || {}).bugSignals || {};
@@ -181,7 +198,7 @@ function renderOverview(data) {
   ].filter(Boolean).join(' ');
   document.getElementById('header-badges').innerHTML = badges;
   document.getElementById('header-subtitle').textContent =
-    `Issue #${meta.number || '?'} • ${meta.repo || 'mono/SkiaSharp'} • analyzed ${meta.analyzedAt || '—'}`;
+    `Issue #${meta.number || '?'} • ${meta.repo || 'dotnet/SkiaSharp'} • analyzed ${meta.analyzedAt || '—'}`;
 
   document.getElementById('hero-story').textContent = data.summary || '—';
   document.getElementById('hero-analysis').textContent = (data.analysis || {}).summary || '—';
@@ -223,10 +240,10 @@ function renderEvidence(data) {
   html += section('Reproduction', [
     repro.stepsToReproduce?.length ? `<h6>Steps</h6>${listOrEmpty(repro.stepsToReproduce)}` : '',
     repro.environmentDetails ? `<p><strong>Environment:</strong> ${esc(repro.environmentDetails)}</p>` : '',
-    repro.relatedIssues?.length ? `<p><strong>Related issues:</strong> ${repro.relatedIssues.map(n => `#${n}`).join(', ')}</p>` : '',
-    repro.repoLinks?.length ? `<h6>Repo Links</h6>${listOrEmpty(repro.repoLinks, item => `<a href="${esc(item.url)}">${esc(item.url)}</a>${item.description ? ' — ' + esc(item.description) : ''}`)}` : '',
-    repro.screenshots?.length ? `<h6>Screenshots</h6>${listOrEmpty(repro.screenshots, item => `<a href="${esc(item.url)}">${esc(item.url)}</a>${item.description ? ' — ' + esc(item.description) : ''}`)}` : '',
-    repro.attachments?.length ? `<h6>Attachments</h6>${listOrEmpty(repro.attachments, item => `${esc(item.filename)} — <a href="${esc(item.url)}">${esc(item.url)}</a>${item.description ? ' — ' + esc(item.description) : ''}`)}` : '',
+    repro.relatedIssues?.length ? `<p><strong>Related issues:</strong> ${repro.relatedIssues.map(n => `#${esc(n)}`).join(', ')}</p>` : '',
+    repro.repoLinks?.length ? `<h6>Repo Links</h6>${listOrEmpty(repro.repoLinks, evidenceLink)}` : '',
+    repro.screenshots?.length ? `<h6>Screenshots</h6>${listOrEmpty(repro.screenshots, evidenceLink)}` : '',
+    repro.attachments?.length ? `<h6>Attachments</h6>${listOrEmpty(repro.attachments, item => `${esc(item.filename)} — ${evidenceLink(item)}`)}` : '',
     repro.codeSnippets?.length ? `<h6>Code Snippets</h6>${repro.codeSnippets.map(s => `<pre>${esc(s)}</pre>`).join('')}` : ''
   ].filter(Boolean).join('') || '<div class="empty-state">No reproduction evidence recorded.</div>');
 
@@ -266,7 +283,7 @@ function renderEvidence(data) {
       ['Likely fixed', esc(String(fix.likelyFixed ?? '—'))],
       ['Confidence', fmtConfidence(fix.confidence)],
       ['Reason', `<div class="text-wrap-pre">${esc(fix.reason || '—')}</div>`],
-      ['Related PRs', fmtList(fix.relatedPRs, n => `#${n}`)],
+      ['Related PRs', fmtList(fix.relatedPRs, n => `#${esc(n)}`)],
       ['Related commits', fmtList(fix.relatedCommits)],
       ['Fixed in version', esc(fix.fixedInVersion || '—')]
     ]));
@@ -381,7 +398,7 @@ function renderActions(data) {
         </div>
         <p class="mb-2 text-wrap-pre">${esc(action.description || '—')}</p>
         ${action.labels?.length ? `<p><strong>Labels:</strong> ${fmtList(action.labels)}</p>` : ''}
-        ${action.linkedIssue ? `<p><strong>Linked issue:</strong> #${action.linkedIssue}</p>` : ''}
+        ${action.linkedIssue ? `<p><strong>Linked issue:</strong> #${esc(action.linkedIssue)}</p>` : ''}
         ${action.stateReason ? `<p><strong>State reason:</strong> ${esc(action.stateReason)}</p>` : ''}
         ${action.category ? `<p><strong>Discussion category:</strong> ${esc(action.category)}</p>` : ''}
         ${action.milestone ? `<p><strong>Milestone:</strong> ${esc(action.milestone)}</p>` : ''}
@@ -397,12 +414,51 @@ function renderRaw(data) {
   document.getElementById('raw').innerHTML = `<pre>${esc(JSON.stringify(data, null, 2))}</pre>`;
 }
 
-renderMetricCards(DATA);
-renderOverview(DATA);
-renderEvidence(DATA);
-renderAnalysis(DATA);
-renderActions(DATA);
-renderRaw(DATA);
+function renderReport(data) {
+  renderMetricCards(data);
+  renderOverview(data);
+  renderEvidence(data);
+  renderAnalysis(data);
+  renderActions(data);
+  renderRaw(data);
+  document.getElementById('report').hidden = false;
+}
+
+async function loadReport() {
+  const params = new URLSearchParams(location.search);
+  const issue = params.get('issue');
+  const override = params.get('ref');
+  const ref = override ?? 'aw-data';
+  const back = document.getElementById('live-back');
+  const status = document.getElementById('live-status');
+  document.getElementById('live-panel').hidden = false;
+  status.textContent = 'Loading triage report...';
+  try {
+    if (!/^[1-9]\d*$/.test(issue ?? '') || !Number.isSafeInteger(Number(issue)))
+      throw new Error('Provide a valid issue number.');
+    if (!/^[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/.test(ref))
+      throw new Error('Invalid data branch or commit.');
+    if (override !== null) back.href = `./?${new URLSearchParams({ ref })}`;
+
+    const response = await fetch(`https://raw.githubusercontent.com/dotnet/SkiaSharp/${ref}/ai-triage/${issue}/triage.json`);
+    if (!response.ok)
+      throw new Error(`Triage report unavailable for issue #${issue} (HTTP ${response.status}).`);
+    const data = await response.json();
+    if (data?.meta?.number !== Number(issue))
+      throw new Error('Unexpected triage report format.');
+    renderReport(data);
+    document.title = `Issue #${issue} Triage Report`;
+    status.hidden = true;
+  } catch (error) {
+    status.textContent = `Could not load triage report: ${error.message}`;
+  }
+}
+
+if (typeof DATA !== 'undefined') {
+  renderReport(DATA);
+} else {
+  loadReport();
+}
 </script>
 </body>
 </html>

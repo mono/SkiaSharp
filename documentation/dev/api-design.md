@@ -592,7 +592,7 @@ prose, and managed builds generate compiler XML from them.
 The package includes the same compiler XML beside both the implementation
 assembly under `lib/` and the reference assembly under `ref/`. The `ref` copy
 defines the consumer-visible documentation surface; implementation-only XML
-entries do not require public documentation. `mono/SkiaSharp-API-docs`
+entries do not require public documentation. `dotnet/SkiaSharp-API-docs`
 independently consumes published package/XML/media inputs and owns ECMA/mdoc
 generation and Microsoft Learn publication.
 

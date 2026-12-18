@@ -385,6 +385,10 @@ jobs:
           mkdir -p site/perf
           cp scripts/infra/perf/templates/dashboard.html site/perf/index.html
 
+          # Issue triage → /triage/ (live JSON from aw-data, shared report viewer)
+          cp -r documentation/site/triage site/triage
+          cp .agents/skills/issue-triage/scripts/viewer.html site/triage/report.html
+
           # Apps are only present if they built and passed their smoke test.
           # A missing app is left out of the site so the docs still publish.
           app_available() {
@@ -659,11 +663,11 @@ jobs:
         with:
           script: |
             const prNumber = ${{ needs.setup.outputs.pr_number }};
-            const stagingUrl = `https://mono.github.io/SkiaSharp/staging/${prNumber}/`;
-            const docsUrl = `https://mono.github.io/SkiaSharp/staging/${prNumber}/docs/`;
-            const galleryUrl = `https://mono.github.io/SkiaSharp/staging/${prNumber}/gallery/`;
-            const unoGalleryUrl = `https://mono.github.io/SkiaSharp/staging/${prNumber}/gallery-uno/`;
-            const fiddleUrl = `https://mono.github.io/SkiaSharp/staging/${prNumber}/fiddle/`;
+            const stagingUrl = `https://dotnet.github.io/SkiaSharp/staging/${prNumber}/`;
+            const docsUrl = `https://dotnet.github.io/SkiaSharp/staging/${prNumber}/docs/`;
+            const galleryUrl = `https://dotnet.github.io/SkiaSharp/staging/${prNumber}/gallery/`;
+            const unoGalleryUrl = `https://dotnet.github.io/SkiaSharp/staging/${prNumber}/gallery-uno/`;
+            const fiddleUrl = `https://dotnet.github.io/SkiaSharp/staging/${prNumber}/fiddle/`;
 
             // Hidden marker to uniquely identify this workflow's comment
             const marker = '<!-- skiasharp-docs-staging-preview -->';
