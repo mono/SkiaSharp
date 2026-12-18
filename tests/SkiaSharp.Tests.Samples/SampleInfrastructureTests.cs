@@ -164,7 +164,7 @@ public class SampleInfrastructureTests : IDisposable
             Path.Combine("Basic", "Console"),
             Path.Combine(repository, "output", "samples"),
             Path.Combine(repository, "output", "nugets"),
-            Path.Combine(repository, "output", "samples-test-workspaces"),
+            Path.Combine(repository, "output", "sw"),
             Path.Combine(root, "diagnostics"));
         var working = workspace.Root;
         Assert.StartsWith("basic-console-", Path.GetFileName(working));

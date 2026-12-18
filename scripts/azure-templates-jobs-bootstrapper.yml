@@ -22,6 +22,7 @@ parameters:
   verbosity: $(VERBOSITY)                       # the level of verbosity to use when building
   docker: ''                                    # the Docker image to build and use
   dockerArgs: ''                                # any additional arguments to pass to docker build
+  dockerBuildRetryCount: 0                      # retries for the image build, not the bootstrapper
   installAndroidNdk: true                       # whether or not to install the Android NDK
   installAndroidSdk: true                       # whether or not to install the Android SDK
   dotnetSdks:
@@ -183,16 +184,38 @@ jobs:
           displayName: Apply Visual Studio 2026 components
           condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
 
-      # Native source builds only use Skia. Merge-only jobs use no submodules.
+      # Native source builds only need the pinned Skia tree. Merge-only jobs use no submodules.
       - ${{ if and(startsWith(parameters.name, 'native_'), ne(parameters.skipSteps, 'true')) }}:
-        - pwsh: git $(SKIA_GIT_OPTIONS) submodule update --init --recursive externals/skia
+        - pwsh: |
+            # Transient clone failures (connection resets, throttling) are not retried by git's
+            # immediate submodule retry, so back off between attempts.
+            for ($attempt = 1; $attempt -le 5; $attempt++) {
+              git $(SKIA_GIT_OPTIONS) submodule update --init --recursive --depth 1 externals/skia
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              if ($attempt -lt 5) {
+                Write-Host "Submodule checkout failed (attempt $attempt of 5); retrying in $($attempt * 30)s."
+                Start-Sleep -Seconds ($attempt * 30)
+              }
+            }
+            exit 1
           displayName: Checkout native build submodules
           condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
           ${{ if eq(variables['System.TeamProject'], 'internal') }}:
             env:
               SKIA_MIRROR_AUTH_HEADER: 'AUTHORIZATION: bearer $(System.AccessToken)'
       - ${{ if and(not(startsWith(parameters.name, 'native_')), ne(parameters.skipSteps, 'true'), eq(parameters.checkoutSubmodules, 'true')) }}:
-        - pwsh: git $(SKIA_GIT_OPTIONS) submodule update --init --recursive
+        - pwsh: |
+            # Transient clone failures (connection resets, throttling) are not retried by git's
+            # immediate submodule retry, so back off between attempts.
+            for ($attempt = 1; $attempt -le 5; $attempt++) {
+              git $(SKIA_GIT_OPTIONS) submodule update --init --recursive
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              if ($attempt -lt 5) {
+                Write-Host "Submodule checkout failed (attempt $attempt of 5); retrying in $($attempt * 30)s."
+                Start-Sleep -Seconds ($attempt * 30)
+              }
+            }
+            exit 1
           displayName: Full checkout (submodules)
           condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
           ${{ if eq(variables['System.TeamProject'], 'internal') }}:
@@ -285,7 +308,11 @@ jobs:
             retryCountOnTaskFailure: 3
             condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
             inputs:
-              version: 24.x
+              # An exact version skips the nodejs.org/dist/index.json lookup, which fails silently
+              # during multi-minute nodejs.org outages; the download retries outlast them instead.
+              version: 24.24.0
+              retryCountOnDownloadFails: 10
+              delayBetweenRetries: 20000
         # install ninja
         - ${{ if eq(parameters.installNinja, 'true') }}:
           - pwsh: .\scripts\infra\native\shared\install-ninja.ps1
@@ -405,6 +432,7 @@ jobs:
           - ${{ if eq(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: 1ES.BuildContainerImage@1
               displayName: Build the Docker image for ${{ parameters.docker }}
+              retryCountOnTaskFailure: ${{ parameters.dockerBuildRetryCount }}
               condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
               inputs:
                 dockerfile: ${{ parameters.docker }}/Dockerfile
@@ -415,6 +443,7 @@ jobs:
           - ${{ if ne(parameters.use1ESPipelineTemplates, 'true') }}:
             - task: Docker@2
               displayName: Build the Docker image for ${{ parameters.docker }}
+              retryCountOnTaskFailure: ${{ parameters.dockerBuildRetryCount }}
               condition: and(succeeded(), ne(variables['CACHE_SKIP'], 'true'))
               inputs:
                 command: build

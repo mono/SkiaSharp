@@ -43,6 +43,7 @@ INSTALLER="${TEMP_DIR}/tizen-install.bin"
 
 cleanup() { rm -rf "${TEMP_DIR}"; }
 trap cleanup EXIT
+export TMPDIR="${TEMP_DIR}"
 
 echo "Installing Tizen Studio ${VERSION} to '${DESTINATION}'..."
 
