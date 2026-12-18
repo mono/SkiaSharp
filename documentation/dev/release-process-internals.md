@@ -252,6 +252,16 @@ release notes, or milestone assignments. Those belong to their detailed
 workflows. Exit codes are `0` no action, `1` pending work, `2` required remote
 service/tool unavailable. `-Json` is undecorated; redirected text is plain.
 
+## Skia sync review recovery
+
+`Sync - Skia Upstream` dispatches `Sync - Skia Review` for the published PR
+heads. If evidence preparation fails, inspect the `skia-sync-review-diagnostics`
+artifact. If the review succeeds but publication fails, replay that successful
+`dotnet/SkiaSharp` `main` run by URL in `Sync - Agentic Data`; do not rerun the
+review. Its advisory comment can appear before the dashboard report is published.
+Use the review workflow's `force` input only when intentionally regenerating a
+review for the same pair; it does not bypass the current-head check.
+
 ## Recovery and local entry points
 
 Matching branches, tags, Releases, PRs, and milestones are reused. Remote
