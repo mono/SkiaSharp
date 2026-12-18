@@ -11,6 +11,7 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -31,6 +32,12 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
+      # Verify write access with the default token before any step can read the landing secret.
+      - name: Authorize the requester
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIASHARP_PR: ${{ inputs.skiasharp_pr }}
+        run: python3 .agents/skills/review-skia-update/scripts/land_sync.py --authorize-only
       - name: Land the authorized sync pair
         env:
           GH_TOKEN: ${{ secrets.SKIASHARP_AUTOBUMP_TOKEN }}

@@ -290,7 +290,12 @@ def land(parent_number, approved_at):
 
 if __name__ == "__main__":
     try:
-        land(*authorize(os.environ))
+        authorized = authorize(os.environ)
+        if sys.argv[1:] == ["--authorize-only"]:
+            print(f"{os.environ['GITHUB_ACTOR']} may land SkiaSharp PR #{authorized[0]}.")
+        else:
+            require(not sys.argv[1:], "Usage: land_sync.py [--authorize-only]")
+            land(*authorized)
     except (ValueError, KeyError, subprocess.CalledProcessError) as error:
         print(f"Skia sync landing stopped: {error}", file=sys.stderr)
         sys.exit(1)

@@ -200,3 +200,29 @@ class LandingTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "viewer cannot authorize"):
                     landing.authorize({**env, "GITHUB_EVENT_PATH": str(path)})
                 self.assertIn(call(f"repos/{SHARP}/collaborators/viewer/permission"), api.call_args_list)
+
+    def test_comment_authorization_rejects_commenters_without_write_access(self):
+        for role in ("read", "triage", "none"):
+            with self.subTest(role=role), tempfile.TemporaryDirectory() as temp:
+                env = {
+                    "GITHUB_WORKFLOW_REF": f"{SHARP}/.github/workflows/skia-sync-merge.yml@refs/heads/main",
+                    "GITHUB_EVENT_NAME": "issue_comment", "GITHUB_ACTOR": "contributor",
+                }
+                event = {"action": "created", "issue": {"number": 43, "pull_request": {}},
+                         "comment": {"body": "/skia-sync-merge", "created_at": PUBLISHED_AT,
+                                     "user": {"type": "User", "login": "contributor"}}}
+                path = Path(temp) / "event.json"
+                path.write_text(json.dumps(event))
+                with patch.object(landing, "api", return_value={"permission": role}):
+                    with self.assertRaisesRegex(ValueError, "contributor cannot authorize"):
+                        landing.authorize({**env, "GITHUB_EVENT_PATH": str(path)})
+
+    def test_workflow_authorizes_before_exposing_the_landing_secret(self):
+        import yaml
+        workflow = Path(__file__).resolve().parents[5] / ".github/workflows/skia-sync-merge.yml"
+        steps = yaml.safe_load(workflow.read_text())["jobs"]["land"]["steps"]
+        secret_steps = [i for i, step in enumerate(steps) if "secrets." in str(step.get("env"))]
+        gate = next(i for i, step in enumerate(steps) if "--authorize-only" in step.get("run", ""))
+        self.assertEqual("${{ github.token }}", steps[gate]["env"]["GH_TOKEN"])
+        self.assertTrue(secret_steps)
+        self.assertLess(gate, min(secret_steps))
