@@ -1,251 +1,91 @@
-#!/usr/bin/env python3
-"""Audit DEPS changes between base, head, and upstream.
+"""Audit Skia DEPS pins: base vs PR head, annotated with the upstream pin.
 
-Parses DEPS files (handles comments, Var(), Python syntax).
-Compares base vs head deps: added, removed, changed (url or revision differs).
-ALL changes are REVIEW_REQUIRED — the fork is ahead of upstream with custom pins.
+Every added, removed or changed dependency needs review because the fork may
+pin revisions ahead of upstream.
 """
-import argparse
 import ast
-import json
-import os
-import subprocess
-import sys
+from pathlib import Path
+
+from common import eprint, git, report_section, section
 
 
-def eprint(*args, **kwargs):
-    """Print to stderr (status messages)."""
-    print(*args, file=sys.stderr, **kwargs)
-
-
-# ---------------------------------------------------------------------------
-# DEPS parser (merged from Parse-Deps.py)
-# ---------------------------------------------------------------------------
-
-def _resolve_var_calls(node: ast.AST, variables: dict) -> object:
-    """Recursively evaluate an AST node using literal_eval + Var() resolution."""
-    if isinstance(node, ast.Call):
-        # Handle Var("name") calls
-        if isinstance(node.func, ast.Name) and node.func.id == "Var" and len(node.args) == 1:
-            key = ast.literal_eval(node.args[0])
-            return variables.get(key, key)
-        raise ValueError(f"Unsupported call: {ast.dump(node)}")
+def _evaluate(node, variables):
+    """Evaluate DEPS literals, ``Var()`` lookups and string concatenation without exec."""
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "Var" \
+            and len(node.args) == 1:
+        return variables[ast.literal_eval(node.args[0])]
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-        # Handle string concatenation: "prefix" + Var("x") + "@" + Var("y")
-        left = _resolve_var_calls(node.left, variables)
-        right = _resolve_var_calls(node.right, variables)
-        return left + right
+        return _evaluate(node.left, variables) + _evaluate(node.right, variables)
     if isinstance(node, ast.Dict):
-        # Recursively resolve dict nodes so Var() inside values are handled
-        result = {}
-        for k, v in zip(node.keys, node.values):
-            result[_resolve_var_calls(k, variables)] = _resolve_var_calls(v, variables)
-        return result
-    # For plain literals (str, num, list, bool, None)
+        return {_evaluate(k, variables): _evaluate(v, variables) for k, v in zip(node.keys, node.values)}
+    if isinstance(node, (ast.List, ast.Tuple)):
+        return [_evaluate(item, variables) for item in node.elts]
     return ast.literal_eval(node)
 
 
-def _extract_dict(tree: ast.Module, name: str, variables: dict) -> dict:
-    """Extract a top-level dict assignment from an AST, resolving Var() calls."""
-    for node in ast.iter_child_nodes(tree):
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id == name:
-                    if isinstance(node.value, ast.Dict):
-                        result = {}
-                        for k, v in zip(node.value.keys, node.value.values):
-                            try:
-                                key = _resolve_var_calls(k, variables)
-                                val = _resolve_var_calls(v, variables)
-                            except Exception as exc:
-                                key_repr = ast.dump(k) if isinstance(k, ast.AST) else repr(k)
-                                eprint(f"Warning: skipping DEPS entry {key_repr}: {exc}")
-                                continue
-                            result[key] = val
-                        return result
-    return {}
+def _assignment(tree, name, variables):
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == name for target in node.targets):
+            return _evaluate(node.value, variables)
+    raise ValueError(f"DEPS has no '{name}' assignment")
 
 
-def parse_deps(content: str) -> dict:
-    """Parse DEPS using AST analysis (no exec). Extracts vars and deps dicts."""
-    try:
-        tree = ast.parse(content)
-    except SyntaxError as e:
-        eprint(f"Error: DEPS parse failed: {e}")
-        raise
-
-    # First extract vars dict (all literal values)
-    variables = _extract_dict(tree, "vars", {})
-
-    # Then extract deps dict, resolving Var() calls with the variables
-    raw_deps = _extract_dict(tree, "deps", variables)
-
+def parse_deps(content):
+    """Return ``{short name: {url, revision, path}}`` for every Git and CIPD dependency."""
+    tree = ast.parse(content)
+    variables = _assignment(tree, "vars", {})
     result = {}
-    for path, value in raw_deps.items():
-        # value can be a string "url@rev" or a dict with "url", "condition", etc.
-        if isinstance(value, str):
-            url_rev = value
-        elif isinstance(value, dict):
-            url_rev = value.get("url", "")
+    for path, value in _assignment(tree, "deps", variables).items():
+        if isinstance(value, dict) and value.get("dep_type") == "cipd":
+            packages = value["packages"]
+            url = "cipd:" + ",".join(package["package"] for package in packages)
+            revision = ",".join(package["version"] for package in packages)
         else:
-            continue
-
-        if "@" in url_rev:
-            url, revision = url_rev.rsplit("@", 1)
-        else:
-            url = url_rev
-            revision = ""
-
-        # Use the last path component as the short name
-        name = path.rstrip("/").split("/")[-1]
+            spec = value if isinstance(value, str) else value["url"]
+            url, _, revision = spec.rpartition("@") if "@" in spec else (spec, "", "")
+        name = path.rstrip("/").rsplit("/", 1)[-1]
+        if name in result:
+            raise ValueError(f"DEPS entries {result[name]['path']} and {path} share the name '{name}'")
         result[name] = {"url": url.strip(), "revision": revision.strip(), "path": path}
-
     return result
 
 
-# ---------------------------------------------------------------------------
-# DEPS audit
-# ---------------------------------------------------------------------------
+def run_check(skia_root, base_sha, pr_head, upstream_sha, output_dir):
+    eprint("▸ DEPS audit")
+    deps = {}
+    for label, ref in (("base", base_sha), ("head", pr_head), ("upstream", upstream_sha)):
+        content = git(["show", f"{ref}:DEPS"], skia_root)
+        Path(output_dir, f"DEPS-{label}").write_text(content)
+        deps[label] = parse_deps(content)
+    base, head, upstream = deps["base"], deps["head"], deps["upstream"]
+    eprint(f"  Base deps: {len(base)} | Head deps: {len(head)} | Upstream deps: {len(upstream)}")
 
-def run_check(
-    skia_root: str,
-    base_sha: str,
-    pr_head: str,
-    upstream_branch: str,
-    output_dir: str,
-) -> dict:
-    """Run DEPS audit. Returns result dict."""
-    tmp_dir = output_dir if output_dir else None
-
-    def git_show_deps(ref: str, filename: str) -> str:
-        """Extract DEPS content at a given ref."""
-        result = subprocess.run(
-            ["git", "show", f"{ref}:DEPS"],
-            cwd=skia_root,
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode != 0:
-            raise RuntimeError(f"git show {ref}:DEPS failed: {result.stderr.strip()}")
-        if tmp_dir:
-            os.makedirs(tmp_dir, exist_ok=True)
-            filepath = os.path.join(tmp_dir, filename)
-            with open(filepath, "w") as f:
-                f.write(result.stdout)
-        return result.stdout
-
-    base_content = git_show_deps(base_sha, "DEPS-base")
-    head_content = git_show_deps(pr_head, "DEPS-head")
-    upstream_content = git_show_deps(upstream_branch, "DEPS-upstream")
-
-    base_deps = parse_deps(base_content)
-    head_deps = parse_deps(head_content)
-    upstream_deps = parse_deps(upstream_content)
-
-    eprint(f"  Base deps: {len(base_deps)} | Head deps: {len(head_deps)} | Upstream deps: {len(upstream_deps)}")
-
-    # Compare base vs head
-    all_names = sorted(set(list(base_deps.keys()) + list(head_deps.keys())))
-
-    added = []
-    removed = []
-    changed = []
-    unchanged_count = 0
-
-    for name in all_names:
-        in_base = name in base_deps
-        in_head = name in head_deps
-
-        if not in_base and in_head:
-            h = head_deps[name]
-            entry = {
-                "name": name,
-                "url": h["url"],
-                "revision": h["revision"],
-            }
-            u = upstream_deps.get(name)
-            if u:
-                entry["upstreamRevision"] = u["revision"]
-                entry["matchesUpstream"] = h["revision"] == u["revision"]
+    added, removed, changed, unchanged = [], [], [], 0
+    for name in sorted(base.keys() | head.keys()):
+        old, new, pin = base.get(name), head.get(name), upstream.get(name)
+        if old is None:
+            entry = {"name": name, "url": new["url"], "revision": new["revision"]}
+            if pin:
+                entry |= {"upstreamRevision": pin["revision"], "matchesUpstream": new["revision"] == pin["revision"]}
             added.append(entry)
-            continue
-
-        if in_base and not in_head:
-            b = base_deps[name]
-            removed.append({
-                "name": name,
-                "url": b["url"],
-                "revision": b["revision"],
-            })
-            continue
-
-        # Both exist — check if url or revision changed
-        b = base_deps[name]
-        h = head_deps[name]
-        if b["url"] != h["url"] or b["revision"] != h["revision"]:
-            entry = {
-                "name": name,
-                "oldUrl": b["url"],
-                "oldRevision": b["revision"],
-                "newUrl": h["url"],
-                "newRevision": h["revision"],
-            }
-            u = upstream_deps.get(name)
-            if u:
-                entry["upstreamRevision"] = u["revision"]
+        elif new is None:
+            removed.append({"name": name, "url": old["url"], "revision": old["revision"]})
+        elif (old["url"], old["revision"]) != (new["url"], new["revision"]):
+            entry = {"name": name, "oldUrl": old["url"], "oldRevision": old["revision"],
+                     "newUrl": new["url"], "newRevision": new["revision"]}
+            if pin:
+                entry["upstreamRevision"] = pin["revision"]
             changed.append(entry)
         else:
-            unchanged_count += 1
+            unchanged += 1
 
-    status = "REVIEW_REQUIRED" if (added or removed or changed) else "PASS"
+    result = section(unchanged, added=added, removed=removed, changed=changed)
 
-    eprint()
-    if status == "PASS":
-        eprint(f"✅ DEPS audit: PASS — {unchanged_count} deps unchanged")
-    else:
-        eprint("🔍 DEPS audit: REVIEW_REQUIRED")
-        if added:
-            eprint(f"   Added ({len(added)}):")
-            for a in added:
-                eprint(f"     + {a['name']}: {a['url']}@{a['revision']}")
-        if removed:
-            eprint(f"   Removed ({len(removed)}):")
-            for r in removed:
-                eprint(f"     - {r['name']}: {r['url']}@{r['revision']}")
-        if changed:
-            eprint(f"   Changed ({len(changed)}):")
-            for c in changed:
-                eprint(f"     ~ {c['name']}: {c['oldRevision']} → {c['newRevision']}")
-        eprint(f"   Unchanged: {unchanged_count}")
+    def describe(item):
+        if "oldRevision" in item:
+            return f"{item['name']}: {item['oldRevision']} → {item['newRevision']}"
+        return f"{item['name']}: {item['url']}@{item['revision']}"
 
-    return {
-        "status": status,
-        "added": added,
-        "removed": removed,
-        "changed": changed,
-        "unchanged": unchanged_count,
-    }
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Audit DEPS changes between base, head, and upstream.")
-    parser.add_argument("--skia-root", required=True, help="Path to the skia submodule.")
-    parser.add_argument("--base-sha", required=True, help="Base (skiasharp) branch SHA.")
-    parser.add_argument("--pr-head", required=True, help="PR head SHA or ref.")
-    parser.add_argument("--upstream-branch", required=True, help="Upstream branch ref.")
-    parser.add_argument("--output-dir", default="", help="Directory for temp files.")
-    args = parser.parse_args()
-
-    result = run_check(
-        skia_root=args.skia_root,
-        base_sha=args.base_sha,
-        pr_head=args.pr_head,
-        upstream_branch=args.upstream_branch,
-        output_dir=args.output_dir,
-    )
-    json.dump(result, sys.stdout, indent=2)
-    print()
-
-
-if __name__ == "__main__":
-    main()
+    report_section("DEPS audit", result, describe)
+    return result

@@ -6,6 +6,7 @@ name: Automation - Tooling Tests
 #
 #   * .agents/skills/ci-status/scripts/tests/       — the CI dashboard's workflow registry
 #   * .agents/skills/update-skia/scripts/*_test.py  — Skia milestone update tooling
+#   * .agents/skills/review-skia-update/scripts/tests/ — Skia sync review tooling and viewer
 #   * .github/scripts/tests/test_*.py                — workflow safety and structure
 #   * .github/scripts/tests/skia-sync-detect.test.sh — the auto-skia-sync work detector
 #
@@ -86,7 +87,12 @@ jobs:
           done
 
       - name: Run review-skia-update tooling tests
-        run: python3 .agents/skills/review-skia-update/scripts/check_companion_test.py
+        run: |
+          set -euo pipefail
+          python3 -c "import jsonschema" 2>/dev/null \
+            || python3 -m pip install --quiet --break-system-packages jsonschema
+          python3 -m unittest discover -s .agents/skills/review-skia-update/scripts/tests -p "test_*.py" -v
+          node --test .agents/skills/review-skia-update/scripts/tests/viewer.test.cjs
 
       - name: Run workflow safety tests
         run: python3 -m unittest discover -s .github/scripts/tests -p "test_*.py" -v

@@ -148,6 +148,14 @@
         "newRevision": {
           "type": "string",
           "description": "New revision (for changed)."
+        },
+        "upstreamRevision": {
+          "type": "string",
+          "description": "Revision pinned by upstream Skia DEPS, when upstream lists the dependency."
+        },
+        "matchesUpstream": {
+          "type": "boolean",
+          "description": "Whether an added dependency uses the upstream-pinned revision."
         }
       }
     },
@@ -212,7 +220,11 @@
           "properties": {
             "prHead": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
             "base": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
-            "upstream": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+            "upstream": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "companionHead": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "companionBase": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "oldUpstream": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "generator": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
           }
         }
       }
@@ -310,7 +322,7 @@
     "riskAssessment": {
       "type": "string",
       "enum": ["LOW", "MEDIUM", "HIGH"],
-      "description": "HIGH=generated mismatch or upstream REVIEW_REQUIRED. MEDIUM=deps or interop REVIEW_REQUIRED. LOW=all PASS."
+      "description": "HIGH=generated mismatch or upstream REVIEW_REQUIRED. MEDIUM=deps or interop REVIEW_REQUIRED. LOW only when every section, including companionPr, is PASS; reviewers may escalate on evidence."
     },
     "companionPr": {
       "type": "object",
@@ -334,6 +346,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/sourceFile" },
           "description": "New files in the companion PR (new C# wrappers, new tests)."
+        },
+        "removed": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sourceFile" },
+          "description": "Files deleted by the companion PR."
         },
         "changed": {
           "type": "array",

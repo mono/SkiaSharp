@@ -267,7 +267,7 @@
         <p class="section-kicker">Where we use AI</p>
         <h2 class="section-title">The agentic workflows</h2>
         <p class="section-lead">
-          Six workflows run an AI agent. Each one is wired so the agent can only emit a small set
+          Seven workflows run an AI agent. Each one is wired so the agent can only emit a small set
           of constrained outputs, listed as "allowed outputs" below. Everything else is read-only.
         </p>
 
@@ -294,6 +294,31 @@
             </dl>
             <p class="wf-foot">
               <a href="https://github.com/dotnet/SkiaSharp/blob/main/.github/workflows/auto-skia-sync.md" target="_blank" rel="noopener">View workflow source &rarr;</a>
+            </p>
+          </article>
+
+          <!-- Skia sync review -->
+          <article class="wf-card">
+            <div class="wf-head">
+              <h3>Sync - Skia Review</h3>
+              <span class="badge badge-agentic">Agentic</span>
+              <span class="badge badge-model">Copilot default</span>
+            </div>
+            <p class="wf-desc">
+              Reviews each published pair of Skia sync pull requests at their exact heads. Scripts
+              check the generated bindings, upstream and interop patches, DEPS, and the companion
+              PR; the agent only writes the summaries. It never approves or merges either PR.
+            </p>
+            <dl class="wf-meta">
+              <dt>When</dt><dd>Dispatched whenever Sync - Skia Upstream publishes or updates a PR pair</dd>
+              <dt>Engine</dt><dd>GitHub Copilot</dd>
+              <dt>Allowed outputs</dt><dd>a review report artifact; persistence posts one advisory link comment</dd>
+              <dt>Skill</dt><dd><code>review-skia-update</code></dd>
+              <dt>Repo</dt><dd>dotnet/SkiaSharp</dd>
+            </dl>
+            <p class="wf-foot">
+              <a href="../skia-sync/">Browse Skia sync reviews &rarr;</a>
+              <a href="https://github.com/dotnet/SkiaSharp/blob/main/.github/workflows/review-skia-sync.md" target="_blank" rel="noopener">View workflow source &rarr;</a>
             </p>
           </article>
 

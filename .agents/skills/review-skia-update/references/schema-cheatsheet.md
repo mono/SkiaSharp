@@ -23,16 +23,32 @@ Every section has `summary` (brief overview) and `recommendations` (actionable i
 **`companionPr` is required** — a Skia update always has a companion SkiaSharp PR.
 Both `meta.upstreamBranch` and `meta.oldUpstreamBranch` record the exact upstream
 ref: either `main` or a milestone branch such as `chrome/m159`.
+New reports record `meta.shas.companionHead`, `companionBase`, `oldUpstream`, and
+`generator` in addition to the native change's `prHead`, `base`, and `upstream`.
+The shared finalizer fills these from prepared evidence, not from annotations.
 
 ## Scripts
 
-| Script | What it checks | Output key |
-|--------|---------------|------------|
-| `check_generated_files.py` | Regenerate P/Invokes independently | `generatedFiles` |
+Run everything through `automated_review.py` (`prepare`, then `finalize`); the
+other modules are its building blocks and have no command line of their own.
+
+| Script | Role | Output |
+|--------|------|--------|
+| `automated_review.py` | Entry point: `sdk`, `prepare`, `finalize` | evidence, report, local HTML |
+| `run_review.py` | Runs every check below for one pinned pair | `raw-results.json` |
+| `pair_inputs.py` | Verifies the PR pair, manifests, upstream commits and gitlink | `meta` |
+| `prepare_bindings.py` + `check_generated_files.py` | Regenerate P/Invokes with the trusted base generator | `generatedFiles` |
 | `check_source.py` | Diff-of-diffs for upstream + interop | `upstreamIntegrity` + `interopIntegrity` |
 | `check_deps.py` | DEPS dependency changes | `depsAudit` |
 | `check_companion.py` | Companion PR file diffs (filtered) | `companionPr` |
-| `run_review.py` | Orchestrator — runs all four above | `raw-results.json` |
+| `validate-skia-review.py` | Schema and consistency validation | exit code |
+| `render-skia-review.py` | Local self-contained HTML | `.html` |
+| `publish_review.py` | `aw-data` persistence and the PR link comment (CI only) | — |
+| `common.py` | Shared git, PR and section helpers | — |
+
+Tests live in `scripts/tests/`; run them with
+`python3 -m unittest discover -s .agents/skills/review-skia-update/scripts/tests -p "test_*.py"`
+and `node --test .agents/skills/review-skia-update/scripts/tests/viewer.test.cjs`.
 
 ## Status Values
 
@@ -54,7 +70,10 @@ All sections use `PASS` or `REVIEW_REQUIRED`. There is no WARN or FAIL for sourc
 | `upstreamIntegrity.status == REVIEW_REQUIRED` | HIGH |
 | `interopIntegrity.status == REVIEW_REQUIRED` | MEDIUM |
 | `depsAudit.status == REVIEW_REQUIRED` | MEDIUM |
-| All PASS | LOW |
+| All sections PASS, including `companionPr` | LOW |
+
+These are minimums: escalate when the evidence warrants it, for example a breaking change in
+`companionPr`, and explain why in `summary`.
 
 ## Source Integrity (upstream + interop)
 

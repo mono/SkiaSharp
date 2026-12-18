@@ -389,6 +389,10 @@ jobs:
           cp -r documentation/site/triage site/triage
           cp .agents/skills/issue-triage/scripts/viewer.html site/triage/report.html
 
+          # Skia sync reviews → /skia-sync/ (live JSON from aw-data, shared report viewer)
+          cp -r documentation/site/skia-sync site/skia-sync
+          cp .agents/skills/review-skia-update/scripts/viewer.html site/skia-sync/report.html
+
           # Apps are only present if they built and passed their smoke test.
           # A missing app is left out of the site so the docs still publish.
           app_available() {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate a skia-review JSON file against skia-review-schema.json.
 
-Usage: python3 validate-skia-review.py /tmp/skiasharp/skia-review/20260320-164500/170.json
+Usage: python3 validate-skia-review.py <review.json>
 Exit codes: 0=valid, 1=fixable, 2=fatal.
 Requires: pip install jsonschema
 """
@@ -62,17 +62,11 @@ def main():
             errors.append(f"{section}.recommendations is empty")
 
     # REVIEW_REQUIRED must have items
-    for section in ("upstreamIntegrity", "interopIntegrity", "depsAudit"):
+    for section in ("upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr"):
         if data.get(section, {}).get("status") == "REVIEW_REQUIRED":
             has = bool(data[section].get("added")) or bool(data[section].get("removed")) or bool(data[section].get("changed"))
             if not has:
                 errors.append(f"{section}.status is REVIEW_REQUIRED but added/removed/changed all empty")
-
-    # companionPr REVIEW_REQUIRED must have items (no removed category)
-    if data.get("companionPr", {}).get("status") == "REVIEW_REQUIRED":
-        has = bool(data["companionPr"].get("added")) or bool(data["companionPr"].get("changed"))
-        if not has:
-            errors.append("companionPr.status is REVIEW_REQUIRED but added/changed both empty")
 
     # Source items must have path + summary; diff fields must be actual content
     for section in ("upstreamIntegrity", "interopIntegrity"):
@@ -88,7 +82,7 @@ def main():
                         errors.append(f"{section}.{cat} '{item.get('path','')}' {diff_field} contains file reference instead of actual diff content")
 
     # Companion PR file items must have path + summary
-    for cat in ("added", "changed"):
+    for cat in ("added", "removed", "changed"):
         for item in data.get("companionPr", {}).get(cat, []):
             if not item.get("path"):
                 errors.append(f"companionPr.{cat} item missing 'path'")
@@ -120,11 +114,10 @@ def main():
     if not expected_high and expected_medium and data.get("riskAssessment") == "LOW":
         errors.append("riskAssessment should be MEDIUM or HIGH, not LOW")
 
-    # If all sections PASS, riskAssessment must be LOW
-    all_pass = (data.get("generatedFiles", {}).get("status") == "PASS" and
-                data.get("upstreamIntegrity", {}).get("status") == "PASS" and
-                data.get("interopIntegrity", {}).get("status") == "PASS" and
-                data.get("depsAudit", {}).get("status") == "PASS")
+    # Only a review with nothing left for a human (companion included) must be LOW;
+    # otherwise reviewers may escalate on evidence.
+    all_pass = all(data.get(key, {}).get("status") == "PASS" for key in (
+        "generatedFiles", "upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr"))
     if all_pass and data.get("riskAssessment") != "LOW":
         errors.append("riskAssessment should be LOW when all sections are PASS")
 

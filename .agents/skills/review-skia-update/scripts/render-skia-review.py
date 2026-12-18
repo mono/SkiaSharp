@@ -10,7 +10,7 @@ with a .html extension (e.g., 171.json → 171.html).
 Exit codes: 0=success, 1=error.
 """
 import json
-import os
+from html import escape
 import sys
 from pathlib import Path
 
@@ -40,7 +40,7 @@ def main():
         sys.exit(1)
 
     # Load HTML template
-    template_path = Path(__file__).parent / "viewer.html"
+    template_path = Path(__file__).resolve().parent / "viewer.html"
     if not template_path.exists():
         print(f"❌ Template not found: {template_path}")
         sys.exit(1)
@@ -50,10 +50,7 @@ def main():
 
     # Serialize JSON for injection — ensure it's safe for embedding in HTML
     # We need to escape </script> tags that might appear in diff content
-    json_str = json.dumps(data, ensure_ascii=False)
-    json_str = json_str.replace("</script>", "<\\/script>")
-    json_str = json_str.replace("</Script>", "<\\/Script>")
-    json_str = json_str.replace("</SCRIPT>", "<\\/SCRIPT>")
+    json_str = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
 
     # Build the data injection script tag
     data_script = f"<script>const DATA = {json_str};</script>"
@@ -74,14 +71,14 @@ def main():
     title = f"Skia Review — PR #{pr_num}"
     if milestone:
         title += f" ({milestone})"
-    html = html.replace("<title>Skia Review Report</title>", f"<title>{title}</title>")
+    html = html.replace("<title>Skia Review Report</title>", f"<title>{escape(title)}</title>")
 
     # Write output
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(html)
 
-    size_kb = os.path.getsize(output_path) / 1024
+    size_kb = output_path.stat().st_size / 1024
     print(f"✅ {output_path.name} ({size_kb:.0f} KB)")
     print(f"   PR #{pr_num} • {meta.get('oldUpstreamBranch', '?')} → {meta.get('upstreamBranch', '?')} • Risk: {data.get('riskAssessment', '?')}")
     print(f"   Output: {output_path}")

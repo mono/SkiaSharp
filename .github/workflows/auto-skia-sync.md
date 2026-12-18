@@ -111,6 +111,7 @@ jobs:
       needs.detection.outputs.detection_conclusion != 'failure'
     permissions:
       contents: read
+      actions: write
     steps:
       - name: Check out trusted publishing scripts
         uses: actions/checkout@v7.0.1
@@ -140,9 +141,23 @@ jobs:
           export EXPECTED_SKIA_BASE_BRANCH="$skia_base_branch"
           python3 .github/scripts/skia-sync-publish-handoff.py restore "$RUNNER_TEMP/skia-sync-publish"
       - name: Push branches and create PRs
+        id: publish
         env:
           GH_TOKEN: ${{ secrets.SKIASHARP_AUTOBUMP_TOKEN }}
         run: bash .github/scripts/skia-sync-push-prs.sh
+      - name: Dispatch review for the published pair
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIA_PR: ${{ steps.publish.outputs.skia_pr }}
+          SKIASHARP_PR: ${{ steps.publish.outputs.skiasharp_pr }}
+          SKIA_HEAD: ${{ steps.publish.outputs.skia_head }}
+          SKIASHARP_HEAD: ${{ steps.publish.outputs.skiasharp_head }}
+          MILESTONE: ${{ steps.publish.outputs.milestone }}
+        run: |
+          gh workflow run review-skia-sync.lock.yml --repo dotnet/SkiaSharp --ref main \
+            -f "skia_pr=$SKIA_PR" -f "skiasharp_pr=$SKIASHARP_PR" \
+            -f "skia_head=$SKIA_HEAD" -f "skiasharp_head=$SKIASHARP_HEAD" -f "milestone=$MILESTONE"
 
 # -- Agent job gate --------------------------------------------------
 # Only run the agent if pre-activation succeeded and explicitly found work to do.
