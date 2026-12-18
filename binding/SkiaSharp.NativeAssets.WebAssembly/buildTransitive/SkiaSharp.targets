@@ -107,7 +107,11 @@
     </ItemGroup>
   </Target>
 
-  <!-- Keep the port's JS glue in script load order. CoreCLR links WasmExtraJSFile; Mono ignores it. -->
+  <!--
+    Keep the port's JS glue in script load order. CoreCLR links WasmExtraJSFile
+    (_WasmWriteLinkRsp in BrowserWasmApp.Native.targets); Mono ignores it and
+    links only .js Content with a Kind (BrowserWasmApp.targets).
+  -->
   <ItemGroup Condition="('$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true' or '$(UsingMicrosoftNETSdkWebAssembly)' == 'true') and '$(ShouldIncludeNativeSkiaSharp)' == 'True'">
     <_SkiaSharpEmdawnwebgpuJsLibrary Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu_enum_tables.js" Kind="js-library" />
     <_SkiaSharpEmdawnwebgpuJsLibrary Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu_generated_struct_info.js" Kind="js-library" />

@@ -64,11 +64,15 @@ public class WasmNativeReferenceTests
                     Assert.Equal(new[] { "_wgpuTextureRelease", "_wgpuCreateInstance" },
                         items.GetProperty("EmccExportedFunction").EnumerateArray()
                             .Select(item => item.GetProperty("Identity").GetString()));
-                    var libraries = items.GetProperty("Content").EnumerateArray().ToArray();
-                    Assert.Equal(new[] { "library_webgpu_enum_tables.js", "library_webgpu_generated_struct_info.js",
-                        "library_webgpu_generated_sig_info.js", "library_webgpu.js" },
-                        libraries.Select(item => Path.GetFileName(item.GetProperty("Identity").GetString())));
-                    Assert.All(libraries, item => Assert.Equal("js-library", item.GetProperty("Kind").GetString()));
+                    // Mono links the libraries from Content; CoreCLR from WasmExtraJSFile.
+                    foreach (var name in new[] { "Content", "WasmExtraJSFile" })
+                    {
+                        var libraries = items.GetProperty(name).EnumerateArray().ToArray();
+                        Assert.Equal(new[] { "library_webgpu_enum_tables.js", "library_webgpu_generated_struct_info.js",
+                            "library_webgpu_generated_sig_info.js", "library_webgpu.js" },
+                            libraries.Select(item => Path.GetFileName(item.GetProperty("Identity").GetString())));
+                        Assert.All(libraries, item => Assert.Equal("js-library", item.GetProperty("Kind").GetString()));
+                    }
                     var flags = link.RootElement.GetProperty("Properties").GetProperty("EmccExtraLDFlags").GetString();
                     Assert.Contains("USE_WEBGL2=1", flags);
                     Assert.DoesNotContain("USE_WEBGPU", flags);
