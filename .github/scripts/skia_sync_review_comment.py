@@ -2,10 +2,13 @@
 """Post or update the advisory Skia review comment on the companion SkiaSharp PR."""
 import argparse
 from datetime import datetime
+from html import escape
 import json
+import os
 import re
 import sys
 from pathlib import Path
+from textwrap import shorten
 
 SKILL_SCRIPTS = Path(__file__).resolve().parents[2] / ".agents/skills/review-skia-update/scripts"
 sys.path.insert(0, str(SKILL_SCRIPTS))
@@ -16,6 +19,22 @@ from common import gh_api as api, is_current
 SITE = "https://dotnet.github.io/SkiaSharp/skia-sync/report.html"
 MARKER = "<!-- skia-sync-review -->"
 META_MARKER = "<!-- skia-sync-review-meta:"
+CHECKS = {
+    "generatedFiles": "Generated files",
+    "upstreamIntegrity": "Upstream integrity",
+    "interopIntegrity": "Interop integrity",
+    "depsAudit": "DEPS",
+    "companionPr": "Companion PR",
+}
+STATUS = {"PASS": "✅ Pass", "REVIEW_REQUIRED": "🔍 Review required", "FAIL": "❌ Fail"}
+
+
+def plain_text(text, width=1500):
+    """Render agent prose as inert text: no HTML, mentions, issue links, or autolinks."""
+    text = shorten(" ".join(str(text).split()), width=width, placeholder="…")
+    text = re.sub(r"@|#(?=\d)|\bhttps?(?=://)|\bwww(?=\.)",
+                  lambda match: match[0] + "\u200b", text, flags=re.IGNORECASE)
+    return escape(text)
 
 
 def comment_metadata(body):
@@ -79,18 +98,30 @@ def comment_body(report):
         "skiasharpHead": shas["companionHead"],
         "analyzedAt": meta["analyzedAt"],
     }
+    rows = "\n".join(
+        f"| {label} | {STATUS.get(report[key]['status'], escape(str(report[key]['status'])))} |"
+        for key, label in CHECKS.items()
+    )
     return (
         f"{MARKER}\n"
         f"{META_MARKER} {json.dumps(metadata, separators=(',', ':'))} -->\n"
-        f"**Automated Skia sync review is ready.**\n\n"
-        f"[Open the full review for this revision pair]({url}). "
-        "The report may take a moment to publish. "
+        f"## Skia sync review: {report['riskAssessment']} risk\n\n"
+        f"Reviewed dotnet/skia `{shas['prHead'][:10]}` with SkiaSharp `{shas['companionHead'][:10]}`.\n\n"
+        f"{plain_text(report['summary'])}\n\n"
+        f"| Check | Result |\n|---|---|\n{rows}\n\n"
+        f"[Open the full review]({url}) (it may take a minute to publish). "
         "Advisory only; this does not approve either PR."
     )
 
 
-def post_comment(source):
+def post_comment(source, *, preview=False):
     report = read_review(source)
+    if preview:
+        summary = Path(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull))
+        with summary.open("a", encoding="utf-8") as output:
+            output.write("### Comment preview (not posted)\n\n" + comment_body(report) + "\n")
+        print(comment_body(report))
+        return
     meta = report["meta"]
     shas = meta["shas"]
     if not is_current(meta["skiaPrNumber"], meta["skiasharpPrNumber"], shas["prHead"], shas["companionHead"]):
@@ -115,4 +146,7 @@ def post_comment(source):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="The aw-data artifact's skia-sync directory")
-    post_comment(parser.parse_args().source)
+    parser.add_argument("--preview", action="store_true",
+                        help="Write the comment to the job summary instead of posting it")
+    args = parser.parse_args()
+    post_comment(args.source, preview=args.preview)

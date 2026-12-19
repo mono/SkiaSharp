@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [agent, detection]
     if: >-
-      github.repository == 'dotnet/SkiaSharp' && github.ref == 'refs/heads/main' &&
+      github.repository == 'dotnet/SkiaSharp' &&
       needs.agent.result == 'success' &&
       needs.detection.result == 'success' &&
       needs.detection.outputs.detection_conclusion != 'failure'
@@ -93,22 +93,28 @@ jobs:
         with:
           name: aw-data-${{ github.run_attempt }}
           path: ${{ runner.temp }}/review-artifact
+      # Only main runs post; branch (test) runs write the comment to the job summary.
       - name: Post or update the advisory comment
         id: notify
         if: steps.download.outcome == 'success'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          PREVIEW: ${{ github.ref != 'refs/heads/main' }}
         run: |
           python3 -m venv "$RUNNER_TEMP/skia-review-venv"
           PYTHON="$RUNNER_TEMP/skia-review-venv/bin/python"
           "$PYTHON" -m pip install --quiet jsonschema
+          PREVIEW_FLAG=""
+          if [ "$PREVIEW" = "true" ]; then PREVIEW_FLAG="--preview"; fi
           "$PYTHON" .github/scripts/skia_sync_review_comment.py \
-            "$RUNNER_TEMP/review-artifact/skia-sync"
+            "$RUNNER_TEMP/review-artifact/skia-sync" $PREVIEW_FLAG
       - name: Report comment delivery failure
         if: steps.notify.outcome != 'success'
         run: echo "::warning::The Skia review comment could not be delivered. The report can still be published."
-if: github.ref == 'refs/heads/main' && needs.pre_activation.outputs.skip == 'false'
+# Branch runs are test runs: they review and preview the comment, but persist-aw-data
+# only publishes main runs and the comment job only posts from main.
+if: needs.pre_activation.outputs.skip == 'false'
 concurrency:
   group: skia-review-${{ inputs.skia_head }}-${{ inputs.skiasharp_head }}
   cancel-in-progress: false

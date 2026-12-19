@@ -275,6 +275,27 @@ earlier producer job; it cannot publish or post a comment for that artifact.
 Replay the original attempt if it succeeded. Otherwise rerun all review jobs
 so the successful attempt produces its own report.
 
+The bot keeps one comment per companion PR, updated in place when a newer pair
+is reviewed. It shows the risk rating, each check's result, the agent's summary
+(as inert text, with mentions and links neutralized), and a link to the full
+report.
+
+To run a review by hand, take both open PRs' current heads and the milestone:
+
+```bash
+gh aw run review-skia-sync --repo dotnet/SkiaSharp --ref <ref> \
+  --raw-field skia_pr=<skia PR> --raw-field skiasharp_pr=<SkiaSharp PR> \
+  --raw-field skia_head=<skia head SHA> --raw-field skiasharp_head=<SkiaSharp head SHA> \
+  --raw-field milestone=<milestone> [--raw-field force=true]
+```
+
+With `--ref main` this is a real run: it publishes the report and posts the
+comment. With any other branch it is a test run of that branch's workflow and
+scripts: it writes the comment to the job summary instead of posting it, and
+`Sync - Agentic Data` does not persist it. Test runs do not count as
+already-reviewed for later `main` runs. Use `force=true` to review a pair that
+already has a report.
+
 ## Recovery and local entry points
 
 Matching branches, tags, Releases, PRs, and milestones are reused. Remote
