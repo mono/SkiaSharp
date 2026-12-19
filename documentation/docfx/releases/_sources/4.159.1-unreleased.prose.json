@@ -1,16 +1,26 @@
 {
-  "theme": "Browser WebAssembly AOT publishing",
-  "highlights_headline": "SkiaSharp 4.159.1 fixes browser WebAssembly AOT publishing affected by a .NET 11.0.0 Mono compiler abort.",
-  "highlights_body": null,
+  "theme": "Browser AOT and help links",
+  "highlights_headline": "The upcoming SkiaSharp 4.159.1 update fixes browser WebAssembly AOT publishing on .NET 11.",
+  "highlights_body": "It also repairs package documentation and SKIA4001 help links after the repository transfer. The Skia revision is unchanged.",
   "breaking": [],
   "categories": [
     {
       "heading": "Bug Fixes",
       "bullets": [
         {
-          "lead": "Reliable browser AOT republishing",
-          "detail": "SkiaSharp and HarfBuzzSharp WASM native-assets packages strip calling-convention attributes for RunAOTCompilation=true and relink when the workaround changes, preserving Windows x86 cdecl metadata. Fixed runtime packs can opt out with SkiaSharpWasmAotRemoveUnmanagedCallConv=false. RunAOTCompilationAfterBuild is not covered.",
+          "lead": "Browser WebAssembly AOT publishing",
+          "detail": "SkiaSharp and HarfBuzzSharp WASM native-assets packages work around the .NET 11.0.0 Mono AOT compiler abort in Blazor and plain WASM projects using RunAOTCompilation=true. Republishing after non-AOT output relinks as needed. RunAOTCompilationAfterBuild is not covered; Windows x86 cdecl metadata is preserved.",
           "prs": [6001]
+        },
+        {
+          "lead": "Opt out with a fixed runtime pack",
+          "detail": "Set SkiaSharpWasmAotRemoveUnmanagedCallConv=false when using a runtime pack that fixes the compiler issue. Changing this setting invalidates the linked output so republishing uses the effective configuration.",
+          "prs": [6001]
+        },
+        {
+          "lead": "Working package and diagnostic help links",
+          "detail": "Package README links now use the dotnet repository and Pages site. SKIA4001 keeps its diagnostic ID and uses a redirectable help URL so documentation can move without rebuilding the assembly.",
+          "prs": [6023]
         }
       ]
     }
