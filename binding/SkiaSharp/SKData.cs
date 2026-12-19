@@ -53,7 +53,7 @@ namespace SkiaSharp
 				ref empty, ref emptyInitialized, ref emptyLock,
 				// Immortal Skia singleton (SkData::MakeEmpty's function-local static) — never unref it.
 				// See SKColorFilter.GetDisposeProtectedObject for the full teardown-crash rationale.
-				() => GetDisposeProtectedObject (SkiaApi.sk_data_new_empty (), owns: false, unrefExisting: false));
+				() => GetImmortalSingletonObject (SkiaApi.sk_data_new_empty (), owns: false, unrefExisting: false, (h, o) => new SKData (h, o)));
 
 		// CreateCopy
 

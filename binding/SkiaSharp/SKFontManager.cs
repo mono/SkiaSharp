@@ -34,7 +34,7 @@ namespace SkiaSharp
 		public static SKFontManager Default =>
 			LazyInitializer.EnsureInitialized (
 				ref defaultManager, ref defaultManagerInitialized, ref defaultManagerLock,
-				() => GetDisposeProtectedObject (SkiaApi.sk_fontmgr_create_default ()));
+				() => GetImmortalSingletonObject (SkiaApi.sk_fontmgr_create_default (), owns: true, unrefExisting: true, (h, o) => new SKFontManager (h, o)));
 
 		/// <summary>Gets the number of font families available.</summary>
 		/// <value>The number of font families.</value>

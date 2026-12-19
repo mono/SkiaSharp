@@ -110,7 +110,7 @@ namespace SkiaSharp
 				ref srgb, ref srgbInitialized, ref srgbLock,
 				// Immortal Skia singleton (sk_srgb_singleton, function-local static) — never unref it.
 				// See SKColorFilter.GetDisposeProtectedObject for the full teardown-crash rationale.
-				() => GetDisposeProtectedObject (SkiaApi.sk_colorspace_new_srgb (), owns: false, unrefExisting: false));
+				() => GetImmortalSingletonObject (SkiaApi.sk_colorspace_new_srgb (), owns: false, unrefExisting: false, (h, o) => new SKColorSpace (h, o)));
 
 		// CreateSrgbLinear
 
@@ -121,7 +121,7 @@ namespace SkiaSharp
 			LazyInitializer.EnsureInitialized (
 				ref srgbLinear, ref srgbLinearInitialized, ref srgbLinearLock,
 				// Immortal Skia singleton (sk_srgb_linear_singleton, function-local static) — never unref it.
-				() => GetDisposeProtectedObject (SkiaApi.sk_colorspace_new_srgb_linear (), owns: false, unrefExisting: false));
+				() => GetImmortalSingletonObject (SkiaApi.sk_colorspace_new_srgb_linear (), owns: false, unrefExisting: false, (h, o) => new SKColorSpace (h, o)));
 
 		// CreateIcc
 
