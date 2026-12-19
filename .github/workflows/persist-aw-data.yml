@@ -153,7 +153,7 @@ jobs:
               --jq ".artifacts[] | select(.name == \"$ARTIFACT_NAME\" and .expired == false) | .id")
           fi
           if [ -z "$ARTIFACT_IDS" ]; then
-            echo "::error::No unexpired $ARTIFACT_NAME artifact for run $RUN_ID attempt $RUN_ATTEMPT"
+            echo "::error::No unexpired $ARTIFACT_NAME artifact for run $RUN_ID attempt $RUN_ATTEMPT. If a partial rerun reused the producer job, replay an earlier successful attempt or run the producer again."
             exit 1
           fi
           ARTIFACT_COUNT=$(printf '%s\n' "$ARTIFACT_IDS" | awk 'END { print NR }')
@@ -178,6 +178,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           artifact-ids: ${{ steps.resolve.outputs.artifact_id }}
+          # v4 otherwise adds an artifact-name directory for downloads by ID.
+          merge-multiple: true
           run-id: ${{ steps.resolve.outputs.run_id }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/aw-data-artifact

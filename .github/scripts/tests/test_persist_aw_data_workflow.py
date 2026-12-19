@@ -113,6 +113,17 @@ class PersistAwDataWorkflowTests(unittest.TestCase):
         self.assertIn("Could not resolve a valid workflow attempt", result.stdout)
         self.assertEqual([], outputs)
 
+    def test_partial_rerun_cannot_publish_an_earlier_attempts_artifact(self):
+        result, outputs = self.resolve(
+            "workflow_run",
+            event_attempt="2",
+            run_attempt=2,
+            attempt={"run_attempt": 2, "conclusion": "success"},
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("No unexpired aw-data-2 artifact", result.stdout)
+        self.assertEqual([], outputs)
+
     def test_attempt_jobs_and_artifacts_cannot_be_taken_from_another_attempt(self):
         result, outputs = self.resolve(
             "workflow_dispatch",

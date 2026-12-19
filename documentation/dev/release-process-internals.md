@@ -270,6 +270,11 @@ artifact names with the run attempt so a queued persistence job cannot consume a
 later retry's report. A legacy unqualified artifact is accepted only for an
 unrerun first attempt.
 
+An attempt must upload its own report. **Re-run failed jobs** may reuse the
+earlier producer job; it cannot publish or post a comment for that artifact.
+Replay the original attempt if it succeeded. Otherwise rerun all review jobs
+so the successful attempt produces its own report.
+
 ## Recovery and local entry points
 
 Matching branches, tags, Releases, PRs, and milestones are reused. Remote
