@@ -10,13 +10,14 @@ list is owned by gh-aw and changes between compiler versions (v1.0.1 stopped upl
   redacts secrets and removes symlinks only under `/tmp/gh-aw`.
 - Keep scratch files under `/tmp/gh-aw/agent/`; that is also where the step-summary symlink lives.
 - Add `imports: [shared/aw-data.md]` to the workflow. Its post-steps upload the regular files in
-  `/tmp/gh-aw/outputs/` as the `aw-data` artifact, laid out as `<data-key>/...`, and fail if
-  there are none.
-- Plain (non-agentic) workflows upload the same `aw-data` artifact layout directly (see
+  `/tmp/gh-aw/outputs/` as `aw-data-${{ github.run_attempt }}`, laid out as
+  `<data-key>/...`, and fail if there are none.
+- Plain (non-agentic) workflows upload the same attempt-specific artifact layout directly (see
   `track-benchmarks.yml` and `track-artifact-sizes.yml`).
 - To persist a key to the `aw-data` branch, add the workflow's registered name to the `workflow_run`
   trigger, map its repository-relative workflow file path to its key, and map the key to its
-  uploading job in `persist-aw-data.yml`. Persistence copies `<data-key>/` unchanged by default.
+  uploading job in `persist-aw-data.yml`. Persistence checks the exact workflow attempt and
+  downloads its artifact ID before copying `<data-key>/` unchanged by default.
   A key that needs an index maps to one standalone script under `.github/scripts/` that accepts the
   branch directory and `--incoming <artifact-directory>`, imports the reports, and rebuilds the
   index before the single commit. Keep report schema validation and PR comments in the producer.

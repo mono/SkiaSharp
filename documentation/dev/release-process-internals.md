@@ -264,6 +264,11 @@ review for the same pair; it does not bypass the current-head check.
 
 Different pairs can be reviewed in parallel. `Sync - Agentic Data` serializes
 writes to `aw-data` and only advances the dashboard pointer for current heads.
+It verifies the triggering run attempt and downloads that attempt's artifact ID;
+manual replay URLs may include `/attempts/<number>`. New producers qualify
+artifact names with the run attempt so a queued persistence job cannot consume a
+later retry's report. A legacy unqualified artifact is accepted only for an
+unrerun first attempt.
 
 ## Recovery and local entry points
 

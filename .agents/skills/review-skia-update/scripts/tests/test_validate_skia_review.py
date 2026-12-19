@@ -88,7 +88,7 @@ class ValidateSkiaReviewTests(unittest.TestCase):
         result = self.validate("chrome/m159", "chrome/m160", update=no_actions)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
-    def test_findings_require_some_follow_up(self):
+    def test_findings_can_have_no_additional_recommendations(self):
         for section, finding in (
             ("generatedFiles", {"status": "FAIL", "generatorError": "Generator stopped."}),
             ("companionPr", {"status": "REVIEW_REQUIRED", "changed": [{
@@ -102,9 +102,7 @@ class ValidateSkiaReviewTests(unittest.TestCase):
 
             with self.subTest(section=section):
                 result = self.validate("chrome/m159", "chrome/m160", update=no_actions)
-                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
-                self.assertIn(f"{section}.recommendations is empty", result.stdout)
-                self.assertIn("Top-level recommendations array is empty", result.stdout)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
     def test_accepts_upstream_pins_recorded_by_the_deps_audit(self):
         def bump(report):

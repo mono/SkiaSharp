@@ -32,12 +32,24 @@ class GateTests(unittest.TestCase):
     def test_upload_dedup_distinguishes_recreated_prs_at_the_same_heads(self):
         from automated_review import previously_uploaded, run_title
         heads = ("a" * 40, "b" * 40)
-        runs = json.dumps([{"workflow_runs": [{"id": 1, "display_title": run_title("500", "6040", *heads)}]}])
-        artifacts = json.dumps({"artifacts": [{"expired": False}]})
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "dotnet/SkiaSharp", "GITHUB_RUN_ID": "2"}), \
-                patch("automated_review.subprocess.check_output", side_effect=[runs, artifacts, runs]):
-            self.assertTrue(previously_uploaded("500", "6040", *heads))
-            self.assertFalse(previously_uploaded("501", "6046", *heads))
+        title = run_title("500", "6040", *heads)
+        for attempt, artifact, expired, expected in (
+            (2, "aw-data-2", False, True),
+            (2, "aw-data-2", True, False),
+            (2, "aw-data-1", False, False),
+            (2, "aw-data", False, False),
+            (1, "aw-data", False, True),
+        ):
+            run = {"id": 1, "display_title": title, "run_attempt": attempt}
+            artifacts = [{"artifacts": [{"name": artifact, "expired": expired}]}]
+            with self.subTest(attempt=attempt, artifact=artifact, expired=expired), \
+                    patch.dict(os.environ, {"GITHUB_REPOSITORY": "dotnet/SkiaSharp", "GITHUB_RUN_ID": "2"}), \
+                    patch("automated_review.subprocess.check_output",
+                          return_value=json.dumps([{"workflow_runs": [run]}])), \
+                    patch("automated_review.gh_api", return_value=artifacts) as lookup:
+                self.assertEqual(expected, previously_uploaded("500", "6040", *heads))
+                self.assertFalse(previously_uploaded("501", "6046", *heads))
+                lookup.assert_called_once()
 
     def test_force_rereviews_a_current_pair_but_never_a_stale_one(self):
         args = ["501", "6046", "a" * 40, "b" * 40]

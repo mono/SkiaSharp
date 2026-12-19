@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
-from common import GROUPS, NUMBER, SHA, TRUSTED_BASE, is_current, public_pr
+from common import GROUPS, NUMBER, SHA, TRUSTED_BASE, gh_api, is_current, public_pr
 
 HERE = Path(__file__).resolve().parent
 SECTIONS = ("generatedFiles", "upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr")
@@ -56,11 +56,15 @@ def previously_uploaded(pr, companion, skia, companion_sha):
         for run in page["workflow_runs"]:
             if run["display_title"] != title or str(run["id"]) == os.environ["GITHUB_RUN_ID"]:
                 continue
-            artifacts = json.loads(subprocess.check_output(
-                ["gh", "api", f"repos/{repo}/actions/runs/{run['id']}/artifacts?name=aw-data"],
-                text=True,
-            ))
-            if any(not artifact["expired"] for artifact in artifacts["artifacts"]):
+            attempt = run["run_attempt"]
+            names = {f"aw-data-{attempt}"}
+            if attempt == 1:
+                names.add("aw-data")  # Legacy runs without an attempt-qualified artifact.
+            pages = gh_api(
+                f"repos/{repo}/actions/runs/{run['id']}/artifacts?per_page=100", "--paginate", "--slurp",
+            )
+            if any(artifact["name"] in names and not artifact["expired"]
+                   for page in pages for artifact in page["artifacts"]):
                 return True
     return False
 

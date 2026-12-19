@@ -51,16 +51,12 @@ def main():
     # Top-level summary and recommendations
     if not data.get("summary") or len(data.get("summary", "")) < 50:
         errors.append("Top-level summary is too short (need 50+ chars)")
-    if not all_pass and data.get("recommendations") == []:
-        errors.append("Top-level recommendations array is empty but not all sections are PASS")
 
-    # Per-section summary and recommendations
+    # Per-section summaries
     for section in sections:
         result = data.get(section, {})
         if not result.get("summary"):
             errors.append(f"{section}.summary is missing or empty")
-        if result.get("status") != "PASS" and result.get("recommendations") == []:
-            errors.append(f"{section}.recommendations is empty but the section is not PASS")
 
     # REVIEW_REQUIRED must have items
     for section in ("upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr"):

@@ -91,7 +91,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8.0.2
         with:
-          name: aw-data
+          name: aw-data-${{ github.run_attempt }}
           path: ${{ runner.temp }}/review-artifact
       - name: Post or update the advisory comment
         id: notify
@@ -193,7 +193,7 @@ post-steps:
   - name: Upload aw-data artifact
     uses: actions/upload-artifact@v7.0.2
     with:
-      name: aw-data
+      name: aw-data-${{ github.run_attempt }}
       path: ${{ steps.reviewed-data.outputs.path }}
       if-no-files-found: error
 ---

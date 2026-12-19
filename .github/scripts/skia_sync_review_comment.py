@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Post or update the advisory Skia review comment on the companion SkiaSharp PR."""
 import argparse
+from datetime import datetime
+import json
 import re
 import sys
-from html import escape
 from pathlib import Path
-from textwrap import shorten
 
 SKILL_SCRIPTS = Path(__file__).resolve().parents[2] / ".agents/skills/review-skia-update/scripts"
 sys.path.insert(0, str(SKILL_SCRIPTS))
@@ -15,6 +15,43 @@ from common import gh_api as api, is_current
 
 SITE = "https://dotnet.github.io/SkiaSharp/skia-sync/report.html"
 MARKER = "<!-- skia-sync-review -->"
+META_MARKER = "<!-- skia-sync-review-meta:"
+
+
+def comment_metadata(body):
+    match = re.search(r"^<!-- skia-sync-review-meta: (.+) -->$", body, re.MULTILINE)
+    if not match:
+        return None
+    try:
+        return json.loads(match.group(1))
+    except json.JSONDecodeError:
+        return None
+
+
+def same_pair(left, right):
+    left_meta = comment_metadata(left)
+    right_meta = comment_metadata(right)
+    if not left_meta or not right_meta:
+        return False
+    return all(left_meta.get(key) == right_meta.get(key) for key in (
+        "skiaPrNumber", "skiasharpPrNumber", "skiaHead", "skiasharpHead",
+    ))
+
+
+def is_not_older(existing, incoming):
+    existing_meta = comment_metadata(existing)
+    incoming_meta = comment_metadata(incoming)
+    if not existing_meta or not incoming_meta:
+        return False
+    try:
+        existing_time = datetime.fromisoformat(existing_meta["analyzedAt"].replace("Z", "+00:00"))
+        incoming_time = datetime.fromisoformat(incoming_meta["analyzedAt"].replace("Z", "+00:00"))
+    except (KeyError, TypeError, ValueError):
+        return False
+    try:
+        return existing_time >= incoming_time
+    except TypeError:
+        return False
 
 
 def read_review(source):
@@ -35,15 +72,19 @@ def comment_body(report):
     meta = report["meta"]
     shas = meta["shas"]
     url = f"{SITE}?pr={meta['skiaPrNumber']}&skia={shas['prHead']}&skiasharp={shas['companionHead']}"
-    summary = shorten(report["summary"], width=800, placeholder="...")
-    # Keep agent-authored prose from generating mentions or links in the bot's comment.
-    summary = re.sub(r"@|#(?=\d)|\bhttps?(?=://)|\bwww(?=\.)",
-                     lambda match: match[0] + "\u200b", summary, flags=re.IGNORECASE)
+    metadata = {
+        "skiaPrNumber": meta["skiaPrNumber"],
+        "skiasharpPrNumber": meta["skiasharpPrNumber"],
+        "skiaHead": shas["prHead"],
+        "skiasharpHead": shas["companionHead"],
+        "analyzedAt": meta["analyzedAt"],
+    }
     return (
         f"{MARKER}\n"
-        f"**Skia sync review: {report['riskAssessment']} risk**\n\n"
-        f"<blockquote>{escape(summary)}</blockquote>\n\n"
-        f"[Full review for this revision pair]({url}) (available after data publication). "
+        f"{META_MARKER} {json.dumps(metadata, separators=(',', ':'))} -->\n"
+        f"**Automated Skia sync review is ready.**\n\n"
+        f"[Open the full review for this revision pair]({url}). "
+        "The report may take a moment to publish. "
         "Advisory only; this does not approve either PR."
     )
 
@@ -54,15 +95,21 @@ def post_comment(source):
     shas = meta["shas"]
     if not is_current(meta["skiaPrNumber"], meta["skiasharpPrNumber"], shas["prHead"], shas["companionHead"]):
         return
-    body = {"body": comment_body(report)}
+    new_body = comment_body(report)
+    body = {"body": new_body}
     endpoint = f"repos/dotnet/SkiaSharp/issues/{meta['skiasharpPrNumber']}/comments"
     for page in api(endpoint, "--paginate", "--slurp"):
         for comment in page:
             if comment["user"]["login"] == "github-actions[bot]" and comment["body"].startswith(MARKER):
-                if comment["body"] != body["body"]:
+                if same_pair(comment["body"], new_body) and is_not_older(comment["body"], new_body):
+                    return
+                if comment["body"] != new_body and is_current(
+                    meta["skiaPrNumber"], meta["skiasharpPrNumber"], shas["prHead"], shas["companionHead"]
+                ):
                     api(f"repos/dotnet/SkiaSharp/issues/comments/{comment['id']}", "-X", "PATCH", data=body)
                 return
-    api(endpoint, "-X", "POST", data=body)
+    if is_current(meta["skiaPrNumber"], meta["skiasharpPrNumber"], shas["prHead"], shas["companionHead"]):
+        api(endpoint, "-X", "POST", data=body)
 
 
 if __name__ == "__main__":
