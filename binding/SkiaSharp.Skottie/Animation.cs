@@ -192,10 +192,10 @@ namespace SkiaSharp.Skottie
 			GC.KeepAlive (ic);
 		}
 
-		/// <summary>Sets the animation state at a specific frame number.</summary>
-		/// <param name="frame">The frame number to seek to.</param>
+		/// <summary>Sets the animation state at a frame offset relative to the composition's in point.</summary>
+		/// <param name="frame">The frame offset from the start of the animation. Zero selects the first frame; fractional offsets select intermediate animation states.</param>
 		/// <param name="ic">An optional invalidation controller that tracks the regions requiring repaint.</param>
-		/// <remarks>The frame number is clamped to the [<see cref="P:SkiaSharp.Skottie.Animation.InPoint" />, <see cref="P:SkiaSharp.Skottie.Animation.OutPoint" />] interval. When a seek triggers an invalidation, any dirty regions are reported to the optional invalidation controller.</remarks>
+		/// <remarks>The offset is added to <see cref="P:SkiaSharp.Skottie.Animation.InPoint" /> before evaluation. The resulting composition frame is clamped from the in point to the last representable frame before the exclusive <see cref="P:SkiaSharp.Skottie.Animation.OutPoint" />. Do not add the in point to the argument yourself. When a seek triggers an invalidation, any dirty regions are reported to the optional invalidation controller.</remarks>
 		public void SeekFrame (double frame, InvalidationController? ic = null)
 		{
 			SkottieApi.skottie_animation_seek_frame (Handle, (float)frame, ic?.Handle ?? IntPtr.Zero);
@@ -204,9 +204,9 @@ namespace SkiaSharp.Skottie
 		}
 
 		/// <summary>Sets the animation state at a specific time position in seconds.</summary>
-		/// <param name="seconds">The time in seconds to seek to.</param>
+		/// <param name="seconds">The time in seconds relative to the start of the animation.</param>
 		/// <param name="ic">An optional invalidation controller that tracks the regions requiring repaint.</param>
-		/// <remarks>Values are clamped to the animation duration. When a seek triggers an invalidation, any dirty regions are reported to the optional invalidation controller.</remarks>
+		/// <remarks>The time is converted to a relative frame offset using <see cref="P:SkiaSharp.Skottie.Animation.Fps" />. Zero selects the in point; the duration selects the last representable frame before the exclusive out point. Out-of-range times are clamped. When a seek triggers an invalidation, any dirty regions are reported to the optional invalidation controller.</remarks>
 		public void SeekFrameTime (double seconds, InvalidationController? ic = null)
 		{
 			SkottieApi.skottie_animation_seek_frame_time (Handle, (float)seconds, ic?.Handle ?? IntPtr.Zero);
@@ -215,9 +215,9 @@ namespace SkiaSharp.Skottie
 		}
 
 		/// <summary>Sets the animation state at a specific time position.</summary>
-		/// <param name="time">The time to seek to.</param>
+		/// <param name="time">The time relative to the start of the animation.</param>
 		/// <param name="ic">An optional invalidation controller that tracks the regions requiring repaint.</param>
-		/// <remarks>Values are clamped to the animation duration. When a seek triggers an invalidation, any dirty regions are reported to the optional invalidation controller.</remarks>
+		/// <remarks>Zero selects the in point; the duration selects the last representable frame before the exclusive out point. Out-of-range times are clamped. When a seek triggers an invalidation, any dirty regions are reported to the optional invalidation controller.</remarks>
 		public void SeekFrameTime (TimeSpan time, InvalidationController? ic = null)
 			=> SeekFrameTime (time.TotalSeconds, ic);
 
@@ -247,7 +247,7 @@ namespace SkiaSharp.Skottie
 
 		/// <summary>Gets the animation "in" point.</summary>
 		/// <value>The animation "in" point (time in frames).</value>
-		/// <remarks>This is the frame number where the animation playback should start. Seek values are clamped to the [<see cref="P:SkiaSharp.Skottie.Animation.InPoint" />, <see cref="P:SkiaSharp.Skottie.Animation.OutPoint" />] range.</remarks>
+		/// <remarks>This is the first composition frame. <see cref="M:SkiaSharp.Skottie.Animation.SeekFrame(System.Double,SkiaSharp.SceneGraph.InvalidationController)" /> accepts an offset relative to this value, so passing zero selects the in point.</remarks>
 		public double InPoint {
 			get {
 				var r = SkottieApi.skottie_animation_get_in_point (Handle);
@@ -258,7 +258,7 @@ namespace SkiaSharp.Skottie
 
 		/// <summary>Gets the animation "out" point.</summary>
 		/// <value>The animation "out" point (time in frames).</value>
-		/// <remarks>This is the frame number where the animation playback should end. Seek values are clamped to the [<see cref="P:SkiaSharp.Skottie.Animation.InPoint" />, <see cref="P:SkiaSharp.Skottie.Animation.OutPoint" />] range.</remarks>
+		/// <remarks>This is the exclusive end of the composition, not a frame to render. Seeking to or beyond the animation duration evaluates the last representable frame before this value.</remarks>
 		public double OutPoint {
 			get {
 				var r = SkottieApi.skottie_animation_get_out_point (Handle);

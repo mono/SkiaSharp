@@ -111,6 +111,33 @@ namespace SkiaSharp.Tests
 		}
 
 		[Fact]
+		public void CanRenderWithAnEmbeddedFontWithoutSystemFontFallback()
+		{
+			using var manager = SKFontManager.CreateDefault();
+			using var provider = new DataUriResourceProvider(null, manager, preDecode: false);
+			var font = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(PathToFonts, "ReallyBigA.ttf")));
+			const string json = """
+				{"v":"5.7.4","fr":10,"ip":0,"op":10,"w":128,"h":128,"assets":[],
+				 "fonts":{"list":[{"fName":"fixtureFont","fFamily":"fixtureFont","fStyle":"Regular",
+				                    "fPath":"data:font/ttf;base64,FONT_DATA","ascent":75}]},
+				 "layers":[{"ty":5,"ind":1,"ip":0,"op":10,"st":0,
+				  "ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[10,80,0]},
+				        "a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},
+				  "t":{"d":{"k":[{"t":0,"s":{"t":"A","f":"fixtureFont","s":40,"j":0,"tr":0,"lh":48,"fc":[1,0,0]}}]},"a":[]}}]}
+				""";
+			using var builder = Animation.CreateBuilder().SetResourceProvider(provider);
+			using var data = SKData.CreateCopy(System.Text.Encoding.UTF8.GetBytes(json.Replace("FONT_DATA", font)));
+			using var animation = builder.Build(data);
+			Assert.NotNull(animation);
+			using var bitmap = new SKBitmap(128, 128);
+			bitmap.Erase(SKColors.Transparent);
+			using var canvas = new SKCanvas(bitmap);
+			animation.SeekFrame(0);
+			animation.Render(canvas, bitmap.Info.Rect);
+			Assert.Contains(bitmap.Pixels, pixel => pixel.Red == 255 && pixel.Alpha > 0);
+		}
+
+		[Fact]
 		public void WrappedResourceManagersAreNotCollectedPrematurely()
 		{
 			var (builder, weak) = CreateBuilder();

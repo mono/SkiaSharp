@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
@@ -9,6 +10,14 @@ namespace SkiaSharp.Views.Maui.Controls.Tests;
 
 public class MemoryLeakTests : SKUITests
 {
+	[UIFact]
+	public Task SKLottieViewHandlerDoesNotLeak() =>
+		AssertHandlerDoesNotLeak(() => new SKLottieView
+		{
+			Source = SKLottieImageSource.FromFile(Path.Combine(PathToImages, "LottieLogo1.json")),
+			RepeatCount = -1
+		});
+
 	[UIFact]
 	public Task SKCanvasViewHandlerDoesNotLeak() =>
 		AssertHandlerDoesNotLeak(() =>

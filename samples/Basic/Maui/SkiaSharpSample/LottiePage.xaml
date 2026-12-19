@@ -1,0 +1,47 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:skia="clr-namespace:SkiaSharp.Views.Maui.Controls;assembly=SkiaSharp.Views.Maui.Controls"
+             x:Class="SkiaSharpSample.LottiePage"
+             Title="Lottie">
+
+    <ContentPage.Resources>
+        <Style TargetType="Button">
+            <Setter Property="MinimumHeightRequest" Value="44" />
+            <Setter Property="MinimumWidthRequest" Value="44" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid Padding="20" RowDefinitions="*,Auto,Auto,Auto" RowSpacing="12">
+        <skia:SKLottieView x:Name="animation"
+                          Source="lottie-logo.json"
+                          RepeatCount="-1"
+                          AnimationLoaded="OnAnimationLoaded"
+                          AnimationFailed="OnAnimationFailed"
+                          AnimationCompleted="OnAnimationCompleted"
+                          AutomationId="LottiePlayer"
+                          SemanticProperties.Description="Animated Lottie logo" />
+
+        <HorizontalStackLayout Grid.Row="1" Spacing="8" HorizontalOptions="Center">
+            <Button Text="Play" Clicked="OnPlay" AutomationId="LottiePlay" />
+            <Button Text="Pause" Clicked="OnPause" AutomationId="LottiePause" />
+            <Button Text="Stop" Clicked="OnStop" AutomationId="LottieStop" />
+            <Button Text="Restart" Clicked="OnRestart" AutomationId="LottieRestart" />
+        </HorizontalStackLayout>
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+            <Label Text="Speed" VerticalOptions="Center" />
+            <Slider Grid.Column="1" Minimum="0" Maximum="3" Value="1"
+                    ValueChanged="OnSpeedChanged" AutomationId="LottieSpeed"
+                    SemanticProperties.Description="Playback speed" />
+            <Label Grid.Column="2" Text="Loop" VerticalOptions="Center" />
+            <Switch Grid.Column="3" IsToggled="True" Toggled="OnLoopChanged" AutomationId="LottieLoop"
+                    SemanticProperties.Description="Repeat animation" />
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="3" Spacing="4">
+            <Label x:Name="status" Text="Loading animation..." AutomationId="LottieStatus" />
+            <Label BindingContext="{x:Reference animation}" x:DataType="skia:SKLottieView"
+                   Text="{Binding Progress}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
