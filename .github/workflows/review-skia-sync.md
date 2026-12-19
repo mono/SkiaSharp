@@ -107,8 +107,6 @@ steps:
     uses: actions/setup-python@v7.1.0
     with:
       python-version: "3.13"
-  - name: Install report validation dependency
-    run: python3 -m pip install jsonschema
   - name: Resolve the trusted companion SDK pin
     id: sdk
     env:
@@ -140,6 +138,11 @@ steps:
       name: skia-sync-review-diagnostics
       path: /tmp/gh-aw/agent/skia-review-evidence/
       if-no-files-found: ignore
+pre-agent-steps:
+  - name: Install report validation dependency
+    run: >-
+      python3 -m pip install --require-hashes --only-binary=:all:
+      --requirement .agents/skills/review-skia-update/scripts/requirements.txt
 post-steps:
   - name: Validate and stage the skill's report
     id: reviewed-data

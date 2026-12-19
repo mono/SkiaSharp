@@ -46,7 +46,9 @@ finalizes the report from your annotations.
 
 Use the local fallback only if there is no usable or in-progress CI review for
 the current heads and CI cannot be dispatched. Use a clean trusted SkiaSharp
-checkout, Python 3.12+, and `jsonschema`. Resolve the inputs exactly:
+checkout, Python 3.12+, and `jsonschema`. CI's Python 3.13 Linux environment
+installs its validation dependencies from the hash-pinned
+`scripts/requirements.txt`. Resolve the inputs exactly:
 
 ```bash
 SKIA_HEAD=$(gh pr view SKIA_PR -R dotnet/skia --json headRefOid -q .headRefOid)

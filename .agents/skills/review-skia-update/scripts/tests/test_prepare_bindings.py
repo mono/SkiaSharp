@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from prepare_bindings import input_dirs, unpack
+from prepare_bindings import _generator_dockerfile, input_dirs, unpack
 
 REPO = Path(__file__).resolve().parents[5]
 
@@ -39,6 +39,24 @@ class PrepareBindingsTests(unittest.TestCase):
             self.assertTrue(Path(work, "ok/include/c/sk_types.h").is_file())
             with self.assertRaisesRegex(ValueError, "Unsupported archived entry"):
                 unpack(skia, sha, Path(work, "bad"), "src")
+
+    def test_generator_image_uses_pinned_base_snapshot_and_packages(self):
+        dockerfile = _generator_dockerfile()
+        self.assertIn(
+            "FROM ubuntu:24.04@sha256:"
+            "2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a",
+            dockerfile,
+        )
+        self.assertIn("snapshot.ubuntu.com/ubuntu/20261219T000000Z", dockerfile)
+        for package in (
+            "clang=1:18.0-59~exp2",
+            "libc6-dev=2.39-0ubuntu8.13",
+            "libicu74=74.2-1ubuntu3.3",
+            "libssl3t64=3.0.13-0ubuntu3.18",
+            "zlib1g=1:1.3.dfsg-3.1ubuntu2.3",
+        ):
+            with self.subTest(package=package):
+                self.assertIn(package, dockerfile)
 
 
 if __name__ == "__main__":
