@@ -181,7 +181,7 @@ Use this shape, with values from `raw-results.json` and your annotations:
 
 Reviewed dotnet/skia `<meta.shas.prHead, first 10>` with SkiaSharp `<meta.shas.companionHead, first 10>`.
 
-<2–5 sentences: what this sync changes and anything that needs a human decision.>
+<2–5 sentences: what this sync changes and what the checks found.>
 
 | Check | Result |
 |---|---|
@@ -191,13 +191,19 @@ Reviewed dotnet/skia `<meta.shas.prHead, first 10>` with SkiaSharp `<meta.shas.c
 | DEPS | <depsAudit.status> |
 | Companion PR | <companionPr.status> |
 
-<Optional: up to 5 bullets naming flagged items and why, only when a check is not PASS.>
+<For checks that are not PASS: up to 5 bullets stating what the maintainer should verify or decide, and why.>
 
 [Open the full review](https://dotnet.github.io/SkiaSharp/skia-sync/report.html?pr=<meta.skiaPrNumber>&skia=<meta.shas.prHead>&skiasharp=<meta.shas.companionHead>)
 (it may take a minute to publish). Advisory only; this does not approve either PR.
 ```
 
 Show statuses as `✅ Pass`, `🔍 Review required`, or `❌ Fail`, matching the
-evidence exactly. Use only the report link above; no other URLs, `@` mentions, or
+evidence exactly. The overall risk rating does not clear a flagged check.
+When the companion findings are only the expected submodule pin and
+`cgmanifest.json` hashes, ask the maintainer to confirm both match the reviewed
+revisions. Describe the action once, in the follow-up bullets; do not say no
+human review is needed while a check is flagged.
+
+Use only the report link above; no other URLs, `@` mentions, or
 `#123` references. Write plain prose: no HTML and no headings above `###`. Keep
 the comment under 3,000 characters.
