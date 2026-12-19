@@ -42,41 +42,6 @@ Write `/tmp/gh-aw/agent/skia-review-annotations.json` in CI:
 Do not copy or edit SHA metadata, statuses, paths, or diffs. The workflow
 finalizes the report from your annotations.
 
-## Post the review comment (CI only)
-
-After writing annotations, call `add_comment` once with the review for the
-companion SkiaSharp PR. The workflow fixes the target PR and replaces its
-previous review comment, so do not pass a PR number or comment ID. Readers are
-maintainers deciding whether to merge the sync, so lead with what they must look at.
-
-Use this shape, with values from `raw-results.json` and your annotations:
-
-```markdown
-### Skia sync review: <riskAssessment> risk
-
-Reviewed dotnet/skia `<meta.shas.prHead, first 10>` with SkiaSharp `<meta.shas.companionHead, first 10>`.
-
-<2–5 sentences: what this sync changes and anything that needs a human decision.>
-
-| Check | Result |
-|---|---|
-| Generated files | <generatedFiles.status> |
-| Upstream integrity | <upstreamIntegrity.status> |
-| Interop integrity | <interopIntegrity.status> |
-| DEPS | <depsAudit.status> |
-| Companion PR | <companionPr.status> |
-
-<Optional: up to 5 bullets naming flagged items and why, only when a check is not PASS.>
-
-[Open the full review](https://dotnet.github.io/SkiaSharp/skia-sync/report.html?pr=<meta.skiaPrNumber>&skia=<meta.shas.prHead>&skiasharp=<meta.shas.companionHead>)
-(it may take a minute to publish). Advisory only; this does not approve either PR.
-```
-
-Show statuses as `✅ Pass`, `🔍 Review required`, or `❌ Fail`, matching the
-evidence exactly. Use only the report link above; no other URLs, `@` mentions, or
-`#123` references. Write plain prose: no HTML and no headings above `###`. Keep
-the comment under 3,000 characters. Locally, do not post a comment.
-
 ## Run locally when CI is unavailable
 
 Use the local fallback only if there is no usable or in-progress CI review for

@@ -276,7 +276,7 @@ Replay the original attempt if it succeeded. Otherwise rerun all review jobs
 so the successful attempt produces its own report.
 
 The review agent writes the companion PR comment itself, following the
-`review-skia-update` skill: the risk rating, a short summary, each check's
+instructions in `review-skia-sync.md`: the risk rating, a short summary, each check's
 result, and a link to the full report for that pair. It posts through the gh-aw
 `add-comment` safe output, so threat detection scans the comment before the
 `safe_outputs` job posts it. Each run edits the workflow's previous comment on that PR
