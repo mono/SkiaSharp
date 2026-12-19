@@ -12,6 +12,26 @@ from check_generated_files import PROJECTS, run_check
 from common import SHA, git
 
 
+def _generator_dockerfile():
+    return (
+        "FROM ubuntu:24.04@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a\n"
+        "RUN rm -f /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list \\\n"
+        " && printf '%s\\n' \\\n"
+        "  'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261219T000000Z noble main universe' \\\n"
+        "  'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261219T000000Z noble-updates main universe' \\\n"
+        "  'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261219T000000Z noble-security main universe' \\\n"
+        "  > /etc/apt/sources.list \\\n"
+        " && apt-get -o Acquire::Check-Valid-Until=false update \\\n"
+        " && apt-get install -y --no-install-recommends \\\n"
+        "    clang=1:18.0-59~exp2 \\\n"
+        "    libc6-dev=2.39-0ubuntu8.13 \\\n"
+        "    libicu74=74.2-1ubuntu3.3 \\\n"
+        "    libssl3t64=3.0.13-0ubuntu3.18 \\\n"
+        "    zlib1g=1:1.3.dfsg-3.1ubuntu2.3 \\\n"
+        " && rm -rf /var/lib/apt/lists/*\n"
+    )
+
+
 def unpack(root, sha, dest, *paths):
     """Materialize declared input trees, refusing links and special files."""
     dest.mkdir(parents=True, exist_ok=True)
@@ -84,9 +104,7 @@ def check_pinned_bindings(repo, skia, companion_base, companion_head, skia_head,
             image = "skiasharp-review-generator"
             subprocess.run(
                 ["docker", "build", "--tag", image, "-"],
-                input=("FROM ubuntu:24.04\n"
-                       "RUN apt-get update && apt-get install -y --no-install-recommends "
-                       "clang libc6-dev libicu74 libssl3t64 zlib1g\n"),
+                input=_generator_dockerfile(),
                 text=True, check=True,
             )
 

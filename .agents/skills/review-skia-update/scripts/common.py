@@ -1,11 +1,12 @@
 """Helpers shared by the Skia review scripts."""
 import json
+import os
 import re
 import subprocess
 import sys
 import time
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 SHA = re.compile(r"[a-f0-9]{40}")
 NUMBER = re.compile(r"[1-9][0-9]*")
@@ -66,7 +67,11 @@ def is_current(skia_pr, skiasharp_pr, skia_head, skiasharp_head):
 
 
 def public_pr(repo, number):
-    with urlopen(f"https://api.github.com/repos/{repo}/pulls/{number}", timeout=30) as response:
+    request = Request(f"https://api.github.com/repos/{repo}/pulls/{number}")
+    # Shared runners exhaust the anonymous rate limit; use a token when one is available.
+    if token := os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"):
+        request.add_header("Authorization", f"Bearer {token}")
+    with urlopen(request, timeout=30) as response:
         pr = json.load(response)
     return {
         "title": pr["title"], "state": pr["state"].upper(), "author": pr["user"],

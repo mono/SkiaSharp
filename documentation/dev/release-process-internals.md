@@ -258,7 +258,7 @@ service/tool unavailable. `-Json` is undecorated; redirected text is plain.
 heads. If evidence preparation fails, inspect the `skia-sync-review-diagnostics`
 artifact. If the review succeeds but publication fails, replay that successful
 `dotnet/SkiaSharp` `main` run by URL in `Sync - Agentic Data`; do not rerun the
-review. Its advisory comment can appear before the dashboard report is published.
+review. Its comment can appear before the dashboard report is published.
 Use the review workflow's `force` input only when intentionally regenerating a
 review for the same pair; it does not bypass the current-head check.
 
@@ -274,6 +274,32 @@ An attempt must upload its own report. **Re-run failed jobs** may reuse the
 earlier producer job; it cannot publish or post a comment for that artifact.
 Replay the original attempt if it succeeded. Otherwise rerun all review jobs
 so the successful attempt produces its own report.
+
+The review agent writes the companion PR comment itself, following the
+instructions in `review-skia-sync.md`: the risk rating, a short summary, each check's
+result, and a link to the full report for that pair. It posts through the gh-aw
+`add-comment` safe output, so threat detection scans the comment before the
+`safe_outputs` job posts it. Each run edits the workflow's previous comment on that PR
+(`replace-older-comments`) instead of adding another. Reviews of the same
+companion PR run one at a time, so comments update in dispatch order. A run that
+starts before the PR's head moves still posts its comment, and the next run's
+comment replaces it.
+
+To run a review by hand, take both open PRs' current heads and the milestone:
+
+```bash
+gh aw run review-skia-sync --repo dotnet/SkiaSharp --ref <ref> \
+  --raw-field skia_pr=<skia PR> --raw-field skiasharp_pr=<SkiaSharp PR> \
+  --raw-field skia_head=<skia head SHA> --raw-field skiasharp_head=<SkiaSharp head SHA> \
+  --raw-field milestone=<milestone> [--raw-field force=true]
+```
+
+With `--ref main` this is a real run: it publishes the report and posts the
+comment. With any other branch it is a test run of that branch's workflow and
+skill: the comment is staged (shown in the run summary, not posted), and
+`Sync - Agentic Data` does not persist the report. Test runs do not count as
+already-reviewed for later `main` runs. Use `force=true` to review a pair that
+already has a report.
 
 ## Recovery and local entry points
 
