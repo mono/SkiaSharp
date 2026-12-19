@@ -109,8 +109,6 @@ jobs:
         if: steps.notify.outcome != 'success'
         run: echo "::warning::The Skia review comment could not be delivered. The report can still be published."
 if: github.ref == 'refs/heads/main' && needs.pre_activation.outputs.skip == 'false'
-imports:
-  - shared/aw-data.md
 concurrency:
   group: skia-review-${{ inputs.skia_head }}-${{ inputs.skiasharp_head }}
   cancel-in-progress: false
@@ -181,19 +179,28 @@ steps:
       if-no-files-found: ignore
 post-steps:
   - name: Validate and stage the skill's report
+    id: reviewed-data
     env:
       EVIDENCE_DIGEST: ${{ steps.evidence.outputs.digest }}
     run: |
+      # Stage outside the agent's mounts; no agent-written files go directly into this artifact.
+      REPORT_ROOT=$(mktemp -d "$RUNNER_TEMP/skia-review-data.XXXXXX")
       python3 "$RUNNER_TEMP/trusted-skia-review/scripts/automated_review.py" finalize \
         /tmp/gh-aw/agent/skia-review-evidence/raw-results.json \
         /tmp/gh-aw/agent/skia-review-annotations.json \
-        /tmp/gh-aw/outputs/skia-sync "$EVIDENCE_DIGEST"
+        "$REPORT_ROOT/skia-sync" "$EVIDENCE_DIGEST"
+      echo "path=$REPORT_ROOT" >> "$GITHUB_OUTPUT"
+  - name: Upload aw-data artifact
+    uses: actions/upload-artifact@v7.0.2
+    with:
+      name: aw-data
+      path: ${{ steps.reviewed-data.outputs.path }}
+      if-no-files-found: error
 ---
 
 # Sync - Skia Review
 
 Follow the automated review instructions in `review-skia-update`. Use the prepared
 evidence to write review annotations only, then emit `noop` to indicate no GitHub
-mutation was requested. Never write to `/tmp/gh-aw/outputs/`: a trusted post-step
-validates your annotations and writes the only report. Never approve, merge, or
-modify a PR.
+mutation was requested. Stop after writing annotations; a trusted post-step
+validates them and produces the report. Never approve, merge, or modify a PR.

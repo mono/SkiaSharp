@@ -24,6 +24,6 @@ list is owned by gh-aw and changes between compiler versions (v1.0.1 stopped upl
   GitHub can return a dynamic run title as `name`. Automatic persistence reads only
   `aw-data/<data-key>/` from successful `main` runs and fails if that is missing (runs whose
   producer job did not succeed are skipped).
-- A trusted post-step may stage the outputs instead of the agent (see `review-skia-sync.md`),
-  and a pre-activation gate may skip the agent job when there is nothing to produce. A run whose
-  agent job ran must then stage at least one file.
+- For outputs produced exclusively by a trusted post-step, stage and upload the same layout
+  from a fresh runner directory outside the agent's mounts (see `review-skia-sync.md`).
+  A pre-activation gate can skip the agent job when there is nothing to produce.

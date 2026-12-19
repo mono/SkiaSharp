@@ -46,6 +46,7 @@
       const labels = { generatedFiles: 'Generated', upstreamIntegrity: 'Upstream', interopIntegrity: 'Interop',
         depsAudit: 'DEPS', companionPr: 'Companion' };
       const positive = value => Number.isSafeInteger(value) && value > 0;
+      const sha = /^[0-9a-f]{40}$/;
       try {
         if (!/^[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/.test(ref))
           throw new Error('Invalid data branch or commit.');
@@ -57,7 +58,8 @@
         const { items } = await response.json();
         if (!Array.isArray(items))
           throw new Error('Unexpected review index format.');
-        const valid = items.filter(review => positive(review?.skiaPr));
+        const valid = items.filter(review => positive(review?.skiaPr) &&
+          sha.test(review.skiaHead) && sha.test(review.skiasharpHead));
         valid.sort((a, b) => (Date.parse(b.analyzedAt) || 0) - (Date.parse(a.analyzedAt) || 0) || b.skiaPr - a.skiaPr);
 
         const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
@@ -83,7 +85,9 @@
           row.insertCell().textContent = flagged.map(key => labels[key]).join(', ') || 'None';
           const analyzed = Date.parse(review.analyzedAt);
           row.insertCell().textContent = Number.isFinite(analyzed) ? dateFormat.format(analyzed) : '—';
-          const params = new URLSearchParams({ pr: review.skiaPr });
+          const params = new URLSearchParams({
+            pr: review.skiaPr, skia: review.skiaHead, skiasharp: review.skiasharpHead,
+          });
           if (override !== null) params.set('ref', ref);
           link(row.insertCell(), `report.html?${params}`, 'Review report')
             .setAttribute('aria-label', `Review report for dotnet/skia #${review.skiaPr}`);

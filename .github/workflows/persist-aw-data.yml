@@ -128,8 +128,7 @@ jobs:
           echo "Resolved: run=$RUN_ID, data-key=$DATA_KEY"
 
       # Every producer uploads an `aw-data` artifact laid out as <data-key>/ at its root:
-      # agentic workflows via .github/workflows/shared/aw-data.md (from
-      # /tmp/gh-aw/outputs/), plain workflows (sizes, benchmarks) directly.
+      # agentic workflows may use shared/aw-data.md; trusted producers upload directly.
       - name: Download aw-data artifact
         if: steps.resolve.outputs.data_key != ''
         uses: actions/download-artifact@v4

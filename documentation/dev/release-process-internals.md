@@ -262,6 +262,9 @@ review. Its advisory comment can appear before the dashboard report is published
 Use the review workflow's `force` input only when intentionally regenerating a
 review for the same pair; it does not bypass the current-head check.
 
+Different pairs can be reviewed in parallel. `Sync - Agentic Data` serializes
+writes to `aw-data` and only advances the dashboard pointer for current heads.
+
 ## Recovery and local entry points
 
 Matching branches, tags, Releases, PRs, and milestones are reused. Remote
