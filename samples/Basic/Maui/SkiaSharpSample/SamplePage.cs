@@ -15,5 +15,5 @@ public enum SamplePage
 /// </summary>
 public enum GpuBackend
 {
-	GL,
+	PlatformDefault,
 }

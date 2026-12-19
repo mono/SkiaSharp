@@ -26,7 +26,7 @@ A real-time animated shader running at full frame rate on the GPU, hosted in a n
 
 - **`SKMetalView`** — Hardware-accelerated canvas backed by Metal, Apple's modern low-level GPU API (default).
 - **`SKGLView`** — Hardware-accelerated canvas backed by `NSOpenGLView`, using OpenGL for rendering.
-- **GPU sub-tabs (`NSTabViewController`)** — Native segmented sub-tab controller in `Main.storyboard` that swaps full `NSViewController` scenes when switching backends.
+- **GPU sub-tabs (`NSTabViewController`)** — Native segmented sub-tab controller in `Main.storyboard` that switches between full `NSViewController` scenes. The inactive scene is retained, but its render loop is paused until it reappears.
 - **`SKRuntimeEffect`** — SkSL metaball "lava lamp" shader compiled at runtime with `SKRuntimeEffect.BuildShader`.
 - **Render loop** — Continuous animation with an FPS counter pill overlay.
 - **Mouse interaction** — Mouse position is passed as a shader uniform via `NSEvent` mouse tracking.

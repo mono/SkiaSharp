@@ -61,12 +61,12 @@ To start on a different page or GPU backend, change `DefaultPage` or `DefaultGpu
 
 ```csharp
 public static SamplePage DefaultPage { get; set; } = SamplePage.Gpu;
-public static GpuBackend DefaultGpuBackend { get; set; } = GpuBackend.GL;
+public static GpuBackend DefaultGpuBackend { get; set; } = GpuBackend.PlatformDefault;
 ```
 
 Available pages: `Cpu` (default), `Gpu`, `Drawing`
 
-Available GPU backends: `GL` (default)
+Available GPU backends: `PlatformDefault` (`SKGLView`, with the renderer chosen by the platform).
 
 ## Screenshots
 

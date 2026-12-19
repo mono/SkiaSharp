@@ -7,7 +7,7 @@ public partial class App : Application
 {
 	public static SamplePage DefaultPage { get; set; } = SamplePage.Cpu;
 
-	public static GpuBackend DefaultGpuBackend { get; set; } = GpuBackend.GL;
+	public static GpuBackend DefaultGpuBackend { get; set; } = GpuBackend.PlatformDefault;
 
 	public App()
 	{

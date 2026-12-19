@@ -8,10 +8,11 @@ public partial class AppShell : Shell
 	{
 		InitializeComponent();
 
-		if (App.DefaultGpuBackend != GpuBackend.GL &&
-			(int)App.DefaultGpuBackend < gpuTab.Items.Count)
+		var backendIndex = (int)App.DefaultGpuBackend;
+		if (App.DefaultGpuBackend != GpuBackend.PlatformDefault &&
+			(uint)backendIndex < (uint)gpuTab.Items.Count)
 		{
-			gpuTab.CurrentItem = gpuTab.Items[(int)App.DefaultGpuBackend];
+			gpuTab.CurrentItem = gpuTab.Items[backendIndex];
 		}
 
 		if (App.DefaultPage != SamplePage.Cpu)
