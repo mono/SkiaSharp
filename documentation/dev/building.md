@@ -241,6 +241,46 @@ and deployment minimums. A lower target framework does not itself require an
 older compiler. CI's Xcode and workload pins are defined together in
 `scripts/azure-templates-variables.yml`.
 
+## Windows CET Test Runs
+
+On Windows x64 with supported hardware and OS, .NET 9 and later mark the apphost
+as CET-compatible, but that does not prove that the test process has shadow
+stacks enabled. After building the Windows native libraries from source, request
+enforced shadow stacks in every console test process:
+
+```powershell
+$env:SKIASHARP_TEST_CET_MODE = 'compatibility'
+$env:SKIASHARP_TEST_CET_NATIVE_DIR = (Resolve-Path output/native/windows/x64).Path
+dotnet test tests/SkiaSharp.Tests.Console.slnx -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0
+Remove-Item Env:SKIASHARP_TEST_CET_MODE
+Remove-Item Env:SKIASHARP_TEST_CET_NATIVE_DIR
+```
+
+Use `strict` instead of `compatibility` to upgrade an already enabled process to
+strict mode. The test hosts report enabled, strict, and audit status and fail if
+shadow stacks are unavailable, disabled, or audit-only; strict mode also fails
+if the upgrade is unsuccessful. Strict mode applies to every module, including
+the test host and third-party libraries, and can expose their incompatibilities.
+It cannot enable shadow stacks after process startup and does not change
+machine-wide mitigations.
+
+The Windows MAUI device app is activated separately and may not inherit the
+agent environment. Run `dotnet cake --target=tests-windows --cetMode=strict`
+(or `--cetMode=compatibility`) to build and run it with the requested mode
+embedded in the app. Alternatively, set `-p:SkiaSharpTestCetMode=strict` or
+`-p:SkiaSharpTestCetMode=compatibility` when building the app directly. The app
+checks and optionally upgrades its own process at startup. Use a fresh app build
+for each mode. A passing run demonstrates only the code paths exercised on
+that host; inspect the native DLL CET markers separately.
+
+The `CetRuntimeTests.RecordsPolicyAndLoadedNativeLibraries` result records the
+effective policy and the paths and SHA-256 hashes of the loaded Skia and
+HarfBuzz DLLs. When `SKIASHARP_TEST_CET_NATIVE_DIR` is set, the test also
+requires those hashes to match the DLLs in that directory. For the device app,
+compare the recorded hashes with the source-built, marker-checked DLLs before
+claiming a validated run. A CET-marked apphost, a successful build, and a
+non-CET test run are not substitutes for that evidence.
+
 ## GTK4 Tests
 
 Desktop CI runs the GTK4-native test suite only on Linux, where `libgtk-4-1`

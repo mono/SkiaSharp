@@ -22,6 +22,13 @@ Task ("Default")
         { "TargetFrameworks", tfm },
     };
 
+    var cetMode = Argument("cetMode", EnvironmentVariable("SKIASHARP_TEST_CET_MODE") ?? "");
+    if (!string.IsNullOrWhiteSpace(cetMode)) {
+        if (SKIP_BUILD)
+            throw new Exception("CET mode requires a fresh device test build; do not use --skipBuild.");
+        properties["SkiaSharpTestCetMode"] = cetMode;
+    }
+
     RunDeviceRunnersTest(csproj, results, configuration: "Debug", framework: tfm, noBuild: SKIP_BUILD, properties: properties);
 });
 

@@ -10,6 +10,7 @@ namespace SkiaSharp.Tests
 	{
 		public static MauiApp CreateMauiApp()
 		{
+			CetPolicyFixture.Configure();
 			TestConfig.Current = new DevicesTestConfig();
 
 			AssetCopier.CopyAssets();
