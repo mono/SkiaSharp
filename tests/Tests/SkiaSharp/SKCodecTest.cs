@@ -299,18 +299,27 @@ namespace SkiaSharp.Tests
 			}
 		}
 
-		[Fact]
-		public void GetSingleGifFrame()
+		[Theory]
+		[InlineData("baboon.jpg", false, 0)]
+		[InlineData("animated-heart.gif", false, 16)]
+		[InlineData("animated-heart.gif", true, 14)]
+		public void BulkFrameInfoMatchesIndexedMetadata(string image, bool truncate, int expectedCount)
 		{
-			var stream = new SKFileStream(Path.Combine(PathToImages, "animated-heart.gif"));
-			using (var codec = SKCodec.Create(stream))
+			var bytes = File.ReadAllBytes(Path.Combine(PathToImages, image));
+			if (truncate)
+				Array.Resize(ref bytes, bytes.Length / 2);
+
+			using var data = SKData.CreateCopy(bytes);
+			using var codec = SKCodec.Create(data);
+			Assert.NotNull(codec);
+			Assert.Equal(expectedCount, codec.FrameCount);
+
+			var frames = codec.FrameInfo;
+			Assert.Equal(expectedCount, frames.Length);
+			for (var i = 0; i < frames.Length; i++)
 			{
-				var frameInfos = codec.FrameInfo;
-				for (var i = 0; i < frameInfos.Length; i++)
-				{
-					Assert.True(codec.GetFrameInfo(i, out var info));
-					Assert.Equal(frameInfos[i], info);
-				}
+				Assert.True(codec.GetFrameInfo(i, out var frame));
+				Assert.Equal(frame, frames[i]);
 			}
 		}
 

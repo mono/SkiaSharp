@@ -33,21 +33,14 @@ namespace SkiaSharp
 				AlphaType = native.alphaType,
 			};
 
-		// Releases the native color space reference instead of wrapping it: for callers
-		// that only need the scalar fields, so no SKColorSpace is left to the finalizer.
-		public static SKImageInfo ToManagedWithoutColorSpace (ref SKImageInfoNative native)
-		{
-			if (native.colorspace != IntPtr.Zero) {
-				SkiaApi.sk_colorspace_unref (native.colorspace);
-				native.colorspace = IntPtr.Zero;
-			}
-			return new SKImageInfo {
+		// For native getters that return only scalars and never transfer a color-space reference.
+		public static SKImageInfo ToManagedWithoutColorSpace (ref SKImageInfoNative native) =>
+			new SKImageInfo {
 				Width = native.width,
 				Height = native.height,
 				ColorType = native.colorType.FromNative (),
 				AlphaType = native.alphaType,
 			};
-		}
 	}
 
 	/// <summary>Describe an image's dimensions and pixel type.</summary>

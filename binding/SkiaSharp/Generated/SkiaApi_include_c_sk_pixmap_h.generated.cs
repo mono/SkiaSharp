@@ -288,6 +288,26 @@ namespace SkiaSharp
 			(sk_pixmap_get_info_delegate ??= GetSymbol<Delegates.sk_pixmap_get_info> ("sk_pixmap_get_info")).Invoke (cpixmap, cinfo);
 		#endif
 
+		// void sk_pixmap_get_info_without_colorspace(const sk_pixmap_t* cpixmap, sk_imageinfo_t* cinfo)
+		#if !USE_DELEGATES
+		#if USE_LIBRARY_IMPORT
+		[LibraryImport (SKIA)]
+		[UnmanagedCallConv (CallConvs = new[] { typeof (CallConvCdecl) })]
+		internal static partial void sk_pixmap_get_info_without_colorspace (sk_pixmap_t cpixmap, SKImageInfoNative* cinfo);
+		#else // !USE_LIBRARY_IMPORT
+		[DllImport (SKIA, CallingConvention = CallingConvention.Cdecl)]
+		internal static extern void sk_pixmap_get_info_without_colorspace (sk_pixmap_t cpixmap, SKImageInfoNative* cinfo);
+		#endif
+		#else
+		private partial class Delegates {
+			[UnmanagedFunctionPointer (CallingConvention.Cdecl)]
+			internal delegate void sk_pixmap_get_info_without_colorspace (sk_pixmap_t cpixmap, SKImageInfoNative* cinfo);
+		}
+		private static Delegates.sk_pixmap_get_info_without_colorspace sk_pixmap_get_info_without_colorspace_delegate;
+		internal static void sk_pixmap_get_info_without_colorspace (sk_pixmap_t cpixmap, SKImageInfoNative* cinfo) =>
+			(sk_pixmap_get_info_without_colorspace_delegate ??= GetSymbol<Delegates.sk_pixmap_get_info_without_colorspace> ("sk_pixmap_get_info_without_colorspace")).Invoke (cpixmap, cinfo);
+		#endif
+
 		// float sk_pixmap_get_pixel_alphaf(const sk_pixmap_t* cpixmap, int x, int y)
 		#if !USE_DELEGATES
 		#if USE_LIBRARY_IMPORT

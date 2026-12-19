@@ -152,6 +152,35 @@ namespace SkiaSharp.Tests
 			Assert.Equal(handle, wrapped.Handle);
 		}
 
+		[Theory]
+		[InlineData(false, SKColorType.Bgra8888)]
+		[InlineData(true, SKColorType.Bgra8888)]
+		[InlineData(true, SKColorType.RgbaF16)]
+		public unsafe void NativeBitmapAndPixmapScalarInfoMatchesFullInfo(bool hasColorSpace, SKColorType colorType)
+		{
+			using var colorSpace = hasColorSpace
+				? SKColorSpace.CreateRgb(SKColorSpaceTransferFn.Srgb, SKColorSpaceXyz.AdobeRgb)
+				: null;
+			var expected = new SKImageInfo(3, 2, colorType, SKAlphaType.Premul, colorSpace);
+			using var bitmap = new SKBitmap(expected);
+			using var pixmap = bitmap.PeekPixels();
+			var handle = colorSpace?.Handle ?? IntPtr.Zero;
+			var refs = colorSpace == null ? 0 : handle.GetReferenceCount(false);
+			Assert.Equal(expected, bitmap.Info);
+			Assert.Equal(expected, pixmap.Info);
+
+			SKImageInfoNative info;
+			SkiaApi.sk_bitmap_get_info_without_colorspace(bitmap.Handle, &info);
+			Assert.Equal(IntPtr.Zero, info.colorspace);
+			Assert.Equal(expected.WithColorSpace(null), SKImageInfoNative.ToManagedWithoutColorSpace(ref info));
+			SkiaApi.sk_pixmap_get_info_without_colorspace(pixmap.Handle, &info);
+			Assert.Equal(IntPtr.Zero, info.colorspace);
+			Assert.Equal(expected.WithColorSpace(null), SKImageInfoNative.ToManagedWithoutColorSpace(ref info));
+
+			if (colorSpace != null)
+				Assert.Equal(refs, handle.GetReferenceCount(false));
+		}
+
 		[Fact]
 		public unsafe void ReferencesCountedCorrectly()
 		{

@@ -112,7 +112,7 @@ namespace SkiaSharp
 		private SKImageInfo InfoWithoutColorSpace {
 			get {
 				SKImageInfoNative cinfo;
-				SkiaApi.sk_pixmap_get_info (Handle, &cinfo);
+				SkiaApi.sk_pixmap_get_info_without_colorspace (Handle, &cinfo);
 				GC.KeepAlive (this);
 				return SKImageInfoNative.ToManagedWithoutColorSpace (ref cinfo);
 			}
