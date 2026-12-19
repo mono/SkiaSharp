@@ -45,21 +45,18 @@ def main():
         field = ".".join(str(p) for p in error.absolute_path) or "(root)"
         errors.append(f"Schema: {field}: {error.message}")
 
+    sections = ("generatedFiles", "upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr")
+    all_pass = all(data.get(section, {}).get("status") == "PASS" for section in sections)
+
     # Top-level summary and recommendations
     if not data.get("summary") or len(data.get("summary", "")) < 50:
         errors.append("Top-level summary is too short (need 50+ chars)")
-    if not data.get("recommendations") or len(data.get("recommendations", [])) == 0:
-        errors.append("Top-level recommendations array is empty")
 
-    # Per-section summary and recommendations
-    for section in ("generatedFiles", "upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr"):
-        if not data.get(section, {}).get("summary"):
+    # Per-section summaries
+    for section in sections:
+        result = data.get(section, {})
+        if not result.get("summary"):
             errors.append(f"{section}.summary is missing or empty")
-        recs = data.get(section, {}).get("recommendations")
-        if recs is None:
-            errors.append(f"{section}.recommendations is missing")
-        elif isinstance(recs, list) and len(recs) == 0:
-            errors.append(f"{section}.recommendations is empty")
 
     # REVIEW_REQUIRED must have items
     for section in ("upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr"):
@@ -116,8 +113,6 @@ def main():
 
     # Only a review with nothing left for a human (companion included) must be LOW;
     # otherwise reviewers may escalate on evidence.
-    all_pass = all(data.get(key, {}).get("status") == "PASS" for key in (
-        "generatedFiles", "upstreamIntegrity", "interopIntegrity", "depsAudit", "companionPr"))
     if all_pass and data.get("riskAssessment") != "LOW":
         errors.append("riskAssessment should be LOW when all sections are PASS")
 

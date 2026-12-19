@@ -81,6 +81,29 @@ class ValidateSkiaReviewTests(unittest.TestCase):
         result = self.validate("chrome/m159", "chrome/m160", repo="mono/skia")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
+    def test_all_passing_review_needs_no_recommendations(self):
+        def no_actions(report):
+            report["recommendations"] = []
+
+        result = self.validate("chrome/m159", "chrome/m160", update=no_actions)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_findings_can_have_no_additional_recommendations(self):
+        for section, finding in (
+            ("generatedFiles", {"status": "FAIL", "generatorError": "Generator stopped."}),
+            ("companionPr", {"status": "REVIEW_REQUIRED", "changed": [{
+                "path": "cgmanifest.json", "summary": "Updates the pin.",
+            }]}),
+        ):
+            def no_actions(report):
+                report[section] = {**report[section], **finding, "recommendations": []}
+                report["recommendations"] = []
+                report["riskAssessment"] = "HIGH"
+
+            with self.subTest(section=section):
+                result = self.validate("chrome/m159", "chrome/m160", update=no_actions)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
     def test_accepts_upstream_pins_recorded_by_the_deps_audit(self):
         def bump(report):
             report["depsAudit"] = {**report["depsAudit"], "status": "REVIEW_REQUIRED", "added": [{

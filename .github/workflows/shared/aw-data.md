@@ -1,5 +1,5 @@
 ---
-# Publishes an agentic workflow's durable outputs as the `aw-data` artifact.
+# Publishes an agentic workflow's durable outputs as an attempt-specific artifact.
 #
 # Convention: the agent writes durable outputs to /tmp/gh-aw/outputs/<data-key>/.
 # gh-aw redacts secrets and deletes symlinks under /tmp/gh-aw before these post-steps
@@ -16,7 +16,7 @@ post-steps:
   - name: Upload aw-data artifact
     uses: actions/upload-artifact@v7.0.2
     with:
-      name: aw-data
+      name: aw-data-${{ github.run_attempt }}
       path: ${{ runner.temp }}/aw-data
       if-no-files-found: error
 ---

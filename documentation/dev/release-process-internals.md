@@ -252,6 +252,29 @@ release notes, or milestone assignments. Those belong to their detailed
 workflows. Exit codes are `0` no action, `1` pending work, `2` required remote
 service/tool unavailable. `-Json` is undecorated; redirected text is plain.
 
+## Skia sync review recovery
+
+`Sync - Skia Upstream` dispatches `Sync - Skia Review` for the published PR
+heads. If evidence preparation fails, inspect the `skia-sync-review-diagnostics`
+artifact. If the review succeeds but publication fails, replay that successful
+`dotnet/SkiaSharp` `main` run by URL in `Sync - Agentic Data`; do not rerun the
+review. Its advisory comment can appear before the dashboard report is published.
+Use the review workflow's `force` input only when intentionally regenerating a
+review for the same pair; it does not bypass the current-head check.
+
+Different pairs can be reviewed in parallel. `Sync - Agentic Data` serializes
+writes to `aw-data` and only advances the dashboard pointer for current heads.
+It verifies the triggering run attempt and downloads that attempt's artifact ID;
+manual replay URLs may include `/attempts/<number>`. New producers qualify
+artifact names with the run attempt so a queued persistence job cannot consume a
+later retry's report. A legacy unqualified artifact is accepted only for an
+unrerun first attempt.
+
+An attempt must upload its own report. **Re-run failed jobs** may reuse the
+earlier producer job; it cannot publish or post a comment for that artifact.
+Replay the original attempt if it succeeded. Otherwise rerun all review jobs
+so the successful attempt produces its own report.
+
 ## Recovery and local entry points
 
 Matching branches, tags, Releases, PRs, and milestones are reused. Remote

@@ -18,7 +18,10 @@ Quick reference for `skia-review-schema.json` v1.0.
 }
 ```
 
-Every section has `summary` (brief overview) and `recommendations` (actionable items for reviewer).
+Every section has `summary` and `recommendations`. Use `[]` for a passing
+section with no follow-up. Empty recommendations are also valid when findings
+need review but require no additional action beyond examining their evidence.
+Status and findings still communicate the review requirement.
 
 **`companionPr` is required** — a Skia update always has a companion SkiaSharp PR.
 Both `meta.upstreamBranch` and `meta.oldUpstreamBranch` record the exact upstream
@@ -43,7 +46,6 @@ other modules are its building blocks and have no command line of their own.
 | `check_companion.py` | Companion PR file diffs (filtered) | `companionPr` |
 | `validate-skia-review.py` | Schema and consistency validation | exit code |
 | `render-skia-review.py` | Local self-contained HTML | `.html` |
-| `publish_review.py` | `aw-data` persistence and the advisory PR summary (CI only) | — |
 | `common.py` | Shared git, PR and section helpers | — |
 
 Tests live in `scripts/tests/`; run them with

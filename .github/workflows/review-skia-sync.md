@@ -26,10 +26,16 @@ on:
         description: "Resolved Chrome milestone number"
         required: true
         type: string
+      force:
+        description: "Review again even if this pair was already reviewed (stale pairs are always skipped)"
+        required: false
+        type: boolean
+        default: false
   bots: [github-actions]
   report-blocked-version: false
   # Pre-activation gate: a stale, already published, or already uploaded pair skips
   # the agent job, so every agent run yields exactly one report for persist-aw-data.
+  # `force` re-reviews a published or uploaded pair; a stale pair is still skipped.
   steps:
     - name: Check out the review gate
       uses: actions/checkout@v7.0.1
@@ -44,16 +50,65 @@ on:
         SKIASHARP_PR: ${{ inputs.skiasharp_pr }}
         SKIA_HEAD: ${{ inputs.skia_head }}
         SKIASHARP_HEAD: ${{ inputs.skiasharp_head }}
+        FORCE: ${{ inputs.force }}
       run: |
+        FORCE_FLAG=""
+        if [ "$FORCE" = "true" ]; then FORCE_FLAG="--force"; fi
         python3 .agents/skills/review-skia-update/scripts/automated_review.py gate \
-          "$SKIA_PR" "$SKIASHARP_PR" "$SKIA_HEAD" "$SKIASHARP_HEAD"
+          "$SKIA_PR" "$SKIASHARP_PR" "$SKIA_HEAD" "$SKIASHARP_HEAD" $FORCE_FLAG
 jobs:
   pre-activation:
     outputs:
       skip: ${{ steps.gate.outputs.skip }}
+  comment:
+    name: Post advisory Skia review comment
+    runs-on: ubuntu-latest
+    needs: [agent, detection]
+    if: >-
+      github.repository == 'dotnet/SkiaSharp' && github.ref == 'refs/heads/main' &&
+      needs.agent.result == 'success' &&
+      needs.detection.result == 'success' &&
+      needs.detection.outputs.detection_conclusion != 'failure'
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: skia-review-comment-${{ inputs.skiasharp_pr }}
+      queue: max
+    steps:
+      - name: Check out trusted comment script
+        id: checkout
+        continue-on-error: true
+        uses: actions/checkout@v7.0.1
+        with:
+          sparse-checkout: |
+            .agents/skills/review-skia-update
+            .github/scripts/skia_sync_review_comment.py
+          persist-credentials: false
+      - name: Download the validated report
+        id: download
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: aw-data-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/review-artifact
+      - name: Post or update the advisory comment
+        id: notify
+        if: steps.download.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/skia-review-venv"
+          PYTHON="$RUNNER_TEMP/skia-review-venv/bin/python"
+          "$PYTHON" -m pip install --quiet jsonschema
+          "$PYTHON" .github/scripts/skia_sync_review_comment.py \
+            "$RUNNER_TEMP/review-artifact/skia-sync"
+      - name: Report comment delivery failure
+        if: steps.notify.outcome != 'success'
+        run: echo "::warning::The Skia review comment could not be delivered. The report can still be published."
 if: github.ref == 'refs/heads/main' && needs.pre_activation.outputs.skip == 'false'
-imports:
-  - shared/aw-data.md
 concurrency:
   group: skia-review-${{ inputs.skia_head }}-${{ inputs.skiasharp_head }}
   cancel-in-progress: false
@@ -124,19 +179,28 @@ steps:
       if-no-files-found: ignore
 post-steps:
   - name: Validate and stage the skill's report
+    id: reviewed-data
     env:
       EVIDENCE_DIGEST: ${{ steps.evidence.outputs.digest }}
     run: |
+      # Stage outside the agent's mounts; no agent-written files go directly into this artifact.
+      REPORT_ROOT=$(mktemp -d "$RUNNER_TEMP/skia-review-data.XXXXXX")
       python3 "$RUNNER_TEMP/trusted-skia-review/scripts/automated_review.py" finalize \
         /tmp/gh-aw/agent/skia-review-evidence/raw-results.json \
         /tmp/gh-aw/agent/skia-review-annotations.json \
-        /tmp/gh-aw/outputs/skia-sync "$EVIDENCE_DIGEST"
+        "$REPORT_ROOT/skia-sync" "$EVIDENCE_DIGEST"
+      echo "path=$REPORT_ROOT" >> "$GITHUB_OUTPUT"
+  - name: Upload aw-data artifact
+    uses: actions/upload-artifact@v7.0.2
+    with:
+      name: aw-data-${{ github.run_attempt }}
+      path: ${{ steps.reviewed-data.outputs.path }}
+      if-no-files-found: error
 ---
 
 # Sync - Skia Review
 
 Follow the automated review instructions in `review-skia-update`. Use the prepared
 evidence to write review annotations only, then emit `noop` to indicate no GitHub
-mutation was requested. Never write to `/tmp/gh-aw/outputs/`: a trusted post-step
-validates your annotations and writes the only report. Never approve, merge, or
-modify a PR.
+mutation was requested. Stop after writing annotations; a trusted post-step
+validates them and produces the report. Never approve, merge, or modify a PR.
