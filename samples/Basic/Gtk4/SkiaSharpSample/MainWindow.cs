@@ -4,14 +4,21 @@ using Gtk;
 
 namespace SkiaSharpSample;
 
-public class MainWindow : ApplicationWindow
+[GObject.Subclass<Gtk.ApplicationWindow>]
+public partial class MainWindow
 {
 	public static SamplePage DefaultPage { get; set; } = SamplePage.Cpu;
 
-	public MainWindow(Application app)
-		: base(new GObject.ConstructArgument[] { })
+	public static new MainWindow New(Application application)
 	{
-		Application = app;
+		var app = NewWithProperties([]);
+		app.Application = application;
+		
+		return app;
+	}
+
+	partial void Initialize()
+	{
 		Title = "SkiaSharp on Gtk4";
 		SetDefaultSize(1024, 768);
 
@@ -22,13 +29,13 @@ public class MainWindow : ApplicationWindow
 		var contentStack = (Stack)builder.GetObject("contentStack");
 
 		// Add pages
-		var cpuPage = new CpuPage();
+		var cpuPage = CpuPage.New();
 		contentStack.AddTitled(cpuPage, "cpu", "CPU Canvas");
 
-		var gpuPage = new GpuPage();
+		var gpuPage = GpuPage.New();
 		contentStack.AddTitled(gpuPage, "gpu", "GPU Canvas");
 
-		var drawingPage = new DrawingPage();
+		var drawingPage = DrawingPage.New();
 		contentStack.AddTitled(drawingPage, "drawing", "Drawing");
 
 		contentStack.SetVisibleChildName(DefaultPage switch

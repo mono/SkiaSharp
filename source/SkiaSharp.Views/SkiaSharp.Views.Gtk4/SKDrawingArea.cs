@@ -8,7 +8,8 @@ namespace SkiaSharp.Views.Gtk
 {
 	/// <summary>A GTK view that can be drawn on using SkiaSharp drawing commands.</summary>
 	/// <remarks />
-	public class SKDrawingArea : global::Gtk.DrawingArea
+	[GObject.Subclass<global::Gtk.DrawingArea>]
+	public partial class SKDrawingArea
 	{
 		private Cairo.ImageSurface? pix;
 		private SKSurface? surface;
@@ -17,8 +18,23 @@ namespace SkiaSharp.Views.Gtk
 
 		/// <summary>Initializes a new instance of the <see cref="T:SkiaSharp.Views.Gtk.SKDrawingArea" /> class.</summary>
 		/// <remarks />
+		[Obsolete($"Use static factory method {nameof(New)} instead.")]
+		#pragma warning disable GirCore1002 // GObject subclass constructor without parameters must use partial 'Initialize' method
 		public SKDrawingArea()
+		#pragma warning restore GirCore1002 //GObject subclass constructor without parameters must use partial 'Initialize' method
 			: base(new GObject.ConstructArgument[] { })
+		{
+			Initialize();
+		}
+		
+		/// <summary>Initializes a new instance of the <see cref="T:SkiaSharp.Views.Gtk.SKDrawingArea" /> class.</summary>
+		/// <remarks />
+		public static new SKDrawingArea New()
+		{
+			return NewWithProperties([]);
+		}
+		
+		partial void Initialize()
 		{
 			SetDrawFunc(OnDrawFunc);
 		}
