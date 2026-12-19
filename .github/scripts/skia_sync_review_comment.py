@@ -30,10 +30,13 @@ STATUS = {"PASS": "✅ Pass", "REVIEW_REQUIRED": "🔍 Review required", "FAIL":
 
 
 def plain_text(text, width=1500):
-    """Render agent prose as inert text: no HTML, mentions, issue links, or autolinks."""
+    """Render agent prose as literal text: no Markdown, HTML, mentions, issue links, or autolinks."""
     text = shorten(" ".join(str(text).split()), width=width, placeholder="…")
     text = re.sub(r"@|#(?=\d)|\bhttps?(?=://)|\bwww(?=\.)",
                   lambda match: match[0] + "\u200b", text, flags=re.IGNORECASE)
+    # Backslash-escape Markdown syntax; escape() then handles HTML-significant characters.
+    text = re.sub(r"([\\`*_{}\[\]()!|~#+\-])", r"\\\1", text)
+    text = re.sub(r"^(\d+)([.)])", r"\1\\\2", text)
     return escape(text)
 
 

@@ -38,8 +38,14 @@ class SkiaSyncReviewCommentTests(unittest.TestCase):
         self.assertIn("Skia sync review: LOW risk", body)
         self.assertIn("| Generated files | ✅ Pass |", body)
         self.assertIn("| Companion PR | 🔍 Review required |", body)
-        self.assertIn("Bindings match.", body)
+        self.assertIn("Bindings match", body)
         for active in ("@someone", "#12", "https://evil", "<b>"):
+            self.assertNotIn(active, body)
+
+    def test_summary_markdown_is_literal(self):
+        body = comment_body(review("LOW", "See [open](//example.com) and ![x](//img) or `code` and *bold*."))
+
+        for active in ("[open](", "![x](", "`code`", "*bold*"):
             self.assertNotIn(active, body)
         self.assertIn("Advisory only", body)
 

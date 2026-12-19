@@ -277,8 +277,8 @@ so the successful attempt produces its own report.
 
 The bot keeps one comment per companion PR, updated in place when a newer pair
 is reviewed. It shows the risk rating, each check's result, the agent's summary
-(as inert text, with mentions and links neutralized), and a link to the full
-report.
+(as literal text: Markdown, HTML, mentions, issue references and autolinks are
+escaped), and a link to the full report.
 
 To run a review by hand, take both open PRs' current heads and the milestone:
 
