@@ -156,6 +156,7 @@ steps:
   - name: Resolve the trusted companion SDK pin
     id: sdk
     env:
+      GH_TOKEN: ${{ github.token }}
       SKIASHARP_PR: ${{ inputs.skiasharp_pr }}
     run: python3 .agents/skills/review-skia-update/scripts/automated_review.py sdk "$SKIASHARP_PR"
   - name: Set up trusted .NET SDK
