@@ -17,7 +17,7 @@
   "tallies": {
     "product": 10,
     "mixed": 0,
-    "internal": 36
+    "internal": 44
   },
   "breaking_candidates": [],
   "contributors": [
@@ -39,6 +39,70 @@
   "previews": [],
   "shipments": [],
   "prs": {
+    "6084": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6084",
+      "title": "Bind aw-data publication to successful workflow attempts",
+      "body": "Bind aw-data publication to successful workflow attempts (#6084)\n\nContext: #6059 (automated Skia reviews and the /skia-sync/ dashboard)\nContext: #6079 (workflow-path routing for aw-data persistence)\nContext: #6081 (Skia review summaries in PR comments)\nContext: https://github.com/dotnet/SkiaSharp/actions/runs/50371635892\n\nPublish the artifact from the workflow attempt that actually succeeded, and\nkeep the Skia report, dashboard link, and advisory tied to the exact pair of PR\nheads. The review agent writes annotations; trusted workflow steps assemble the\nreport and handle publication. Neither PR is approved or merged by this flow.\n\n~~ Bind persistence to the successful producer attempt ~~\n\nGitHub reuses the run ID on retries. Resolving a queued completion event by run\nID and artifact name can pick up a newer upload before that attempt finishes.\nUpload `aw-data-<attempt>` and verify the selected attempt's conclusion and\nproducer job before resolving one unexpired artifact ID. This applies to\ntriage, benchmark, artifact-size, and Skia review persistence. The leak and\nperformance workflows using the shared uploader adopt the naming convention\nwithout being added to the persistence routing table.\n\nAutomatic persistence uses the event's attempt. Manual replay accepts an\nattempt URL or uses the latest attempt when given a run URL. Skia replays\nstill require a same-repository main run. The legacy `aw-data` name is a\nfallback only for an unrerun first attempt. Record the attempt URL in the\ndata commit so the selected source remains traceable.\n\nWith `artifact-ids`, download-artifact v4 adds an artifact-name directory\nunless `merge-multiple: true` is set. Use that option to preserve the expected\n`<data-key>/` extraction root; the resolver has already selected one ID.\n\nA partial rerun may reuse a successful producer without uploading a report\nfor the new attempt. Persistence does not borrow the older artifact, and\ncomment delivery can warn. Replay the earlier successful attempt or rerun\nall review jobs. The duplicate-review gate checks the latest attempt's\nupload, so a partial rerun can still allow redundant review work.\n\n~~ Upload the report from trusted staging ~~\n\nThe shared uploader previously read from `/tmp/gh-aw/outputs/`, which the\nagent could write to. Keep the existing evidence-digest check and schema\nvalidation, but have the trusted finalizer stage the assembled report in a\nfresh runner-temp directory outside the agent's mounts. Upload from that\ndirectory so the artifact contains the report the finalizer wrote, not files\nthe agent placed alongside it.\n\n~~ Queue shared-branch writes and standardize indexed imports ~~\n\nKeep persistence serialized and use `queue: max` so overlapping eligible\nruns can wait rather than displace a pending write. Data and indexes already\nlanded together; make that contract explicit by routing `ai-triage` and\n`skia-sync` through standalone `--incoming` importers before staging the\ncommit. Benchmarks and sizes remain direct copies.\n\nRetire the skill's `publish_review.py` and `review_index.py`. The workflow\nscripts own import, indexing, and comment delivery. Full schema validation\nstays with the producer and is reused by the notifier; the Skia importer\nchecks archive identity and ordering. The skill focuses on prepared evidence,\nannotations, and its local fallback; maintainer docs explain replay.\n\n~~ Allow a deliberate re-review of a current pair ~~\n\nThe gate normally skips a pair with a published report or an existing upload.\nAdd `force` to bypass those duplicate checks after review guidance changes.\nCheck both open PR heads first, so forcing a review cannot revive a stale\npair.\n\n~~ Archive stale reports without making them the dashboard default ~~\n\nKeep `skia-sync/<skiaPR>/<skiaHead>-<skiasharpHead>.json` as the archive\nlayout. Verify the path against report metadata and require a timezone-aware\n`analyzedAt`. Allow a newer analysis to replace an older one for the same\npair, but keep the existing report on an older or equal replay.\n\nPreviously, a stale report could create `latest.json` when no pointer\nexisted. Archive it without promoting it; update the pointer only when both\nPRs are open at the reviewed heads. Build `index.json` from valid pointers,\nand have dashboard rows validate and link to both full SHAs so a later\npointer change does not change the report a reader selected.\n\n~~ Post a fixed advisory rather than quoting agent prose ~~\n\nThe comment introduced in #6081 included the report's summary and risk\nrating. Threat detection does not inspect the separate `aw-data` artifact,\nand escaping markup does not make its prose trustworthy. Post fixed text\nand the exact-pair link instead, with both PR numbers, both heads, and the\nanalysis timestamp in the comment metadata.\n\nRecheck both heads after comment lookup and just before a write. Serialize\ndelivery per companion PR and do not replace a newer same-pair advisory with\nan older retry. Move PR write access out of persistence and into a separate\nbest-effort main-branch review job. The comment can appear before the report\nis published, so it tells readers the link may take a moment to work.\n\n~~ Allow empty recommendations without hiding findings ~~\n\nRun 50371635892 failed finalization because four sections had empty\n`recommendations` arrays. Keep those arrays required at the report and\nsection levels, but accept `[]` when the findings call for no additional\naction. Status and evidence requirements still apply, including findings\nthat need human review even when no further action is recommended.\n\nAt the final head, 43 workflow-script tests, 29 review-skill tests, and four\nviewer tests passed. The v4 extraction layout was checked against the\naction's source; resolver tests do not exercise extraction itself. The live\nmain-branch handoff remains unverified.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Alex Soto <alex@soto.dev>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6085": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6085",
+      "title": "Update dependencies from https://github.com/dotnet/arcade build 20261214.3",
+      "body": "On relative base path root\nMicrosoft.DotNet.Arcade.Sdk From Version 11.0.0-beta.26414.2 -> To Version 11.0.0-beta.26614.3\n\nCo-authored-by: dotnet-maestro[bot] <dotnet-maestro[bot]@users.noreply.github.com>",
+      "author": "dotnet-maestro[bot]",
+      "community": false,
+      "tag": "internal"
+    },
+    "6078": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6078",
+      "title": "docs: document Arcade Maestro subscription",
+      "body": "* docs: document Arcade Maestro subscription\n\nRecord that main follows the .NET 11 Eng Arcade channel via a Maestro\nsubscription stored in maestro-configuration, and add the channel move\nto the update-dotnet skill.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n* docs: explain why Arcade does not flow from the VMR\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6081": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6081",
+      "title": "Summarize published Skia reviews in PR comments",
+      "body": "Show the saved report's risk rating and executive summary on the companion PR without requiring the dashboard. Render the excerpt as plain text and use the exact archived report so a replay cannot display newer annotations than the linked report contains.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6079": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6079",
+      "title": "Route aw-data persistence by workflow path",
+      "body": "GitHub used the Skia review's dynamic run title as the run name, so automatic persistence skipped the report and a manual replay would fail. Resolve both triggers through the producer's workflow file path while retaining the Skia review's successful same-repository main-run requirement.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6059": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6059",
+      "title": "Automate Skia sync reviews and host them at /skia-sync/",
+      "body": "Automation: Review Skia sync PR pairs automatically (#6059)\n\nContext: #6055 (shared aw-data artifacts), #6058 (static triage pages)\nContext: #6076 and dotnet/skia#502 (local end-to-end validation)\n\nMake CI the primary review path for paired Skia sync PRs. Keep the checks in\nreview-skia-update so maintainers can run the same review locally when CI is\nunavailable. The agent explains the evidence; it does not approve or merge\neither PR.\n\n~~ Review the published revisions, not moving branch tips ~~\n\nDispatch Sync - Skia Review from main after publishing the pair, passing both\nPR numbers, both head SHAs, and the milestone. Before starting the agent,\nskip stale pairs, published reports, and successful uploads still awaiting\npersistence. Match prior uploads on both PR numbers as well as both SHAs so\na recreated PR is not mistaken for an earlier upload.\n\nCheck that the companion gitlink pins the requested Skia head. Read the\nupstream refs and commits from cgmanifest.json at the companion base and head,\nand verify the recorded commits belong to those upstream refs. Do not infer\npins from branch tips that may have moved. Releases before 4.156 are outside\nthe supported scope.\n\n~~ Separate review evidence from agent judgment ~~\n\nUse the generator, SDK pin, and configuration from the trusted companion\nbase to regenerate bindings from the reviewed inputs. Run the generator\nwithout network access in CI. Collect fork and interop diffs, dependency\nchanges, and companion changes before the agent starts. Save upstream diffs\nfor dropped fork patches so the agent can explain removals without network\naccess. Keep direct XML documentation changes visible in the companion review\nwhile skipping generator-owned declaration changes.\n\nLet the agent write annotations, not revision metadata or check results.\nThe trusted finalizer verifies the evidence digest, matches annotations to\nevidence items, and validates the assembled report before publication.\nPreparation failures retain diagnostics rather than publishing partial\nevidence. Replace regenerate_bindings.py with focused binding preparation\nand share the prepare/finalize path with local runs.\n\nA clean-worktree invocation of /review-skia-update PR #6076 produced valid\nJSON and rendered HTML for the exact m160 pair. The trusted generator matched\nall five checked trees. The report found no fork-patch, interop, or dependency\ndelta and flagged upstream GPU and rendering changes beyond the Linux x64\ncoverage reported by the sync PRs. This verified the local path, not live\nGitHub Actions publication.\n\n~~ Preserve revision history through aw-data ~~\n\nRemove persist-skia-review.py and its local output/ai collection path. Local\nfinalization writes JSON and HTML directly; CI stages JSON under skia-sync/\nin the shared aw-data artifact. Publish from successful main-branch review\nruns with a successful producer job. Manual replays also verify the source\nrepository and workflow path. Validate the single non-symlink report and\ncheck its path against the PR number and both heads before copying it.\n\nKeep each report by revision pair. Create latest.json for the first report\nfor a Skia PR, even if its heads have moved; replace that pointer on later\nruns only if the reviewed pair is still current. Rebuild index.json as\n{schemaVersion, count, items} in the same commit. After persistence, upsert\nthe marked advisory PR comment only for a pair that is still current.\n\n~~ Share one viewer across hosted and local reports ~~\n\nServe /skia-sync/ from the static site and read aw-data at runtime so new\nreports do not require a site rebuild. Open the latest report by dotnet/skia\nPR number or select an exact pair by both head SHAs. Compare both reviewed\nheads with GitHub and distinguish a stale report from a failed lookup.\n\nThe same viewer opens a local JSON file without uploading it. Locally\ngenerated HTML embeds the report and hides the file picker and site\nnavigation. The local path does not publish or comment.\n\nCo-authored-by: Matthew Leibowitz <mattleibow@live.com>\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
+    "6073": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6073",
+      "title": "docs: regenerate API diffs and release notes",
+      "body": "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+      "author": "github-actions[bot]",
+      "community": false,
+      "tag": "internal"
+    },
+    "6072": {
+      "url": "https://github.com/dotnet/SkiaSharp/pull/6072",
+      "title": "Update README.md",
+      "body": "",
+      "author": "mattleibow",
+      "community": false,
+      "tag": "internal"
+    },
     "6019": {
       "url": "https://github.com/dotnet/SkiaSharp/pull/6019",
       "title": "Migrate SkiaSharp and Skia tooling to the dotnet organization",
