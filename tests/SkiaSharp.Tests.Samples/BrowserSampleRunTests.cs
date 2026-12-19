@@ -42,6 +42,14 @@ public class BrowserSampleRunTests : DotNetSampleTestBase
     public Task BrowserWebAssemblySampleRunsWithAot() =>
         RunWasmAotBrowserSample("Basic/BrowserWebAssembly", VerifyBrowserWebAssemblyPage);
 
+    [Fact]
+    [RunGroup(SampleRunGroup.Host)]
+    [Trait("Category", "SampleRun")]
+    [Trait("Category", "Host")]
+    [Trait("Category", "Browser")]
+    public Task BrowserWebAssemblySampleRunsWithCoreClr() =>
+        RunWasmCoreClrBrowserSample("Basic/BrowserWebAssembly", VerifyBrowserWebAssemblyPage);
+
     private static async Task VerifyBrowserWebAssemblyPage(BrowserRunningApp app)
     {
         await app.Navigate("/");

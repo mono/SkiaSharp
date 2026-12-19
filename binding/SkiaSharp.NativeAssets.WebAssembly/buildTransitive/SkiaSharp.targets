@@ -15,9 +15,8 @@
       Don't use emcc's ports mechanism: that compiles into emcc's cache (needs
       FROZEN_CACHE=0), and the .NET WASM SDK's FROZEN_CACHE=1 + parallel compile
       races on sysroot_install.stamp. The port's webgpu.cpp is compiled into
-      libSkiaSharp.a by the native build, and its JS libraries are passed as
-      js-library Content (see _SkiaSharpAddEmdawnwebgpuJsLibraries), so no source or compile flag reaches the
-      app's link.
+      libSkiaSharp.a by the native build, and its JS libraries are passed
+      directly to the app's link.
     -->
     <EmccExtraLDFlags>$(EmccExtraLDFlags) -s USE_WEBGL2=1</EmccExtraLDFlags>
     <!-- Pick the threading type: 'mt' for multi-threading or 'st' for single-threading -->
@@ -109,20 +108,24 @@
   </Target>
 
   <!--
-    The emdawnwebgpu port's JS glue, in the order its port script loads it. The
-    WASM SDK links every .js Content item with a Kind as an emcc library. It is
-    added only for the link: as ordinary Content it would also be deployed by
-    hosts that publish every .js Content item (Uno Platform's bootstrapper
-    does), and it is not a runtime script.
+    Keep the port's JS glue in script load order. CoreCLR links WasmExtraJSFile
+    (_WasmWriteLinkRsp in BrowserWasmApp.Native.targets); Mono ignores it and
+    links only .js Content with a Kind (BrowserWasmApp.targets).
   -->
+  <ItemGroup Condition="('$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true' or '$(UsingMicrosoftNETSdkWebAssembly)' == 'true') and '$(ShouldIncludeNativeSkiaSharp)' == 'True'">
+    <_SkiaSharpEmdawnwebgpuJsLibrary Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu_enum_tables.js" Kind="js-library" />
+    <_SkiaSharpEmdawnwebgpuJsLibrary Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu_generated_struct_info.js" Kind="js-library" />
+    <_SkiaSharpEmdawnwebgpuJsLibrary Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu_generated_sig_info.js" Kind="js-library" />
+    <_SkiaSharpEmdawnwebgpuJsLibrary Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu.js" Kind="js-library" />
+    <WasmExtraJSFile Include="@(_SkiaSharpEmdawnwebgpuJsLibrary)" />
+  </ItemGroup>
+
+  <!-- Mono reads Content at link time. Add only our glue, and only then, so it isn't deployed as app content. -->
   <Target Name="_SkiaSharpAddEmdawnwebgpuJsLibraries"
           BeforeTargets="_BrowserWasmWriteRspForLinking"
           Condition="('$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true' or '$(UsingMicrosoftNETSdkWebAssembly)' == 'true') and '$(ShouldIncludeNativeSkiaSharp)' == 'True'">
     <ItemGroup>
-      <Content Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu_enum_tables.js" Kind="js-library" />
-      <Content Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu_generated_struct_info.js" Kind="js-library" />
-      <Content Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu_generated_sig_info.js" Kind="js-library" />
-      <Content Include="$(_SkiaSharpEmdawnwebgpuPkg)/webgpu/src/library_webgpu.js" Kind="js-library" />
+      <Content Include="@(_SkiaSharpEmdawnwebgpuJsLibrary)" />
     </ItemGroup>
   </Target>
 

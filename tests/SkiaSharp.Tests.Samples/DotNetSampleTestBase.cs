@@ -79,6 +79,12 @@ public abstract class DotNetSampleTestBase : IDisposable
         ["TrimmerSingleWarn"] = "false",
     };
 
+    // Mono is the browser default through .NET 11; CoreCLR reads package link inputs differently.
+    private protected static readonly IReadOnlyDictionary<string, string> WasmCoreClrProperties = new Dictionary<string, string>
+    {
+        ["UseMonoRuntime"] = "false",
+    };
+
     private async Task<(SampleWorkspace Workspace, string Output, string Diagnostics, DotNetOptions Options)> PublishSample(
         string folder, IReadOnlyDictionary<string, string> properties, string name = "publish")
     {
@@ -130,6 +136,33 @@ public abstract class DotNetSampleTestBase : IDisposable
         var log = await File.ReadAllTextAsync(Path.Combine(diagnostics, "publish.stdout.log"));
         if (!log.Contains("SkiaSharp.dll -> SkiaSharp.dll.bc", StringComparison.Ordinal))
             throw new InvalidOperationException($"The published sample did not AOT-compile SkiaSharp.dll; see {diagnostics}");
+
+        var runDiagnostics = Path.Combine(workspace.DiagnosticsRoot, "run");
+        Directory.CreateDirectory(runDiagnostics);
+        var app = await StaticFileRunningApp.Start(Path.Combine(output, "wwwroot"), runDiagnostics);
+        await app.Run(() => BrowserRunningApp.Run(app, test));
+    }
+
+    // Publishes the browser sample on CoreCLR and serves its static output.
+    private protected async Task RunWasmCoreClrBrowserSample(string folder, Func<BrowserRunningApp, Task> test)
+    {
+        folder = folder.Replace('\\', '/').Replace('/', Path.DirectorySeparatorChar);
+        var (workspace, output, _, _) = await PublishSample(folder, WasmCoreClrProperties);
+
+        // Prove the regression surface ran: the CoreCLR link must include Dawn's JS libraries once, in load order.
+        var obj = Path.Combine(workspace.Root, "samples", folder, "SkiaSharpSample", "obj");
+        var rsp = Directory.EnumerateFiles(obj, "emcc-link.rsp", SearchOption.AllDirectories)
+            .Single(path => path.Contains("for-publish", StringComparison.Ordinal));
+        var link = await File.ReadAllTextAsync(rsp);
+        if (!link.Contains("libcoreclr_static.a", StringComparison.Ordinal))
+            throw new InvalidOperationException($"The published sample was not linked with CoreCLR: {rsp}");
+        var libraries = System.Text.RegularExpressions.Regex.Matches(link, @"library_webgpu\w*\.js").Select(m => m.Value);
+        string[] expected = ["library_webgpu_enum_tables.js", "library_webgpu_generated_struct_info.js",
+            "library_webgpu_generated_sig_info.js", "library_webgpu.js"];
+        if (!libraries.SequenceEqual(expected))
+            throw new InvalidOperationException($"The CoreCLR link did not include Dawn's JS libraries once, in order: {rsp}");
+        if (Directory.EnumerateFiles(output, "library_webgpu*.js", SearchOption.AllDirectories).Any())
+            throw new InvalidOperationException($"Dawn's JS libraries are link inputs and must not be published: {output}");
 
         var runDiagnostics = Path.Combine(workspace.DiagnosticsRoot, "run");
         Directory.CreateDirectory(runDiagnostics);

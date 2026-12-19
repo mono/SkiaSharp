@@ -63,7 +63,7 @@ public sealed class DotNet : IDisposable
     public Task<string> EvaluateWasmLinkInputs(string directory) =>
         RunCommand(directory, ["msbuild", "Consumer.csproj", "--nologo",
             "-target:_SkiaSharpAddEmdawnwebgpuJsLibraries",
-            "-getItem:Content,EmccExportedRuntimeMethod,EmccExportedFunction",
+            "-getItem:Content,WasmExtraJSFile,EmccExportedRuntimeMethod,EmccExportedFunction",
             "-getProperty:EmccExtraLDFlags"], TimeSpan.FromMinutes(1));
 
     public Task PrepareForBuild(string directory) =>
