@@ -44,12 +44,14 @@ Task("libSkiaSharp")
         var soname = GetVersion("libSkiaSharp", "soname");
         var map = MakeAbsolute((FilePath)"libSkiaSharp/libSkiaSharp.map");
 
-        // Architecture-specific Spectre mitigation flags
-        // -mretpoline requires Clang; -mharden-sls=all works with both GCC and Clang
-        var spectreFlags = arch switch {
-            "x64" => ", '-mretpoline'",
+        // Keep straight-line speculation hardening on ARM and ARM64.
+        // Clang supports -mharden-sls on both; GCC documents it for AArch64.
+        // Omit Clang's -mretpoline on x64 because its thunks slow raster-pipeline dispatch.
+        // https://github.com/dotnet/SkiaSharp/issues/5895
+        var archFlags = arch switch {
             "arm" or "arm64" => ", '-mharden-sls=all'",
-            _ => ""  // RISC-V, LoongArch - no standard flags yet
+            // No additional flags here for x64, RISC-V, or LoongArch.
+            _ => ""
         };
 
         // Bionic (Android NDK) builds need SK_BUILD_FOR_UNIX to prevent the
@@ -82,7 +84,7 @@ Task("libSkiaSharp")
             $"skia_enable_graphite=true " +
             bionicArgs +
             $"extra_asmflags=[] " +
-            $"extra_cflags=[ '-DSKIA_C_DLL', '-DHAVE_SYSCALL_GETRANDOM', '-DXML_DEV_URANDOM', '-DSK_AVOID_SLOW_RASTER_PIPELINE_BLURS', '-DSK_ENABLE_LEGACY_SHADERCONTEXT', '-DSK_USE_SAFE_INSET_FOR_TEXTURE_SAMPLING', '-stdlib=libc++'{spectreFlags}{bionicDefine} ] " +
+            $"extra_cflags=[ '-DSKIA_C_DLL', '-DHAVE_SYSCALL_GETRANDOM', '-DXML_DEV_URANDOM', '-DSK_AVOID_SLOW_RASTER_PIPELINE_BLURS', '-DSK_ENABLE_LEGACY_SHADERCONTEXT', '-DSK_USE_SAFE_INSET_FOR_TEXTURE_SAMPLING', '-stdlib=libc++'{archFlags}{bionicDefine} ] " +
             $"extra_ldflags=[ '-stdlib=libc++', '-static-libgcc'{staticLibcxx}, '-Wl,--version-script={map}' ] " +
             COMPILERS +
             $"linux_soname_version='{soname}' " +
