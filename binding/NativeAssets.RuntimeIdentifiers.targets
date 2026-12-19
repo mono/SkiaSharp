@@ -1,0 +1,159 @@
+<Project>
+  <!--
+    Runtime identifier aware selection of the desktop native assets of SkiaSharp and HarfBuzzSharp.
+
+    The SDK copies every runtimes/<rid>/native file of a package into the output of a RID-less .NET
+    build or publish. This file trims that set for the packages that register themselves with a
+    SkiaSharpNativeAssetPackage item (Family="SkiaSharp" or Family="HarfBuzzSharp"):
+
+      - RuntimeIdentifier set (dotnet build/publish -r, or a project RID): no change, the SDK already
+        picked a single variant.
+      - Not .NETCoreApp (for example .NET Framework): no change.
+      - RID-less build/run: keep only the host RID and its fallback chain. The host RID follows
+        PlatformTarget when it names an architecture (for example an x86 app on an x64 Windows host).
+      - RID-less publish: keep everything (portable output), unless SkiaSharpNativeRuntimeIdentifiers
+        (or HarfBuzzSharpNativeRuntimeIdentifiers, which defaults to the SkiaSharp value) lists the
+        RIDs to keep. Each listed RID keeps its fallback chain.
+      - A RID that is not in the table below keeps every asset of that family (keep more, never break).
+
+    Publish is detected with _IsPublishing, which dotnet publish and Visual Studio set. Publish reuses the
+    build output items and deps.json, so a publish run by other means is treated as a build. The RID lists
+    are unescaped so that a command line value such as linux-x64%3Blinux-arm64 is split like a project value.
+  -->
+  <PropertyGroup>
+    <_SkiaSharpNativeAssetsRuntimeIdentifiersImported>true</_SkiaSharpNativeAssetsRuntimeIdentifiersImported>
+  </PropertyGroup>
+
+  <!-- Fallback chains from the portable RID graph, limited to the folders these packages can ship. -->
+  <ItemGroup>
+    <_SkiaSharpNativeRidFallback Include="win" Folders="win" />
+    <_SkiaSharpNativeRidFallback Include="win-x64" Folders="win-x64;win" />
+    <_SkiaSharpNativeRidFallback Include="win-x86" Folders="win-x86;win" />
+    <_SkiaSharpNativeRidFallback Include="win-arm64" Folders="win-arm64;win" />
+    <_SkiaSharpNativeRidFallback Include="osx" Folders="osx" />
+    <_SkiaSharpNativeRidFallback Include="osx-x64" Folders="osx-x64;osx" />
+    <_SkiaSharpNativeRidFallback Include="osx-arm64" Folders="osx-arm64;osx" />
+    <_SkiaSharpNativeRidFallback Include="linux" Folders="linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-x64" Folders="linux-x64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-x86" Folders="linux-x86;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-arm" Folders="linux-arm;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-arm64" Folders="linux-arm64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-armel" Folders="linux-armel;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-armv6" Folders="linux-armv6;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-loongarch64" Folders="linux-loongarch64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-mips64" Folders="linux-mips64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-ppc64le" Folders="linux-ppc64le;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-riscv64" Folders="linux-riscv64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-s390x" Folders="linux-s390x;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl" Folders="linux-musl;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-x64" Folders="linux-musl-x64;linux-musl;linux-x64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-x86" Folders="linux-musl-x86;linux-musl;linux-x86;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-arm" Folders="linux-musl-arm;linux-musl;linux-arm;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-arm64" Folders="linux-musl-arm64;linux-musl;linux-arm64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-armel" Folders="linux-musl-armel;linux-musl;linux-armel;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-armv6" Folders="linux-musl-armv6;linux-musl;linux-armv6;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-loongarch64" Folders="linux-musl-loongarch64;linux-musl;linux-loongarch64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-ppc64le" Folders="linux-musl-ppc64le;linux-musl;linux-ppc64le;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-riscv64" Folders="linux-musl-riscv64;linux-musl;linux-riscv64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-musl-s390x" Folders="linux-musl-s390x;linux-musl;linux-s390x;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-bionic" Folders="linux-bionic;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-bionic-x64" Folders="linux-bionic-x64;linux-bionic;linux-x64;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-bionic-x86" Folders="linux-bionic-x86;linux-bionic;linux-x86;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-bionic-arm" Folders="linux-bionic-arm;linux-bionic;linux-arm;linux" />
+    <_SkiaSharpNativeRidFallback Include="linux-bionic-arm64" Folders="linux-bionic-arm64;linux-bionic;linux-arm64;linux" />
+  </ItemGroup>
+
+  <Target Name="_SkiaSharpSelectNativeAssets"
+          AfterTargets="ResolvePackageAssets"
+          DependsOnTargets="_SkiaSharpFilterNativeAssets;_SkiaSharpWriteNativeAssetsState"
+          Condition="'$(RuntimeIdentifier)' == '' and '$(TargetFrameworkIdentifier)' == '.NETCoreApp' and '@(SkiaSharpNativeAssetPackage)' != ''" />
+
+  <Target Name="_SkiaSharpRequestedNativeRuntimeIdentifiers">
+    <PropertyGroup>
+      <_SkiaSharpNativeHostRid>$(NETCoreSdkPortableRuntimeIdentifier)</_SkiaSharpNativeHostRid>
+      <_SkiaSharpNativeHostRid Condition="'$(_SkiaSharpNativeHostRid)' == ''">$(NETCoreSdkRuntimeIdentifier)</_SkiaSharpNativeHostRid>
+      <_SkiaSharpNativeHostArch Condition="'$(PlatformTarget)' == 'x64'">x64</_SkiaSharpNativeHostArch>
+      <_SkiaSharpNativeHostArch Condition="'$(PlatformTarget)' == 'x86'">x86</_SkiaSharpNativeHostArch>
+      <_SkiaSharpNativeHostArch Condition="'$(PlatformTarget)' == 'arm64'">arm64</_SkiaSharpNativeHostArch>
+      <_SkiaSharpNativeHostRid Condition="'$(_SkiaSharpNativeHostArch)' != '' and $(_SkiaSharpNativeHostRid.Contains('-'))">$(_SkiaSharpNativeHostRid.Substring(0, $(_SkiaSharpNativeHostRid.LastIndexOf('-'))))-$(_SkiaSharpNativeHostArch)</_SkiaSharpNativeHostRid>
+
+      <_SkiaSharpNativeRids />
+      <_HarfBuzzSharpNativeRids />
+      <_SkiaSharpNativeRids Condition="'$(_IsPublishing)' == 'true'">$([MSBuild]::Unescape($(SkiaSharpNativeRuntimeIdentifiers)))</_SkiaSharpNativeRids>
+      <_HarfBuzzSharpNativeRids Condition="'$(_IsPublishing)' == 'true'">$([MSBuild]::Unescape($(HarfBuzzSharpNativeRuntimeIdentifiers)))</_HarfBuzzSharpNativeRids>
+      <_HarfBuzzSharpNativeRids Condition="'$(_IsPublishing)' == 'true' and '$(_HarfBuzzSharpNativeRids)' == ''">$([MSBuild]::Unescape($(SkiaSharpNativeRuntimeIdentifiers)))</_HarfBuzzSharpNativeRids>
+      <_SkiaSharpNativeRids Condition="'$(_IsPublishing)' != 'true'">$(_SkiaSharpNativeHostRid)</_SkiaSharpNativeRids>
+      <_HarfBuzzSharpNativeRids Condition="'$(_IsPublishing)' != 'true'">$(_SkiaSharpNativeHostRid)</_HarfBuzzSharpNativeRids>
+    </PropertyGroup>
+    <ItemGroup>
+      <_SkiaSharpNativeRequestedRid Include="$(_SkiaSharpNativeRids)" Family="SkiaSharp" />
+      <_SkiaSharpNativeRequestedRid Include="$(_HarfBuzzSharpNativeRids)" Family="HarfBuzzSharp" />
+      <_SkiaSharpNativeRequestedRid Key="%(Family)|%(Identity)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Runs once per requested (family, RID) pair and adds a keep key per package and fallback folder. -->
+  <Target Name="_SkiaSharpResolveNativeRuntimeIdentifier"
+          Outputs="%(_SkiaSharpNativeRequestedRid.Key)"
+          Condition="'@(_SkiaSharpNativeRequestedRid)' != ''">
+    <PropertyGroup>
+      <_SkiaSharpNativeFamily>%(_SkiaSharpNativeRequestedRid.Family)</_SkiaSharpNativeFamily>
+      <_SkiaSharpNativeRid>%(_SkiaSharpNativeRequestedRid.Identity)</_SkiaSharpNativeRid>
+      <_SkiaSharpNativeChain>@(_SkiaSharpNativeRidFallback->WithMetadataValue('Identity', '$(_SkiaSharpNativeRid)')->'%(Folders)')</_SkiaSharpNativeChain>
+    </PropertyGroup>
+    <ItemGroup>
+      <_SkiaSharpNativeActiveFamily Include="$(_SkiaSharpNativeFamily)" Family="$(_SkiaSharpNativeFamily)" />
+      <_SkiaSharpNativeKeepAllFamily Include="$(_SkiaSharpNativeFamily)" Family="$(_SkiaSharpNativeFamily)" Condition="'$(_SkiaSharpNativeChain)' == ''" />
+      <_SkiaSharpNativeFamilyPackage Remove="@(_SkiaSharpNativeFamilyPackage)" />
+      <_SkiaSharpNativeFamilyPackage Include="@(SkiaSharpNativeAssetPackage->WithMetadataValue('Family', '$(_SkiaSharpNativeFamily)'))" />
+      <_SkiaSharpNativeChainFolder Remove="@(_SkiaSharpNativeChainFolder)" />
+      <_SkiaSharpNativeChainFolder Include="$(_SkiaSharpNativeChain)" />
+      <_SkiaSharpNativeKeepTmp Remove="@(_SkiaSharpNativeKeepTmp)" />
+      <_SkiaSharpNativeKeepTmp Include="@(_SkiaSharpNativeChainFolder)" Package="%(_SkiaSharpNativeFamilyPackage.Identity)" />
+      <_SkiaSharpNativeKeep Include="@(_SkiaSharpNativeKeepTmp->'%(Package)|%(Identity)')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_SkiaSharpFilterNativeAssets" DependsOnTargets="_SkiaSharpRequestedNativeRuntimeIdentifiers;_SkiaSharpResolveNativeRuntimeIdentifier">
+    <ItemGroup>
+      <!-- Packages of a family with requested RIDs that are all known. -->
+      <_SkiaSharpNativeFilteredFamily Include="@(_SkiaSharpNativeActiveFamily->Distinct())" Exclude="@(_SkiaSharpNativeKeepAllFamily)" />
+      <_SkiaSharpNativeFilteredFamily Family="%(Identity)" />
+      <_SkiaSharpNativeUnfilteredPackage Include="@(SkiaSharpNativeAssetPackage)" />
+      <_SkiaSharpNativeUnfilteredPackage Remove="@(_SkiaSharpNativeFilteredFamily)" MatchOnMetadata="Family" />
+      <_SkiaSharpNativeFilteredPackage Include="@(SkiaSharpNativeAssetPackage)" Exclude="@(_SkiaSharpNativeUnfilteredPackage)" />
+      <_SkiaSharpNativeFilteredPackage NuGetPackageId="%(Identity)" />
+
+      <_SkiaSharpNativeOther Include="@(RuntimeTargetsCopyLocalItems)" />
+      <_SkiaSharpNativeOther Remove="@(_SkiaSharpNativeFilteredPackage)" MatchOnMetadata="NuGetPackageId" MatchOnMetadataOptions="CaseInsensitive" />
+      <_SkiaSharpNativeCandidate Include="@(RuntimeTargetsCopyLocalItems)" Exclude="@(_SkiaSharpNativeOther)" />
+      <_SkiaSharpNativeCandidate SkiaSharpNativeKey="%(NuGetPackageId)|%(RuntimeIdentifier)" />
+      <_SkiaSharpNativeKeepKey Include="@(_SkiaSharpNativeKeep)" SkiaSharpNativeKey="%(Identity)" />
+      <_SkiaSharpNativeDrop Include="@(_SkiaSharpNativeCandidate)" />
+      <_SkiaSharpNativeDrop Remove="@(_SkiaSharpNativeKeepKey)" MatchOnMetadata="SkiaSharpNativeKey" MatchOnMetadataOptions="CaseInsensitive" />
+      <RuntimeTargetsCopyLocalItems Remove="@(_SkiaSharpNativeDrop)" />
+    </ItemGroup>
+    <Message Importance="normal" Text="SkiaSharp native assets: publishing=$(_IsPublishing) host=$(_SkiaSharpNativeHostRid) keep=[@(_SkiaSharpNativeKeep->Distinct())] keepAll=[@(_SkiaSharpNativeKeepAllFamily->Distinct())] removed=@(_SkiaSharpNativeDrop->Count())" />
+  </Target>
+
+  <!--
+    GenerateBuildDependencyFile is incremental on the assets file and MSBuildAllProjects only, so a changed
+    selection (for example a publish with SkiaSharpNativeRuntimeIdentifiers after a build) would keep a
+    stale deps.json. Record the selection in a file that is rewritten only when it changes.
+  -->
+  <Target Name="_SkiaSharpWriteNativeAssetsState" Condition="'$(IntermediateOutputPath)' != ''">
+    <PropertyGroup>
+      <_SkiaSharpNativeAssetsStateFile>$(IntermediateOutputPath)$(MSBuildProjectName).skiasharpnative.state</_SkiaSharpNativeAssetsStateFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_SkiaSharpNativeAssetsStateFile)"
+                      Lines="@(RuntimeTargetsCopyLocalItems->'%(NuGetPackageId):%(PathInPackage)')"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <PropertyGroup>
+      <MSBuildAllProjects>$(MSBuildAllProjects);$(_SkiaSharpNativeAssetsStateFile)</MSBuildAllProjects>
+    </PropertyGroup>
+    <ItemGroup>
+      <FileWrites Include="$(_SkiaSharpNativeAssetsStateFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

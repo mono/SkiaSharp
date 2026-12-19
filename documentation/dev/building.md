@@ -299,7 +299,8 @@ fall back to public versions. User NuGet caches and input packages are not modif
 Single-target theory inputs explicitly cover `net10.0` and `net11.0`, independently
 of the selected SDK: eight default-package rows and 36 RID rows (44 total).
 For each family and framework, build and publish first verify the default package
-includes Win32/macOS native assets and **no Linux native assets**. With an explicit
+includes Win32/macOS native assets and **no Linux native assets**; a RID-less build
+keeps only the host RID's fallback chain (for example `osx` on a macOS runner). With an explicit
 `NativeAssets.Linux` reference, the nine-case matrix below verifies that Linux
 assets are included and that RID selection behaves as expected.
 
@@ -308,25 +309,33 @@ For each family and framework, the suite tests `build`, `publish`, and
 
 | Project configuration | Build/publish without a CLI RID | Publish with `-r linux-x64` |
 | --- | --- | --- |
-| No RID | All native variants under `runtimes/` | Linux x64 native assets beside the app |
+| No RID | Build: host RID chain; publish: all native variants under `runtimes/` | Linux x64 native assets beside the app |
 | `RuntimeIdentifier=linux-arm64` | Linux arm64 native assets beside the app | Linux x64 overrides the project RID |
-| `RuntimeIdentifiers=linux-x64;linux-arm64` | All native variants under `runtimes/` | Linux x64 native assets beside the app |
+| `RuntimeIdentifiers=linux-x64;linux-arm64` | Build: host RID chain; publish: all native variants under `runtimes/` | Linux x64 native assets beside the app |
 
 Plural `RuntimeIdentifiers` are restore targets, **not an output allow-list**.
+The host RID chain is computed from the runner's `RuntimeInformation.RuntimeIdentifier`.
 The tests compare native paths and hashes with the actual input packages,
 rather than accepting only a successful MSBuild exit code.
 Linux assets are explicitly referenced; this suite does not change package
-dependencies or filtering behavior. No fake packages or mock CLI are used.
+dependencies. No fake packages or mock CLI are used.
 
 Four additional theory cases cover each family with `build` and `publish` of a
-real console project declaring `TargetFrameworks=net10.0;net11.0`, for **48 tests**
-in total. The outer build omits `--framework` and `-o`, validating both normal
+real console project declaring `TargetFrameworks=net10.0;net11.0`. The outer build omits `--framework` and `-o`, validating both normal
 per-framework output trees. Publish selects each framework separately with
 `--framework` and distinct output directories, then rechecks both trees to catch
 cross-framework overwrites. These cases validate eight framework outputs,
 including restored frameworks, runtime TFM, native paths, and package hashes.
 Both publish invocations retain separate command, stdout/stderr, and binlog
 diagnostics; cleanup preserves restore/dependency/runtime metadata per framework.
+
+Eight `net11.0` cases cover the `SkiaSharpNativeRuntimeIdentifiers` and
+`HarfBuzzSharpNativeRuntimeIdentifiers` publish selection (see
+[NuGet Packages](packages.md#native-assets-in-build-and-publish-output)): a
+glibc/musl list, HarfBuzzSharp defaulting to the SkiaSharp list, independent
+per-library lists, a case-insensitive `%3B`-escaped command line list, a musl RID
+keeping its glibc fallback, an unknown RID keeping every asset, and a build that
+ignores the property, for **56 native-asset output tests** in total.
 
 TRX results, generated projects, command logs, binlogs, restore/dependency
 metadata, and failed-consumer outputs are published from `output/logs/` in CI.
